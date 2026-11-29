@@ -64,7 +64,7 @@ macos-non-native-fullscreen = true
 macos-window-shadow = true
 macos-option-as-alt = true
 macos-shortcuts = allow
-background-opacity = 0.90
+background-opacity = 0.98
 background-blur = true
 macos-dock-drop-behavior = new-window
 
