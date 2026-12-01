@@ -996,7 +996,7 @@
     // "editor.defaultFormatter": "biomejs.biome",
     "editor.defaultFormatter": "dprint.dprint",
     "editor.formatOnSave": true,
-    "editor.formatOnSaveMode": "file",
+    "editor.formatOnSaveMode": "file"
     // "editor.codeActionsOnSave": {
     //   "source.fixAll": "explicit",
     //   "source.fixAll.biome": "explicit",
@@ -1386,18 +1386,26 @@
     "roul"
   ],
   "json.trace.server": "verbose",
+  "yaml.schemas": {
+    "/Users/roalcantara/Work/kb/docs/doctrine/kb/source.schema.json": [
+      "/Users/roalcantara/.local/share/dots/config/kodexb/sources/**/*.{yml,yaml}",
+      "*/kb/**/*.yml",
+      "*/kb/**/*.yaml",
+      "*/kodexb/**/*.yml",
+      "*/kodexb/**/*.yaml"
+    ]
+  },
   "json.schemas": [
-    // {
-    //   "fileMatch": [
-    //     "*/kb/*.json",
-    //     "*/kb/*.yml",
-    //     "*/kb/*.yaml",
-    //     "*/kodexb/*.json",
-    //     "*/kodexb/*.yml",
-    //     "*/kodexb/*.yaml"
-    //   ],
-    //   "url": "https://gist.githubusercontent.com/roalcantara/46d3ac9ef6a80fa94fb239178c5dd744/raw/88a19d5a51968cb56d8333f2d863ec6ccd3071bd/knowledges.json"
-    // },
+    {
+      "fileMatch": [
+        "/Users/roalcantara/.local/share/dots/config/kodexb/sources/**/*.{yml,yaml}",
+        "*/kb/**/*.yml",
+        "*/kb/**/*.yaml",
+        "*/kodexb/**/*.yml",
+        "*/kodexb/**/*.yaml"
+      ],
+      "url": "/Users/roalcantara/Work/kb/docs/doctrine/kb/source.schema.json"
+    },
     {
       "fileMatch": [
         "mise.toml",
@@ -1668,7 +1676,7 @@
     "https://schemastore.azurewebsites.net/": true,
     "https://www.raycast.com/schemas/extension.json": true,
     "https://www.schemastore.org/": true,
-    "https://plugins.dprint.dev/": true,
+    "https://plugins.dprint.dev/": true
   },
   "json.schemaDownload.enable": true,
   "mise.binPath": "/opt/homebrew/bin/mise",
