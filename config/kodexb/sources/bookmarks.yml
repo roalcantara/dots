@@ -284,13 +284,6 @@ bookmarks:
   https://blog.logrocket.com/product-management/what-is-jtbd-framework-examples:
     desc: What is the jtbd framework? Examples and overview
     tags: [agile]
-  https://farmasesi.com.br:
-    desc: Farmácia SESI (delivery 7h30 às 16:00)
-    address: Rua Joaquim Francisco de Paula, 353, Bairro Chico de Paulo, 89254-710 (1.9 km)
-    phone: 47 3371-9998
-    phone2: 47 3055-2498
-    email: fm511@farmasesi.com.br
-    tags: [farmacia]
   https://neetcode.io:
     desc: to code with real-world projects
     tags: [xp, algorithm]
@@ -2678,9 +2671,7 @@ commands:
   robots.txt | Disallow crawling of the entire site:
     desc: Disallow crawling of the entire site
     tags: [seo, robot]
-    links: [
-      https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-the-entire-site
-    ]
+    links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-the-entire-site]
     notes:
       - sh: |
           User-agent: *
@@ -2688,9 +2679,7 @@ commands:
   robots.txt | Disallow crawling of a directory and its contents:
     desc: Append a forward slash to the directory name to disallow crawling of a whole directory
     tags: [seo, robot]
-    links: [
-      https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-directory-and-its-contents
-    ]
+    links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-directory-and-its-contents]
     notes:
       - sh: |
           User-agent: *
@@ -2700,9 +2689,7 @@ commands:
   robots.txt | Allow access to a single crawler:
     desc: Only googlebot-news may crawl the whole site
     tags: [seo, robot]
-    links: [
-      https://developers.google.com/search/docs/advanced/robots/create-robots-txt#allow-access-to-a-single-crawler
-    ]
+    links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#allow-access-to-a-single-crawler]
     notes:
       - sh: |
           User-agent: Googlebot-news
@@ -2713,9 +2700,7 @@ commands:
   robots.txt | Disallow crawling of a single web page:
     desc: Disallow the useless_file.html page located at https://example.com/useless_file.html, and other_useless_file.html in the junk directory.
     tags: [seo, robot]
-    links: [
-      https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-single-web-page
-    ]
+    links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-single-web-page]
     notes:
       - sh: |
           User-agent: *

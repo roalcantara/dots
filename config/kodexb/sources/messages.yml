@@ -1,7 +1,7 @@
 bookmarks:
   https://rabbitmq.com:
     desc: RabbitMQ is Free and Open Source Software for messaging.
-    tags: [message, AMQP, queue]
+    tags: [message, amqp, queue]
   https://aws.amazon.com/eventbridge:
     desc: Amazon EventBridge is a serverless event bus that makes it easy to connect applications using data from your own applications, integrated Software-as-a-Service (SaaS) applications, and AWS services.
     tags: [event, serverless, bus]

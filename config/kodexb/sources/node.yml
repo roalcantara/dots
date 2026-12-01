@@ -87,7 +87,7 @@ bookmarks:
 cheats:
   Middlewares | Express.js:
     desc: Funções que têm acesso ao objeto de solicitação (request), ao objeto de resposta (response) e à próxima função de middleware no ciclo solicitação-resposta da aplicação.
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ## Installation
       > npm install express
@@ -146,7 +146,7 @@ cheats:
       ```
   Helmet | Express.js:
     desc: Configura cabeçalhos HTTP para mitigar ataques comuns, como ataques de injeção de scripts, clickjacking, entre outros
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Usar Helmet
       O pacote Helmet ajuda a proteger sua aplicação Express configurando vários cabeçalhos HTTP. Isso ajuda a mitigar ataques comuns, como ataques de injeção de scripts, clickjacking, entre outros.
@@ -164,13 +164,13 @@ cheats:
       ```
   HTTPS | Express.js:
     desc: Sempre use HTTPS para garantir que os dados sejam transmitidos de forma segura entre o cliente e o servidor
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### 3. Usar HTTPS
       Sempre use HTTPS para garantir que os dados sejam transmitidos de forma segura entre o cliente e o servidor.
   CORS (Cross-Origin Resource Sharing) | Express.js:
     desc: Configure as políticas de CORS (Cross-Origin Resource Sharing) para permitir ou bloquear solicitações de diferentes origens
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Configure CORS
 
@@ -186,7 +186,7 @@ cheats:
       ```
   Middlewares de Segurança | Express.js:
     desc: Para limitar o número de solicitações por IP e evitar ataques de negação de serviço
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Middlewares de Segurança
 
@@ -211,7 +211,7 @@ cheats:
       ```
   Middlewares de Segurança de Cookies | Express.js | Best Practices:
     desc: Para proteger as informações do usuário armazenadas em cookies
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Middlewares de Segurança de Cookies
 
@@ -235,7 +235,7 @@ cheats:
       ```
   Valide Dados de Entrada | Express.js:
     desc: Sempre valide os dados de entrada do usuário para evitar ataques de injeção de SQL, XSS e outros tipos de ataques.
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Valide Dados de Entrada
 
@@ -254,7 +254,7 @@ cheats:
       ```
   Sanitização de Entrada | Express.js:
     desc: Isso ajuda a prevenir ataques como SQL Injection e Cross-Site Scripting (XSS)
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Sanitização de Entrada
 
@@ -283,7 +283,7 @@ cheats:
       ```
   JWT | Express.js:
     desc: Autenticação e autorização robustas como JWT (JSON Web Tokens)
-    tags: [AVN, node, express]
+    tags: [avn, node, express]
     notes: |
       ### Autenticação e Autorização
 
@@ -308,7 +308,7 @@ cheats:
 
   Cluster Module | Node.js:
     desc: Aproveite ao máximo os sistemas multi-core
-    tags: [AVN, node, cluster]
+    tags: [avn, node, cluster]
     notes: |
       ## Cluster Module
 
@@ -341,7 +341,7 @@ cheats:
       ```
   Performance Tuning | Node.js:
     desc: Ajuste o desempenho do Node.js para obter o máximo de desempenho
-    tags: [AVN, node, perf]
+    tags: [avn, node, perf]
     notes: |
       ## Performance Tuning
 
@@ -356,7 +356,7 @@ cheats:
       - `ab` (Apache Benchmark) para testar a capacidade de carga do seu servidor.
   Jest | Node.js:
     desc: Estrutura de teste de JavaScript com foco na simplicidade
-    tags: [AVN, node, test]
+    tags: [avn, node, test]
     notes: |
       ## Jest
 
@@ -386,7 +386,7 @@ cheats:
       ```
   crypto.hash | Node.js:
     desc: Hashing a string and return the result as a hex-encoded string
-    tags: [AVN, node, crypto]
+    tags: [avn, node, crypto]
     links:
       - https://nodejs.org/en/blog/release/v20.12.0#crypto-implement-cryptohash
     notes: |

@@ -44,7 +44,7 @@
 
 # order: ⌃ ⌥ ⇧ ⌘ A..
 # ✦: ⌘⌃⌥
-shortcuts:
+_shortcuts:
   # cursor: # ← entry.key AND app slug for all bindings inside
   #   desc: Cursor keymap
   #   platform: any # default for all bindings
@@ -1842,7 +1842,7 @@ cheats:
               | `R⌘ ⇧ [` | Move window to previous screen | `WINDOW+SCREEN` | `swap-screen-ccw` | Moves the focused window onto the previous screen. |
               | `R⌘ ⇧ ]` | Move window to next screen | `WINDOW+SCREEN` | `swap-screen-cw` | Moves the focused window onto the next screen. |
 
-legacy:
+_legacy:
   zsh:
     ⌥ c:
       desc: Fuzzy find directory

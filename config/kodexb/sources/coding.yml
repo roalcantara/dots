@@ -407,160 +407,159 @@ bookmarks:
           Spec.prop;         // string
           Spec.anotherProp;  // string
           ```
-    https://typescriptlang.org/tsconfig:
-      desc: TSConfig Reference - This page covers all of the different options available inside a TSConfig file
-      tags: [ts]
+  https://typescriptlang.org/tsconfig:
+    desc: TSConfig Reference - This page covers all of the different options available inside a TSConfig file
+    tags: [ts]
+    notes:
+      - md: | #markdown
+          ### Intro
 
-      notes:
-        - md: | #markdown
-            ### Intro
+          > A TSConfig file in a directory indicates that the directory is the root of a TypeScript or JavaScript project.
+          > The TSConfig file can be either a tsconfig.json or jsconfig.json, both have the same set of config variables.
+  https://typescriptlang.org/docs/handbook/2/functions.html:
+    desc: TypeScript Functions
+    tags: [ts]
 
-            > A TSConfig file in a directory indicates that the directory is the root of a TypeScript or JavaScript project.
-            > The TSConfig file can be either a tsconfig.json or jsconfig.json, both have the same set of config variables.
-    https://typescriptlang.org/docs/handbook/2/functions.html:
-      desc: TypeScript Functions
-      tags: [ts]
+    notes:
+      - md: | #markdown
+          ## Functions in TypeScript
 
-      notes:
-        - md: | #markdown
-            ## Functions in TypeScript
+          - Functions are a fundamental building block in TypeScript, allowing you to encapsulate reusable logic.
+          - TypeScript enhances JavaScript functions by adding static types, enabling better type checking and IntelliSense support.
 
-            - Functions are a fundamental building block in TypeScript, allowing you to encapsulate reusable logic.
-            - TypeScript enhances JavaScript functions by adding static types, enabling better type checking and IntelliSense support.
+          ### Key Concepts:
 
-            ### Key Concepts:
+          1. **Function Types**: You can define the types of function parameters and return values to ensure type safety.
+          2. **Optional and Default Parameters**: TypeScript allows you to specify optional parameters using the `?` syntax and provide default values for parameters.
+          3. **Rest Parameters**: You can use rest parameters to represent an indefinite number of arguments as an array.
+          4. **Function Overloading**: TypeScript supports function overloading, allowing you to define multiple signatures for a single function implementation.
+          5. **Arrow Functions**: TypeScript fully supports arrow functions, which provide a concise syntax and lexical `this` binding.
 
-            1. **Function Types**: You can define the types of function parameters and return values to ensure type safety.
-            2. **Optional and Default Parameters**: TypeScript allows you to specify optional parameters using the `?` syntax and provide default values for parameters.
-            3. **Rest Parameters**: You can use rest parameters to represent an indefinite number of arguments as an array.
-            4. **Function Overloading**: TypeScript supports function overloading, allowing you to define multiple signatures for a single function implementation.
-            5. **Arrow Functions**: TypeScript fully supports arrow functions, which provide a concise syntax and lexical `this` binding.
+          These features make functions in TypeScript more robust and easier to work with, enhancing code quality and maintainability.
+  https://www.typescriptlang.org/docs/handbook/2/conditional-types.html:
+    desc: TypeScript Conditional Types
+    tags: [ts]
 
-            These features make functions in TypeScript more robust and easier to work with, enhancing code quality and maintainability.
-    https://www.typescriptlang.org/docs/handbook/2/conditional-types.html:
-      desc: TypeScript Conditional Types
-      tags: [ts]
+    notes:
+      - md: | #markdown
+          ## Conditional Types in TypeScript
 
-      notes:
-        - md: | #markdown
-            ## Conditional Types in TypeScript
+          - Conditional types in TypeScript allow you to express types that depend on a condition, enabling more dynamic and flexible type definitions.
+          - They are defined using the syntax `T extends U ? X : Y`, where `T` is checked against `U`, and based on the result, either type `X` or type `Y` is selected.
 
-            - Conditional types in TypeScript allow you to express types that depend on a condition, enabling more dynamic and flexible type definitions.
-            - They are defined using the syntax `T extends U ? X : Y`, where `T` is checked against `U`, and based on the result, either type `X` or type `Y` is selected.
+          ### Key Concepts:
 
-            ### Key Concepts:
+          1. **Type Relationships**: Conditional types can be used to create types that change based on the relationship between types.
+          2. **Distributive Conditional Types**: When applied to union types, conditional types distribute over each member of the union.
+          3. **Infer Keyword**: The `infer` keyword can be used within conditional types to extract and work with types from other types.
+          4. **Utility Types**: Many built-in utility types in TypeScript, such as `ReturnType` and `InstanceType`, are implemented using conditional types.
 
-            1. **Type Relationships**: Conditional types can be used to create types that change based on the relationship between types.
-            2. **Distributive Conditional Types**: When applied to union types, conditional types distribute over each member of the union.
-            3. **Infer Keyword**: The `infer` keyword can be used within conditional types to extract and work with types from other types.
-            4. **Utility Types**: Many built-in utility types in TypeScript, such as `ReturnType` and `InstanceType`, are implemented using conditional types.
+          These features make conditional types a powerful tool for creating advanced type manipulations in TypeScript, enhancing type safety and expressiveness.
+      - md: | #markdown
+          ### Cheatsheet
 
-            These features make conditional types a powerful tool for creating advanced type manipulations in TypeScript, enhancing type safety and expressiveness.
-        - md: | #markdown
-            ### Cheatsheet
+          Conditional types allow you to express non-uniform type mappings, where the resulting type depends on a condition.
 
-            Conditional types allow you to express non-uniform type mappings, where the resulting type depends on a condition.
+          ```ts
+          T extends U ? X : Y
+          ```
+
+          - If `T` is assignable to `U`, the type resolves to `X`; otherwise, it resolves to `Y`.
+
+          #### Example 1: Basic Conditional Type
+
+          ```ts
+          type IsString<T> = T extends string ? true : false;
+
+          type A = IsString<string>; // true
+          type B = IsString<number>; // false
+          ```
+
+          #### Example 2: Distributive Conditional Types
+
+          ```ts
+          type ToArray<T> = T extends any ? T[] : never;
+
+          type C = ToArray<string | number>; // string[] | number[]
+          ```
+
+          #### Example 3: Using `infer`
+
+          ```ts
+          type ReturnType<T> = T extends (...args: any[]) => infer R ? R : any;
+
+          type D = ReturnType<() => number>; // number
+          type E = ReturnType<(x: string) => void>; // void
+          ```
+
+          #### Example 4: Nested Conditional Types
+
+          ```ts
+          type Flatten<T> = T extends Array<infer U> ? U : T;
+
+          type F = Flatten<number[]>; // number
+          type G = Flatten<string>; // string
+          ```
+
+          These examples illustrate how conditional types can be used to create flexible and dynamic type definitions in TypeScript.
+  https://typescriptlang.org/docs/handbook/2/mapped-types.html:
+    desc: TypeScript Mapped Types
+    tags: [ts]
+
+    notes:
+      - md: | #markdown
+          ## Mapped Types in TypeScript
+
+          - Mapped types in TypeScript allow you to create new types by transforming existing types.
+          - They are defined using the syntax `{ [P in K]: T }`, where `K` is a set of keys and `T` is the type assigned to each key.
+
+          ### Key Concepts:
+
+          1. **Key Remapping**: You can remap keys from an existing type to create a new type with modified keys.
+          2. **Modifiers**: Mapped types support modifiers like `?` for optional properties and `readonly` for immutable properties.
+          3. **Template Literal Types**: You can use template literal types within mapped types to create dynamic property names.
+          4. **Combining with Other Types**: Mapped types can be combined with other type constructs, such as conditional types, to create complex type transformations.
+
+          These features make mapped types a powerful tool for creating flexible and reusable type definitions in TypeScript, enhancing code maintainability and readability.
+      - md: | #markdown
+          ### Cheatsheet
+
+          - Mapped types build on the syntax for index signatures, which are used to declare the types of properties which have not been declared ahead of time:
 
             ```ts
-            T extends U ? X : Y
+            type OnlyBoolsAndHorses = {
+              [key: string]: boolean | Horse;
+            };
+
+            const conforms: OnlyBoolsAndHorses = {
+              del: true,
+              rodney: false,
+            };
             ```
 
-            - If `T` is assignable to `U`, the type resolves to `X`; otherwise, it resolves to `Y`.
-
-            #### Example 1: Basic Conditional Type
+          - A mapped type is a generic type which uses a union of PropertyKeys (frequently created via a keyof) to iterate through keys to create a type:
 
             ```ts
-            type IsString<T> = T extends string ? true : false;
-
-            type A = IsString<string>; // true
-            type B = IsString<number>; // false
+            type OptionsFlags<Type> = {
+              [Property in keyof Type]: boolean;
+            };
             ```
 
-            #### Example 2: Distributive Conditional Types
+          - In this example, OptionsFlags will take all the properties from the type Type and change their values to be a boolean.
 
             ```ts
-            type ToArray<T> = T extends any ? T[] : never;
+            type Features = {
+              darkMode: () => void;
+              newUserProfile: () => void;
+            };
 
-            type C = ToArray<string | number>; // string[] | number[]
+            type FeatureOptions = OptionsFlags<Features>;
+
+            type FeatureOptions = {
+                darkMode: boolean;
+                newUserProfile: boolean;
+            }
             ```
-
-            #### Example 3: Using `infer`
-
-            ```ts
-            type ReturnType<T> = T extends (...args: any[]) => infer R ? R : any;
-
-            type D = ReturnType<() => number>; // number
-            type E = ReturnType<(x: string) => void>; // void
-            ```
-
-            #### Example 4: Nested Conditional Types
-
-            ```ts
-            type Flatten<T> = T extends Array<infer U> ? U : T;
-
-            type F = Flatten<number[]>; // number
-            type G = Flatten<string>; // string
-            ```
-
-            These examples illustrate how conditional types can be used to create flexible and dynamic type definitions in TypeScript.
-    https://typescriptlang.org/docs/handbook/2/mapped-types.html:
-      desc: TypeScript Mapped Types
-      tags: [ts]
-
-      notes:
-        - md: | #markdown
-            ## Mapped Types in TypeScript
-
-            - Mapped types in TypeScript allow you to create new types by transforming existing types.
-            - They are defined using the syntax `{ [P in K]: T }`, where `K` is a set of keys and `T` is the type assigned to each key.
-
-            ### Key Concepts:
-
-            1. **Key Remapping**: You can remap keys from an existing type to create a new type with modified keys.
-            2. **Modifiers**: Mapped types support modifiers like `?` for optional properties and `readonly` for immutable properties.
-            3. **Template Literal Types**: You can use template literal types within mapped types to create dynamic property names.
-            4. **Combining with Other Types**: Mapped types can be combined with other type constructs, such as conditional types, to create complex type transformations.
-
-            These features make mapped types a powerful tool for creating flexible and reusable type definitions in TypeScript, enhancing code maintainability and readability.
-        - md: | #markdown
-            ### Cheatsheet
-
-            - Mapped types build on the syntax for index signatures, which are used to declare the types of properties which have not been declared ahead of time:
-
-              ```ts
-              type OnlyBoolsAndHorses = {
-                [key: string]: boolean | Horse;
-              };
-
-              const conforms: OnlyBoolsAndHorses = {
-                del: true,
-                rodney: false,
-              };
-              ```
-
-            - A mapped type is a generic type which uses a union of PropertyKeys (frequently created via a keyof) to iterate through keys to create a type:
-
-              ```ts
-              type OptionsFlags<Type> = {
-                [Property in keyof Type]: boolean;
-              };
-              ```
-
-            - In this example, OptionsFlags will take all the properties from the type Type and change their values to be a boolean.
-
-              ```ts
-              type Features = {
-                darkMode: () => void;
-                newUserProfile: () => void;
-              };
-
-              type FeatureOptions = OptionsFlags<Features>;
-
-              type FeatureOptions = {
-                  darkMode: boolean;
-                  newUserProfile: boolean;
-              }
-              ```
   https://nx.dev/docs/technologies/typescript/guides/switch-to-workspaces-project-references#update-root-typescript-configuration:
     desc: Guide to updating root TypeScript configuration for monorepos using Nx
     tags: [ts]
@@ -927,12 +926,10 @@ commands:
   bun list:
     desc: List installed packages
     tags: [bun]
-
   bun create ./MyComponent.jsx:
     desc: Turns an existing React component into a complete dev environment with hot reload and production builds in one command
     tags: [bun]
     links: [https://bun.com/docs/runtime/templating/create#from-a-react-component]
-
   # Dotnet
   brew install --cask dotnet-sdk:
     desc: Install dotnet sdk
@@ -940,12 +937,10 @@ commands:
   dotnet new console -o <NAME>:
     desc: Create a new console app
     tags: [dotnet]
-
   # Node.js
   node --env-file=.env index.js:
     desc: Node.js v20.6.0 supports .env files for configuring environment variables
     tags: [node]
-
   # Kotlin
   ktlint:
     desc: Default validation with standard ruleset
@@ -994,7 +989,6 @@ commands:
     desc: Install git pre-push hook
     tags: [kotlin, ktlint, lint]
     links: [https://ktlint.github.io]
-
   # Elixir
   iex:
     desc: Start Interactive Elixir
@@ -1068,30 +1062,30 @@ cheats:
           const db = new Database("mydb.sqlite");
           // ... perform database operations ...
           db.close(true);
-    Use `using` to auto-close database connection in bun:
-      desc: Use the using statement to ensure that a database connection is closed when the using block is exited in bun
-      tags: [bun, sqlite]
-      links: [https://bun.com/docs/runtime/sqlite#database]
-      notes:
-        - ts: | #typescript
-            import { Database } from "bun:sqlite";
+  Use `using` to auto-close database connection in bun:
+    desc: Use the using statement to ensure that a database connection is closed when the using block is exited in bun
+    tags: [bun, sqlite]
+    links: [https://bun.com/docs/runtime/sqlite#database]
+    notes:
+      - ts: | #typescript
+          import { Database } from "bun:sqlite";
 
-            {
-              using db = new Database("mydb.sqlite");
-              using query = db.query("select 'Hello world' as message;");
-              console.log(query.get());
-            }
-            // db is automatically closed here
-    Use .get() to run a query and get back the first result as an object in bun:
-      desc: Use .get() to run a query and get back the first result as an object in bun
-      tags: [bun, sqlite]
-      links: [https://bun.com/docs/runtime/sqlite#query]
-      notes:
-        - ts: | #typescript
-            import { Database } from "bun:sqlite";
-            const db = new Database("mydb.sqlite");
-            const user = db.query("SELECT * FROM users WHERE id = ?", [1]).get();
-            console.log(user);
+          {
+            using db = new Database("mydb.sqlite");
+            using query = db.query("select 'Hello world' as message;");
+            console.log(query.get());
+          }
+          // db is automatically closed here
+  Use .get() to run a query and get back the first result as an object in bun:
+    desc: Use .get() to run a query and get back the first result as an object in bun
+    tags: [bun, sqlite]
+    links: [https://bun.com/docs/runtime/sqlite#query]
+    notes:
+      - ts: | #typescript
+          import { Database } from "bun:sqlite";
+          const db = new Database("mydb.sqlite");
+          const user = db.query("SELECT * FROM users WHERE id = ?", [1]).get();
+          console.log(user);
   Use MySQL in Bun:
     desc: Use MySQL in Bun
     tags: [bun, mysql]
@@ -1110,36 +1104,36 @@ cheats:
 
           const [rows] = await pool.query("SELECT * FROM users WHERE id = ?", [1]);
           console.log(rows);
-    Built-in Redis Client in Bun:
-      desc: Built-in Redis Client in Bun
-      tags: [bun, redis]
-      links: [https://bun.com/docs/runtime/redis]
-      notes:
-        - ts: | #typescript
-            import { redis, RedisClient } from "bun";
+  Built-in Redis Client in Bun:
+    desc: Built-in Redis Client in Bun
+    tags: [bun, redis]
+    links: [https://bun.com/docs/runtime/redis]
+    notes:
+      - ts: | #typescript
+          import { redis, RedisClient } from "bun";
 
-            // Connects to process.env.REDIS_URL or localhost:6379 if not set.
-            await redis.set("foo", "bar");
-            const value = await redis.get("foo");
-            console.log(value); // "bar"
+          // Connects to process.env.REDIS_URL or localhost:6379 if not set.
+          await redis.set("foo", "bar");
+          const value = await redis.get("foo");
+          console.log(value); // "bar"
 
-            console.log(await redis.ttl("foo")); // -1 (no expiration set)
-    Redis Pub/Sub messaging is fully supported in Bun:
-      desc: Redis Pub/Sub messaging is fully supported in Bun
-      tags: [bun, redis]
-      links: [https://bun.com/docs/runtime/redis#pubsub]
-      notes:
-        - ts: | #typescript
-            import { RedisClient } from "bun";
+          console.log(await redis.ttl("foo")); // -1 (no expiration set)
+  Redis Pub/Sub messaging is fully supported in Bun:
+    desc: Redis Pub/Sub messaging is fully supported in Bun
+    tags: [bun, redis]
+    links: [https://bun.com/docs/runtime/redis#pubsub]
+    notes:
+      - ts: | #typescript
+          import { RedisClient } from "bun";
 
-            // You can create your own client instead of using `redis`.
-            const myRedis = new RedisClient("redis://localhost:6379");
+          // You can create your own client instead of using `redis`.
+          const myRedis = new RedisClient("redis://localhost:6379");
 
-            // Subscribers can't publish, so duplicate the connection.
-            const publisher = await myRedis.duplicate();
+          // Subscribers can't publish, so duplicate the connection.
+          const publisher = await myRedis.duplicate();
 
-            await myRedis.subscribe("notifications", (message, channel) => {
-              console.log("Received:", message);
-            });
+          await myRedis.subscribe("notifications", (message, channel) => {
+            console.log("Received:", message);
+          });
 
-            await publisher.publish("notifications", "Hello from Bun!");
+          await publisher.publish("notifications", "Hello from Bun!");

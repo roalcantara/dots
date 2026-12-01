@@ -51,7 +51,7 @@ cheats:
       - XDG Base Directory Specification: https://specifications.freedesktop.org/basedir/latest
       - xgd-spec @ gitlab: https://gitlab.freedesktop.org/xdg/xdg-specs/-/issues/14
       - NixOs Environment Variables: https://wiki.nixos.org/wiki/Environment_variables
-      - directories-rs: directories-rs
+      - directories-rs: https://github.com/dirs-dev/directories-rs
       - Every usage of $XDG_BIN_HOME on GitHib: https://github.com/search?q=XDG_BIN_HOME&type=code
       - MacOS Directories: 'https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html#//apple_ref/doc/uid/TP40010672-CH2-SW6'
     notes:

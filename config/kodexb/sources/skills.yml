@@ -460,8 +460,8 @@ commands:
 
           Inspect it into .taste-skill/before, critique the screenshots with references/critique.md, list the findings with the inspector's measurements, and name the three changes that would move the page most.
           ```
-  /design-taste-frontend to build a landing page:
-    title: Building landing pages
+  Building landing pages:
+    cmd: /design-taste-frontend to build a landing page
     desc: | #markdown
       Use the /design-taste-frontend skill to build a landing page.
 
@@ -537,6 +537,42 @@ commands:
       - https://hk.jdx.dev
     notes:
       - sh: skills add -yg https://github.com/jdx/hk --skill hk-configure
+  /create-technical-spike:
+    desc: Create time-boxed technical spike documents for researching critical questions that must be answered before development can proceed. Each spike focuses on a specific technical decision with clear deliverables and timelines ⋅ 9.0K↯ ⋅ 41.6K★
+    tags: [ai, skills, star]
+    links:
+      - https://skills.sh/github/awesome-copilot/create-technical-spike
+      - https://github.com/github/awesome-copilot
+    notes:
+      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-technical-spike
+      - md: | #markdown
+          # Create Technical Spike
+
+          Use this skill to create a time-boxed technical spike document that explores critical questions before development.
+
+          ```sh
+          /create-technical-spike
+          ```
+
+          ### Run ONLY when a blocking unknown prevents writing acceptance criteria
+          Ask: *can I state, right now, how we would verify this work is done?* If yes, **skip it**.
+
+          Run it when:
+          - feasibility is genuinely unproven (not merely unfamiliar), **or**
+          - a technical decision with materially different implementations is unresolved, **or**
+          - an external API/platform capability is unknown and the plan's shape depends on the answer.
+
+          **Do not run it** for ordinary "I need context".
+          A spike that does not end in a **decision** has failed;
+          note it and skip with one line ("Spike skipped: no blocking unknown").
+
+          ### Procedure
+          1. `create-technical-spike` writes a time-boxed spike document to `docs/spikes/<category>-<short-description>-spike.md`.
+          2. `research-technical-spike` investigates and fills in **Investigation Results** and **Decision**.
+          3. **Resolve into a plan.**
+            - The spike's `## Decision` → `### Recommendation` is the input to a `/brainstorming` session;
+            - The plan records `spike: <spike-filename-stem>` in its frontmatter for decision provenance.
+          4. Spike never implements the decision it reaches.
 
   # IMPECCABLE
   /impeccable:
@@ -546,8 +582,8 @@ commands:
       - https://skills.sh/pbakaus/impeccable/impeccable
       - https://github.com/pbakaus/impeccable
       - https://product.md
-      - extract-design-md skill
     notes:
+      - extract-design-md skill
       - sh: skills add -yg https://github.com/pbakaus/impeccable --skill impeccable
       - md: | #markdown
           # EXAMPLES
@@ -1458,3 +1494,89 @@ commands:
           ```sh
           /impeccable generate 3 bold variants of the pricing cards
           ```
+
+cheats:
+  agentic superpowers routine:
+    desc: Define a multi-agentic superpowers routine
+    tags: [ai, skills, automation]
+    links:
+      - https://impeccable.style/docs/agentic-superpowers
+      - https://github.com/abuxton/agentic-renovations/blob/main/README.md
+      - https://github.com/Fission-AI/OpenSpec
+    notes:
+      - md: | #markdown
+          # Agentic Superpowers Routine
+
+          > Automate complex workflows inspired by agentic-renovations repository
+          > It uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven changes (`openspec/`) and Conventional Commits.
+
+          1. README.md defines a multi-agentic AI team, purpose and constraints
+
+            ```md
+            A team of AI agents (project manager, architect, renovation specialist and interior designer)
+            that turns a UK house floor plan and room photos into a first-pass renovation design package:
+            a measured plan, 2D and 3D models, a condition survey, layout options, an interior concept, finish schedule, indicative cost estimate and phased build plan.
+            ```
+
+          2. README.md defines how the multi-agentic process
+
+            ```mermaid
+              flowchart LR
+                A[Floor plan + photos] --> I[Intake<br/>project-manager]
+                I --> D[Digitise plan<br/>architect]
+                D --> M[(plan.yaml<br/>SVG + 3D model)]
+                I --> S[Site survey<br/>renovation-specialist]
+                M --> L[Layout options<br/>architect]
+                S --> L
+                L -->|user picks option| C[Interior concept<br/>interior-designer]
+                C --> E[Cost estimate<br/>renovation-specialist]
+                E --> P[Phasing<br/>renovation-specialist]
+                P --> K[Design package<br/>project-manager]
+            ```
+
+          3. README.md describe how the multi-agentic AI team operates and interacts with the project artifacts.
+
+              ```md
+              ### How it works
+
+              - **Agents** live in [`.agents/agents/`](.agents/agents/). Each owns specific deliverables.
+              - **Stage procedures** are skills in [`.agents/skills`](.agents/skills/).
+              - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
+              - **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
+
+              ### Artifacts
+
+              - [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans
+              - [docs/workflow.md](docs/workflow.md) for stages and hand-offs
+              - [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
+              ```
+
+      - md: | #markdown
+          # Project inputs `docs/inputs.md`
+
+          All projects are UK-based and metric. Put files under `projects/<name>/inputs/`, then run `uv run reno inputs projects/<name>`.
+
+          | Folder | What | Formats | Role in manifest |
+          |---|---|---|---|
+          | `plans/` | Floor plans. One image may show several floors | JPG, PNG, GIF, SVG | `plan` |
+          | `plans/` | Plans with hand-drawn changes (`*markup*`, `*annotated*` in the name) | JPG, PNG, GIF, SVG | `plan-markup` |
+          | `photos/` | Room photos, mapped in `photos/index.yaml` | JPG, PNG, GIF, HEIC | `photo` |
+          | `notes/` | Descriptions of the house | TXT, MD, DOCX | `description` |
+          | `changes/` | Requested changes and wish lists | TXT, MD, DOCX | `change-request` |
+          | `notes/listing.md` | Property listing URL (estate agent/portal), fetched at intake | MD | `description` |
+
+          `reno inputs` writes `inputs/manifest.yaml` (edit roles freely; re-runs keep your edits; set `role: superseded` to keep a file but have agents and `reno review` ignore it) and agent-readable derivatives in `inputs/derived/`:
+
+          - DOCX → Markdown (standard library)
+          - SVG → PNG (`rsvg-convert` from librsvg, or macOS `qlmanage`) plus `*.labels.txt` with the SVG's text
+          - HEIC → JPEG (macOS `sips`)
+
+          Missing converters produce warnings, not failures. Unsupported formats are listed with a hint. For PDF plans, export the page as PNG or use the `document-conversion` skill.
+
+          ## Marked-up plans
+
+          Colour strokes on a plan are change requests, but their meaning is ambiguous. The project manager lists every mark by location, proposes a meaning and asks you to confirm a legend before anything is designed or costed. The legend and resulting `CR-nnn` entries live in `changes.md`.
+
+          ## Privacy
+
+          Everything under `projects/` except `projects/example/` is git-ignored. Briefs record the UK nation and local authority, never a street address.

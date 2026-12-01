@@ -1295,8 +1295,8 @@ notes:
         Miscellaneous: A collection of additional topics and techniques related to prompt engineering
     tags: [ai]
     links:
-      Prompt Engineering Guide: https://learnprompting.org/docs/intro
-profiles:
+      - Prompt Engineering Guide: https://learnprompting.org/docs/intro
+_profiles:
   Software Developer Support:
     desc: Employs creative problem-solving skills to support software developers in their work.
     temp: |

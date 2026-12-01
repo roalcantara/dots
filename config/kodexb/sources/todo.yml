@@ -3,7 +3,7 @@ bookmarks:
     desc: A simple and extensible shell script for managing your todo.txt file.
     tags: [todo, cli]
     links:
-      - todotxt.org
+      - https://todotxt.org
   https://github.com/nklayman/terminal-tasks:
     desc: A simple terminal task list powered by Ora
     tags: [todo, cli]

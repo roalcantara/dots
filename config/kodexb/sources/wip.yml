@@ -1,24 +1,24 @@
 commands:
   /wip:resume [notes]:
-    title: Start sessions
+    hint: Start sessions
     desc: Start a session with a short current-state brief — recent history, uncommitted work, the next ready task and the last handoff (to implement a plan, use /wip:run) — as pointers, not contents
     cmd: cat ~/.agents/commands/wip/resume.md
     tags: [wip, agents]
 
   /wip:handoff to=<session> [notes]:
-    title: End a session by writing the handoff note the next session reads
+    hint: End a session by writing the handoff note the next session reads
     desc: Conclude the current work-in-progress session by documenting the state for the next session to pick up.
     cmd: cat ~/.agents/commands/wip/handoff.md
     tags: [wip, agents]
 
   /wip:run plan=<path> [to=<session>] [notes]:
-    title: Execute a plan
+    hint: Execute a plan
     desc: Run a specified plan, optionally directing the output to a particular session and including notes.
     cmd: cat ~/.agents/commands/wip/run.md
     tags: [wip, agents]
 
   /wip:review <plan> [base=<sha>] [pasted report]:
-    title: Review a plan
+    hint: Review a plan
     desc: Review the specified plan, optionally comparing it against a base commit and including a pasted report.
     cmd: cat ~/.agents/commands/wip/review.md
     tags: [wip, agents]

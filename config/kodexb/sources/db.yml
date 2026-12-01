@@ -976,7 +976,7 @@ cheats:
           docker rm trino
   MongoDB:
     desc: General-purpose, document-based, distributed database built for modern application developers and for the cloud era.
-    tags: [AVN, mongodb, macos]
+    tags: [avn, mongodb, macos]
     links:
       - Install On OSX: https://mongodb.com/docs/manual/tutorial/install-mongodb-on-os-x
       - The MongoDB Database Tools Documentation: https://mongodb.com/docs/database-tools
@@ -1292,7 +1292,7 @@ cheats:
           - Backing up your data regularly
   mongosh | MongoDB:
     desc: A shell-centric CLI for MongoDB with syntax highlighting, intelligent autocomplete, and more.
-    tags: [AVN, mongodb, shell, cli]
+    tags: [avn, mongodb, shell, cli]
     notes:
       - sh: |
           # enter the MongoDB Shell
@@ -1365,7 +1365,7 @@ cheats:
           mydatabase> exit;
   Modeling | MongoDB:
     desc: Estratégias para modelar dados em MongoDB para grandes volumes de dados
-    tags: [AVN, mongodb, db]
+    tags: [avn, mongodb, db]
     notes: |
       ## Modelagem de Dados para grande volume
 
@@ -1392,7 +1392,7 @@ cheats:
       Expirar documentos automaticamente após um período de tempo.
   Denormalization | MongoDB:
     desc: Incorporate related data into a single document to reduce the need for joins
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ## Denormalization
 
@@ -1436,7 +1436,7 @@ cheats:
       - Content management systems
   Sharding | MongoDB:
     desc: Distribute data across multiple servers to handle large data volumes
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ## Sharding
 
@@ -1462,7 +1462,7 @@ cheats:
       - **Router:** Routes queries to the appropriate shard.
   TTL | MongoDB:
     desc: Automatically expire documents after a specified period of time
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ## TTL Indexes
 
@@ -1491,7 +1491,7 @@ cheats:
       - The TTL index does not guarantee that expired data will be deleted immediately.
   Preaggregation | MongoDB:
     desc: Pre-calculate and store results of frequent queries to reduce response time
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ## Preaggregation
 
@@ -1522,7 +1522,7 @@ cheats:
       - Update the preaggregated data periodically to keep it up-to-date.
   Indexes | MongoDB:
     desc: Crie índices em campos frequentemente consultados para melhorar o desempenho das consultas
-    tags: [AVN, mongodb, perf]
+    tags: [avn, mongodb, perf]
     notes: |
       > Indices podem ser criados em qualquer campo de um documento, incluindo campos dentro de arrays e subdocumentos, tornando as consultas mais rápidas e eficientes.
 
@@ -1570,7 +1570,7 @@ cheats:
       > db.customers.createIndex({ email: 1, createdAt: 1 });
   Aggregations | MongoDB:
     desc: Use pipelines de agregação para processar e transformar dados
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Aggregations
 
@@ -1585,7 +1585,7 @@ cheats:
       ```
   Aggregation Pipelines | MongoDB:
     desc: Transforming and combining data in collections through a multi-stage pipeline
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes:
       - md: |
           ## Aggregation Pipelines
@@ -1748,7 +1748,7 @@ cheats:
           ```
   Joins | MongoDB:
     desc: Use operações de junção para combinar dados de várias coleções
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Joins
 
@@ -1769,7 +1769,7 @@ cheats:
       ```
   Text Search | MongoDB:
     desc: Use índices de texto para pesquisar texto em campos de string
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Text Search
 
@@ -1784,7 +1784,7 @@ cheats:
       ```
   Geospatial Queries | MongoDB:
     desc: Use índices de texto para pesquisar texto em campos de string
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Geospatial Queries
 
@@ -1806,7 +1806,7 @@ cheats:
       ```
   Transactions | MongoDB:
     desc: Use transações para garantir a consistência dos dados
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Transactions
 
@@ -1829,7 +1829,7 @@ cheats:
       ```
   Change Streams | MongoDB:
     desc: Use streams de alterações para monitorar alterações em coleções
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ### Change Streams
 
@@ -1844,7 +1844,7 @@ cheats:
       ```
   Atlas | MongoDB:
     desc: MongoDB Atlas é um serviço de banco de dados gerenciado na nuvem
-    tags: [AVN, mongodb, db]
+    tags: [avn, mongodb, db]
     notes: |
       ## MongoDB Atlas
 
@@ -1859,7 +1859,7 @@ cheats:
       - Integração com AWS, Azure e Google Cloud
   Realm | MongoDB:
     desc: MongoDB Realm é uma plataforma de desenvolvimento de aplicativos móveis e web
-    tags: [AVN, mongodb, db]
+    tags: [avn, mongodb, db]
     notes: |
       ## MongoDB Realm
 
@@ -1874,7 +1874,7 @@ cheats:
       - Notificações push
   Best Practices | MongoDB:
     desc: Melhores práticas para modelagem de dados, consultas eficientes e segurança em MongoDB
-    tags: [AVN, mongodb, perf]
+    tags: [avn, mongodb, perf]
     notes: |
       ## Melhores Práticas
 
@@ -1909,7 +1909,7 @@ cheats:
       - **Replicação:** Configure réplicas para garantir disponibilidade e desempenho
   Potenciais issues de grande volume de dados | MongoDB:
     desc: Problemas comuns ao lidar com grandes volumes de dados em MongoDB
-    tags: [AVN, mongodb, perf]
+    tags: [avn, mongodb, perf]
     notes: |
 
       ## 1. Desempenho Lento
@@ -1955,7 +1955,7 @@ cheats:
       **Solução:** Usar ferramentas de monitoramento para identificar gargalos de desempenho e otimizar consultas.
   Principais desafios e soluções em ambientes de Big Data | MongoDB:
     desc: Desafios e soluções para gerenciar grandes volumes de dados em ambientes como o MongoDB
-    tags: [AVN, mongodb, perf]
+    tags: [avn, mongodb, perf]
     notes: |
 
       ## 1. Problemas de Performance e Escalabilidade
@@ -2025,7 +2025,7 @@ cheats:
       Empregar as melhores práticas em arquitetura de sistemas, segurança da informação e gerenciamento de dados é crucial para superar esses desafios e aproveitar ao máximo os insights oferecidos por esses dados valiosos.
   Questions | MongoDB:
     desc: Perguntas para tentar entender os desafios enfrentados com grandes volumes de dados
-    tags: [AVN, mongodb]
+    tags: [avn, mongodb]
     notes: |
       ## Perguntas sobre MongoDB e Big Data
 

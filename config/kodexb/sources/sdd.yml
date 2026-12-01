@@ -427,7 +427,7 @@ bookmarks:
           > While *CUE* has a steeper learning curve than *Helm* or *Kustomize* (19:50), the host argues that its power in handling complex configuration makes it worth the investment.
           > The host plans to showcase specialized tools built on *CUE* in a future video, positioning it as the likely future of configuration management (22:20)
 
-speckit:
+_speckit:
   specify:
     prompts:
       - explain: Review the current codebase. Explain the ContosoDashboard application features and the purpose of the GitHub Spec Kit files located under the .github\ and .specify\ directories.
@@ -524,7 +524,7 @@ speckit:
       - speckit.git.initialize: Initialize a Git repository with an initial commit
       - speckit.git.commit: Auto-commit changes after a Spec Kit command completes
 
-prompts:
+_prompts:
   preflight:
     desc: Preflight prompts for Spec Kit commands, including spec, plan, tasks, and implement
     note:
