@@ -11,6 +11,8 @@ export XDG_STATE_HOME=$HOME/.local/state
 # Keep the session's own runtime dir: on Linux, systemd sets /run/user/$UID, where the user D-Bus lives (overriding it
 # breaks GNOME Terminal after a reboot: "Failed to connect to user scope bus"). macOS and containers get a fallback.
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp/runtime-$UID}
+# The Herdr app starts herdr-core without XDG_RUNTIME_DIR, so its socket is under XDG_STATE_HOME.
+[ "$(uname -s)" = Darwin ] && export HC_SOCKET=${HC_SOCKET:-$XDG_STATE_HOME/herdr-core/default/default.sock}
 export XDG_LOCAL_DIR=$HOME/.local
 export XDG_LOCAL_BIN_DIR=$HOME/.local/bin
 export XDG_PROJECTS_DIR=$HOME/Projects
