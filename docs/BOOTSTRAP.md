@@ -6,9 +6,9 @@ does, how the pieces fit, and how to run or debug a single step.
 
 ## Overview
 
-`install` installs `git` (Linux) and the pinned mise, clones the repo into `~/.local/share/dots`, restores the
+`install` installs `git` (Linux) and the latest mise, clones the repo into `~/.local/share/dots`, restores the
 encrypted secrets, links `~/.config/mise`, records the profile in `config/mise/miserc.local.toml`, and hands over to
-`mise bootstrap -E <profile>`.
+`mise bootstrap -E <profile>`. Last, it deletes the mise it downloaded (`~/.local/bin/mise`) if Homebrew's works.
 
 mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `config/mise/conf.d/` file has one job:
 

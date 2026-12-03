@@ -165,3 +165,14 @@ if [ "$PROFILE" = desktop ]; then
 fi
 
 mise bootstrap "${BOOTSTRAP_ARGS[@]}" <"$tty_in"
+
+# mise-cleanup: begin
+# The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
+# run. The shims link to the mise that made them, so rebuild them.
+for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
+  if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version >/dev/null 2>&1; then
+    rm -f "$HOME/.local/bin/mise"
+    "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
+  fi
+done
+# mise-cleanup: end
