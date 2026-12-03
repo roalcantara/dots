@@ -43,11 +43,11 @@
 **Interfaces:** Produces the committed `[keys]` section: `accept = ["enter", "tab"]`, `next = ["down", "ctrl-n"]`,
 `toggle = ["ctrl-space"]`.
 
-- [ ] **Step 1:** `g checkout -- config/zsh/opt/plugins/fzf-tab.zsh`. Expected: `g diff --stat` lists only the five `lig.toml`.
-- [ ] **Step 2:** In each `lig.toml`, reword the `[colors]` comment line ending "so the popup matches the Tab menu"
+- [x] **Step 1:** `g checkout -- config/zsh/opt/plugins/fzf-tab.zsh`. Expected: `g diff --stat` lists only the five `lig.toml`.
+- [x] **Step 2:** In each `lig.toml`, reword the `[colors]` comment line ending "so the popup matches the Tab menu"
   so that it no longer mentions a Tab menu. Keep the theme's palette reference. Use the same wording in all five.
-- [ ] **Step 3:** Run `bun test test/integration/bin/theme.spec.ts`. Expected: 13 pass, 0 fail.
-- [ ] **Step 4:** Commit the five files, the design doc and this plan as `feat(lig): Accept with Tab and open with Ctrl-Space`.
+- [x] **Step 3:** Run `bun test test/integration/bin/theme.spec.ts`. Expected: 13 pass, 0 fail.
+- [x] **Step 4:** Commit the five files, the design doc and this plan as `feat(lig): Accept with Tab and open with Ctrl-Space`.
 
 ### Task 2: Remove fzf-tab, keep fzf, zsh menu as the fallback
 
@@ -64,7 +64,7 @@
   `FZF_CTRL_T_COMMAND`, `FZF_CTRL_T_OPTS`, `FZF_ALT_C_COMMAND` and `FZF_ALT_C_OPTS`, plus the commented `FZF_CTRL_R_OPTS`
   block. It does not set `FZF_COMPLETION_TRIGGER`.
 
-- [ ] **Step 1: Write the failing spec** `test/integration/bootstrap/zsh-completion.spec.ts`. Reuse `fzf-tab-styles.spec.ts`'s
+- [x] **Step 1: Write the failing spec** `test/integration/bootstrap/zsh-completion.spec.ts`. Reuse `fzf-tab-styles.spec.ts`'s
   `styles()` helper (`env -i`, `zsh -ic`, `HISTFILE=/dev/null`) and its `describe.skipIf(!existsSync(~/.config/zsh/.zshrc))`.
   Tests:
   - `"Tab is zsh's own completion, not fzf-tab"`: `${+widgets[fzf-tab-complete]}` prints `0`, and `bindkey '^I'` does not contain `fzf-tab`.
@@ -74,23 +74,23 @@
   - `"our fzf settings beat Zim's fzf module"`: `bindkey '^[c'` contains `__fzf_alt_c_command`. Also, `FZF_ALT_C_COMMAND` and
     `FZF_CTRL_T_COMMAND` each equal the value `opt/plugins/fzf.zsh` assigns, read from that file by the spec, not written
     into it, so no value is pinned.
-- [ ] **Step 2:** `bun test test/integration/bootstrap/zsh-completion.spec.ts`. Expected: the first three fail (fzf-tab
+- [x] **Step 2:** `bun test test/integration/bootstrap/zsh-completion.spec.ts`. Expected: the first three fail (fzf-tab
   loaded, `menu` is `no`, trigger set). The last two pass or fail on the missing `fzf.zsh`.
-- [ ] **Step 3:** Create `fzf.zsh` from lines 1–89 of `fzf-tab.zsh` (everything above `# FZF_TAB`). Drop the
+- [x] **Step 3:** Create `fzf.zsh` from lines 1–89 of `fzf-tab.zsh` (everything above `# FZF_TAB`). Drop the
   fzf-tab-completion header links and `FZF_COMPLETION_TRIGGER`. Give it a header saying it is fzf's own widgets'
   settings (`Ctrl-T`, `Alt-C`, `Ctrl-R`), loaded after Zim's fzf module so they win. Point `init.zsh:5` at it, delete
   `fzf-tab.zsh`, and remove the `zmodule Aloxaf/fzf-tab …` line from `.zimrc`.
-- [ ] **Step 4:** In `zim.zsh`, set `zstyle ':completion:*' menu select`. Rewrite the comment above it: the menu is
+- [x] **Step 4:** In `zim.zsh`, set `zstyle ':completion:*' menu select`. Rewrite the comment above it: the menu is
   zsh's fallback when Lig's popup is closed or Lig isn't running, and the descriptions format names its groups. Keep
   the other styles. Remove the `DOTS_FZF_TAB_GROUP_COLORS` block and its comment from the five themes' `env.zsh`.
   Delete `fzf-tab-styles.spec.ts`.
-- [ ] **Step 5:** Rebuild Zim without touching history: `HISTFILE=/dev/null zsh -c 'source ${ZIM_HOME:-$HOME/.local/state/zim}/zimfw.zsh build && source ${ZIM_HOME:-$HOME/.local/state/zim}/zimfw.zsh uninstall -q'`
+- [x] **Step 5:** Rebuild Zim without touching history: `HISTFILE=/dev/null zsh -c 'source ${ZIM_HOME:-$HOME/.local/state/zim}/zimfw.zsh build && source ${ZIM_HOME:-$HOME/.local/state/zim}/zimfw.zsh uninstall -q'`
   (adjust to how `config/zsh/opt/rc.d/zim.zsh` locates `zimfw.zsh`). Expected: `~/.local/state/zim/modules/fzf-tab` is
   gone and `grep -c fzf-tab ~/.local/state/zim/init.zsh` prints `0`.
-- [ ] **Step 6:** `bun test test/integration/bootstrap/zsh-completion.spec.ts test/integration/bin/theme.spec.ts`. Expected: all pass.
+- [x] **Step 6:** `bun test test/integration/bootstrap/zsh-completion.spec.ts test/integration/bin/theme.spec.ts`. Expected: all pass.
   Then `zsh -n config/zsh/opt/plugins/fzf.zsh config/zsh/opt/rc.d/zim.zsh` and `rg -n 'fzf-tab|_ftb|FZF_TAB' config test/integration`.
   Expected: no hits besides `test/integration/bin/cmdhelp.spec.ts` and `config/bin/cmdhelp` (Task 3).
-- [ ] **Step 7:** Commit as `refactor(zsh): Replace fzf-tab with Lig and zsh's menu`.
+- [x] **Step 7:** Commit as `refactor(zsh): Replace fzf-tab with Lig and zsh's menu`.
 
 ### Task 3: Delete cmdhelp
 
@@ -98,10 +98,10 @@
 - Delete: `config/bin/cmdhelp`, `test/integration/bin/cmdhelp.spec.ts`
 - Modify: `config/bin/README.md:29` (its row), `README.md:331` (its Quick reference line)
 
-- [ ] **Step 1:** Delete the two files and the two lines.
-- [ ] **Step 2:** `bun test test/integration/bootstrap/readme-quick-reference.spec.ts` and `rg -n cmdhelp --glob '!docs/superpowers/**'`.
+- [x] **Step 1:** Delete the two files and the two lines.
+- [x] **Step 2:** `bun test test/integration/bootstrap/readme-quick-reference.spec.ts` and `rg -n cmdhelp --glob '!docs/superpowers/**'`.
   Expected: pass; no hits.
-- [ ] **Step 3:** Commit as `chore(bin): Remove cmdhelp, fzf-tab's preview helper`.
+- [x] **Step 3:** Commit as `chore(bin): Remove cmdhelp, fzf-tab's preview helper`.
 
 ### Task 4: Docs, gates and the live check
 
@@ -110,7 +110,7 @@
   that follows it), `README.md:88`, `config/zsh/README.md`, `docs/GLOSSARY.md`, and any other hit outside `docs/superpowers/`
 - Modify: `docs/superpowers/research/2026-12-03-lig-plugin-overlap-spike.md` (status note)
 
-- [ ] **Step 1:** Rewrite the docs:
+- [x] **Step 1:** Rewrite the docs:
   - THEME.md's Tab-menu paragraph becomes Lig's keys: `Tab`/`Enter` accept, `Down`/`Ctrl-N` and `Shift-Tab`/`Up`/`Ctrl-P`
     move, `Esc` closes, `Ctrl-Space` opens and closes (also on command names). It then says that, with the popup
     closed or Lig not running, `Tab` is zsh's own menu, moved with the arrow keys, and that Lig has no previews.
@@ -118,11 +118,32 @@
   - README.md:88: "Tab with the popup closed opens zsh's menu".
   - Add a line under the spike's Status History pointing to the design doc and saying fzf-tab was removed.
   - Remove fzf-tab from the other files `rg -n 'fzf-tab' --glob '!docs/superpowers/**'` lists.
-- [ ] **Step 2: Live check (Review Focus 1).** Add a scenario to the scratchpad pty harness (`proto/ligpty.py`):
+- [x] **Step 2: Live check (Review Focus 1).** Add a scenario to the scratchpad pty harness (`proto/ligpty.py`):
   type `git checkout `, wait, `Esc`, `Tab`, `Down`, `Down`, rendering the screen after each step. Expected: after
   `Tab`, zsh's menu with a highlighted candidate and no Lig box; after each `Down`, the highlight moves and Lig's box
   does not come back. If Lig reopens and takes the arrows, stop and report to the owner. Do not work around it.
-- [ ] **Step 3:** Run the gates: `mise run test:specs`, `hk check --all`, `mise doctor project`, `mise run zsh:verify`.
+- [x] **Step 3:** Run the gates: `mise run test:specs`, `hk check --all`, `mise doctor project`, `mise run zsh:verify`.
   Expected: all green.
-- [ ] **Step 4:** Commit as `docs(theme): Describe Lig's keys and zsh's menu fallback`.
-- [ ] **Step 5:** Ask the owner to quit and reopen Ghostty and check the spec's "Done when" list.
+- [x] **Step 4:** Commit as `docs(theme): Describe Lig's keys and zsh's menu fallback`.
+- [x] **Step 5:** Ask the owner to quit and reopen Ghostty and check the spec's "Done when" list.
+
+## Outcome (2026-12-03)
+
+Shipped in `8e5fc5d`..`a8f2d6c`, plus the review follow-up. Deviations from the steps above:
+
+- `menu yes select`, not `menu select`: the first `Tab` opens the menu at once, as fzf-tab did. Plain `select`
+  needed a second `Tab`.
+- `fzf.zsh` ends with `bindkey '^I' "${fzf_default_completion:-expand-or-complete}"`: Zim's fzf module binds `Tab`
+  to `fzf-completion` (the `**` trigger), and this puts back the widget it replaced (`complete-word`).
+- `opt/aliases/ls.zsh`: `DOTS_LA_CMD` existed only for fzf-tab's folder preview and was inlined into `la`.
+- Catppuccin's `lig.toml` comments never mentioned a Tab menu and were left as they were.
+- Review follow-up: `FZF_CTRL_T_COMMAND` on one line (fzf runs it with `sh -c`, so the old newline-separated flags
+  ran as separate commands and `Ctrl-T` listed a bare `fd`). Removed the dead `fzf-search-display` zstyle from `env.zsh`.
+  `THEME.md` now describes `menu yes select` and the `Tab` rebind.
+- Live check (Review Focus 1), run by the implementer in a pty with a throwaway history: Lig opened on
+  `git checkout `, `Esc` closed it, the first `Tab` opened zsh's menu with no Lig box, and `Down`, `Down` moved
+  through it without Lig reopening.
+- Cleanups after the review: `fzf.zsh` no longer sets `FZF_DEFAULT_COMMAND`, `FZF_ALT_C_COMMAND` or `FZF_ALT_C_OPTS`.
+  The first gave a bare `fzf` long eza rows. The other two only fed fzf's `Alt-C` widget, which
+  `fzf_alt_c_command.zsh` replaces. Zim's fzf module's plain-path commands apply instead. `Ctrl-T`'s `Ctrl-E`
+  reads `$EDITOR`, quoted, when it runs. `script/zsh-verify.sh` gives every zsh it starts `HISTFILE=/dev/null`.
