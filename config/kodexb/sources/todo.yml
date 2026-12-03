@@ -7,92 +7,92 @@ bookmarks:
   https://github.com/nklayman/terminal-tasks:
     desc: A simple terminal task list powered by Ora
     tags: [todo, cli]
-  https://github.com/roalcantara/lida:
+  https://github.com/roalcantara/xcheck:
     desc: Dual-format project task engine — reads and writes a project's TODO.yaml or TODO.md (tasks, actors, comments, meta)
     tags: [todo, cli]
 
 commands:
-  lida init [--yaml|--md]:
+  xc init [--yaml|--md]:
     desc: Create a TODO file in the current directory
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida -f /path/to/TODO.yaml:
+    links: [https://github.com/roalcantara/xcheck]
+  xc -f /path/to/TODO.yaml:
     desc: Global option | Path to target
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida add <text> [-p high] [-t tag,tag] [-d YYYY-MM-DD] [-a <annotation>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc add <text> [-p high] [-t tag,tag] [-d YYYY-MM-DD] [-a <annotation>]:
     desc: Add a task with priority, tags and due date
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida add --comment <text> --task-id <id>:
+    links: [https://github.com/roalcantara/xcheck]
+  xc add --comment <text> --task-id <id>:
     desc: Add a comment to an existing task
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida add -a <annotation>:
+    links: [https://github.com/roalcantara/xcheck]
+  xc add -a <annotation>:
     desc: Create task with annotation
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida list [--tasks] [-s status] [-t tag] [-p priority] [--json]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc list [--tasks] [-s status] [-t tag] [-p priority] [--json]:
     desc: List tasks, filtered by status, tag or priority
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida nx [term] [@project] [+tag] [+TODAY] [+OVERDUE] [+TOMORROW] [+WEEK] [--long] [--raw]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc nx [term] [@project] [+tag] [+TODAY] [+OVERDUE] [+TOMORROW] [+WEEK] [--long] [--raw]:
     desc: List open urgent tasks by term, project, tag, and due date
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida nx +TODAY +OVERDUE:
+    links: [https://github.com/roalcantara/xcheck]
+  xc nx +TODAY +OVERDUE:
     desc: List tasks that are due today or overdue
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida nx +TOMORROW:
+    links: [https://github.com/roalcantara/xcheck]
+  xc nx +TOMORROW:
     desc: List tasks that are due tomorrow
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida nx +WEEK:
+    links: [https://github.com/roalcantara/xcheck]
+  xc nx +WEEK:
     desc: List tasks that are due this week
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida show <id> [--json]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc show <id> [--json]:
     desc: Show one task in full
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida start <id> [-a <annotation>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc start <id> [-a <annotation>]:
     desc: Mark a task in progress
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida stop <id> [-a <annotation>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc stop <id> [-a <annotation>]:
     desc: Mark a task in progress
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida done <id> [-a <annotation>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc done <id> [-a <annotation>]:
     desc: Mark a task as done
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida status <id> --set todo|in-progress|done|blocked [--reason <why>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc status <id> --set todo|in-progress|done|blocked [--reason <why>]:
     desc: Set a task's status (a reason only for blocked)
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida update <id> [--tags a,b] [--due ...] [--position <path>]:
+    links: [https://github.com/roalcantara/xcheck]
+  xc update <id> [--tags a,b] [--due ...] [--position <path>]:
     desc: Change a task's attributes
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida meta <args>:
+    links: [https://github.com/roalcantara/xcheck]
+  xc meta <args>:
     desc: Get, set or remove task metadata
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida tags:
+    links: [https://github.com/roalcantara/xcheck]
+  xc tags:
     desc: List the tags in use with task counts
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida cwi [md|yaml]:
-    desc: Show or switch the active format (stored in .lida/config)
+    links: [https://github.com/roalcantara/xcheck]
+  xc cwi [md|yaml]:
+    desc: Show or switch the active format (stored in .xc/config)
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida delete <id>:
+    links: [https://github.com/roalcantara/xcheck]
+  xc delete <id>:
     desc: Delete a task
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
-  lida completion zsh:
-    desc: Print the zsh completion (dots keeps it as _lida via mise run zsh:completions:lida)
+    links: [https://github.com/roalcantara/xcheck]
+  xc completion zsh:
+    desc: Print the zsh completion (dots keeps it as _xc via mise run zsh:completions:xc)
     tags: [todo, cli]
-    links: [https://github.com/roalcantara/lida]
+    links: [https://github.com/roalcantara/xcheck]

@@ -171,7 +171,7 @@ brew "pinact"  # Pin GitHub Actions to commits (kb repo gates)
 brew "zizmor"  # GitHub Actions security linter (kb repo gates)
 brew "biome"  # TypeScript formatter and linter (kb repo gates)
 brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
-cargo "lida", source: "https://github.com/roalcantara/lida?tag=v0.4.0"  # lida: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
+cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.0.1"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 # DEVTOOLS: Python tools (graphifyy and code-review-graph need Python 3.13: the bootstrap task installs them)
 uv "pynvim"
 uv "debugpy"

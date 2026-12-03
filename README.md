@@ -86,7 +86,7 @@ mise bootstrap status            # every part: packages, files, dotfiles, tools,
 brew bundle check --verbose        # packages: what the Brewfile wants but is missing
 mise outdated                    # mise tools with a newer version
 mise dot status                  # secrets history: tracked files, unsaved changes, last push
-lida list                        # the repo's next tasks (root TODO.yaml; run from the repo root)
+xc list                          # the repo's next tasks (root TODO.yaml; run from the repo root)
 ```
 
 ### Theme, completion and deleting
@@ -234,7 +234,7 @@ mise run skills:audit     # list skills whose source is not confirmed in config/
 | [`test/`](test)                              | BDD living documentation and Bun integration specs                   |
 | [`mise.toml`](mise.toml), [`hk.pkl`](hk.pkl) | Repo settings (tasks: `<folder>/tasks.toml`) and git hooks          |
 | [`fnox.toml`](fnox.toml)                     | Secret references for repo tasks (values stay in gopass)             |
-| [`TODO.yaml`](TODO.yaml)                     | The repo's next tasks (`lida` CLI)                                   |
+| [`TODO.yaml`](TODO.yaml)                     | The repo's next tasks (`xc` CLI)                                     |
 
 ## Docs
 
