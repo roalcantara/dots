@@ -68,15 +68,14 @@ bun test test/integration/bin/xc-fabric.spec.ts
 Feature files declare user-observable behavior using Gherkin syntax:
 
 ```gherkin
-Feature: Command discovery
-  The interactive launcher discovers xc-* scripts in executable folders.
+Feature: List Fabric patterns
+  The xc-fabric command lets terminal users inspect available Fabric patterns.
 
-  Scenario: Launcher lists available tools
-    Given the fixture bin directory contains executable xc tools
-    And the xc launcher is available
-    When Alice runs `xc list`
+  Scenario: User lists fixture Fabric patterns as raw output
+    Given fixture Fabric patterns exist
+    When Alice runs `xc-fabric ls --raw`
     Then Alice sees the command succeed
-    And Alice sees "xc-sample" in the output
+    And Alice sees "summarize" in the output
 ```
 
 ### Screenplay pattern
