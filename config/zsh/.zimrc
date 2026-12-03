@@ -45,7 +45,9 @@ zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload l
 # After `completion`: compdef already exists, so mise skips its own compinit.
 # Their fpath entries are emitted at the top of init.zsh regardless of order.
 zmodule joke/zim-mise --if-command mise                                                       # Sets up mise Zsh shell integration (https://github.com/joke/zim-mise)
-zmodule fzf --if-command fzf --if '[[ -t 0 ]]'                                                  # Fuzzy finder (https://github.com/zimfw/fzf)
+# A terminal, not stdin: p10k's instant prompt puts stdin on /dev/null while .zshrc runs, so `-t 0` is false in every
+# tab; a container run without -t has no TTY and still skips it.
+zmodule fzf --if-command fzf --if '[[ -n $TTY ]]'                                               # Fuzzy finder (https://github.com/zimfw/fzf)
 
 # MUST be sourced after completion. Skip in Warp Terminal as it has native syntax highlighting
 # zmodule zdharma-continuum/fast-syntax-highlighting --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'

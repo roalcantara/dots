@@ -12,14 +12,17 @@ const END = "__DOTS_END__";
 // HISTFILE=/dev/null + SAVEHIST=0: never touch the owner's real zsh history.
 // `script` allocates a PTY so `[[ -t 0 ]]` is true and Zim's fzf module loads, as in a real terminal.
 // LIG_DISABLE=1 keeps the test shell out of Lig.
-const styles = (script: string) => {
+// stdinNull: zsh starts with stdin on /dev/null inside the terminal, as powerlevel10k's instant prompt leaves it
+// while .zshrc runs, so a check on stdin (`[[ -t 0 ]]`) fails there and one on the terminal (`$TTY`) does not.
+const styles = (script: string, { stdinNull = false } = {}) => {
   const cmd = `HISTFILE=/dev/null; SAVEHIST=0; print -r -- ${BEGIN}; ${script}; print -r -- ${END}`;
+  const shell = stdinNull ? 'exec zsh -ic "$DOTS_CMD" </dev/null' : 'exec zsh -ic "$DOTS_CMD"';
   const argv =
     process.platform === "linux"
-      ? ["script", "-q", "-c", `zsh -ic ${JSON.stringify(cmd)}`, "/dev/null"]
-      : ["script", "-q", "/dev/null", "zsh", "-ic", cmd];
+      ? ["script", "-q", "-c", `sh -c ${JSON.stringify(shell)}`, "/dev/null"]
+      : ["script", "-q", "/dev/null", "sh", "-c", shell];
   const p = Bun.spawnSync(
-    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", `ZDOTDIR=${HOME}/.config/zsh`, "LIG_DISABLE=1", ...argv],
+    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", `ZDOTDIR=${HOME}/.config/zsh`, "LIG_DISABLE=1", `DOTS_CMD=${cmd}`, ...argv],
     {
       stdout: "pipe",
       stderr: "pipe",
@@ -59,6 +62,13 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion a
     const menu = styles("zstyle -s ':completion:*' menu m; print -r -- $m").trim();
     expect(menu).toContain("yes");
     expect(menu).toContain("select");
+  });
+
+  it("fzf's widgets load with stdin redirected, as under p10k's instant prompt", () => {
+    expect(styles("bindkey '^R'; bindkey '^T'", { stdinNull: true })).toBe(
+      styles("bindkey '^R'; bindkey '^T'"),
+    );
+    expect(styles("bindkey '^R'", { stdinNull: true })).toContain("fzf-history-widget");
   });
 
   it("fzf's ** trigger is not set", () => {
