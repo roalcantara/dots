@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-// zsh completion for xc: the committed _xc is `xc completion zsh`, and it completes by calling back
-// `xc __complete_word__`, so task IDs and tags come from the TODO file in the current directory.
+// Lazy zsh completions (config/zsh/opt/zim/lazy-completion): the first Tab evaluates what the tool prints, or says why it cannot.
+// xc completes by calling back `xc __complete_word__`, so task IDs and tags come from the TODO file in the directory.
 import { describe, expect, it } from "bun:test";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,12 +8,24 @@ import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../../..");
 const FIXTURE = join(ROOT, "test/integration/blog/fixtures/TODO.yaml");
-const COMPLETIONS = join(ROOT, "config/zsh/opt/completions");
+const MODULE = join(ROOT, "config/zsh/opt/zim/lazy-completion");
 const HOME = process.env.HOME as string;
 const XC = Bun.which("xc", {
   PATH: `${process.env.PATH ?? ""}:${process.env.CARGO_HOME ?? join(HOME, ".local/share/cargo")}/bin`,
 });
-const committed = () => readFileSync(join(COMPLETIONS, "_xc"), "utf8");
+
+// Press "Tab" on a fake `tool` whose `completion zsh` runs `body` (null: not installed). Loads the
+// ZIM module as init.zsh does; compadd prints its message.
+const tab = (body: string | null) => {
+  const bin = mkdtempSync(join(tmpdir(), "lazy-completion-"));
+  if (body !== null) writeFileSync(join(bin, "tool"), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  const r = Bun.spawnSync(["zsh", "-fc", `
+    fpath=(${MODULE}/functions $fpath); autoload -Uz lazy-completion compinit; compinit -D -u
+    lazy-completion 'tool completion zsh'
+    path=(${bin} $path); compadd() { print -r -- "$2" }; service=tool
+    eval "$_comps[tool]"; print -r -- "bound: $_comps[tool]"`]);
+  return r.stdout.toString() + r.stderr.toString();
+};
 
 const fixtureDir = () => {
   const dir = mkdtempSync(join(tmpdir(), "xc-fixture-"));
@@ -32,22 +44,37 @@ const complete = (line: string) => {
   return p.stdout.toString().split("\n").filter(Boolean).map((l) => l.split("\t")[0]).sort();
 };
 
-describe("xc zsh completion", () => {
-  it("_xc is xc's own script, with nothing left of todo-cli", () => {
-    expect(committed().startsWith("#compdef xc\n")).toBe(true);
-    expect(committed()).not.toContain("todo");
+describe.skipIf(!Bun.which("zsh"))("lazy zsh completion", () => {
+  it("hands over to the completion the tool prints", () => {
+    expect(tab(`echo '_tool() { print candidates }; compdef _tool tool'`)).toBe("candidates\nbound: _tool\n");
   });
 
-  it.skipIf(!Bun.which("zsh"))("compinit binds xc to _xc", () => {
+  it("does nothing, silently, without compdef (TERM=dumb)", () => {
     const r = Bun.spawnSync(["zsh", "-fc",
-      `fpath=(${COMPLETIONS} $fpath); autoload -Uz compinit; compinit -D -u; print $_comps[xc]`]);
-    expect(r.stdout.toString().trim()).toBe("_xc");
+      `fpath=(${MODULE}/functions $fpath); autoload -Uz lazy-completion; lazy-completion 'tool completion zsh'`]);
+    expect([r.exitCode, r.stdout.toString(), r.stderr.toString()]).toEqual([0, "", ""]);
   });
 
+  const failures: [string, string | null, string][] = [
+    ["a missing tool", null, "not on PATH"],
+    ["a failing command", "exit 1", "failed: run it"],
+    ["output that is no completion", "echo usage", "printed no zsh completion"],
+    ["a script with a syntax error", `echo '_tool() { case x in'; echo 'compdef _tool tool'`, "did not load"],
+    ["a script that binds a missing function", `echo 'compdef _nope tool'`, "did not load"],
+  ];
+  it.each(failures)("reports %s and stays bound for the next Tab", (_, body, message) => {
+    const out = tab(body);
+    expect(out).toContain(message);
+    expect(out).toEndWith("bound: _lazy_completion tool completion zsh\n");
+  });
+});
+
+describe("xc zsh completion", () => {
   describe.skipIf(!XC)("with xc installed", () => {
-    it("the committed _xc is what `xc completion zsh` writes (mise run zsh:completions:xc)", () => {
+    it("xc prints a script that binds itself", () => {
       const p = Bun.spawnSync([XC as string, "completion", "zsh"], { stdout: "pipe" });
-      expect(p.stdout.toString()).toBe(committed());
+      expect(p.exitCode).toBe(0);
+      expect(p.stdout.toString()).toContain("compdef _xc");
     });
     it("task IDs come from the TODO file", () => {
       const ids = (Bun.YAML.parse(readFileSync(FIXTURE, "utf8")) as { tasks: { id: string }[] }).tasks.map((t) => t.id);

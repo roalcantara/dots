@@ -19,6 +19,7 @@ config/zsh/
     ├── plugins/         # Plugin setup and configurations
     ├── keybindings/     # Custom ZLE keymaps and fuzzy-finder widgets
     ├── completions/     # Autoloadable shell completion functions
+    ├── zim/             # Our own Zim modules, declared in .zimrc (lazy-completion)
     └── aliases/         # Command shortcuts grouped by domain
 ```
 
@@ -38,6 +39,7 @@ Each file under `opt/rc.d/` defines isolated functions that `.zshrc` invokes in 
 ## Adding aliases and functions
 
 - **Aliases:** Add short commands to domain files under `opt/aliases/` (e.g. `git.zsh`, `docker.zsh`, `util.zsh`).
+- **Tools that print their own completion** (`xc completion zsh`): add the command to the `lazy-completion` list in `.zimrc`, unless Homebrew or mise already installs one. It loads on the first Tab of each shell, so upgrades need nothing.
 - **Autoloaded completions:** Place completion scripts prefixed with an underscore in `opt/completions/` (e.g. `_mytool`).
 - **Complex scripts:** Executable helpers and CLI tools belong in `config/bin/`, not inline shell functions, so subshells and non-interactive scripts can invoke them.
 

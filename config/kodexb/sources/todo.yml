@@ -93,6 +93,6 @@ commands:
     tags: [todo, cli]
     links: [https://github.com/roalcantara/xcheck]
   xc completion zsh:
-    desc: Print the zsh completion (dots keeps it as _xc via mise run zsh:completions:xc)
+    desc: Print the zsh completion (dots loads it on the first Tab, from config/zsh/.zimrc)
     tags: [todo, cli]
     links: [https://github.com/roalcantara/xcheck]

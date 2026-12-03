@@ -1,0 +1,7 @@
+# lazy-completion '<command that prints the completion>'...
+# Bind each tool to _lazy_completion. Call it after the completion module, which is what defines compdef.
+(( ${+functions[compdef]} )) || return 0  # TERM=dumb: ZIM's completion module stops before compinit
+local cmd
+for cmd; do
+  compdef "_lazy_completion $cmd" ${cmd%% *}
+done

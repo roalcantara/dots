@@ -1,0 +1,20 @@
+#autoload
+# First Tab: ask the tool for its own completion script, then hand over to it. If that fails, say why.
+local self=$_comps[$service] script why
+if ! whence -p -- $1 >/dev/null; then
+  why="$1 is not on PATH: install it, or remove '$*' from .zimrc"
+elif ! script=$(command "$@" 2>/dev/null); then
+  why="'$*' failed: run it to see the error, then fix the tool or its line in .zimrc"
+elif [[ $script != *compdef* ]]; then
+  why="'$*' printed no zsh completion: check the command in .zimrc"
+else
+  eval "$script" 2>/dev/null
+  if [[ $_comps[$service] != $self ]] && (( ${+functions[${_comps[$service]%% *}]} )); then
+    eval "$_comps[$service]"
+    return
+  fi
+  _comps[$service]=$self  # a half-loaded script may have rebound it: report again on the next Tab
+  why="the script from '$*' did not load: run 'source <($*)' to see the error"
+fi
+compadd -x "completion: ${why//\%/%%}"
+return 0  # handled: otherwise zsh's other completers would run the failing command again
