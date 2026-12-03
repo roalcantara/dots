@@ -328,7 +328,6 @@ barrel ./src -r                               # generate barrel (index.ts) expor
 gen <command>                                 # a zsh completion from a command's --help
 yb --help                                     # yabai actions for the fn layer
 helpers --help                                # general helper utilities
-cmdhelp                                       # fzf-tab preview of a command's --help (used by zsh)
 ```
 
 ## License
