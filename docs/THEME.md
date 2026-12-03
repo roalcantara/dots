@@ -5,7 +5,7 @@ description: One switchable dark theme for the shell-side tools, chosen in confi
 
 # Shell theme
 
-> Last reviewed: 2026-11-17
+> Last reviewed: 2026-12-03
 
 Every shell-side tool takes its colours from one active theme. This page covers the folders, `mise run theme:build`
 and how to add a theme. The design and its trade-offs are in the
@@ -67,7 +67,7 @@ Without the file (a bare container, say), the shell uses the link a previous she
 | --- | --- | --- |
 | bat | `env.zsh`, `env.bash` | `BAT_THEME` |
 | delta | `env.zsh` | `BAT_THEME` (its own `syntax-theme` is gone) |
-| fzf, fzf-tab | `env.zsh` | `FZF_THEME_OPTS`, `DOTS_FZF_TAB_GROUP_COLORS` |
+| fzf | `env.zsh` | `FZF_THEME_OPTS` |
 | zsh-autosuggestions | `env.zsh` | `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE` |
 | eza (and `la`) | `env.zsh`, `env.bash` | `EZA_CONFIG_DIR` → `eza/theme.yml` |
 | zsh and bash listings | `ls_colors` | `LS_COLORS` |
@@ -82,28 +82,17 @@ Without the file (a bare container, say), the shell uses the link a previous she
 
 Completions pop up under the cursor as you type, from [Lig](https://github.com/KevenGoncalves/lig): Fig's specs for
 about 800 commands, and zsh's own completion for the rest (`completers = ["shell"]`, so `xc` comes from `_xc` and
-the `config/bin` scripts from their usage completions). `Tab` and the arrows move through the popup, `Enter` accepts,
-`Esc` closes it.
+the `config/bin` scripts from their usage completions).
 
+- `Tab` and `Enter` accept the highlighted candidate; `Down`/`Ctrl-N` and `Shift-Tab`/`Up`/`Ctrl-P` move through
+  the list; `Esc` closes the popup; `Ctrl-Space` opens and closes it (including on command names).
 - `config/zsh/opt/rc.d/lig.zsh` sources Lig's integration from a cache (`mise run zsh:lig`, run by bootstrap): no
   `lig` process at startup. After `brew upgrade lig` the shell starts without the popup and says to rerun the task.
 - Lig's history (`Ctrl-R`) and its online package search are off; `Ctrl-R` keeps the shell's own binding.
 - `LIG_DISABLE=1 zsh` starts a shell without Lig; scripts, `zsh -c` and the Docker images never enter it.
 
-With the popup closed or empty, `Tab` opens [fzf-tab](https://github.com/Aloxaf/fzf-tab)'s menu, coloured by the theme's `FZF_THEME_OPTS`; its group
-headers take `DOTS_FZF_TAB_GROUP_COLORS`. The list is always bare: a prompt line and the candidates on the terminal's
-own background, with no boxes. A preview pane, framed and on the theme's preview background, opens on the right only
-when the menu has something to preview: a path, a flag or a subcommand with a description. A plain list of values
-(`mise run theme:build <Tab>`, any usage `choices`) has none, so it shows no pane; `config/zsh/opt/plugins/fzf-tab.zsh` decides
-per menu with `zstyle -e`, from the candidates fzf-tab holds while it looks its styles up.
-
-The preview window shows:
-
-- a directory through `$DOTS_LA_CMD` — the same command `la` expands to (`config/zsh/opt/aliases/ls.zsh`), so the
-  preview and a typed `la` match;
-- a text file in `bat`;
-- anything else (an image, a binary) as `file -b` describes it;
-- a subcommand or flag through `cmdhelp`, its `--help` coloured by `bat`.
+With the popup closed or Lig not running, `Tab` opens zsh's own completion menu (`menu select`), moved with the
+arrow keys. Lig has no previews.
 
 `file-list all` is gone from `config/zsh/opt/rc.d/env.zsh`, so file candidates stay one row per name instead of
 `ls -l` lines.

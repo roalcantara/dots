@@ -24,7 +24,7 @@ This glossary defines terms used across Dots configuration, documentation, and t
 | **Current theme** | The theme `config/dots/config.toml` names (`name`, plus `eza` for eza's and ls's colours); a new shell points the `current` link under `~/.local/state/dots/theme` at it for Ghostty and Lig. |
 | **Dots config** | `config/dots/config.toml`, linked to `~/.config/dots/config.toml`: settings read at shell start, today the theme. |
 | **Warning pattern** | A command shape (`rm -rf`, `sudo rm`, `git push --force`, …) whose whole typed line `warn-highlight.zsh` paints in `DOTS_WARN_STYLE`. |
-| **Lig** | The completion popup under the cursor (Fig's successor), started from `config/zsh/opt/rc.d/lig.zsh` and themed by the active theme's `lig.toml`; fzf-tab answers Tab when it is closed. |
+| **Lig** | The completion popup under the cursor (Fig's successor), started from `config/zsh/opt/rc.d/lig.zsh` and themed by the active theme's `lig.toml`; zsh's menu answers Tab when it is closed. |
 | **Safety net** | gomi aliased to `rm` in interactive shells: files move to a restorable trash, and `\rm` or `command rm` still delete. |
 | **Snapshot** | Point-in-time backup archive inside a restic repository, tagged with the machine host name and `home:<home>` (the folder `restore` maps from). |
 | **Export** | Dated folder under `machines/<host>/exports/` holding machine audit reports and manual exports. |

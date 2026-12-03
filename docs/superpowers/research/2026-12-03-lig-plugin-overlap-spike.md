@@ -213,6 +213,7 @@ fzf-tab with previews on `Tab`. The 4.4 ms saved by not loading fzf-tab is not w
 | 2026-12-03 | 🔴 Not Started | Spike created and scoped                                                |
 | 2026-12-03 | 🟡 In Progress | pty harness inside Lig; key and hook probes                             |
 | 2026-12-03 | 🟢 Complete    | Hypothesis refuted; keep fzf-tab and repair it; fix Lig's startup guard |
+| 2026-12-03 | 🟢 Superseded  | Design in [2026-12-03-lig-replaces-fzf-tab-design.md](../specs/2026-12-03-lig-replaces-fzf-tab-design.md): fzf-tab removed; Lig is the completion tool with zsh's menu as fallback |
 
 ---
 

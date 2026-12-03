@@ -85,7 +85,7 @@ line.
 ### Theme, completion and deleting
 
 Every shell-side tool takes its colours from the active theme. Completions pop up under the cursor as you type
-([Lig](https://github.com/KevenGoncalves/lig)); Tab with the popup closed opens fzf-tab's menu. `rm` in an
+([Lig](https://github.com/KevenGoncalves/lig)); Tab with the popup closed opens zsh's menu. `rm` in an
 interactive shell moves files to gomi's trash instead of deleting them; `\rm` and `command rm` still delete. See the
 [theme guide](docs/THEME.md).
 
