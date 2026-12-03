@@ -74,16 +74,13 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion a
     expect(styles("print -r -- ${+widgets[fzf-file-widget]}").trim()).toBe("1");
     expect(styles("bindkey '^[c'")).toContain("__fzf_alt_c_command");
     const editor = styles('print -r -- "$EDITOR"');
-    for (const name of ["FZF_DEFAULT_COMMAND", "FZF_ALT_C_COMMAND", "FZF_CTRL_T_COMMAND", "FZF_ALT_C_OPTS", "FZF_CTRL_T_OPTS"]) {
+    for (const name of ["FZF_CTRL_T_COMMAND", "FZF_CTRL_T_OPTS"]) {
       expect(styles(`print -r -- "\$${name}"`)).toBe(pluginValue(name, editor));
     }
   });
 
   it("fzf widget options parse cleanly and Ctrl-T keeps a preview", () => {
     expect(styles('print -r -- "$FZF_CTRL_T_OPTS"')).toContain("--preview");
-    expect(
-      styles('print -r -- alpha | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $FZF_ALT_C_OPTS" fzf --filter=a >/dev/null 2>&1; print $?').trim(),
-    ).toBe("0");
     expect(
       styles('print -r -- alpha | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $FZF_CTRL_T_OPTS" fzf --filter=a >/dev/null 2>&1; print $?').trim(),
     ).toBe("0");

@@ -1,11 +1,10 @@
 #!/usr/bin/env zsh
 
-# Settings for fzf's own widgets (Ctrl-T, Alt-C, Ctrl-R).
-# Loaded after Zim's fzf module so these exports win.
+# Settings for fzf's own widgets (Ctrl-T, Ctrl-R) and every fzf. Alt-C is opt/keybindings/fzf_alt_c_command.zsh's.
+# Loaded after Zim's fzf module so these exports win; the file lists fzf reads (FZF_DEFAULT_COMMAND, FZF_ALT_C_COMMAND)
+# stay the module's: plain paths from bfs, fd or rg.
 # https://github.com/junegunn/fzf#settings
 
-# Use eza for the FZF directory listing
-export FZF_DEFAULT_COMMAND='eza --color=always --classify --group-directories-first --long --icons -a'
 export FZF_DEFAULT_OPTS="
       --cycle
       --ansi
@@ -26,13 +25,8 @@ export FZF_DEFAULT_OPTS="
 #  [CTRL /] Change preview window position
 #  [CTRL Y] Copy command into clipboard
 #  [CTRL E] Edit command in $EDITOR
-export FZF_CTRL_T_COMMAND="fd
-      --type file
-      --ignore-case
-      --color=always
-      --hidden
-      --follow
-      --exclude .git"
+# One line: fzf runs it with `sh -c`, where a newline would start a new command.
+export FZF_CTRL_T_COMMAND='fd --type file --ignore-case --color=always --hidden --follow --exclude .git'
 export FZF_CTRL_T_OPTS="
       --walker-skip .git,node_modules,target
       --color header:bold
@@ -42,24 +36,8 @@ export FZF_CTRL_T_OPTS="
       --preview 'if [[ -d {} ]]; then eza --group-directories-first --color=always -1F -- {}; else bat --color=always --line-range :500 -- {}; fi'
       --bind 'tab:down,btab:up'
       --bind 'ctrl-/:change-preview-window(down|hidden|)'
-      --bind 'ctrl-e:execute(echo {+} | xargs -o '${EDITOR}' -)+abort'
+      --bind 'ctrl-e:execute(echo {+} | xargs -o \"\$EDITOR\" -)+abort'
       --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'"
-
-# ALT-C	  cd into the selected directory
-#     Print tree structure in the preview window
-#     CTRL+Y  => copy path into clipboard
-# https://github.com/junegunn/fzf?tab=readme-ov-file#fuzzy-completion-for-bash-and-zsh
-# https://github.com/junegunn/fzf?tab=readme-ov-file#settings
-export FZF_ALT_C_COMMAND='eza --color=always --classify --group-directories-first --long --icons -a'
-export FZF_ALT_C_OPTS="
-      --walker-skip .git,node_modules,target
-      --color header:bold
-      --select-1 --exit-0
-      --prompt 'CD Directory ❯'
-      --bind 'tab:down,btab:up'
-      --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'
-      --preview 'eza --color=always --classify --group-directories-first --binary --long --icons --header --modified --time-style=iso -a --git {}'
-      --header '[^ Y] copy path into clipboard'"
 
 # CTRL-R	  Paste the selected command from history into the command line
 # https://github.com/junegunn/fzf?tab=readme-ov-file#fuzzy-completion-for-bash-and-zsh
