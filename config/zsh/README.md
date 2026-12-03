@@ -40,7 +40,7 @@ Each file under `opt/rc.d/` defines isolated functions that `.zshrc` invokes in 
 
 - **Aliases:** Add short commands to domain files under `opt/aliases/` (e.g. `git.zsh`, `docker.zsh`, `util.zsh`).
 - **Completions:** pick the first that applies, in this order:
-  1. **A package manager installs one:** use it, and keep no copy in `opt/completions/`; our directory comes first on `fpath`, so a stale copy would hide it.
+  1. **A package manager installs one:** use it, and keep no copy in `opt/completions/`; `opt/completions/` comes before Homebrew's `site-functions` on `fpath`, so a stale copy would hide it.
   2. **The tool prints one** (`xc completion zsh`): add the command to the `lazy-completion` list in `.zimrc`, unless its packaged completion already works on the first Tab. It loads on the first Tab of each shell, so upgrades need nothing.
   3. **Neither:** place a completion script prefixed with an underscore in `opt/completions/` (e.g. `_mytool`).
 - **Complex scripts:** Executable helpers and CLI tools belong in `config/bin/`, not inline shell functions, so subshells and non-interactive scripts can invoke them.

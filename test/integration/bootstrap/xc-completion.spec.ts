@@ -81,6 +81,16 @@ describe.skipIf(!Bun.which("zsh"))("_pass", () => {
       service=pass words=(pass show '') CURRENT=3; eval "$_comps[pass]"`]);
     expect(r.stdout.toString()).toBe("gopass: gopass show \n");
   });
+
+  it("loads gopass's lazy completion when gopass has none yet", () => {
+    const bin = mkdtempSync(join(tmpdir(), "pass-gopass-"));
+    writeFileSync(join(bin, "gopass"), `#!/bin/sh\necho '_fake() { print -r -- "$service: $words" }; compdef _fake gopass'\n`, { mode: 0o755 });
+    const r = Bun.spawnSync(["zsh", "-fc", `
+      fpath=(${join(ROOT, "config/zsh/opt/completions")} ${MODULE}/functions $fpath); autoload -Uz compinit lazy-completion
+      compinit -D -u; lazy-completion 'gopass completion zsh'; path=(${bin} $path)
+      service=pass words=(pass show '') CURRENT=3; eval "$_comps[pass]"`]);
+    expect(r.stdout.toString() + r.stderr.toString()).toBe("gopass: gopass show \n");
+  });
 });
 
 describe("xc zsh completion", () => {
