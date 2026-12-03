@@ -10,5 +10,5 @@ has_profile dev || exit 0
 bootstrap_init
 
 for tool in graphifyy code-review-graph; do
-  uv tool list 2> /dev/null | grep -q "^$tool " || uv tool install --python 3.13 "$tool" || warn "uv $tool"
+  grep -q "^$tool " < <(uv tool list 2> /dev/null) || uv tool install --python 3.13 "$tool" || warn "uv $tool"
 done

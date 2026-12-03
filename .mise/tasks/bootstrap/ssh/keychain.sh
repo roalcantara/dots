@@ -19,7 +19,7 @@ if [ -r "$key" ] && [ -r "$key.pub" ]; then
   fp="$("$sshbin/ssh-keygen" -lf "$key.pub" 2> /dev/null | awk '{print $2}')"
   has_key()
             {
-              [ -n "$fp" ] && "$sshbin/ssh-add" -l 2> /dev/null | grep -qF "$fp"
+              [ -n "$fp" ] && grep -qF "$fp" < <("$sshbin/ssh-add" -l 2> /dev/null)
   }
   if ! has_key; then
     "$sshbin/ssh-add" --apple-load-keychain > /dev/null 2>&1 || true

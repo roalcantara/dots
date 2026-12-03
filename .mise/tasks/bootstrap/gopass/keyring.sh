@@ -12,7 +12,7 @@ bootstrap_init
 
 ids="$HOME/.config/gopass/age/identities"
 if command -v gopass > /dev/null && [ -s "$ids" ]; then
-  if head -n 3 "$ids" | grep -q -- '-> scrypt'; then
+  if grep -q -- '-> scrypt' < <(head -n 3 "$ids"); then
     echo "bootstrap: gopass keyring still uses a passphrase; switch it to the age key: see docs/REINSTALL.md#one-secret-the-age-key" >&2
   else
     # age.keyring-identities may list several files, comma-separated; each may start with ~.
