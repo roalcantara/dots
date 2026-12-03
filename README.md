@@ -35,10 +35,10 @@ It creates no user and sets no timezone. A second run changes nothing.
 | `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                  |
 | `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted           |
 
-| Profile        | For                  | Skips                                                                                               |
-| -------------- | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `desktop`      | A real machine       | The dev tools (below); moves an existing `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` aside first |
-| `container`    | Docker images        | The login shell; replaces the image's dotfiles                                                      |
+| Profile     | For            | Skips                                                                                                             |
+| ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `desktop`   | A real machine | The dev tools (below); moves an existing `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` aside first |
+| `container` | Docker images  | The login shell; replaces the image's dotfiles                                                                    |
 
 `install` sets up **desktop**: the shell, secrets, browsers, terminal, fonts and everyday apps. Add the development
 tools when you need them, from any folder in your home:
@@ -48,11 +48,11 @@ mise run dots profile dev       # desktop + dev: the Brewfile's DEVTOOLS section
 mise run dots profile desktop   # back to desktop (uninstalls nothing; the dev tools just stop being updated)
 ```
 
-| Profile            | Brewfile                                   | Bootstrap task adds                               |
-| ------------------ | ------------------------------------------ | ------------------------------------------------- |
-| `container`        | the minimal group                          | git filters only                                  |
-| `desktop`          | minimal + everything above `# DEVTOOLS`    | hooks, gopass store, Neovim providers and plugins |
-| `desktop,dev`      | + the `# DEVTOOLS` section                 | + agent skills restore, + Python 3.13 tools       |
+| Profile       | Brewfile                                | Bootstrap task adds                               |
+| ------------- | --------------------------------------- | ------------------------------------------------- |
+| `container`   | the minimal group                       | git filters only                                  |
+| `desktop`     | minimal + everything above `# DEVTOOLS` | hooks, gopass store, Neovim providers and plugins |
+| `desktop,dev` | + the `# DEVTOOLS` section              | + agent skills restore, + Python 3.13 tools       |
 
 `dots profile` records the choice in `config/mise/miserc.local.toml`. Later, to apply config changes: `mise bootstrap`
 (it uses the recorded profile).
@@ -62,41 +62,27 @@ mise run dots profile desktop   # back to desktop (uninstalls nothing; the dev t
 `install` prepares the machine and hands over to `mise bootstrap`. mise reads `~/.config/mise`, which links to
 `config/mise/` in this repo, so editing a file there and re-running `mise bootstrap` applies it.
 
-| File                                                                     | Holds                                                                                                                                                              |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`config/mise/config.toml`](config/mise/config.toml)                     | Settings (`dotfiles.root`) and the encrypted history (`[dotfiles]` track entries)                                                                                  |
+| File                                                                     | Holds                                                                                                                                                            |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`config/mise/config.toml`](config/mise/config.toml)                     | Settings (`dotfiles.root`) and the encrypted history (`[dotfiles]` track entries)                                                                                |
 | [`config/homebrew/Brewfile`](config/homebrew/Brewfile)                   | Every user package: formulae, casks, taps, `uv` tools, Flatpak apps. `HOMEBREW_DOTS_PROFILE=container` gets only the first group                                 |
-| [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting                                                                                 |
-| [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | apt packages Homebrew needs on Linux                                                                                                                               |
-| [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the four bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md))        |
-| [`config/mise/conf.d/dotfiles.toml`](config/mise/conf.d/dotfiles.toml)   | Links from `~/.config/*` into this repo (`[dotfile_groups.config]` plus plain entries outside it)                                                                  |
-| [`config/mise/conf.d/macos.toml`](config/mise/conf.d/macos.toml)         | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders)                                                                      |
-| [`config/mise/conf.d/tasks.toml`](config/mise/conf.d/tasks.toml)         | The `mise run dots` front door (`setup`, `backup`, `profile`)                                                                                                      |
-| [`config/agents/`](config/agents)                                        | The agent skills lock, `review.csv`, and agent commands                                                                                                            |
-| [`script/bootstrap-log.sh`](script/bootstrap-log.sh)                     | Logging wrapper sourced by `install` and `mise bootstrap` tasks; writes to `~/.local/state/dots/logs/`                                                             |
-| [`test/`](test)                                                          | Verification suite: BDD features (`test/features/`) and Bun integration specs (`test/integration/`)                                                                |
-| [`mise.toml`](mise.toml)                                                 | Includes the repo tasks, each in `tasks.toml` next to what it manages (`config/zsh`, `distros`, …; CONTRIBUTING §4)                                                 |
+| [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting                                                                               |
+| [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | apt packages Homebrew needs on Linux                                                                                                                             |
+| [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the four bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
+| [`config/mise/conf.d/dotfiles.toml`](config/mise/conf.d/dotfiles.toml)   | Links from `~/.config/*` into this repo (`[dotfile_groups.config]` plus plain entries outside it)                                                                |
+| [`config/mise/conf.d/macos.toml`](config/mise/conf.d/macos.toml)         | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders)                                                                    |
+| [`config/mise/conf.d/tasks.toml`](config/mise/conf.d/tasks.toml)         | The `mise run dots` front door (`setup`, `backup`, `profile`)                                                                                                    |
+| [`config/agents/`](config/agents)                                        | The agent skills lock, `review.csv`, and agent commands                                                                                                          |
+| [`script/bootstrap-log.sh`](script/bootstrap-log.sh)                     | Logging wrapper sourced by `install` and `mise bootstrap` tasks; writes to `~/.local/state/dots/logs/`                                                           |
+| [`test/`](test)                                                          | Verification suite: BDD features (`test/features/`) and Bun integration specs (`test/integration/`)                                                              |
+| [`mise.toml`](mise.toml)                                                 | Includes the repo tasks, each in `tasks.toml` next to what it manages (`config/zsh`, `distros`, …; CONTRIBUTING §4)                                              |
 
 ## Day to day
 
-### Check the state
-
-```sh
-mise bootstrap status            # every part: packages, files, dotfiles, tools, login shell
-brew bundle check --verbose        # packages: what the Brewfile wants but is missing
-mise outdated                    # mise tools with a newer version
-mise dot status                  # secrets history: tracked files, unsaved changes, last push
-xc list                          # the repo's next tasks (root TODO.yaml; run from the repo root)
-```
+Every command is in the [Quick reference](#quick-reference). This section explains the parts that need more than a
+line.
 
 ### Theme, completion and deleting
-
-```sh
-$EDITOR ~/.config/dots/config.toml  # [theme] name (every tool) and eza: edit, then open a new shell
-mise run zsh:lig                  # after `brew upgrade lig`: refresh Lig's cached shell integration
-LIG_DISABLE=1 zsh                 # a shell without Lig's popup
-gomi --restore                    # bring back a file deleted by mistake
-```
 
 Every shell-side tool takes its colours from the active theme. Completions pop up under the cursor as you type
 ([Lig](https://github.com/KevenGoncalves/lig)); Tab with the popup closed opens fzf-tab's menu. `rm` in an
@@ -104,14 +90,6 @@ interactive shell moves files to gomi's trash instead of deleting them; `\rm` an
 [theme guide](docs/THEME.md).
 
 ### Find, add and remove packages
-
-```sh
-brew search <text>                   # find a formula or cask
-brew info <name>                     # show one
-brew bundle add <name> [--cask]      # declare it in the Brewfile (then: brew bundle install)
-brew bundle remove <name> [--cask]   # remove it from the Brewfile (then: brew bundle cleanup --force)
-brew bundle install                  # install everything the Brewfile declares that is missing
-```
 
 `brew bundle add` appends to the end of the file, below `return unless desktop`, so a new package is
 desktop-only; move its line up only if containers need it. Or edit
@@ -126,36 +104,15 @@ uv "pynvim"                          # a Python tool
 flatpak "dev.zed.Zed" if OS.linux?   # a Linux app (Flathub)
 ```
 
-### Update
-
-```sh
-brew update && brew upgrade  # upgrade every package
-brew bundle cleanup          # list installed packages the Brewfile does not declare (--force removes them)
-mise upgrade                 # upgrade mise itself and repo task tools
-mise bootstrap -E <profile>  # re-apply after editing the config (see docs/BOOTSTRAP.md)
-```
-
 ### Secrets
 
 `~/.config/ssh` and `~/.config/gnupg` are tracked, encrypted, in the private `dots-history` repo. Other secrets
 live in this repo, SOPS-encrypted on commit (`.sops.yaml`, `.gitattributes`): `config/ssh/keys`,
 `config/gopass/age`, `config/wakatime/.wakatime.cfg`; commit them like any file. The rest come from gopass
-through fnox (`config/fnox/config.toml`). After changing ssh or gnupg:
-
-```sh
-mise dot save   # record a checkpoint
-mise dot sync   # push it
-```
-
-On another machine: `mise dot sync && mise dot pull`.
+through fnox (`config/fnox/config.toml`). After changing ssh or gnupg, `mise dot save` records a checkpoint and
+`mise dot sync` pushes it; on another machine, `mise dot sync && mise dot pull` brings it in.
 
 ### Back up
-
-```sh
-mise run dots backup backup                           # the allowlist in config/restic/backup.toml → restic, then check
-mise run dots backup restore --include Work --dry-run
-mise run dots backup audit                            # before a wipe: what would be lost
-```
 
 The policy is [`config/restic/backup.toml`](config/restic/backup.toml); the full playbook is
 [`docs/REINSTALL.md`](docs/REINSTALL.md).
@@ -168,42 +125,37 @@ The bootstrap restores missing skills in parallel in the background, logging to
 `~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion. Set
 `DOTS_SKILLS_FOREGROUND=1` to wait for them. Logs: `~/.local/state/dots/logs/latest.log`.
 
-```sh
-mise run skills:restore   # install every locked skill that is missing (foreground run)
-mise run skills:audit     # list skills whose source is not confirmed in config/agents/review.csv
-```
-
 ## Configurations
 
-| Area                                | Config                                                                                             |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Zsh (shell, functions, plugins)     | [`config/zsh`](config/zsh/README.md)                                                               |
-| Neovim                              | [`config/nvim`](config/nvim/README.md)                                                             |
-| Git                                 | [`config/git`](config/git/README.md)                                                               |
-| Git hooks (hk)                      | [`config/hk`](config/hk/README.md)                                                                 |
-| SSH                                 | [`config/ssh`](config/ssh/README.md)                                                               |
-| SOPS (encrypted files in this repo) | [`config/sops`](config/sops/README.md)                                                             |
-| Terminal helpers (`~/.local/bin`)   | [`config/bin`](config/bin/README.md)                                                               |
-| Helix                               | [`config/helix`](config/helix/README.md)                                                           |
-| bat                                 | [`config/bat`](config/bat/README.md)                                                               |
-| Ghostty                             | [`config/ghostty`](config/ghostty)                                                                 |
-| Window management (macOS)           | [`config/dinky`](config/dinky), [`config/yabai`](config/yabai)                                     |
-| mise                                | [`config/mise`](config/mise)                                                                       |
-| Agent skills and commands           | [`config/agents`](config/agents)                                                                   |
+| Area                                | Config                                                         |
+| ----------------------------------- | -------------------------------------------------------------- |
+| Zsh (shell, functions, plugins)     | [`config/zsh`](config/zsh/README.md)                           |
+| Neovim                              | [`config/nvim`](config/nvim/README.md)                         |
+| Git                                 | [`config/git`](config/git/README.md)                           |
+| Git hooks (hk)                      | [`config/hk`](config/hk/README.md)                             |
+| SSH                                 | [`config/ssh`](config/ssh/README.md)                           |
+| SOPS (encrypted files in this repo) | [`config/sops`](config/sops/README.md)                         |
+| Terminal helpers (`~/.local/bin`)   | [`config/bin`](config/bin/README.md)                           |
+| Helix                               | [`config/helix`](config/helix/README.md)                       |
+| bat                                 | [`config/bat`](config/bat/README.md)                           |
+| Ghostty                             | [`config/ghostty`](config/ghostty)                             |
+| Window management (macOS)           | [`config/dinky`](config/dinky), [`config/yabai`](config/yabai) |
+| mise                                | [`config/mise`](config/mise)                                   |
+| Agent skills and commands           | [`config/agents`](config/agents)                               |
 
 ## Playbooks
 
-| Playbook                                               | Where                                                                                             |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Test `install` in a container                          | [Docker guide](docs/DOCKER.md#testing-install-in-a-container)                                      |
-| Build, run and doctor-check the Debian Docker image    | [Docker guide](docs/DOCKER.md)                                                                    |
-| Run the tests (BDD and integration specs)              | [Testing guide](docs/TESTING.md#verification-gates)                                               |
-| Verify and benchmark zsh startup                       | [Testing guide](docs/TESTING.md#zsh-startup)                                                      |
-| Prepare a reinstall (backups, new-Mac runbook)         | [Reinstall guide](docs/REINSTALL.md)                                                              |
-| Reinstall a Mac                                        | [Reinstall guide](docs/REINSTALL.md)                                                              |
-| Set or check macOS preferences                         | [macOS guide](docs/MACOS.md)                                                                      |
-| Tile windows with the fn keys                          | [Tiling guide](docs/TILING.md)                                                                    |
-| Work on this repo with an agent                        | [AGENTS.md](AGENTS.md)                                                                            |
+| Playbook                                            | Where                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| Test `install` in a container                       | [Docker guide](docs/DOCKER.md#testing-install-in-a-container) |
+| Build, run and doctor-check the Debian Docker image | [Docker guide](docs/DOCKER.md)                                |
+| Run the tests (BDD and integration specs)           | [Testing guide](docs/TESTING.md#verification-gates)           |
+| Verify and benchmark zsh startup                    | [Testing guide](docs/TESTING.md#zsh-startup)                  |
+| Prepare a reinstall (backups, new-Mac runbook)      | [Reinstall guide](docs/REINSTALL.md)                          |
+| Reinstall a Mac                                     | [Reinstall guide](docs/REINSTALL.md)                          |
+| Set or check macOS preferences                      | [macOS guide](docs/MACOS.md)                                  |
+| Tile windows with the fn keys                       | [Tiling guide](docs/TILING.md)                                |
+| Work on this repo with an agent                     | [AGENTS.md](AGENTS.md)                                        |
 
 ## Gotchas
 
@@ -222,23 +174,23 @@ mise run skills:audit     # list skills whose source is not confirmed in config/
 
 ## Repository layout
 
-| Path                                         | Holds                                                                |
-| -------------------------------------------- | -------------------------------------------------------------------- |
-| [`install`](install)                         | The one-liner's bootstrap script                                     |
-| [`config/`](config)                          | Everything linked into `~/.config`, plus the mise config             |
-| [`distros/`](distros)                        | Debian Dockerfile and shared container bootstrap script              |
+| Path                                         | Holds                                                                  |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| [`install`](install)                         | The one-liner's bootstrap script                                       |
+| [`config/`](config)                          | Everything linked into `~/.config`, plus the mise config               |
+| [`distros/`](distros)                        | Debian Dockerfile and shared container bootstrap script                |
 | [`docs/`](docs)                              | Canonical documentation, agent specs/plans, and the blog (`docs/blog`) |
-| [`.mise/tasks/`](.mise/tasks)                  | Bun file tasks run by mise (the blog's `blog:*` tasks)               |
-| [`.agents/`](.agents)                        | Project agent commands (`/blog:*`); `.claude/commands` links to them |
-| [`script/`](script)                          | Repo scripts: SOPS filters, zsh checks, backup, logging, skills      |
-| [`test/`](test)                              | BDD living documentation and Bun integration specs                   |
-| [`mise.toml`](mise.toml), [`hk.pkl`](hk.pkl) | Repo settings (tasks: `<folder>/tasks.toml`) and git hooks          |
-| [`fnox.toml`](fnox.toml)                     | Secret references for repo tasks (values stay in gopass)             |
-| [`TODO.yaml`](TODO.yaml)                     | The repo's next tasks (`xc` CLI)                                     |
+| [`.mise/tasks/`](.mise/tasks)                | Bun file tasks run by mise (the blog's `blog:*` tasks)                 |
+| [`.agents/`](.agents)                        | Project agent commands (`/blog:*`); `.claude/commands` links to them   |
+| [`script/`](script)                          | Repo scripts: SOPS filters, zsh checks, backup, logging, skills        |
+| [`test/`](test)                              | BDD living documentation and Bun integration specs                     |
+| [`mise.toml`](mise.toml), [`hk.pkl`](hk.pkl) | Repo settings (tasks: `<folder>/tasks.toml`) and git hooks             |
+| [`fnox.toml`](fnox.toml)                     | Secret references for repo tasks (values stay in gopass)               |
+| [`TODO.yaml`](TODO.yaml)                     | The repo's next tasks (`xc` CLI)                                       |
 
 ## Docs
 
-- [`README.md`](README.md) — What dots is, installation, day-to-day usage, playbooks, gotchas, layout, docs index.
+- [`README.md`](README.md) — What dots is, installation, day-to-day usage, playbooks, gotchas, layout, docs index, and a quick reference of every command.
 - [`AGENTS.md`](AGENTS.md) — Agent entry point: repository layout, workflow, quality gates, hard rules, and companion skills.
 - [`docs/TESTING.md`](docs/TESTING.md) — Verification gates, Bun integration spec architecture, BDD and Gherkin rules, and Definition of Done.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — Commit conventions, code style standards, and mise task conventions.
@@ -250,6 +202,134 @@ mise run skills:audit     # list skills whose source is not confirmed in config/
 - [`docs/THEME.md`](docs/THEME.md) — The switchable shell theme: folders, `config/dots/config.toml`, tab menus, risky-command highlighting, and the gomi `rm`.
 - [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — Common terms and domain glossary.
 - [`docs/blog/PLAYBOOK.md`](docs/blog/PLAYBOOK.md) — The blog series: goals, how a post moves from draft to dev.to and LinkedIn, and its metadata.
+
+## Quick reference
+
+Every dots command in one place: setting up, keeping up to date and checking this machine first, then the outside
+tools and the `config/bin` helpers. Run `mise run` tasks from any folder in your home; `mise run dots <command>
+--help` and Tab list each command's arguments.
+
+```sh
+# ── Install ───────────────────────────────────────────────────────────────────────────────────────
+curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash   # a new machine
+
+# ── mise bootstrap: apply the config ──────────────────────────────────────────────────────────────
+mise bootstrap status                         # every part: packages, files, dotfiles, tools, login shell
+mise bootstrap plan                           # what applying would change
+mise bootstrap                                # apply, with the profile recorded in miserc.local.toml
+mise bootstrap -E desktop,dev                 # apply with these profiles instead
+mise bootstrap --only <part> | --skip <part>  # some parts only (packages, dotfiles, tools, …)
+
+# ── mise dot: the encrypted history of ~/.config/ssh and ~/.config/gnupg ──────────────────────────
+mise dot status                               # tracked files, unsaved changes, last push
+mise dot diff                                 # what `mise dot apply` would change
+mise dot apply                                # link, copy and render the [dotfiles] entries
+mise dot save                                 # record a checkpoint
+mise dot sync                                 # push checkpoints, fetch other machines'
+mise dot pull                                 # write the fetched changes to the tracked files
+mise dot history | rollback | undo            # browse, return to a checkpoint, reverse an operation
+
+# ── mise: health checks ───────────────────────────────────────────────────────────────────────────
+mise doctor                                   # mise's own setup
+mise doctor project                           # this repo's checks: pins, git config, container
+
+# ── mise: tools and updates ───────────────────────────────────────────────────────────────────────
+mise outdated                                 # mise tools with a newer version
+mise upgrade                                  # upgrade mise itself and the repo's task tools
+brew update && brew upgrade                   # upgrade every Homebrew package
+mise tasks ls                                 # every task below, with its description
+
+# ── mise run dots: profile, setup ─────────────────────────────────────────────────────────────────
+mise run dots profile dev                     # desktop + dev: DEVTOOLS, agent skills, Python 3.13 tools
+mise run dots profile desktop                 # back to desktop (uninstalls nothing)
+mise run dots setup [--dry-run]               # every setup part, in order
+mise run dots setup <part>…                   # brew yabai app-files vscode bat lig macos swiftbar git
+                                              # shell dev secrets tiling ai skills nvim
+mise run bootstrap                            # the final parts (git through nvim), then the Brewfile reminder
+
+# ── mise run dots: back up ────────────────────────────────────────────────────────────────────────
+mise run dots backup init                     # create this machine's restic repository on the backup drive
+mise run dots backup backup                   # the allowlist in config/restic/backup.toml → restic, then check
+mise run dots backup snapshots                # list this machine's snapshots
+mise run dots backup restore --include Work --dry-run   # restore folders from a snapshot (--snapshot <id>)
+mise run dots backup forget                   # apply the retention policy and prune
+mise run dots backup audit [--stdout]         # before a wipe: what a reinstall would lose
+
+# ── Shell: theme and completion ───────────────────────────────────────────────────────────────────
+$EDITOR ~/.config/dots/config.toml            # [theme] name and eza; then open a new shell
+mise run theme:build [name]                   # regenerate a theme's ls_colors (vivid)
+mise run theme:icons [name]                   # colour a theme's eza icons
+mise run zsh:completions:usage [script]       # regenerate config/bin completions from their #USAGE specs
+mise run zsh:lig                              # after `brew upgrade lig`: refresh Lig's cached integration
+
+# ── Repo setup and generated files ────────────────────────────────────────────────────────────────
+mise run setup:git:filters                    # SOPS git filters: decrypt config/ssh/keys and friends
+mise run setup:hooks                          # link the global hk config, install this repo's git hooks
+mise run setup:age                            # set up the age key from Bitwarden
+mise run skills:restore                       # install every locked agent skill that is missing
+mise run skills:audit                         # classify installed skills against the lock (review.csv)
+mise run karabiner:build                      # the Karabiner fn layer, from config/karabiner/src/bindings.ts
+mise run tuis:build [--check]                 # the Raycast commands for config/tuis.toml
+mise run mise:diagnostics                     # deprecated or unknown keys in the mise config
+
+# ── Quality gates ─────────────────────────────────────────────────────────────────────────────────
+hk check --all                                # every linter (hk fix --all fixes what it can)
+mise run test:specs                           # BDD scenarios and every Bun integration spec
+mise run zsh:verify                           # zsh syntax and parity (mise run zsh:baseline first)
+mise run zsh:bench                            # zsh startup across terminal contexts
+mise run build --local --distro debian --tag <tag>   # build the Debian image from this checkout
+mise run test --image dots:debian-<tag>       # mise doctor project inside it
+mise run start --distro debian --tag <tag>    # a shell in a container from it
+
+# ── Blog (docs/blog/PLAYBOOK.md) ──────────────────────────────────────────────────────────────────
+mise run blog:status [post]                   # where each post stands and the next command
+mise run blog:new <slug>                      # start a post: branch, templates, roadmap task
+mise run blog:check <post>                    # shape, RECIPE and voice
+mise run blog:cover [post]                    # cover and wink card (needs Chrome)
+mise run blog:stamp [post]                    # fingerprint what was reviewed (run by /blog:gate)
+mise run blog:push [--draft] <post>           # push to dev.to: a draft, or published from main
+mise run blog:push-branch                     # push the current branch (never main)
+mise run blog:publish [post]                  # mark published, commit and push; then merge the PR
+mise run blog:done [post]                     # record URLs and numbers, close its task
+mise run blog:stats | blog:record <args>…     # dev.to and repo numbers; numbers read by hand
+mise run blog:report [--write]                # every post's metadata; --write refreshes the README index
+mise run blog:todo                            # the blog's own roadmap (docs/blog/TODO.yaml)
+
+# ── Homebrew: packages (config/homebrew/Brewfile) ─────────────────────────────────────────────────
+brew search <text> | brew info <name>         # find a formula or cask, show one
+brew bundle add <name> [--cask]               # declare it in the Brewfile, then: brew bundle install
+brew bundle remove <name> [--cask]            # drop it from the Brewfile, then: brew bundle cleanup --force
+brew bundle install                           # install what the Brewfile declares and is missing
+brew bundle check --verbose                   # what the Brewfile wants but is missing
+brew bundle cleanup [--force]                 # list (--force: remove) packages the Brewfile does not declare
+
+# ── Next tasks (xc, TODO.yaml; run from the repo root) ────────────────────────────────────────────
+xc list | xc next                             # all tasks, or open ones by urgency
+xc add | xc show <id> | xc done <id>          # add, read, close a task
+
+# ── Miscellaneous terminal commands ───────────────────────────────────────────────────────────────
+LIG_DISABLE=1 zsh                             # a shell without Lig's popup
+gomi --restore                                # bring back a file deleted by mistake
+
+# ── Terminal helpers (config/bin, on PATH as ~/.local/bin) ────────────────────────────────────────
+dots env | path | fpath | cdpath | xdg        # environment diagnostics (not `mise run dots`)
+dots palette | zsh | git <args>               # 256-colour palette, zsh profiling, xc-git
+zsys --help                                   # PATH, command, file and setup diagnostics
+xcg                                           # fzf git branch manager
+gitx fzl                                      # git workflow dispatcher, interactive rebase
+xc-git fixup-suggest --dry-run .              # branch preview, fixup suggestions, fzf log
+xc-fabric ls --raw                            # Fabric AI patterns, with an fzf picker
+psc <key> | pss <key>                         # copy or reveal a gopass secret
+toast "<message>" [seconds]                   # terminal toast (xc-toast: the same)
+xc-puts --green "<message>"                   # formatted console output for scripts
+xc-sec --help                                 # redact sensitive information in files
+recase <file> --kebab                         # rename to a naming convention
+barrel ./src -r                               # generate barrel (index.ts) exports
+gen <command>                                 # a zsh completion from a command's --help
+yb --help                                     # yabai actions for the fn layer
+helpers --help                                # general helper utilities
+cmdhelp                                       # fzf-tab preview of a command's --help (used by zsh)
+```
 
 ## License
 
