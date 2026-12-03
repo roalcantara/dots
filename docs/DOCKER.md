@@ -103,11 +103,12 @@ Dots maintains three GitHub Actions workflows in `.github/workflows/`:
 
 ### 1. PR Preview (`.github/workflows/preview.yml`)
 
-Runs automatically on non-draft pull requests targeting `main`:
+Runs automatically on non-draft pull requests targeting `main`. It also runs on `main` every Monday, and by hand
+(`gh workflow run preview.yml`): versions float, so a breaking release shows up here before a new machine meets it.
 
 1. **`brewfile` job:** Verifies that `config/homebrew/Brewfile` parses without errors under `container`, `desktop`, and `desktop,dev` profiles (`HOMEBREW_DOTS_PROFILE=<p> brew bundle list`).
 2. **`lint` job:** Runs Hadolint against `distros/debian/Dockerfile`.
-3. **`changes` job:** Pipes changed paths into `.github/needs-bootstrap.sh`; skips bootstrap when every changed file is under `docs/**` or `*.md`.
+3. **`changes` job:** Pipes changed paths into `.github/needs-bootstrap.sh`; skips bootstrap when every changed file is under `docs/**` or `*.md`. Weekly and manual runs always bootstrap.
 4. **`bootstrap` job:** When `changes` requires it, runs `distros/bootstrap.sh` strictly inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, followed by `mise doctor project` in a login Zsh shell — no Docker image build on PRs.
 
 ### 2. Publish (`.github/workflows/publish.yml`)

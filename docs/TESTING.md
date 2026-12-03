@@ -92,7 +92,7 @@ Step definitions translate Gherkin lines into Screenplay calls without inlining 
 
 Container setup is verified with `mise doctor project` rather than a separate test framework:
 
-- **PR Preview (`.github/workflows/preview.yml`):** When a PR changes anything outside `docs/**` and `*.md`, the `bootstrap` job runs `distros/bootstrap.sh` strictly (`DOTS_STRICT=1`, `--save-env`) inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, then runs `mise doctor project`.
+- **PR Preview (`.github/workflows/preview.yml`):** When a PR changes anything outside `docs/**` and `*.md`, and every Monday on `main`, the `bootstrap` job runs `distros/bootstrap.sh` strictly (`DOTS_STRICT=1`, `--save-env`) inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, then runs `mise doctor project`.
 - **Release (`.github/workflows/publish.yml`):** Builds the `linux/amd64` Debian image, runs `mise doctor project` inside it, checks the image size budget, and then builds and pushes the multi-platform Debian image.
 - **Locally:** Build and run `mise doctor project` inside the image via:
 
