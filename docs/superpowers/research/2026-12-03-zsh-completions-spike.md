@@ -202,11 +202,12 @@ first Tab for that tool.
 
 ### Recommendation
 
-Accepted on 2026-12-03 and applied for `xc`. Choose each tool's source in this order:
+Accepted on 2026-12-03 and applied for `xc`, `gopass`, `bun` and `pass`. Choose each tool's source in this order:
 
-1. **The package manager installs a completion:** use it, and keep no copy here.
-2. **The tool can print one, and nothing installs it (`xc`):** add it to the lazy function.
-3. **Neither:** keep a hand-written file in `opt/completions/`.
+1. **The package manager installs a completion:** use it, and keep no copy here, unless its first Tab does nothing.
+2. **The tool can print one (`xc`, `gopass`, `bun`):** add it to the lazy function, when nothing installs one or the
+   packaged one does nothing on the first Tab.
+3. **Neither (`pass`, which completes through `gopass`):** keep a hand-written file in `opt/completions/`.
 
 ### Rationale
 
@@ -220,7 +221,9 @@ In `.zimrc`, after `zmodule completion`:
 
 ```zsh
 zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
-  'xc completion zsh'"
+  'xc completion zsh' \
+  'gopass completion zsh' \
+  'bun completions zsh'"
 ```
 
 The code is a ZIM module, `config/zsh/opt/zim/lazy-completion/functions/`: `lazy-completion` binds the tools, and
@@ -243,7 +246,8 @@ The code is a ZIM module, `config/zsh/opt/zim/lazy-completion/functions/`: `lazy
 - [x] If accepted: add the `.zimrc` block; remove `_xc` and `zsh:completions:xc`
 - [x] Rewrite the parts of `xc-completion.spec.ts` that read the committed `_xc`; test the failure messages too
 - [x] Update `config/zsh/README.md`
-- [ ] Review the eight copies that duplicate Homebrew's, one by one; check the Debian image before deleting any
+- [x] Review the eight copies that duplicate Homebrew's, one by one: all eight deleted. The Debian image was not
+  checked, because the container profile installs none of the eight tools.
 - [ ] Optional: publish the module in its own repo
 - [ ] Optional: ship the completion from a Homebrew tap for `xc`
 
