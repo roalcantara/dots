@@ -49,6 +49,10 @@ describe.skipIf(!Bun.which("zsh"))("lazy zsh completion", () => {
     expect(tab(`echo '_tool() { print candidates }; compdef _tool tool'`)).toBe("candidates\nbound: _tool\n");
   });
 
+  it("runs the tool with SHELL=zsh, which bun reads instead of its argument", () => {
+    expect(tab(`echo "_tool() { print $SHELL }; compdef _tool tool"`)).toBe("zsh\nbound: _tool\n");
+  });
+
   it("does nothing, silently, without compdef (TERM=dumb)", () => {
     const r = Bun.spawnSync(["zsh", "-fc",
       `fpath=(${MODULE}/functions $fpath); autoload -Uz lazy-completion; lazy-completion 'tool completion zsh'`]);
@@ -66,6 +70,16 @@ describe.skipIf(!Bun.which("zsh"))("lazy zsh completion", () => {
     const out = tab(body);
     expect(out).toContain(message);
     expect(out).toEndWith("bound: _lazy_completion tool completion zsh\n");
+  });
+});
+
+describe.skipIf(!Bun.which("zsh"))("_pass", () => {
+  it("completes as gopass on the first Tab", () => {
+    const r = Bun.spawnSync(["zsh", "-fc", `
+      fpath=(${join(ROOT, "config/zsh/opt/completions")} $fpath); autoload -Uz compinit; compinit -D -u
+      _fake() { print -r -- "$service: $words" }; compdef _fake gopass
+      service=pass words=(pass show '') CURRENT=3; eval "$_comps[pass]"`]);
+    expect(r.stdout.toString()).toBe("gopass: gopass show \n");
   });
 });
 

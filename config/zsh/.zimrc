@@ -32,11 +32,14 @@ zmodule $HOME/.config/zsh/opt --fpath completions
 zmodule completion
 
 # LAZY COMPLETIONS | opt/zim/lazy-completion
-# For tools that print their own completion and that no package manager installs one for. No cache: each shell asks the
-# installed tool on its first Tab, so upgrades need nothing. Only list commands that print a completion and do nothing else.
+# For tools that print their own completion and that no package manager installs one for, or whose packaged completion
+# offers nothing on the first Tab. No cache: each shell asks the installed tool on its first Tab, so upgrades need nothing.
+# Only list commands that print a completion and do nothing else.
 # Must come after `completion`, which defines compdef.
 zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
-  'xc completion zsh'"
+  'xc completion zsh' \
+  'gopass completion zsh' \
+  'bun completions zsh'"
 
 # TOOL INTEGRATION | https://zimfw.sh/docs/modules
 # After `completion`: compdef already exists, so mise skips its own compinit.

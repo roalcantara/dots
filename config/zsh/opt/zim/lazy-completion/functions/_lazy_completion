@@ -3,7 +3,7 @@
 local self=$_comps[$service] script why
 if ! whence -p -- $1 >/dev/null; then
   why="$1 is not on PATH: install it, or remove '$*' from .zimrc"
-elif ! script=$(command "$@" 2>/dev/null); then
+elif ! script=$(SHELL=zsh command "$@" 2>/dev/null); then
   why="'$*' failed: run it to see the error, then fix the tool or its line in .zimrc"
 elif [[ $script != *compdef* ]]; then
   why="'$*' printed no zsh completion: check the command in .zimrc"
