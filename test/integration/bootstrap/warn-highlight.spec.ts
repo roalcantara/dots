@@ -26,6 +26,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 // No tty: the zle hook's body is called directly, because a pre-redraw hook needs real keystrokes to fire and
 // completing "rm x" in a pty opens a completion menu instead of returning.
+// HISTFILE=/dev/null: the real config's zshexit hook would rewrite the owner's history file.
 const zsh = (script: string) => {
   const r = Bun.spawnSync(
     [
@@ -42,7 +43,7 @@ const zsh = (script: string) => {
       `DOTS_THEMES_DIR=${THEMES}`,
       "zsh",
       "-ic",
-      script,
+      `HISTFILE=/dev/null; ${script}`,
     ],
     { stdout: "pipe", stderr: "pipe" },
   );

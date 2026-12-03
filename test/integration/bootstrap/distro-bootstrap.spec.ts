@@ -88,11 +88,13 @@ describe("distros/bootstrap.sh", () => {
   });
 
   it("skips the installer when the pinned mise is present", () => {
+    const pin = readFileSync(SCRIPT, "utf8").match(/^MISE_VERSION="v([^"]+)"/m)?.[1];
+    expect(pin).toBeDefined();
     writeStub(
       join(t, ".local/bin"),
       "mise",
       `if [ "\${1:-}" = "--version" ]; then
-  echo "2026.11.14 linux-x64 (2026-11-14)"
+  echo "${pin} linux-x64 (2026-01-01)"
   exit 0
 fi
 printf 'DOTS_STRICT=%s ARGS=%s\\n' "\${DOTS_STRICT:-}" "$*" >> "${logFile}"

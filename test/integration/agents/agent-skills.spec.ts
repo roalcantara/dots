@@ -212,7 +212,7 @@ describe("restore command", () => {
     try {
       writeFileSync(join(dir, "lock.json"), lockText);
       mkdirSync(join(dir, "skills"));
-      const r = Bun.spawnSync(["bun", script, "restore"], {
+      const r = Bun.spawnSync([process.execPath, script, "restore"], {
         env: { ...process.env, SKILL_LOCK: join(dir, "lock.json"), SKILLS_DIR: join(dir, "skills") },
         stdout: "pipe",
         stderr: "pipe",
@@ -300,7 +300,8 @@ describe("restore in parallel", () => {
   const script = join(import.meta.dir, "../../../script/agent-skills.ts");
   // Stub `skills add <source> -g -y -s <names…> [-a …]`: logs start/end and its XDG_STATE_HOME, sleeps,
   // creates each skill folder, and fails for the source o/bad.
-  const STUB = `#!/usr/bin/env bun
+  // Runs on the test's own bun: with HOME in a temp folder, mise's bun shim refuses to run (no trusted configs).
+  const STUB = `#!${process.execPath}
 import { appendFileSync, mkdirSync } from "node:fs";
 const a = process.argv.slice(2); const source = a[1] ?? "";
 const s = a.indexOf("-s"); const end = a.indexOf("-a");
@@ -337,7 +338,7 @@ process.exit(source === "o/bad" ? 1 : 0);
   it("runs at most SKILLS_JOBS sources at once, each with its own state folder", () => {
     const dir = setup();
     try {
-      const r = Bun.spawnSync(["bun", script, "restore"], { env: env(dir), stdout: "pipe", stderr: "pipe" });
+      const r = Bun.spawnSync([process.execPath, script, "restore"], { env: env(dir), stdout: "pipe", stderr: "pipe" });
       const firstPass = calls(dir).slice(0, 4); // 4 sources; a retry pass would append more
       const peak = Math.max(...firstPass.map((x) => firstPass.filter((y) => y.t0 < x.t1 && x.t0 < y.t1).length));
       expect(peak).toBeLessThanOrEqual(2);
@@ -358,7 +359,7 @@ process.exit(source === "o/bad" ? 1 : 0);
         writeFileSync(join(dir, "bin", n), `#!/bin/sh\necho "$@" >> "${join(dir, "notified")}"\n`);
         chmodSync(join(dir, "bin", n), 0o755);
       }
-      const r = Bun.spawnSync(["bun", script, "restore", "--background"], { env: env(dir, { DISPLAY: ":0" }), stdout: "pipe", stderr: "pipe" });
+      const r = Bun.spawnSync([process.execPath, script, "restore", "--background"], { env: env(dir, { DISPLAY: ":0" }), stdout: "pipe", stderr: "pipe" });
       expect(r.exitCode).toBe(1);
       const state = join(dir, "state", "dots");
       expect(readFileSync(join(state, "skills-restore.result"), "utf8")).toContain("4 of 5 installed, 1 source(s) failed: x1");
@@ -376,7 +377,7 @@ process.exit(source === "o/bad" ? 1 : 0);
       mkdirSync(join(dir, "state", "dots", "skills-restore"), { recursive: true });
       writeFileSync(join(dir, "state", "dots", "skills-restore", "keep.log"), "running\n");
       writeFileSync(join(dir, "state", "dots", "skills-restore.pid"), `${process.pid}\n`);
-      const r = Bun.spawnSync(["bun", script, "restore"], { env: env(dir), stdout: "pipe" });
+      const r = Bun.spawnSync([process.execPath, script, "restore"], { env: env(dir), stdout: "pipe" });
       expect(r.exitCode).toBe(1);
       expect(r.stdout.toString()).toContain("already running");
       expect(existsSync(join(dir, "state", "dots", "skills-restore", "keep.log"))).toBe(true);
@@ -390,7 +391,7 @@ process.exit(source === "o/bad" ? 1 : 0);
     try {
       mkdirSync(join(dir, "state", "dots"), { recursive: true });
       writeFileSync(join(dir, "state", "dots", "skills-restore.pid"), `${process.pid}\n`);
-      const r = Bun.spawnSync(["bun", script, "restore", "--background"], { env: env(dir), stdout: "pipe" });
+      const r = Bun.spawnSync([process.execPath, script, "restore", "--background"], { env: env(dir), stdout: "pipe" });
       expect(r.exitCode).toBe(0);
       expect(r.stdout.toString()).toContain("already running");
     } finally {

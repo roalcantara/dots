@@ -172,7 +172,7 @@ const hasTaplo = Bun.which("taplo") !== null;
 const hasRestic = Bun.which("restic") !== null;
 
 function cli(args: string[], env: Record<string, string>) {
-  const p = Bun.spawnSync(["bun", SCRIPT, ...args], {
+  const p = Bun.spawnSync([process.execPath, SCRIPT, ...args], {
     env: {
       PATH: process.env.PATH ?? "",
       XDG_STATE_HOME: process.env.XDG_STATE_HOME ?? join(process.env.HOME ?? "", ".local/state"),

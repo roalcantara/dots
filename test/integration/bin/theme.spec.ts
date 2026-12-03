@@ -68,8 +68,10 @@ describe("theme folders", () => {
     }
   });
 
-  it("each BAT_THEME is built into bat or vendored in config/bat/themes", () => {
-    const builtIn = Bun.spawnSync(["bat", "--list-themes", "--color=never"], { stdout: "pipe" }).stdout.toString().split("\n");
+  it.skipIf(!Bun.which("bat"))("each BAT_THEME is built into bat or vendored in config/bat/themes", () => {
+    // An empty cache: bat's own themes, whatever state this machine's cache is in.
+    const env = { ...process.env, BAT_CACHE_PATH: mkdtempSync(join(tmpdir(), "bat-cache-")) };
+    const builtIn = Bun.spawnSync(["bat", "--list-themes", "--color=never"], { env, stdout: "pipe" }).stdout.toString().split("\n");
     for (const name of NAMES) {
       const theme = readFileSync(join(THEMES, name, "env.zsh"), "utf8").match(/export BAT_THEME="([^"]+)"/)?.[1] as string;
       expect({ name, theme, found: builtIn.includes(theme) || existsSync(join(repoRoot, `config/bat/themes/${theme}.tmTheme`)) }).toEqual({ name, theme, found: true });

@@ -132,7 +132,8 @@ describe.skipIf(!tools)("gopass keyring switch (end to end)", () => {
       ].join("\n");
       writeFileSync(join(h, "re.exp"), exp);
       expect(sh(`expect ${join(h, "re.exp")}`, pass).exitCode).toBe(0);
-      expect(sh("head -n 2 ~/.config/gopass/age/identities").stdout.toString()).toContain("-> X25519");
+      // Encrypted to the key, no longer to the passphrase; the stanza's name depends on age's version.
+      expect(sh("head -n 2 ~/.config/gopass/age/identities").stdout.toString()).toMatch(/^-> (?!scrypt)/m);
 
       expect(sh("gopass config age.agent-enabled false").exitCode).toBe(0); // no agent cache can serve the show
       const after = sh("gopass show -o tokens/demo");

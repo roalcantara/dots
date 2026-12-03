@@ -19,7 +19,7 @@ const find = (key: string, ...mods: string[]) =>
 const command = (key: string, ...mods: string[]) => find(key, ...mods)?.to[0]?.shell_command ?? "";
 
 function check(dir: string) {
-  const r = Bun.spawnSync(["bun", join(DIR, "src/build.ts"), "--check"], {
+  const r = Bun.spawnSync([process.execPath, join(DIR, "src/build.ts"), "--check"], {
     env: { ...Bun.env, DOTS_KARABINER_DIR: dir },
     stdout: "pipe",
     stderr: "pipe",
@@ -29,7 +29,7 @@ function check(dir: string) {
 
 // build.ts imports karabiner.ts; a fresh clone has no node_modules yet.
 beforeAll(() => {
-  Bun.spawnSync(["bun", "install", "--frozen-lockfile", "--cwd", DIR], { stdout: "ignore", stderr: "ignore" });
+  Bun.spawnSync([process.execPath, "install", "--frozen-lockfile", "--cwd", DIR], { stdout: "ignore", stderr: "ignore" });
 });
 
 describe("karabiner fn layer", () => {

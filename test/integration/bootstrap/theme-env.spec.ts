@@ -30,6 +30,7 @@ const configFor = (theme: string, eza?: string) => {
   return { DOTS_CONFIG: file, DOTS_THEME_LINK: join(dir, `link-${calls}`) };
 };
 
+// HISTFILE=/dev/null: the real config's zshexit hook would rewrite the owner's history file.
 // `script` makes zim and fzf load, as they would in a terminal. The output carries \r and a leading ^D.
 const envOf = (shell: "zsh" | "bash", theme: string, script: string, extra: Record<string, string> = {}) => {
   const env = { ...configFor(theme), DOTS_ZSH_PATINA: "true", ...extra };
@@ -47,7 +48,7 @@ const envOf = (shell: "zsh" | "bash", theme: string, script: string, extra: Reco
       "/dev/null",
       shell,
       "-ic",
-      script,
+      `HISTFILE=/dev/null; ${script}`,
     ],
     { stdout: "pipe", stderr: "pipe" },
   );

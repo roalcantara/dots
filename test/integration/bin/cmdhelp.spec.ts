@@ -27,7 +27,8 @@ const setup = () => {
 const run = (args: string[], color = false) => {
   const dir = setup();
   const log = join(dir, "log");
-  const env: Record<string, string> = { HOME: process.env.HOME ?? "", PATH: `${dir}:${process.env.PATH}`, FAKE_LOG: log };
+  // An empty bat cache, so a stale one on this machine cannot fail the colours.
+  const env: Record<string, string> = { HOME: process.env.HOME ?? "", PATH: `${dir}:${process.env.PATH}`, FAKE_LOG: log, BAT_CACHE_PATH: join(dir, "bat") };
   if (!color) env.NO_COLOR = "1";
   const r = Bun.spawnSync([script, ...args], { env, stdout: "pipe", stderr: "pipe" });
   return {

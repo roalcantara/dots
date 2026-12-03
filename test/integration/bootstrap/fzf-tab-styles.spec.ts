@@ -14,9 +14,13 @@ const menu = {
   values: `_ftb_curcontext=complete:dots:; _ftb_compcap=( $'catppuccin-mocha\\2\\0word\\0catppuccin-mocha' );`,
 };
 
+// An empty bat cache, so a stale one on this machine cannot fail the previews.
+const BAT_CACHE = mkdtempSync(join(tmpdir(), "bat-cache-"));
+
+// HISTFILE=/dev/null: the real config's zshexit hook would rewrite the owner's history file.
 const styles = (script: string) => {
   const p = Bun.spawnSync(
-    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", `ZDOTDIR=${HOME}/.config/zsh`, "zsh", "-ic", script],
+    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", `ZDOTDIR=${HOME}/.config/zsh`, `BAT_CACHE_PATH=${BAT_CACHE}`, "zsh", "-ic", `HISTFILE=/dev/null; ${script}`],
     {
       stdout: "pipe",
       stderr: "pipe",
