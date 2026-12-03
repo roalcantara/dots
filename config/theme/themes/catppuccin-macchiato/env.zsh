@@ -22,13 +22,3 @@ export DOTS_P10K_BLUE="#8AADF4"
 export DOTS_P10K_MAGENTA="#F5BDE6"
 export DOTS_P10K_CYAN="#91D7E3"
 export DOTS_P10K_WHITE="#CAD3F5"
-
-# fzf-tab's group colours, in order: mauve, blue, green, peach, pink, yellow.
-typeset -ga DOTS_FZF_TAB_GROUP_COLORS=(
-  $'\e[38;2;198;160;246m'
-  $'\e[38;2;138;173;244m'
-  $'\e[38;2;166;218;149m'
-  $'\e[38;2;245;169;127m'
-  $'\e[38;2;245;189;230m'
-  $'\e[38;2;238;212;159m'
-)

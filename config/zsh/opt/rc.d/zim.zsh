@@ -75,9 +75,10 @@ zim::overrides() {
   # Set once here; .zshenv previously set the same option three times.
   setopt no_mail_warning
 
-  # Completion styles per fzf-tab's README (zsh's menu would compete with fzf-tab;
-  # escape sequences in the descriptions format disable its groups) and ZIM overrides.
-  zstyle ':completion:*' menu no
+  # Completion styles and ZIM overrides: zsh's navigable menu is the fallback
+  # when Lig's popup is closed or Lig is not running, and the descriptions
+  # format names its groups.
+  zstyle ':completion:*' menu select
   zstyle ':completion:*:descriptions' format '[%d]'
   # Here, not in env.zsh: theme.zsh exports LS_COLORS after env::options runs.
   zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
