@@ -88,7 +88,10 @@ the `config/bin` scripts from their usage completions).
   the list; `Esc` closes the popup; `Ctrl-Space` opens and closes it (including on command names).
 - `config/zsh/opt/rc.d/lig.zsh` sources Lig's integration from a cache (`mise run zsh:lig`, run by bootstrap): no
   `lig` process at startup. After `brew upgrade lig` the shell starts without the popup and says to rerun the task.
-- Lig's history (`Ctrl-R`) and its online package search are off; `Ctrl-R` keeps the shell's own binding.
+- Dot files show without typing the dot first, and on `cd` one `Enter` picks a folder and goes into it.
+- Lig's history (`Ctrl-R`) and its online package search are off. Lig keeps every command but those typed with a
+  leading space, past `HISTORY_FILTER_EXCLUDE`, so fzf keeps `Ctrl-R`, and also `Ctrl-T` and `Alt-C`: Lig has no
+  search through subfolders.
 - `LIG_DISABLE=1 zsh` starts a shell without Lig; scripts, `zsh -c` and the Docker images never enter it.
 
 With the popup closed or Lig not running, `Tab` opens zsh's own completion menu (`menu yes select`): the first `Tab`

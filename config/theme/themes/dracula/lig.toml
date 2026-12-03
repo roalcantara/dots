@@ -25,6 +25,10 @@ completers = [
 ] # a command with no Fig spec asks zsh's own completion (_lida, _dots, …)
 online = false # no package registry searches while typing
 history = false # Ctrl-R stays the shell's own binding
+show_hidden_files = true # dot files without typing the dot first (~/.config, dotfiles)
+enter_runs_commands = [
+  "cd",
+] # on a folder, one Enter picks it and goes in (zoxide's cd)
 
 # Tab accepts the highlighted item; with the popup closed, Tab is zsh's. Ctrl-Space opens and closes the popup.
 # Shift-Tab, Up and Ctrl-P move up the list; Up on its first item closes it, and the next Up searches history.
