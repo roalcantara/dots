@@ -1,6 +1,6 @@
 # Zsh completions cleanup
 
-Status: draft, awaiting approval. Follows the [spike](../research/2026-12-03-zsh-completions-spike.md).
+Status: approved 2026-12-03. Follows the [spike](../research/2026-12-03-zsh-completions-spike.md).
 
 ## Intent
 
@@ -25,7 +25,7 @@ manual step. Its files come before Homebrew's on `fpath`, so an old copy there h
 
 - Homebrew's `_gopass` and `_bun` only register themselves when first loaded, so the first Tab offers nothing.
 - `lazy-completion` binds after `compinit`, so it wins over Homebrew's file for the same tool.
-- `bun completions` follows `$SHELL`, not its argument. In a zsh whose `SHELL` is bash, Tab shows the module's message.
+- `bun completions` follows `$SHELL`, not its argument, and `SHELL` may be bash inside a zsh.
 
 ## Approaches
 
@@ -39,13 +39,15 @@ manual step. Its files come before Homebrew's on `fpath`, so an old copy there h
 1. Delete the 32 files.
 2. `.zimrc`: add `'gopass completion zsh'` and `'bun completions zsh'` to the `lazy-completion` list. Its comment also
    allows a tool whose packaged completion does nothing on the first Tab.
-3. `_pass`, below its `#compdef pass` line: `words[1]=gopass`, then `_normal`.
-4. `config/zsh/README.md` and the spike's decision: a packaged completion comes first, unless its first Tab does nothing;
+3. `_lazy_completion`: run the tool's command with `SHELL=zsh`, as the Oh My Zsh bun plugin does.
+4. `_pass`, below its `#compdef pass` line: `words[1]=gopass`, then `_normal`.
+5. `config/zsh/README.md` and the spike's decision: a packaged completion comes first, unless its first Tab does nothing;
    then `lazy-completion`; then a file in `opt/completions/`.
 
 ## Verification
 
 - A spec for `_pass`: its first Tab completes as `gopass`. Stubs only, so it needs no `gopass`.
+- A spec for `_lazy_completion`: the tool sees `SHELL=zsh` whatever the shell's own `SHELL` is.
 - By hand, in a real interactive zsh with a throwaway history file: the first Tab for all eight installed tools and `pass`.
 - `mise run test:specs`, `hk check --all`, `mise doctor project`, `mise run zsh:verify` (its parity check has no baseline).
 
