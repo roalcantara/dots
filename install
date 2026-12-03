@@ -2,10 +2,10 @@
 # Sets up this machine: mise, the dots checkout, the age key, then mise bootstrap.
 # curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
 # Env: DOTS_BRANCH (main), DOTS_REPO (clone URL), DOTS_HISTORY (the private history origin),
-#      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal).
+#      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal),
+#      MISE_VERSION (vYYYY.M.P, read by the mise installer: a way around a broken release; default: the latest).
 set -euo pipefail
 
-MISE_VERSION="2026.11.14"
 DOTS="$HOME/.local/share/dots"
 KEY="$DOTS/config/age/keys.txt"
 BRANCH="${DOTS_BRANCH:-main}"
@@ -50,7 +50,7 @@ if [ "$PROFILE" = desktop ] && command -v apt-get >/dev/null && ! command -v fla
   apt_install flatpak
 fi
 
-command -v mise >/dev/null || curl -fsSL https://mise.run | MISE_VERSION="v$MISE_VERSION" sh
+command -v mise >/dev/null || curl -fsSL https://mise.run | sh
 [ -d "$DOTS/.git" ] || git clone --branch "$BRANCH" "$REPO" "$DOTS"
 
 if [ ! -s "$KEY" ]; then

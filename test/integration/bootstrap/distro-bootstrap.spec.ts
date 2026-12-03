@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // distros/bootstrap.sh: shared strict container bootstrap script called by both the Dockerfile and PR CI.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -87,23 +87,22 @@ describe("distros/bootstrap.sh", () => {
     expect(readlinkSync(join(t, ".config/mise"))).toBe("../.local/share/dots/config/mise");
   });
 
-  it("skips the installer when the pinned mise is present", () => {
-    const pin = readFileSync(SCRIPT, "utf8").match(/^MISE_VERSION="v([^"]+)"/m)?.[1];
-    expect(pin).toBeDefined();
+  it("installs mise when it is missing", () => {
+    expect(run().code).toBe(0);
+    expect(readFileSync(curlLog, "utf8")).toContain("https://mise.run");
+  });
+
+  it("skips the installer when mise is present, whatever its version", () => {
     writeStub(
       join(t, ".local/bin"),
       "mise",
-      `if [ "\${1:-}" = "--version" ]; then
-  echo "${pin} linux-x64 (2026-01-01)"
-  exit 0
-fi
-printf 'DOTS_STRICT=%s ARGS=%s\\n' "\${DOTS_STRICT:-}" "$*" >> "${logFile}"
+      `printf 'DOTS_STRICT=%s ARGS=%s\\n' "\${DOTS_STRICT:-}" "$*" >> "${logFile}"
 ${SAVE_ENV}
 exit \${STUB_MISE_EXIT:-0}`,
     );
     const r = run();
     expect(r.code).toBe(0);
-    expect(Bun.file(curlLog).size).toBe(0);
+    expect(existsSync(curlLog)).toBe(false);
   });
 
   it("a failing bootstrap fails the script", () => {

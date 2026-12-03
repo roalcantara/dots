@@ -3,21 +3,13 @@
 # Assumes the repository checkout is already at "$HOME/.local/share/dots" and runs as the image user.
 set -euo pipefail
 
-MISE_VERSION="v2026.11.14"
 MISE_BIN="$HOME/.local/bin/mise"
-want="${MISE_VERSION#v}"
 # The Dockerfile's ENV PATH, here too: bootstrap hooks call mise and brew by name, and sudo (PR CI) resets PATH.
 export PATH="$HOME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
 
-have=""
-if [ -x "$MISE_BIN" ]; then
-  have="$("$MISE_BIN" --version 2> /dev/null | awk '{print $1}' || true)"
-  have="${have#v}"
-fi
-
-if [ "$have" != "$want" ]; then
-  curl -fsSL https://mise.run | MISE_VERSION="$MISE_VERSION" sh
-fi
+# The latest mise, so CI meets a breaking release before a new machine does; min_version in config/mise/config.toml is
+# the floor.
+[ -x "$MISE_BIN" ] || curl -fsSL https://mise.run | sh
 
 mkdir -p "$HOME/.config"
 ln -sfn ../.local/share/dots/config/mise "$HOME/.config/mise"

@@ -25,7 +25,7 @@ cheats:
 
           # 1. Base: git, mise, uv (as on the VM)
           apt-get update && apt-get install -y curl ca-certificates git neovim
-          curl -fsSL https://mise.run | MISE_VERSION=v2026.10.22 sh
+          curl -fsSL https://mise.run | sh
           export PATH="$HOME/.local/bin:$PATH"
           mise settings set pypi.uvx true
           mise use -g uv@latest
@@ -552,7 +552,7 @@ commands:
           docker run --rm -it -v "$PWD/config/mise:/src:ro" ubuntu:26.04 bash
           # Inside the container
           apt-get update && apt-get install -y curl ca-certificates git jq
-          curl -fsSL https://mise.run | MISE_VERSION=v2026.10.22 sh
+          curl -fsSL https://mise.run | sh
           export PATH="$HOME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
           mkdir -p ~/.config/mise && cp /src/config.toml ~/.config/mise/
           mise trust -a && mise install

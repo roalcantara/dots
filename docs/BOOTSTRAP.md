@@ -183,9 +183,7 @@ mise bootstrap --skip dotfiles
 
 # Checks
 mise run mise:diagnostics         # LSP diagnostics over every mise config file
-mise doctor project               # project checks, including the mise version and diagnostics
-mise run mise:version --check     # every MISE_VERSION pin matches this Mac
-mise run mise:version --sync      # rewrite the pins to this Mac's mise
+mise doctor project               # project checks, including the mise diagnostics
 
 # macOS preferences (details in docs/MACOS.md)
 mise bootstrap macos defaults apply --dry-run
@@ -206,7 +204,9 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 ## Gotchas
 
 - **The new config keys need mise ≥ 2026.11.8.** `bootstrap.settings.macos.*` does not exist in older schemas; the
-  pins in `install` and both Dockerfiles are checked by `mise run mise:version --check`.
+  `min_version` in `config/mise/config.toml` makes an older mise stop with an error.
+- **mise is not pinned.** `install` and `distros/bootstrap.sh` install the latest release, so CI meets a breaking one
+  before a new machine does. To get around a broken release: `MISE_VERSION=vYYYY.M.P bash install`.
 - **Settings cannot read `vars`, so `dotfiles.root` mirrors `vars.yaml`.** The checkout location lives in
   `config/mise/conf.d/vars.yaml` (`dots_dir`) for hooks and tasks, and in `config/mise/config.toml`
   (`dotfiles.root = "{{ xdg_data_home }}/dots"`) for `[dotfile_groups.config]`. `test/integration/bootstrap/vars.spec.ts`
