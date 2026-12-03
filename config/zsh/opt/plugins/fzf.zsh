@@ -39,6 +39,7 @@ export FZF_CTRL_T_OPTS="
       --select-1 --exit-0 --marker ⇒
       --prompt 'Pick File or Directory ❯'
       --header '[^ y] copy command into clipboard'
+      --preview 'if [[ -d {} ]]; then eza --group-directories-first --color=always -1F -- {}; else bat --color=always --line-range :500 -- {}; fi'
       --bind 'tab:down,btab:up'
       --bind 'ctrl-/:change-preview-window(down|hidden|)'
       --bind 'ctrl-e:execute(echo {+} | xargs -o '${EDITOR}' -)+abort'
@@ -57,7 +58,7 @@ export FZF_ALT_C_OPTS="
       --prompt 'CD Directory ❯'
       --bind 'tab:down,btab:up'
       --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'
-      --preview 'eza --color=always --classify --group-directories-first --binary --long --icons --header --modified --time-style=iso -a --git {}''
+      --preview 'eza --color=always --classify --group-directories-first --binary --long --icons --header --modified --time-style=iso -a --git {}'
       --header '[^ Y] copy path into clipboard'"
 
 # CTRL-R	  Paste the selected command from history into the command line
@@ -69,3 +70,8 @@ export FZF_ALT_C_OPTS="
 #       --preview '(highlight -O ansi -l {} 2> /dev/null || bat --color=always --line-range :50 {} 2> /dev/null || cat {} || tree -C {}) 2> /dev/null | head -200'
 #       --bind 'tab:down,btab:up'
 #       --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'"
+
+# Zim's fzf module binds Tab (^I) to fzf-completion, which defaults to the ** trigger even
+# with FZF_COMPLETION_TRIGGER unset and does not match Lig's *complete* widget guard.
+# Restore zsh's own completion widget on Tab.
+bindkey '^I' "${fzf_default_completion:-expand-or-complete}"
