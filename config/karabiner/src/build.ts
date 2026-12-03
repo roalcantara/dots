@@ -1,6 +1,6 @@
-// Generates the fn layer: the "dots" profile's rules in karabiner.json and hotkeys.json (read by the kb
-// Raycast extension's Hotkeys command). Run `mise run karabiner:build`; `--check` exits 1 when either
-// committed file differs from src/bindings.ts. DOTS_KARABINER_DIR points it at another folder (tests).
+// Generates the fn layer: the "dots" profile's rules in karabiner.json and config/dots/hotkeys.json (read by
+// the kb Raycast extension's Hotkeys command). Run `mise run karabiner:build`; `--check` exits 1 when either
+// committed file differs from src/bindings.ts. DOTS_KARABINER_DIR and DOTS_HOTKEYS_JSON redirect outputs (tests).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { complexModifications, rule, writeToProfile } from 'karabiner.ts'
@@ -9,7 +9,7 @@ import { type Binding, bindings, type Group } from './bindings'
 const PROFILE = 'dots'
 const dir = process.env.DOTS_KARABINER_DIR ?? join(import.meta.dir, '..')
 const karabinerJson = join(dir, 'karabiner.json')
-const hotkeysJson = join(dir, 'hotkeys.json')
+const hotkeysJson = process.env.DOTS_HOTKEYS_JSON ?? join(import.meta.dir, '../../dots/hotkeys.json')
 const GROUPS: readonly Group[] = ['Spaces', 'Windows', 'Layout', 'Apps', 'System']
 
 const quote = (arg: string) => (/^[\w.+-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`)
@@ -58,6 +58,7 @@ const hotkeys = () =>
     group: x.group,
     description: x.description,
     ...(x.picture ? { picture: x.picture } : {}),
+    run: x.sends ? { sends: x.sends } : { yb: [...(x.yb ?? [])] },
   }))
 
 const hotkeysText = () => `${JSON.stringify(hotkeys(), null, 2)}\n`

@@ -7,6 +7,12 @@
     "picture": {
       "kind": "space",
       "n": 1
+    },
+    "run": {
+      "yb": [
+        "space",
+        "1"
+      ]
     }
   },
   {
@@ -17,6 +23,12 @@
     "picture": {
       "kind": "space",
       "n": 2
+    },
+    "run": {
+      "yb": [
+        "space",
+        "2"
+      ]
     }
   },
   {
@@ -27,6 +39,12 @@
     "picture": {
       "kind": "space",
       "n": 3
+    },
+    "run": {
+      "yb": [
+        "space",
+        "3"
+      ]
     }
   },
   {
@@ -37,6 +55,12 @@
     "picture": {
       "kind": "space",
       "n": 4
+    },
+    "run": {
+      "yb": [
+        "space",
+        "4"
+      ]
     }
   },
   {
@@ -47,6 +71,12 @@
     "picture": {
       "kind": "space",
       "n": 5
+    },
+    "run": {
+      "yb": [
+        "space",
+        "5"
+      ]
     }
   },
   {
@@ -57,6 +87,12 @@
     "picture": {
       "kind": "space",
       "n": 6
+    },
+    "run": {
+      "yb": [
+        "space",
+        "6"
+      ]
     }
   },
   {
@@ -67,6 +103,12 @@
     "picture": {
       "kind": "space",
       "n": 7
+    },
+    "run": {
+      "yb": [
+        "space",
+        "7"
+      ]
     }
   },
   {
@@ -77,6 +119,12 @@
     "picture": {
       "kind": "space",
       "n": 8
+    },
+    "run": {
+      "yb": [
+        "space",
+        "8"
+      ]
     }
   },
   {
@@ -87,6 +135,12 @@
     "picture": {
       "kind": "space",
       "n": 9
+    },
+    "run": {
+      "yb": [
+        "space",
+        "9"
+      ]
     }
   },
   {
@@ -97,6 +151,12 @@
     "picture": {
       "kind": "space",
       "n": 10
+    },
+    "run": {
+      "yb": [
+        "space",
+        "10"
+      ]
     }
   },
   {
@@ -108,6 +168,12 @@
       "kind": "send-to-space",
       "n": 1,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "1"
+      ]
     }
   },
   {
@@ -119,6 +185,12 @@
       "kind": "send-to-space",
       "n": 2,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "2"
+      ]
     }
   },
   {
@@ -130,6 +202,12 @@
       "kind": "send-to-space",
       "n": 3,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "3"
+      ]
     }
   },
   {
@@ -141,6 +219,12 @@
       "kind": "send-to-space",
       "n": 4,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "4"
+      ]
     }
   },
   {
@@ -152,6 +236,12 @@
       "kind": "send-to-space",
       "n": 5,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "5"
+      ]
     }
   },
   {
@@ -163,6 +253,12 @@
       "kind": "send-to-space",
       "n": 6,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "6"
+      ]
     }
   },
   {
@@ -174,6 +270,12 @@
       "kind": "send-to-space",
       "n": 7,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "7"
+      ]
     }
   },
   {
@@ -185,6 +287,12 @@
       "kind": "send-to-space",
       "n": 8,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "8"
+      ]
     }
   },
   {
@@ -196,6 +304,12 @@
       "kind": "send-to-space",
       "n": 9,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "9"
+      ]
     }
   },
   {
@@ -207,6 +321,12 @@
       "kind": "send-to-space",
       "n": 10,
       "stay": false
+    },
+    "run": {
+      "yb": [
+        "move",
+        "10"
+      ]
     }
   },
   {
@@ -218,6 +338,13 @@
       "kind": "send-to-space",
       "n": 1,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "1",
+        "--stay"
+      ]
     }
   },
   {
@@ -229,6 +356,13 @@
       "kind": "send-to-space",
       "n": 2,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "2",
+        "--stay"
+      ]
     }
   },
   {
@@ -240,6 +374,13 @@
       "kind": "send-to-space",
       "n": 3,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "3",
+        "--stay"
+      ]
     }
   },
   {
@@ -251,6 +392,13 @@
       "kind": "send-to-space",
       "n": 4,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "4",
+        "--stay"
+      ]
     }
   },
   {
@@ -262,6 +410,13 @@
       "kind": "send-to-space",
       "n": 5,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "5",
+        "--stay"
+      ]
     }
   },
   {
@@ -273,6 +428,13 @@
       "kind": "send-to-space",
       "n": 6,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "6",
+        "--stay"
+      ]
     }
   },
   {
@@ -284,6 +446,13 @@
       "kind": "send-to-space",
       "n": 7,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "7",
+        "--stay"
+      ]
     }
   },
   {
@@ -295,6 +464,13 @@
       "kind": "send-to-space",
       "n": 8,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "8",
+        "--stay"
+      ]
     }
   },
   {
@@ -306,6 +482,13 @@
       "kind": "send-to-space",
       "n": 9,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "9",
+        "--stay"
+      ]
     }
   },
   {
@@ -317,6 +500,13 @@
       "kind": "send-to-space",
       "n": 10,
       "stay": true
+    },
+    "run": {
+      "yb": [
+        "move",
+        "10",
+        "--stay"
+      ]
     }
   },
   {
@@ -327,6 +517,12 @@
     "picture": {
       "kind": "space-cycle",
       "dir": "next"
+    },
+    "run": {
+      "yb": [
+        "space",
+        "next"
+      ]
     }
   },
   {
@@ -337,6 +533,12 @@
     "picture": {
       "kind": "space-cycle",
       "dir": "prev"
+    },
+    "run": {
+      "yb": [
+        "space",
+        "prev"
+      ]
     }
   },
   {
@@ -347,6 +549,12 @@
     "picture": {
       "kind": "space-cycle",
       "dir": "recent"
+    },
+    "run": {
+      "yb": [
+        "space",
+        "recent"
+      ]
     }
   },
   {
@@ -357,6 +565,12 @@
     "picture": {
       "kind": "focus",
       "dir": "west"
+    },
+    "run": {
+      "yb": [
+        "focus",
+        "west"
+      ]
     }
   },
   {
@@ -367,6 +581,12 @@
     "picture": {
       "kind": "focus",
       "dir": "east"
+    },
+    "run": {
+      "yb": [
+        "focus",
+        "east"
+      ]
     }
   },
   {
@@ -377,6 +597,12 @@
     "picture": {
       "kind": "focus",
       "dir": "north"
+    },
+    "run": {
+      "yb": [
+        "focus",
+        "north"
+      ]
     }
   },
   {
@@ -387,6 +613,12 @@
     "picture": {
       "kind": "focus",
       "dir": "south"
+    },
+    "run": {
+      "yb": [
+        "focus",
+        "south"
+      ]
     }
   },
   {
@@ -397,6 +629,12 @@
     "picture": {
       "kind": "swap",
       "dir": "west"
+    },
+    "run": {
+      "yb": [
+        "swap",
+        "west"
+      ]
     }
   },
   {
@@ -407,6 +645,12 @@
     "picture": {
       "kind": "swap",
       "dir": "east"
+    },
+    "run": {
+      "yb": [
+        "swap",
+        "east"
+      ]
     }
   },
   {
@@ -417,6 +661,12 @@
     "picture": {
       "kind": "swap",
       "dir": "north"
+    },
+    "run": {
+      "yb": [
+        "swap",
+        "north"
+      ]
     }
   },
   {
@@ -427,6 +677,12 @@
     "picture": {
       "kind": "swap",
       "dir": "south"
+    },
+    "run": {
+      "yb": [
+        "swap",
+        "south"
+      ]
     }
   },
   {
@@ -437,6 +693,12 @@
     "picture": {
       "kind": "screen",
       "dir": "west"
+    },
+    "run": {
+      "yb": [
+        "screen",
+        "west"
+      ]
     }
   },
   {
@@ -447,6 +709,12 @@
     "picture": {
       "kind": "screen",
       "dir": "east"
+    },
+    "run": {
+      "yb": [
+        "screen",
+        "east"
+      ]
     }
   },
   {
@@ -457,6 +725,12 @@
     "picture": {
       "kind": "send-screen",
       "dir": "west"
+    },
+    "run": {
+      "yb": [
+        "send-display",
+        "west"
+      ]
     }
   },
   {
@@ -467,6 +741,12 @@
     "picture": {
       "kind": "send-screen",
       "dir": "east"
+    },
+    "run": {
+      "yb": [
+        "send-display",
+        "east"
+      ]
     }
   },
   {
@@ -476,6 +756,11 @@
     "description": "Closes the focused window, like ⌘ W in most apps.",
     "picture": {
       "kind": "close"
+    },
+    "run": {
+      "yb": [
+        "close"
+      ]
     }
   },
   {
@@ -485,6 +770,11 @@
     "description": "Lifts the focused window out of the tiling so it floats; press again to tile it back.",
     "picture": {
       "kind": "float"
+    },
+    "run": {
+      "yb": [
+        "float"
+      ]
     }
   },
   {
@@ -495,6 +785,12 @@
     "picture": {
       "kind": "zoom",
       "scope": "full"
+    },
+    "run": {
+      "yb": [
+        "zoom",
+        "full"
+      ]
     }
   },
   {
@@ -505,6 +801,12 @@
     "picture": {
       "kind": "zoom",
       "scope": "parent"
+    },
+    "run": {
+      "yb": [
+        "zoom",
+        "parent"
+      ]
     }
   },
   {
@@ -514,6 +816,11 @@
     "description": "Keeps the focused window floating, above the others and on every space. Press again to unpin. Needs the scripting addition.",
     "picture": {
       "kind": "pin"
+    },
+    "run": {
+      "yb": [
+        "pin"
+      ]
     }
   },
   {
@@ -524,6 +831,11 @@
     "picture": {
       "kind": "scratchpad",
       "send": false
+    },
+    "run": {
+      "yb": [
+        "scratchpad"
+      ]
     }
   },
   {
@@ -534,6 +846,12 @@
     "picture": {
       "kind": "scratchpad",
       "send": true
+    },
+    "run": {
+      "yb": [
+        "scratchpad",
+        "--send"
+      ]
     }
   },
   {
@@ -544,6 +862,12 @@
     "picture": {
       "kind": "resize",
       "step": "w-"
+    },
+    "run": {
+      "yb": [
+        "resize",
+        "w-"
+      ]
     }
   },
   {
@@ -554,6 +878,12 @@
     "picture": {
       "kind": "resize",
       "step": "w+"
+    },
+    "run": {
+      "yb": [
+        "resize",
+        "w+"
+      ]
     }
   },
   {
@@ -564,6 +894,12 @@
     "picture": {
       "kind": "resize",
       "step": "h-"
+    },
+    "run": {
+      "yb": [
+        "resize",
+        "h-"
+      ]
     }
   },
   {
@@ -574,6 +910,12 @@
     "picture": {
       "kind": "resize",
       "step": "h+"
+    },
+    "run": {
+      "yb": [
+        "resize",
+        "h+"
+      ]
     }
   },
   {
@@ -584,6 +926,12 @@
     "picture": {
       "kind": "split",
       "orientation": "vertical"
+    },
+    "run": {
+      "yb": [
+        "split",
+        "vertical"
+      ]
     }
   },
   {
@@ -594,6 +942,12 @@
     "picture": {
       "kind": "split",
       "orientation": "horizontal"
+    },
+    "run": {
+      "yb": [
+        "split",
+        "horizontal"
+      ]
     }
   },
   {
@@ -604,6 +958,12 @@
     "picture": {
       "kind": "arrange",
       "dir": "left"
+    },
+    "run": {
+      "yb": [
+        "arrange",
+        "left"
+      ]
     }
   },
   {
@@ -614,6 +974,12 @@
     "picture": {
       "kind": "arrange",
       "dir": "right"
+    },
+    "run": {
+      "yb": [
+        "arrange",
+        "right"
+      ]
     }
   },
   {
@@ -624,6 +990,12 @@
     "picture": {
       "kind": "arrange",
       "dir": "up"
+    },
+    "run": {
+      "yb": [
+        "arrange",
+        "up"
+      ]
     }
   },
   {
@@ -634,6 +1006,12 @@
     "picture": {
       "kind": "arrange",
       "dir": "down"
+    },
+    "run": {
+      "yb": [
+        "arrange",
+        "down"
+      ]
     }
   },
   {
@@ -643,6 +1021,11 @@
     "description": "Switches this space between tiled (windows share the screen) and floating (windows stay where you put them).",
     "picture": {
       "kind": "layout"
+    },
+    "run": {
+      "yb": [
+        "layout"
+      ]
     }
   },
   {
@@ -652,6 +1035,11 @@
     "description": "Gives every window in this space an equal share again after resizing.",
     "picture": {
       "kind": "balance"
+    },
+    "run": {
+      "yb": [
+        "balance"
+      ]
     }
   },
   {
@@ -662,6 +1050,12 @@
     "picture": {
       "kind": "rotate",
       "dir": "cw"
+    },
+    "run": {
+      "yb": [
+        "rotate",
+        "cw"
+      ]
     }
   },
   {
@@ -672,6 +1066,12 @@
     "picture": {
       "kind": "rotate",
       "dir": "ccw"
+    },
+    "run": {
+      "yb": [
+        "rotate",
+        "ccw"
+      ]
     }
   },
   {
@@ -681,6 +1081,11 @@
     "description": "Opens a new Ghostty window on the focused screen, also when Ghostty is already in front.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "term"
+      ]
     }
   },
   {
@@ -690,6 +1095,11 @@
     "description": "Opens a new tab in the default browser's front window, or a first window when it has none.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "browser"
+      ]
     }
   },
   {
@@ -699,6 +1109,12 @@
     "description": "Opens a new window of the default browser on the focused screen.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "browser",
+        "--window"
+      ]
     }
   },
   {
@@ -708,6 +1124,12 @@
     "description": "Opens Finder, or brings it to the front when it is already running.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "app",
+        "Finder"
+      ]
     }
   },
   {
@@ -717,6 +1139,12 @@
     "description": "Opens Claude, or brings it to the front when it is already running.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "app",
+        "Claude"
+      ]
     }
   },
   {
@@ -726,6 +1154,12 @@
     "description": "Opens Visual Studio Code, or brings it to the front when it is already running.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "app",
+        "Visual Studio Code"
+      ]
     }
   },
   {
@@ -735,6 +1169,12 @@
     "description": "Opens Gemini, or brings it to the front when it is already running.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "app",
+        "Gemini"
+      ]
     }
   },
   {
@@ -744,6 +1184,11 @@
     "description": "Opens Neovim in a new Ghostty window.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "nvim"
+      ]
     }
   },
   {
@@ -753,6 +1198,11 @@
     "description": "Toggles the Ghostty Quick Terminal overlay on the active screen.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "quick"
+      ]
     }
   },
   {
@@ -762,30 +1212,51 @@
     "description": "Opens Raycast Notes; this key no longer opens macOS's Quick Note.",
     "picture": {
       "kind": "new-window"
+    },
+    "run": {
+      "yb": [
+        "notes"
+      ]
     }
   },
   {
     "keys": "fn K",
     "label": "Show these hotkeys",
     "group": "System",
-    "description": "Opens this list: every fn-layer hotkey, searchable, with what it does."
+    "description": "Opens this list: every fn-layer hotkey, searchable, with what it does.",
+    "run": {
+      "yb": [
+        "hotkeys"
+      ]
+    }
   },
   {
     "keys": "fn Esc",
     "label": "System: lock, sleep, restart",
     "group": "System",
-    "description": "Opens the kb System list: lock the screen, sleep or restart."
+    "description": "Opens the kb System list: lock the screen, sleep or restart.",
+    "run": {
+      "yb": [
+        "system"
+      ]
+    }
   },
   {
     "keys": "fn ⌥ ↑",
     "label": "Page Up",
     "group": "System",
-    "description": "Scrolls one page up, for keyboards without a Page Up key."
+    "description": "Scrolls one page up, for keyboards without a Page Up key.",
+    "run": {
+      "sends": "page_up"
+    }
   },
   {
     "keys": "fn ⌥ ↓",
     "label": "Page Down",
     "group": "System",
-    "description": "Scrolls one page down, for keyboards without a Page Down key."
+    "description": "Scrolls one page down, for keyboards without a Page Down key.",
+    "run": {
+      "sends": "page_down"
+    }
   }
 ]

@@ -51,7 +51,7 @@ screen.
 ## Keys
 
 Every shortcut is in the [QUICK REFERENCE](#quick-reference) below; press **fn + k** for the same list on
-screen (the kb Hotkeys command, read from `config/karabiner/hotkeys.json`).
+screen (the kb Hotkeys command, read from `config/dots/hotkeys.json`).
 
 Karabiner acts on a fn combination only when the layer binds it, so fn + F is yabai's fullscreen and
 fn + Q opens Raycast Notes instead of macOS's Quick Note. fn alone does nothing (Keyboard → Press 🌐 key
@@ -61,7 +61,7 @@ to: Do Nothing); macOS's other fn shortcuts (fn + E emoji, fn + A, C, N) are not
 
 1. Edit [`config/karabiner/src/bindings.ts`](../config/karabiner/src/bindings.ts).
 2. Run `mise run karabiner:build`. It rewrites the `dots` profile in `config/karabiner/karabiner.json` and
-   `hotkeys.json`; Karabiner reloads at once.
+   `config/dots/hotkeys.json`; Karabiner reloads at once.
 3. Commit both. An `hk` step and `test/integration/bootstrap/karabiner.spec.ts` fail while they are stale.
 
 ## TUIs
@@ -240,7 +240,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 
 ## QUICK REFERENCE
 
-Every shortcut, one per row: the fn layer in the order fn + k shows it (`config/karabiner/hotkeys.json`, which
+Every shortcut, one per row: the fn layer in the order fn + k shows it (`config/dots/hotkeys.json`, which
 `karabiner.spec.ts` checks against this table), then, at the end of their scope, the strip, the mouse and the
 macOS shortcuts the layer leaves alone.
 CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting addition; `D` disabled now;

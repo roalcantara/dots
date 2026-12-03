@@ -63,7 +63,7 @@ local stagingLinters = new Mapping<String, Step> {
   }
   // The generated fn layer must match config/karabiner/src/bindings.ts (mise run karabiner:build).
   ["karabiner"] {
-    glob  = List("config/karabiner/src/**/*.ts", "config/karabiner/karabiner.json", "config/karabiner/hotkeys.json")
+    glob  = List("config/karabiner/src/**/*.ts", "config/karabiner/karabiner.json", "config/dots/hotkeys.json")
     exclude = exclude_vendors
     check = "bun install --frozen-lockfile --cwd config/karabiner >/dev/null && bun config/karabiner/src/build.ts --check"
   }
