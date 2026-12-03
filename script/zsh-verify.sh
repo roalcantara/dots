@@ -41,7 +41,7 @@ capture()
   local mode
   for mode in lic ic; do
     env -i HOME="$HOME" TERM=xterm-256color ZDOTDIR="$ZDOT" \
-      "$ZSH_BIN" -"$mode" "source $ds" 2> /dev/null | normalise > "$dest/$mode.txt" || true
+      "$ZSH_BIN" -"$mode" "HISTFILE=/dev/null; source $ds" 2> /dev/null | normalise > "$dest/$mode.txt" || true
   done
   rm -f "$ds"
   printf 'captured %s: lic=%s lines, ic=%s lines\n' "$dest" \
@@ -77,13 +77,13 @@ cmd_bench()
   mkdir -p "$OUT"
   local z="$ZSH_BIN" d="$ZDOT"
   hyperfine --warmup 5 --runs 25 --style basic --export-json "$OUT/bench.json" \
-    -n 'zsh -c            (agent/non-interactive)' "env ZDOTDIR=$d $z -c exit" \
-    -n 'zsh -ic           (interactive, non-login)' "env ZDOTDIR=$d $z -ic exit" \
-    -n 'zsh -lic plain'                             "env -u TERM_PROGRAM ZDOTDIR=$d $z -lic exit" \
-    -n 'zsh -lic ghostty'      "env TERM_PROGRAM=ghostty ZDOTDIR=$d $z -lic exit" \
-    -n 'zsh -lic vscode'       "env TERM_PROGRAM=vscode ZDOTDIR=$d $z -lic exit" \
-    -n 'zsh -lic vscode+inject' "env TERM_PROGRAM=vscode VSCODE_INJECTION=1 ZDOTDIR=$d $z -lic exit" \
-    -n 'zsh -lic warp'         "env TERM_PROGRAM=WarpTerminal ZDOTDIR=$d $z -lic exit"
+    -n 'zsh -c            (agent/non-interactive)' "env ZDOTDIR=$d $z -c 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -ic           (interactive, non-login)' "env ZDOTDIR=$d $z -ic 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lic plain'                             "env -u TERM_PROGRAM ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lic ghostty'      "env TERM_PROGRAM=ghostty ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lic vscode'       "env TERM_PROGRAM=vscode ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lic vscode+inject' "env TERM_PROGRAM=vscode VSCODE_INJECTION=1 ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lic warp'         "env TERM_PROGRAM=WarpTerminal ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'"
 }
 
 cmd_syntax()
