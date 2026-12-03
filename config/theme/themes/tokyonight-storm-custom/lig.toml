@@ -6,7 +6,7 @@
 [ui]
 theme = "tokyonight"
 
-# Tokyo Night Storm (folke/tokyonight.nvim), the fzf colours' values, so the popup matches the Tab menu.
+# Tokyo Night Storm (folke/tokyonight.nvim), matching the theme's fzf colours.
 [colors]
 bg = "#1f2335"                      # bg_dark
 fg = "#c0caf5"                      # fg

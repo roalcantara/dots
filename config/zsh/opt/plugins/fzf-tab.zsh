@@ -250,12 +250,3 @@ typeset -g _dots_ftb_generic_preview="
     cmdhelp \$word \"\${words[@]}\"
   fi"
 zstyle -e ':fzf-tab:complete:*' fzf-preview '_dots_ftb_previewable && reply=( "$_dots_ftb_generic_preview" ) || reply=()'
-
-# Ctrl-Space opens fzf-tab, also inside Lig, whose Tab is its popup's. Each Lig query deletes fzf-tab's compadd hook
-# (_lig_complete ends with `builtin unfunction compadd`), so put it back first, as fzf-tab itself does after _approximate.
-_dots_fzf_tab_complete() {
-  (( ${+functions[-ftb-compadd]} )) && functions[compadd]=$functions[-ftb-compadd]
-  zle fzf-tab-complete
-}
-zle -N _dots_fzf_tab_complete
-bindkey '^@' _dots_fzf_tab_complete

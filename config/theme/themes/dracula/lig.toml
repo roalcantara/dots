@@ -6,7 +6,7 @@
 [ui]
 theme = "dracula"
 
-# Dracula (https://draculatheme.com/spec), the fzf colours' values, so the popup matches the Tab menu.
+# Dracula (https://draculatheme.com/spec), matching the theme's fzf colours.
 [colors]
 bg = "#282a36"                      # background
 fg = "#f8f8f2"                      # foreground
