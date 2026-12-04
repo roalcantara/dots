@@ -20,34 +20,39 @@ export FZF_DEFAULT_OPTS="
       --tiebreak 'chunk'
       --bind 'tab:down,btab:up'"
 
-# - [CTRL-T] $($FZF_CTRL_T_COMMAND) to get a list of files and directories and paste them onto the command-line
-#  Preview file with bat (https://github.com/sharkdp/bat)
-#  [CTRL /] Change preview window position
-#  [CTRL Y] Copy command into clipboard
-#  [CTRL E] Edit command in $EDITOR
+# CTRL-T  paste the picked files onto the line. Ctrl-/ moves the preview, Ctrl-Y copies, Ctrl-E opens in $EDITOR.
 # One line: fzf runs it with `sh -c`, where a newline would start a new command.
 export FZF_CTRL_T_COMMAND='fd --type file --ignore-case --color=always --hidden --follow --exclude .git'
+# The preview fzf-tab had: a folder as `la` lists it ($DOTS_LA_CMD, opt/aliases/ls.zsh), a text file (any encoding but
+# binary) in bat, anything else as `file` names it. Double quotes only, as it sits in single quotes below; fzf quotes {}.
+_dots_fzf_preview_path="f={}; if [ -d \"\$f\" ]; then ${DOTS_LA_CMD:-ls -la} \"\$f\";
+  elif [ -f \"\$f\" ] && [ \"\$(file -b --mime-encoding \"\$f\" 2>/dev/null)\" != binary ]; then
+    bat --style=numbers,changes --color=always --line-range :300 \"\$f\" 2>/dev/null || file -b \"\$f\";
+  else file -b \"\$f\"; fi"
 export FZF_CTRL_T_OPTS="
       --walker-skip .git,node_modules,target
       --color header:bold
       --select-1 --exit-0 --marker ⇒
-      --prompt 'Pick File or Directory ❯'
-      --header '[^ y] copy command into clipboard'
-      --preview 'if [[ -d {} ]]; then eza --group-directories-first --color=always -1F -- {}; else bat --color=always --line-range :500 -- {}; fi'
+      --prompt 'Files ❯ '
+      --header '[^ y] copy into clipboard'
+      --preview '${_dots_fzf_preview_path}'
       --bind 'tab:down,btab:up'
       --bind 'ctrl-/:change-preview-window(down|hidden|)'
       --bind 'ctrl-e:execute(echo {+} | xargs -o \"\$EDITOR\" -)+abort'
       --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'"
+unset _dots_fzf_preview_path
 
-# CTRL-R	  Paste the selected command from history into the command line
-# https://github.com/junegunn/fzf?tab=readme-ov-file#fuzzy-completion-for-bash-and-zsh
-# https://github.com/junegunn/fzf?tab=readme-ov-file#settings
-# export FZF_CTRL_R_OPTS="
-#       --prompt 'Selected command from history ❯ '
-#       --header '[^ y] copy command into clipboard'
-#       --preview '(highlight -O ansi -l {} 2> /dev/null || bat --color=always --line-range :50 {} 2> /dev/null || cat {} || tree -C {}) 2> /dev/null | head -200'
-#       --bind 'tab:down,btab:up'
-#       --bind 'ctrl-y:execute-silent(echo {+} | pbcopy)'"
+# CTRL-R  paste a command from history onto the line. Newest first under the prompt, without history numbers; the
+# preview shows the whole command, coloured and wrapped; Ctrl-Y copies it.
+export FZF_CTRL_R_OPTS="
+      --layout=reverse
+      --color header:bold
+      --prompt 'History ❯ '
+      --header '[^ y] copy into clipboard'
+      --with-nth 2..
+      --preview 'echo {2..} | bat --language=zsh --style=plain --color=always'
+      --preview-window 'down:3:wrap'
+      --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'"
 
 # Zim's fzf module binds Tab (^I) to fzf-completion, which defaults to the ** trigger even
 # with FZF_COMPLETION_TRIGGER unset and does not match Lig's *complete* widget guard.

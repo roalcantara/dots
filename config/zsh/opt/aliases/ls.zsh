@@ -6,7 +6,9 @@ if (( $+commands[eza] )); then
   alias l='ls --oneline'                                                                        # List non-hidden folders and files in columns
   alias ll='ls --binary --icons --long --header --modified --created --group --time-style=iso'  # List non-hidden folders and files in columns (human readable)
   alias lt='ls --tree --level=2'                                                                # tree
-  alias la='eza --color=always --icons=always --classify --group-directories-first --binary --long --header --modified --created --group --time-style=iso -a --git' # List all files in columns
+  # Also Ctrl-T's folder preview (opt/plugins/fzf.zsh): one place, so the two never differ.
+  typeset -g DOTS_LA_CMD='eza --color=always --icons=always --classify --group-directories-first --binary --long --header --modified --created --group --time-style=iso -a --git'
+  alias la="$DOTS_LA_CMD"                                                                        # List all files in columns
   alias lam='la --sort=modified'                                                                 # List all files, sorted by modified date
   alias lac='la --sort=created'                                                                  # List all files, sorted by created date
   alias lal='la -Sa@ --color-scale=all'                                                             # List all files in columns (extended)
@@ -38,7 +40,8 @@ else
   alias ll='ls -lh'
   alias llg='ls -lh --git'
   alias lr='ls -lrt'
-  alias la='ls -la'
+  typeset -g DOTS_LA_CMD='ls -la'
+  alias la="$DOTS_LA_CMD"
   alias lm='ls -al | "$PAGER"'
   alias lx='ls -X'
   alias lk='ls -lSr'

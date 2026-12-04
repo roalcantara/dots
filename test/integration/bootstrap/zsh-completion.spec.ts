@@ -36,10 +36,19 @@ const styles = (script: string, { stdinNull = false } = {}) => {
   return out.slice(start + BEGIN.length + 1, end);
 };
 
-const pluginValue = (varName: string, editor: string) => {
+// laCmd: `la`'s command from opt/aliases/ls.zsh, which Ctrl-T's preview inlines and which loads before fzf.zsh.
+const pluginValue = (varName: string, editor: string, laCmd: string) => {
   expect(existsSync(FZF_PLUGIN)).toBe(true);
   const p = Bun.spawnSync(
-    ["env", "-i", `EDITOR=${editor}`, "zsh", "-fc", `source ${JSON.stringify(FZF_PLUGIN)}; print -r -- "\${${varName}}"`],
+    [
+      "env",
+      "-i",
+      `EDITOR=${editor}`,
+      `DOTS_LA_CMD=${laCmd}`,
+      "zsh",
+      "-fc",
+      `source ${JSON.stringify(FZF_PLUGIN)}; print -r -- "\${${varName}}"`,
+    ],
     {
       stdout: "pipe",
       stderr: "pipe",
@@ -84,13 +93,18 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion a
     expect(styles("print -r -- ${+widgets[fzf-file-widget]}").trim()).toBe("1");
     expect(styles("bindkey '^[c'")).toContain("__fzf_alt_c_command");
     const editor = styles('print -r -- "$EDITOR"');
-    for (const name of ["FZF_CTRL_T_COMMAND", "FZF_CTRL_T_OPTS"]) {
-      expect(styles(`print -r -- "\$${name}"`)).toBe(pluginValue(name, editor));
+    const laCmd = styles('print -r -- "$DOTS_LA_CMD"');
+    for (const name of ["FZF_CTRL_T_COMMAND", "FZF_CTRL_T_OPTS", "FZF_CTRL_R_OPTS"]) {
+      expect(styles(`print -r -- "\$${name}"`)).toBe(pluginValue(name, editor, laCmd));
     }
   });
 
-  it("fzf widget options parse cleanly and Ctrl-T keeps a preview", () => {
+  it("fzf widget options parse cleanly and Ctrl-T and Ctrl-R keep a preview", () => {
     expect(styles('print -r -- "$FZF_CTRL_T_OPTS"')).toContain("--preview");
+    expect(styles('print -r -- "$FZF_CTRL_R_OPTS"')).toContain("--preview");
+    expect(
+      styles('print -r -- "1  alpha" | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $FZF_CTRL_R_OPTS" fzf --filter=a >/dev/null 2>&1; print $?').trim(),
+    ).toBe("0");
     expect(
       styles('print -r -- alpha | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $FZF_CTRL_T_OPTS" fzf --filter=a >/dev/null 2>&1; print $?').trim(),
     ).toBe("0");
