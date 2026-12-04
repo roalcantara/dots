@@ -94,11 +94,10 @@ the `config/bin` scripts from their usage completions).
   search through subfolders.
 - `LIG_DISABLE=1 zsh` starts a shell without Lig; scripts, `zsh -c` and the Docker images never enter it.
 
-With the popup closed or Lig not running, `Tab` opens zsh's own completion menu (`menu yes select`): the first `Tab`
-puts the first candidate on the line and the arrow keys move through the rest; `Esc` leaves it and puts the line
-back. On a blank line `Tab` does nothing (zsh would list every command): `Ctrl-Space` shows Lig's command names. Zim's
-fzf module binds `Tab` to fzf's `**` completion; `config/zsh/opt/keybindings/tab-complete.zsh` binds it to zsh's own.
-Lig has no previews, and zsh cannot reopen Lig's popup: after `Esc`, `Ctrl-Space` or typing brings it back.
+`Tab` is Lig's alone. With the popup open, Lig takes it (accept); when it reaches zsh (the popup closed, a blank
+line, or Lig not running) it does nothing, so zsh's own completion menu never opens from `Tab`:
+`config/zsh/opt/keybindings/tab-complete.zsh` binds it to a no-op, replacing the `**` completion Zim's fzf module
+binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 
 `file-list all` is gone from `config/zsh/opt/rc.d/env.zsh`, so file candidates stay one row per name instead of
 `ls -l` lines.

@@ -1,16 +1,13 @@
 #!/usr/bin/env zsh
-# Tab when Lig's popup is closed, or without Lig: zsh's own menu (menu yes select, opt/rc.d/zim.zsh), made safe.
+# Tab is Lig's: with its popup open, Lig takes Tab before zsh sees it (accept). When Tab reaches zsh (the popup closed,
+# a blank line, or no Lig), it does nothing: no zsh completion menu. Ctrl-Space opens Lig's popup.
 # Loaded after Zim's fzf module, which binds Tab to fzf-completion (the ** trigger): this binding replaces it.
 
-# On a blank line, do nothing: zsh would list every command on PATH. Ctrl-Space shows Lig's command names instead.
-# Named *complete* so Lig's integration hides its popup while zsh's menu is up.
-_dots_tab_complete() {
-  [[ -z ${BUFFER//[[:space:]]/} ]] && return 0
-  zle complete-word
-}
-zle -N _dots_tab_complete
-bindkey '^I' _dots_tab_complete
+# Not named *complete*: Lig's integration would take it for zsh's own menu and hide its popup.
+_dots_tab_noop() { return 0 }
+zle -N _dots_tab_noop
+bindkey '^I' _dots_tab_noop
 
-# Esc leaves zsh's menu and puts the line back as it was (Ctrl-G does the same).
+# Esc leaves zsh's menu, should another key open it, and puts the line back (Ctrl-G does the same).
 zmodload -i zsh/complist
 bindkey -M menuselect '^[' send-break

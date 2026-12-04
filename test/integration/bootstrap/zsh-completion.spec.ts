@@ -59,13 +59,12 @@ const pluginValue = (varName: string, editor: string, laCmd: string) => {
 };
 
 describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion and fzf", () => {
-  it("Tab is zsh's own completion, not fzf-tab or fzf-completion", () => {
+  it("Tab offers no zsh completion: it is Lig's, which takes it before zsh while its popup is open", () => {
     expect(styles("print -r -- ${+widgets[fzf-tab-complete]}").trim()).toBe("0");
     const tabBinding = styles("bindkey '^I'");
-    expect(tabBinding).not.toContain("fzf-tab");
-    expect(tabBinding).not.toContain("fzf-completion");
-    // Named *complete*, so Lig's integration hides its popup while zsh's menu is up.
-    expect(tabBinding).toMatch(/complete/);
+    expect(tabBinding).not.toMatch(/complete|expand|fzf/);
+    const widget = tabBinding.trim().split(/\s+/).pop() as string;
+    expect(styles(`BUFFER='ls '; zle() { print -r -- "zle $*" }; ${widget}; print -r -- "rc=$?"`).trim()).toBe("rc=0");
   });
 
   it("Esc leaves zsh's menu", () => {
