@@ -202,3 +202,29 @@ describe.skipIf(!Bun.which("lig"))("config/lig/specs", () => {
     expect(labels("brew i")).toContain("install");
   });
 });
+
+// The git aliases (config/zsh/opt/aliases/git.zsh) complete through Lig's git spec only when the whole chain
+// (gca → g → git) reaches Lig. Lig's zsh integration reports `$aliases` alone, never the global ones (`$galiases`):
+// the aliases are read from the real file, as that report would carry them, and the real lig completes through them.
+describe.skipIf(!Bun.which("lig"))("git aliases through Lig", () => {
+  const reported = () => {
+    const p = Bun.spawnSync(
+      ["zsh", "-f", "-c", `source ${join(REPO, "config/zsh/opt/aliases/git.zsh")}; for k v in \${(kv)aliases}; print -r -- "$k=$v"`],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    return p.stdout.toString().trim().split("\n").flatMap((a) => ["--alias", a]);
+  };
+  const labels = (line: string) => {
+    const p = Bun.spawnSync(["lig", "complete", ...reported(), line], { stdout: "pipe", stderr: "pipe" });
+    return p.stdout
+      .toString()
+      .split("\n")
+      .map((row) => row.trim().split(/\s{2,}/)[1])
+      .filter(Boolean);
+  };
+
+  it("complete git's options through gca", () => expect(labels("gca --no-")).toContain("--no-verify"));
+  it("complete git's subcommands through g", () => expect(labels("g ")).toContain("commit"));
+  // A label can carry the short form too ("-s, --short").
+  it("complete through other g aliases", () => expect(labels("gst --").flatMap((l) => l.split(", "))).toContain("--short"));
+});
