@@ -99,12 +99,6 @@ describe("brew/bundle.sh", () => {
     expect(calls()).toEqual([`container ${join(t, "Brewfile")}`]);
   });
 
-  it("desktop,dev: passes the whole list to the full Brewfile run", () => {
-    const r = bundle({ usage_profile: "desktop,dev" });
-    expect(r.code).toBe(0);
-    expect(calls()).toEqual([`container ${join(t, "Brewfile")}`, `desktop,dev ${join(t, "Brewfile")}`]);
-  });
-
   it("defaults to desktop when usage_profile is unset", () => {
     const r = bundle({});
     expect(r.code).toBe(0);

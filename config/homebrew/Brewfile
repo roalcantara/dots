@@ -1,14 +1,13 @@
 # Every user package. Installed by the post-packages hook in
 # config/mise/conf.d/bootstrap.toml; `brew bundle …` reads it through HOMEBREW_BUNDLE_FILE.
-# HOMEBREW_DOTS_PROFILE is the mise profile list (brew passes only HOMEBREW_* variables to a Brewfile):
-# container gets the first group; desktop (the default, what `install` sets up) everything down to DEVTOOLS;
-# dev (`mise run dots profile dev`: desktop,dev) everything.
-profiles = ENV.fetch("HOMEBREW_DOTS_PROFILE", "desktop").split(",").map(&:strip)
-dev = profiles.include?("dev")
-desktop = dev || profiles.include?("desktop")
+# HOMEBREW_DOTS_PROFILE cuts it into tiers for the bootstrap (brew passes only HOMEBREW_* variables to a Brewfile):
+# container stops after the first group; desktop stops after the Linux apps. Unset (a plain `brew bundle`,
+# `check`, `cleanup`, `dump`) is every entry, so this file manages the whole machine after setup.
+# `brew bundle add` appends to the end, the last tier.
+profile = ENV["HOMEBREW_DOTS_PROFILE"]
 
 # No `tap` lines: brew bundle taps a third-party tap when an entry names it in full (user/tap/name). A `tap` line
-# would tap it in every profile, while that entry's `trusted: true` applies only in its own profile, so brew warns
+# would tap it in every tier, while that entry's `trusted: true` applies only in its own tier, so brew warns
 # "taps are not trusted" (can1357/tap on desktop, where omp is not listed).
 
 # Everywhere, containers included: the minimal shell set
@@ -23,8 +22,8 @@ brew "neovim"
 brew "mise"
 brew "git-delta"
 
-# Desktop only below. `brew bundle add` appends here, so new packages are desktop-only unless moved up.
-return unless desktop
+# Desktop and up below.
+return if profile == "container"
 
 # Desktop: formulae
 brew "uv"                                  # Python tool installer (the uv entries below)
@@ -124,9 +123,10 @@ flatpak "com.visualstudio.code" unless OS.mac?  # VS Code editor
 flatpak "com.rtosta.zapzap" unless OS.mac?  # WhatsApp client
 flatpak "com.bitwarden.desktop" unless OS.mac?  # Password manager
 flatpak "com.discordapp.Discord" if Hardware::CPU.intel? and !OS.mac?  # Flathub builds it for x86_64 only
+return if profile == "desktop"
 
-# DEVTOOLS (dev profile only: `mise run dots profile dev`)
-return unless dev
+# Everything below: not installed by the bootstrap, only by a plain `brew bundle`.
+# DEVTOOLS
 brew "act"  # Run your GitHub Actions locally
 brew "ast-grep"  # Code searching, linting, rewriting
 brew "can1357/tap/omp", trusted: true if OS.mac?  # Coding agent with the IDE wired in
@@ -177,7 +177,7 @@ brew "biome"  # TypeScript formatter and linter (kb repo gates)
 brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
 brew "container-structure-test" # Validate the structure of your container images
 cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.0.1"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
-# DEVTOOLS: Python tools (graphifyy and code-review-graph need Python 3.13: the bootstrap task installs them)
+# DEVTOOLS: Python tools
 uv "code-review-graph"
 uv "graphifyy"
 uv "pynvim"
