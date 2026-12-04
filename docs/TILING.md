@@ -80,8 +80,9 @@ yabai the window still opens, just not floated or moved.
 
 Rex's Automation access is required for TUI lifecycle operations; macOS asks once, on the first `yb tui`, and the
 answer lives in System Settings → Privacy & Security → Automation. An AppleScript denial prints an error before
-mutating any TUI or adding rules. Without yabai the TUI still opens, focuses, and closes natively through Rex, but is
-not placed. When yabai is present, exact placement waits for a uniquely matching `tui:<name>` window correlated
+mutating any TUI or adding rules. Without yabai the TUI still opens and focuses, but is
+not placed, and its window stays open (showing another session) after the tool exits: only yabai can name the
+window to close. When yabai is present, exact placement waits for a uniquely matching `tui:<name>` window correlated
 against the pre-launch snapshot; an ambiguous or unconfirmed window is left open cleanly instead of
 geometry-correcting or focusing an unrelated Rex window.
 
@@ -228,7 +229,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 - [x] TUI concurrency: an unrelated Rex window opened concurrently is never moved, resized, or focused as the TUI.
 - [x] TUI tool exit: closes only the matching terminal, including split/tab safety.
 - [x] TUI Automation denial: fails visibly before closing any TUI or adding rules.
-- [x] TUI without yabai: terminal still opens, focuses, and closes through Rex.
+- [ ] TUI without yabai: terminal still opens and focuses; its window stays open after the tool exits.
 - [x] fn + ⇧t shows the Rex Quick Terminal, also while another app is in front; pressing it again hides it. It
       reopens on the screen of its remembered frame.
 - [x] After login, Rex is running (`dev.mise.rex` LaunchAgent) — windowless on a fresh login, or with its last
