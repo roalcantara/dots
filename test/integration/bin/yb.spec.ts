@@ -1026,6 +1026,19 @@ describe("yb term on the focused screen", () => {
     });
     expect(r.calls.some((c) => c.includes("--display 1") && c.includes("window 42"))).toBe(false);
   });
+
+  it("asks yabai to place the new window on the focused screen before opening it", () => {
+    const r = yb(["term"], { YB_STUB_DISPLAY: '{"index":2}' });
+    const ruleIdx = r.calls.indexOf("-m rule --add --one-shot label=yb-term app=^Ghostty$ display=2");
+    expect(ruleIdx).toBeGreaterThanOrEqual(0);
+    expect(ruleIdx).toBeLessThan(r.calls.indexOf("osascript Ghostty new window"));
+  });
+
+  it("opens a window with no rule when yabai cannot say where the keyboard is", () => {
+    const r = yb(["term"], { YB_STUB_FAIL: "query --displays" });
+    expect(r.calls.some((c) => c.startsWith("-m rule"))).toBe(false);
+    expect(r.calls).toContain("osascript Ghostty new window");
+  });
 });
 
 describe("yb browser", () => {
