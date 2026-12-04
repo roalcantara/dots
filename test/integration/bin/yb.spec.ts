@@ -32,7 +32,12 @@ case "$2 $3 $4" in
 esac
 exit 0
 `;
-const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n`;
+const OPEN = `#!/bin/sh
+printf 'open %s\\n' "$*" >> "$YB_STUB_LOG"
+# macOS hands the caller's environment to a newly launched app: a CLI runtime directory would send Rex
+# to a different server than the app's own.
+[ -n "\${XDG_RUNTIME_DIR:-}" ] && printf 'open inherited XDG_RUNTIME_DIR=%s\\n' "$XDG_RUNTIME_DIR" >> "$YB_STUB_LOG"
+`;
 // osascript stand-in for Rex's dictionary: answers "is running" from REX_RUNNING, the version check
 // (run before every window it opens from REX_PREFLIGHT_FAIL), and records what it is asked to do.
 // Arguments after the last -e (the session name, then its command) are what the script runs, so the
@@ -302,6 +307,16 @@ describe("yb", () => {
         "open -g -a Rex",
         "osascript Rex new window",
       ]);
+    });
+
+    it("launches Rex without the CLI's runtime directory", () => {
+      expect(
+        opened(["term"], {
+          REX_RUNNING: "false",
+          YB_TUI_LAUNCH_WAIT: "0",
+          XDG_RUNTIME_DIR: "/tmp/runtime-501",
+        }),
+      ).toEqual(["open -g -a Rex", "osascript Rex new window"]);
     });
 
     it("opens Neovim in its own Rex window and kills the window's blank session", () => {

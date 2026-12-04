@@ -229,7 +229,8 @@ rex_session_ids() { rex_sessions | cut -f1; }
 # Rex answers AppleScript only when it runs and Automation is allowed; launch it hidden otherwise.
 rex_ready() {
   if [[ "$(osascript -e 'application "Rex" is running' 2>/dev/null)" != true ]]; then
-    open -g -a Rex
+    # open hands this environment to the new app: without the CLI runtime directory Rex finds its own server.
+    env -u XDG_RUNTIME_DIR open -g -a Rex
     sleep "${YB_TUI_LAUNCH_WAIT:-1}"
   fi
   if ! osascript -e 'tell application "Rex" to get version' >/dev/null 2>&1; then
