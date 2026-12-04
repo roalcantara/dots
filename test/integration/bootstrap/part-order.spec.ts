@@ -15,11 +15,9 @@ const PART_ORDER = [
   "swiftbar",
   "git",
   "shell",
-  "dev",
   "secrets",
   "tiling",
   "ai",
-  "skills",
   "nvim",
 ];
 
@@ -40,7 +38,6 @@ const EXPECTED_STEPS = [
   "bootstrap:git:home-config",
   "bootstrap:git:hooks",
   "bootstrap:zsh:warm-caches",
-  "bootstrap:dev:python-tools",
   "bootstrap:gopass:store",
   "bootstrap:gopass:keyring",
   "bootstrap:gopass:pass-link",
@@ -48,7 +45,6 @@ const EXPECTED_STEPS = [
   "bootstrap:tiling:checks",
   "bootstrap:borders:build",
   "bootstrap:omlx:models",
-  "bootstrap:skills:restore",
   "bootstrap:nvim:providers",
   "bootstrap:nvim:plugins",
   "bootstrap:brew:remind",

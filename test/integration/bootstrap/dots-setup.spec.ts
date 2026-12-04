@@ -94,8 +94,8 @@ describe.skipIf(!MISE)("mise run dots setup", () => {
     expect(r.ran).toEqual([]);
   });
 
-  it("--profile devv and --profile devops exit 2 before any part runs", () => {
-    for (const bad of ["devv", "devops"]) {
+  it("--profile dev and --profile devops exit 2 before any part runs", () => {
+    for (const bad of ["dev", "devops"]) {
       const r = runDots(["setup", "--profile", bad, "brew"]);
       expect(r.code).toBe(2);
       expect(r.err).toContain(`unknown profile: ${bad}`);
@@ -103,10 +103,17 @@ describe.skipIf(!MISE)("mise run dots setup", () => {
     }
   });
 
-  it("DOTS_PROFILE=desktop,dev is accepted by dots setup", () => {
-    const r = runDots(["setup", "bat"], { DOTS_PROFILE: "desktop,dev" });
+  it("DOTS_PROFILE=desktop,container is accepted by dots setup", () => {
+    const r = runDots(["setup", "bat"], { DOTS_PROFILE: "desktop,container" });
     expect(r.code, r.err).toBe(0);
-    expect(r.ran).toEqual(["bat:desktop,dev", "remind:desktop,dev"]);
+    expect(r.ran).toEqual(["bat:desktop,container", "remind:desktop,container"]);
+  });
+
+  it("DOTS_PROFILE=desktop,dev exits 2 before any part runs", () => {
+    const r = runDots(["setup", "bat"], { DOTS_PROFILE: "desktop,dev" });
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("unknown profile: dev");
+    expect(r.ran).toEqual([]);
   });
 
   it("an empty DOTS_PROFILE falls back like an unset one, as the steps do", () => {
@@ -117,34 +124,34 @@ describe.skipIf(!MISE)("mise run dots setup", () => {
 
   it("when neither --profile nor DOTS_PROFILE is given, uses mise_env from miserc.local.toml (filtered) or defaults to desktop", () => {
     // No miserc -> defaults to desktop
-    const def = runDots(["setup", "dev"]);
+    const def = runDots(["setup", "bat"]);
     expect(def.code, def.err).toBe(0);
-    expect(def.ran).toEqual(["dev:desktop", "remind:desktop"]);
+    expect(def.ran).toEqual(["bat:desktop", "remind:desktop"]);
 
-    // miserc with desktop + dev -> DOTS_PROFILE=desktop,dev
+    // miserc with container -> DOTS_PROFILE=container
     rmSync(join(t, "ran"), { force: true });
-    writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["desktop", "dev"]\n');
-    const dev = runDots(["setup", "dev"]);
-    expect(dev.code, dev.err).toBe(0);
-    expect(dev.ran).toEqual(["dev:desktop,dev", "remind:desktop,dev"]);
+    writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["container"]\n');
+    const container = runDots(["setup", "bat"]);
+    expect(container.code, container.err).toBe(0);
+    expect(container.ran).toEqual(["bat:container", "remind:container"]);
 
-    // miserc with non-profile env -> filters to known profiles only
+    // miserc with non-profile env (a stale dev included) -> filters to known profiles only
     rmSync(join(t, "ran"), { force: true });
-    writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["desktop", "macos"]\n');
-    const filtered = runDots(["setup", "dev"]);
+    writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["desktop", "dev", "macos"]\n');
+    const filtered = runDots(["setup", "bat"]);
     expect(filtered.code, filtered.err).toBe(0);
-    expect(filtered.ran).toEqual(["dev:desktop", "remind:desktop"]);
+    expect(filtered.ran).toEqual(["bat:desktop", "remind:desktop"]);
   });
 
-  it("--profile dev reaches the parts as DOTS_PROFILE=dev, and multiple --profile join with commas", () => {
-    const single = runDots(["setup", "brew", "--profile", "dev"]);
+  it("--profile container reaches the parts as DOTS_PROFILE=container, and multiple --profile join with commas", () => {
+    const single = runDots(["setup", "brew", "--profile", "container"]);
     expect(single.code, single.err).toBe(0);
-    expect(single.ran).toEqual(["brew:dev", "remind:dev"]);
+    expect(single.ran).toEqual(["brew:container", "remind:container"]);
 
     rmSync(join(t, "ran"), { force: true });
-    const multi = runDots(["setup", "brew", "--profile", "desktop", "--profile", "dev"]);
+    const multi = runDots(["setup", "brew", "--profile", "desktop", "--profile", "container"]);
     expect(multi.code, multi.err).toBe(0);
-    expect(multi.ran).toEqual(["brew:desktop,dev", "remind:desktop,dev"]);
+    expect(multi.ran).toEqual(["brew:desktop,container", "remind:desktop,container"]);
   });
 
   it("--no-remind skips the Brewfile reminder (used by bootstrap hooks)", () => {

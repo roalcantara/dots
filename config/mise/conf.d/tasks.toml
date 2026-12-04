@@ -17,33 +17,31 @@ macos|Apply macOS settings that need the home path and restart Dock, Finder and 
 swiftbar|Point SwiftBar at its plugins folder|bootstrap:macos:swiftbar
 git|Git SOPS filters, ~/.gitconfig check, and hk git hooks|bootstrap:git:filters bootstrap:git:home-config bootstrap:git:hooks
 shell|Warm Zsh plugin and completion caches|bootstrap:zsh:warm-caches
-dev|Install Python 3.13 dev tools (dev profile)|bootstrap:dev:python-tools
 secrets|gopass store, keyring check, pass link, and SSH Keychain|bootstrap:gopass:store bootstrap:gopass:keyring bootstrap:gopass:pass-link bootstrap:ssh:keychain
 tiling|Tiling checks (SIP, Accessibility, kb-raycast) and JankyBorders build|bootstrap:tiling:checks bootstrap:borders:build
 ai|Download oMLX models|bootstrap:omlx:models
-skills|Restore global agent skills (dev profile)|bootstrap:skills:restore
 nvim|Neovim providers and plugins|bootstrap:nvim:providers bootstrap:nvim:plugins
 """
 
 # Shared --profile flag for every bootstrap step file task (#MISE extends="bootstrap_step"). A comma list (validated
-# by _lib.sh's validate_profile / has_profile), since var=#true + choices rejects DOTS_PROFILE=desktop,dev.
+# by _lib.sh's validate_profile / has_profile), since var=#true + choices rejects DOTS_PROFILE=desktop,container.
 # With no --profile (or an empty DOTS_PROFILE), _lib.sh falls back to DOTS_ENV_PROFILES, this run's mise_env filtered
 # to profile names (a trailing comma is skipped), then to desktop, as `dots setup` does. No default= here: usage would never apply it to an empty
 # DOTS_PROFILE.
 [task_templates.bootstrap_step]
-env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "dev" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}' }
+env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}' }
 usage = '''
-flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (desktop, dev, container; defaults to mise_env, else desktop)"
+flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (desktop, container; defaults to mise_env, else desktop)"
 '''
 
 # Runs last on every `mise bootstrap` (after the phase hooks in bootstrap.toml): git's filters and hooks first, then
 # the remaining tools, then the Brewfile reminder.
 [tasks.bootstrap]
 description = "Run the final dots setup parts (git through nvim), then the Brewfile reminder"
-run = "{{ vars.dots_setup }} git shell dev secrets tiling ai skills nvim"
+run = "{{ vars.dots_setup }} git shell secrets tiling ai nvim"
 
 [tasks.dots]
-description = "Set up this machine, back it up, choose its profile"
+description = "Set up this machine and back it up"
 usage = '''
 cmd "setup" help="Install and configure parts of this machine; no parts means all, in order" {
   arg "[part]..." var=#true help="Parts to run, always in the fixed order; Tab lists each part with its help"
@@ -53,7 +51,7 @@ cmd "setup" help="Install and configure parts of this machine; no parts means al
     printf '%s\n'{% for line in vars.dots_setup_parts | trim | split(pat="
 ") %}{% set f = line | split(pat="|") %} '{{ f[0] }}:{{ f[1] | replace(from="'", to=`'"'"'`) }}'{% endfor %}
     """#
-  flag "--profile <profile>" var=#true env="DOTS_PROFILE" help="Bootstrap profile(s) to apply (desktop, dev, container; defaults to mise_env, else desktop)"
+  flag "--profile <profile>" var=#true env="DOTS_PROFILE" help="Bootstrap profile(s) to apply (desktop, container; defaults to mise_env, else desktop)"
   flag "--dry-run"   help="Show the parts and steps that would run without executing them"
   flag "--no-remind" hide=#true help="Skip the Brewfile reminder at the end (used by bootstrap hooks)"
 }
@@ -75,12 +73,6 @@ cmd "backup" help="Back up and restore this machine with restic" {
   flag "--target <path>"            help="Destination folder for restored files (restore)"
   flag "--dry-run"                  help="Preview restore without writing files (restore)"
   flag "--stdout"                   help="Print the reinstall audit to stdout instead of the backup drive (audit)"
-}
-cmd "profile" help="Choose this machine's profile and apply it" {
-  arg "<profile>" help="desktop (install default) or dev (desktop + dev tools)"
-  complete "profile" descriptions=#true run=#"""
-    printf '%s\n' 'desktop:The install default' 'dev:desktop plus the dev tools'
-    """#
 }
 '''
 run = '''
@@ -110,16 +102,16 @@ case "${usage_cmd:-}" in
     raw_profile="${usage_profile:-}"
     raw_profile="${raw_profile//\'/}"
     if [ -z "$raw_profile" ]; then
-      raw_profile="{% if mise_env is defined %}{% for e in mise_env %}{% if e == 'desktop' or e == 'dev' or e == 'container' %}{{ e }} {% endif %}{% endfor %}{% endif %}"
+      raw_profile="{% if mise_env is defined %}{% for e in mise_env %}{% if e == 'desktop' or e == 'container' %}{{ e }} {% endif %}{% endfor %}{% endif %}"
     fi
     profiles=()
     IFS=', ' read -r -a raw_items <<< "${raw_profile:-desktop}"
     for item in "${raw_items[@]}"; do
       [ -n "$item" ] || continue
       case "$item" in
-        desktop | dev | container) profiles+=("$item") ;;
+        desktop | container) profiles+=("$item") ;;
         *)
-          printf 'dots setup: unknown profile: %s (expected desktop, dev, or container)\n' "$item" >&2
+          printf 'dots setup: unknown profile: %s (expected desktop or container)\n' "$item" >&2
           exit 2
           ;;
       esac
@@ -168,14 +160,6 @@ case "${usage_cmd:-}" in
     fi
     exec mise x bun@1.3.14 -- bun "{{ vars.dots }}/script/backup.ts" "${args[@]}"
     ;;
-  profile)
-    case "${usage_profile:?}" in
-      desktop) list=desktop ;;
-      dev) list=desktop,dev ;;
-      *) echo "dots profile: unknown profile: $usage_profile (desktop or dev)" >&2; exit 2 ;;
-    esac
-    exec mise bootstrap -E "$list" --save-env --yes
-    ;;
   *)
     exec mise run dots --help
     ;;
@@ -204,7 +188,7 @@ run = "mise run -C {{ vars.dots }} doctor:container-tools"
 hint = "run `mise run dots setup --profile container brew` and check ~/.config/zsh/.zprofile"
 
 [doctor.checks.profile-parts]
-description = "Desktop- and dev-only bootstrap artifacts are absent in a container"
+description = "Desktop-only bootstrap artifacts are absent in a container"
 run = "mise run -C {{ vars.dots }} doctor:profile-parts"
 hint = "remove the unexpected artifact or check the step's profile gate"
 

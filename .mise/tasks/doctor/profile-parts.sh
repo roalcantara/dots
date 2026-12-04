@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE hide=true
 #MISE extends="bootstrap_step"
-#MISE description="Verify desktop- and dev-only bootstrap artifacts are absent in a container"
+#MISE description="Verify desktop-only bootstrap artifacts are absent in a container"
 . "${BASH_SOURCE%/*}/../bootstrap/_lib.sh"
 set -euo pipefail
 
@@ -13,7 +13,7 @@ has_profile container || {
 steps_dir="$DOTS_DIR/.mise/tasks/bootstrap"
 failed=0
 while IFS= read -r step; do
-  grep -qE '^has_profile (desktop|dev) \|\| exit 0$' "$step" || continue
+  grep -qE '^has_profile desktop \|\| exit 0$' "$step" || continue
   artifact="$(sed -nE 's/^#DOTS artifact=(.+)$/\1/p' "$step" | head -n 1)"
   if [ -z "$artifact" ]; then
     echo "profile-parts: ${step#"$DOTS_DIR"/} has no #DOTS artifact= header" >&2

@@ -37,24 +37,24 @@ It creates no user and sets no timezone. A second run changes nothing.
 
 | Profile     | For            | Skips                                                                                                             |
 | ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `desktop`   | A real machine | The dev tools (below); moves an existing `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` aside first |
+| `desktop`   | A real machine | The Brewfile's last tier (below); moves an existing `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` aside first |
 | `container` | Docker images  | The login shell; replaces the image's dotfiles                                                                    |
 
-`install` sets up **desktop**: the shell, secrets, browsers, terminal, fonts and everyday apps. Add the development
-tools when you need them, from any folder in your home:
+`install` sets up **desktop**: the shell, secrets, browsers, terminal, fonts and everyday apps. The rest of the
+Brewfile (development tools, language servers, linters) comes from a plain `brew bundle`, from any folder:
 
 ```sh
-mise run dots profile dev       # desktop + dev: the Brewfile's DEVTOOLS section, agent skills, Python 3.13 tools
-mise run dots profile desktop   # back to desktop (uninstalls nothing; the dev tools just stop being updated)
+brew bundle install --no-upgrade   # every Brewfile entry: no profile means the whole file
+mise run skills:restore            # the agent skills in config/agents/skill-lock.json
 ```
 
-| Profile       | Brewfile                                | Bootstrap task adds                               |
-| ------------- | --------------------------------------- | ------------------------------------------------- |
-| `container`   | the minimal group                       | git filters only                                  |
-| `desktop`     | minimal + everything above `# DEVTOOLS` | hooks, gopass store, Neovim providers and plugins |
-| `desktop,dev` | + the `# DEVTOOLS` section              | + agent skills restore, + Python 3.13 tools       |
+| Profile     | Brewfile                                   | Bootstrap task adds                               |
+| ----------- | ------------------------------------------ | ------------------------------------------------- |
+| `container` | the minimal group                          | git filters only                                  |
+| `desktop`   | minimal + everything above `# DEVTOOLS`    | hooks, gopass store, Neovim providers and plugins |
+| (none)      | the whole file (plain `brew bundle`)       | —                                                 |
 
-`dots profile` records the choice in `config/mise/miserc.local.toml`. Later, to apply config changes: `mise bootstrap`
+`install` records the profile in `config/mise/miserc.local.toml`. Later, to apply config changes: `mise bootstrap`
 (it uses the recorded profile).
 
 ## How it works
@@ -121,9 +121,8 @@ The policy is [`config/restic/backup.toml`](config/restic/backup.toml); the full
 
 Skills come from [`config/agents/skill-lock.json`](config/agents/skill-lock.json), the `skills` CLI's own lock
 (both paths it reads link there), so `skills add <repo> -g` and `skills update` show up as a git diff: commit it.
-The bootstrap restores missing skills in parallel in the background, logging to
-`~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion. Set
-`DOTS_SKILLS_FOREGROUND=1` to wait for them. Logs: `~/.local/state/dots/logs/latest.log`.
+`mise run skills:restore` installs the missing ones in parallel (`-- --background` to detach, logging to
+`~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion).
 
 ## Configurations
 
@@ -217,7 +216,7 @@ curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bas
 mise bootstrap status                         # every part: packages, files, dotfiles, tools, login shell
 mise bootstrap plan                           # what applying would change
 mise bootstrap                                # apply, with the profile recorded in miserc.local.toml
-mise bootstrap -E desktop,dev                 # apply with these profiles instead
+mise bootstrap -E container                   # apply with this profile instead
 mise bootstrap --only <part> | --skip <part>  # some parts only (packages, dotfiles, tools, …)
 
 # ── mise dot: the encrypted history of ~/.config/ssh and ~/.config/gnupg ──────────────────────────
@@ -239,12 +238,10 @@ mise upgrade                                  # upgrade mise itself and the repo
 brew update && brew upgrade                   # upgrade every Homebrew package
 mise tasks ls                                 # every task below, with its description
 
-# ── mise run dots: profile, setup ─────────────────────────────────────────────────────────────────
-mise run dots profile dev                     # desktop + dev: DEVTOOLS, agent skills, Python 3.13 tools
-mise run dots profile desktop                 # back to desktop (uninstalls nothing)
+# ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots setup [--dry-run]               # every setup part, in order
 mise run dots setup <part>…                   # brew yabai app-files vscode bat lig macos swiftbar git
-                                              # shell dev secrets tiling ai skills nvim
+                                              # shell secrets tiling ai nvim
 mise run bootstrap                            # the final parts (git through nvim), then the Brewfile reminder
 
 # ── mise run dots: back up ────────────────────────────────────────────────────────────────────────

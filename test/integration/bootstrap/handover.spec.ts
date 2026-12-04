@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // The bootstrap hooks and the global bootstrap task share `{{ vars.dots_setup }}` (config/mise/conf.d/bootstrap.toml),
-// which passes `--profile <name>` for each `mise_env` entry in desktop/dev/container and ignores non-profile
+// which passes `--profile <name>` for each `mise_env` entry in desktop/container and ignores non-profile
 // environments (such as a future `macos` env). This runs the real `mise bootstrap` on a temp config holding the real
 // [vars] and hooks; a stub `mise` on PATH records what the hook invokes.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
@@ -82,8 +82,8 @@ describe.skipIf(!MISE)("bootstrap hand-over", () => {
     expect(bootstrap(["-E", "container"])).toBe("run dots setup --profile container --no-remind app-files");
   });
 
-  it("-E desktop,dev gives both profiles", () => {
-    expect(bootstrap(["-E", "desktop,dev"])).toBe("run dots setup --profile desktop --profile dev --no-remind app-files");
+  it("-E desktop,dev gives only desktop (dev is no longer a profile)", () => {
+    expect(bootstrap(["-E", "desktop,dev"])).toBe("run dots setup --profile desktop --no-remind app-files");
   });
 
   it("-E desktop,macos gives only desktop (ignores non-profile envs)", () => {
@@ -92,7 +92,7 @@ describe.skipIf(!MISE)("bootstrap hand-over", () => {
 
   it("miserc env reaches the hook", () => {
     writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["desktop", "dev"]\n');
-    expect(bootstrap([])).toBe("run dots setup --profile desktop --profile dev --no-remind app-files");
+    expect(bootstrap([])).toBe("run dots setup --profile desktop --no-remind app-files");
   });
 
   it("no environment gives no --profile (flag default applies)", () => {

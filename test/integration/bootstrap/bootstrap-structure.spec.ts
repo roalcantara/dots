@@ -21,11 +21,9 @@ const PARTS = [
   "swiftbar",
   "git",
   "shell",
-  "dev",
   "secrets",
   "tiling",
   "ai",
-  "skills",
   "nvim",
 ];
 
@@ -36,7 +34,7 @@ const HOOK_PARTS: Record<string, string> = {
   "post-defaults": "macos swiftbar",
 };
 
-const FINAL_PARTS = "git shell dev secrets tiling ai skills nvim";
+const FINAL_PARTS = "git shell secrets tiling ai nvim";
 
 function executable(rel: string): boolean {
   return (statSync(join(STEPS, rel)).mode & 0o111) !== 0;
@@ -160,10 +158,10 @@ maybe("bootstrap task structure", () => {
     }
   });
 
-  it("every step gated to desktop or dev declares exactly one #DOTS artifact line", () => {
+  it("every step gated to desktop declares exactly one #DOTS artifact line", () => {
     for (const rel of steps()) {
       const text = readFileSync(join(STEPS, rel), "utf8");
-      if (!/^has_profile (desktop|dev) \|\| exit 0$/m.test(text)) continue;
+      if (!/^has_profile desktop \|\| exit 0$/m.test(text)) continue;
       const lines = text.split("\n").filter((l) => /^#DOTS artifact=\S+$/.test(l));
       expect(lines, `${rel} #DOTS artifact=`).toHaveLength(1);
     }

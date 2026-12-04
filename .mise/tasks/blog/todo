@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="The series roadmap in docs/blog/TODO.yaml (xc CLI): list, add, status, dashboard…"
-# xc comes from config/homebrew/Brewfile (dev profile).
+# xc comes from config/homebrew/Brewfile (its last tier: a plain `brew bundle`).
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$(git rev-parse --show-toplevel)}/docs/blog"
 exec xc "$@"

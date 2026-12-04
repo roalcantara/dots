@@ -39,11 +39,11 @@ maybe("bootstrap docs", () => {
   it("BOOTSTRAP.md documents mise run dots and each subcommand and part", () => {
     const doc = read("docs/BOOTSTRAP.md");
     expect(doc).toContain("mise run dots");
-    for (const sub of ["setup", "backup", "profile"]) {
+    for (const sub of ["setup", "backup"]) {
       expect(doc, `subcommand ${sub}`).toContain(`dots ${sub}`);
     }
     const parts = setupPartNames();
-    expect(parts.length).toBe(16);
+    expect(parts.length).toBe(14);
     for (const part of parts) {
       expect(doc, `part ${part}`).toContain(`\`${part}\``);
     }
