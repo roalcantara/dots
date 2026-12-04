@@ -20,6 +20,8 @@ scrollbar_fg = "#3b4261"            # fg_gutter
 info_fg = "#bb9af7"                 # magenta
 
 [behavior]
+enter_accepts = "auto" # "always", "after-space", "never"
+complete_commands = true # pop up for command names too
 completers = [
   "shell",
 ] # a command with no Fig spec asks zsh's own completion (_lida, _dots, …)
@@ -33,6 +35,9 @@ enter_runs_commands = [
 # Tab accepts the highlighted item; with the popup closed, Tab is zsh's. Ctrl-Space opens and closes the popup.
 # Shift-Tab, Up and Ctrl-P move up the list; Up on its first item closes it, and the next Up searches history.
 [keys]
-accept = ["enter", "tab"]
+accept = ["tab"]
 next = ["down", "ctrl-n"]
 toggle = ["ctrl-space"]
+accept_and_run = [
+  "enter",
+] # or ["alt-enter"] where Shift+Enter sends a plain Enter
