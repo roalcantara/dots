@@ -3,7 +3,7 @@
 // A stub yabai (DOTS_YABAI) records each call; YB_STUB_FAIL makes calls matching a regex exit 1, and
 // YB_STUB_QUERY is what `query` prints.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { findRealBin, realUsageDir, scriptPath } from "./support/paths";
@@ -62,6 +62,10 @@ case "$all" in
   *client.quick_terminal.toggle*) printf 'osascript Rex quick terminal\\n' >> "$YB_STUB_LOG" ;;
   *client.window.close*) printf 'osascript Rex close window\\n' >> "$YB_STUB_LOG" ;;
   *"new session"*)
+    if [ "\${REX_SESSION_FAIL:-0}" = "1" ]; then
+      printf '%s\\n' "Rex got an error: the session could not be created" >&2
+      exit 1
+    fi
     printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG"
     printf 'osascript Rex tui-command %s\\n' "$second" >> "$YB_STUB_LOG"
     printf 'osascript Rex script %s\\n' "$all" >> "$YB_STUB_LOG" ;;
@@ -79,14 +83,17 @@ const REX = `#!/bin/sh
 printf 'rex %s\\n' "$*" >> "$YB_STUB_LOG"
 case "$*" in
   ls\\ --json|ls*--json*)
+    [ "\${REX_STUB_LS_FAIL:-0}" = "1" ] && exit 1
     n=$(cat "$YB_STUB_LOG.rexls.n" 2>/dev/null || echo 0)
     n=$((n + 1))
     echo "$n" > "$YB_STUB_LOG.rexls.n"
     if [ "$n" -eq 1 ]; then
-      printf '%s\\n' "\${REX_STUB_LS_1:-{\\"sessions\\":[]}}"
+      out="$(printenv REX_STUB_LS_1)"
     else
-      printf '%s\\n' "$(printenv "REX_STUB_LS_$n" || printenv REX_STUB_LS_2 || printf '%s' '{\\"sessions\\":[]}')"
-    fi ;;
+      out="$(printenv "REX_STUB_LS_$n" || printenv REX_STUB_LS_2)"
+    fi
+    [ -n "$out" ] || out='{"sessions":[]}'
+    printf '%s\\n' "$out" ;;
 esac
 exit 0
 `;
@@ -120,6 +127,8 @@ function yb(args: string[], env: Record<string, string> = {}) {
       YB_TRACE_WHERE: "0",
       YB_WAIT_STEPS: "2",
       DOTS_BORDERS: join(dir, "no-borders"),
+      // Never the real Rex CLI: it would list and kill the owner's sessions.
+      DOTS_REX: join(dir, "rex"),
       ...env,
     },
   });
@@ -336,11 +345,41 @@ describe("yb", () => {
     });
 
     it("falls back to the bundled CLI when REX_BIN_DIR is unset", () => {
-      const fallback = join(dir, "Rex Server.rex");
-      writeFileSync(fallback, `#!/bin/sh\nprintf '%s %s\\n' "$0" "$*" >> "$YB_STUB_LOG"\n`);
-      chmodSync(fallback, 0o755);
-      const r = yb(["nvim"], { DOTS_REX: fallback });
-      expect(r.calls.some((c) => c.includes("Rex Server.rex") && c.endsWith("ls --json"))).toBe(true);
+      const app = join(dir, "Rex.app");
+      const bin = join(app, "Contents/Helpers/Rex Server.rex/Contents/MacOS");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, "rex"), `#!/bin/sh\nprintf 'bundled %s\\n' "$*" >> "$YB_STUB_LOG"\necho '{"sessions":[]}'\n`);
+      chmodSync(join(bin, "rex"), 0o755);
+      const r = yb(["nvim"], { DOTS_REX: "", DOTS_REX_APP: app });
+      expect(r.calls).toContain("bundled ls --json");
+    });
+
+    it("opens nothing and kills nothing when Rex does not list its sessions", () => {
+      const r = yb(["nvim"], { REX_BIN_DIR: dir, REX_STUB_LS_FAIL: "1", YB_REX_TRIES: "1" });
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("yb: Rex does not list its sessions");
+      expect(r.calls.some((c) => c.startsWith("osascript Rex") || c.startsWith("rex kill"))).toBe(false);
+    });
+
+    it("kills no session when more than one is new", () => {
+      const nv = opened(["nvim"], {
+        REX_BIN_DIR: dir,
+        REX_STUB_LS_1: ls(["session:a", "someone-else"]),
+        REX_STUB_LS_2: ls(["session:a", "someone-else"], ["session:b", "blank"], ["session:o", "owner-new"], ["session:n", "nvim"]),
+      });
+      expect(nv.filter((c) => c.startsWith("rex kill"))).toEqual([]);
+    });
+
+    it("takes back the new window and its blank session when the session cannot open", () => {
+      const r = yb(["nvim"], {
+        REX_BIN_DIR: dir,
+        REX_SESSION_FAIL: "1",
+        REX_STUB_LS_1: ls(["session:a", "someone-else"]),
+        REX_STUB_LS_2: ls(["session:a", "someone-else"], ["session:b", "blank"]),
+      });
+      expect(r.code).toBe(1);
+      expect(r.calls).toContain("osascript Rex close window");
+      expect(r.calls.filter((c) => c.startsWith("rex kill"))).toEqual(["rex kill session:b"]);
     });
 
     it("says so when Rex refuses AppleScript", () => {
@@ -491,12 +530,20 @@ describe("yb", () => {
     });
 
     it("focuses an open TUI", () => {
-      const r = tui(["--command", "psc"], { REX_TUI_OPEN: "true" });
-      expect(shown(r.calls)).toContain('show "tui:psc"');
+      const r = tui(["--command", "psc"], { REX_TUI_OPEN: "true", YB_STUB_WINDOWS_1: DEFAULT_WINDOW });
+      expect(shown(r.calls)).toContain("show (item 1 of argv)");
+      expect(shown(r.calls)).toContain("tui:psc");
       expect(r.calls).toContain("-m window --focus 42");
       expect(newWindow(r.calls)).toBe("");
       expect(created(r.calls)).toBe("");
       expect(rules(r.calls)).toEqual([]);
+    });
+
+    it("opens a fresh TUI when its window was closed by hand but its session lives on", () => {
+      const r = tui(["--command", "psc"], { REX_TUI_OPEN: "true", YB_STUB_WINDOWS_1: "[]" });
+      expect(r.calls).toContain("rex kill session:0");
+      expect(shown(r.calls)).toBe("");
+      expect(newWindow(r.calls)).toBe("osascript Rex new window");
     });
 
     it("makes its close line close the window and kill the session", () => {

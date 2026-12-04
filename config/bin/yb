@@ -183,11 +183,19 @@ trace_event() {
 # the new window starts with is killed: a Rex session outlives its window. The session command comes through
 # argv, so quotes in it need no escaping.
 rex_window() {
-  local name="${1:-}" command="${2:-}" before id label try err
+  local name="${1:-}" command="${2:-}" before try err
   rex_ready || return 1
-  before="$(rex_session_ids)"
+  [[ -n $name ]] || {
+    osascript -e 'tell application "Rex" to perform "client.window.new"' >/dev/null
+    return
+  }
+  # The blank session is told apart by diffing two listings, so without a first one nothing may be killed.
+  before="$(rex_sessions)" || {
+    print -u2 "yb: Rex does not list its sessions"
+    trace "yb: rex ls failed before opening a window"
+    return 1
+  }
   osascript -e 'tell application "Rex" to perform "client.window.new"' >/dev/null || return 1
-  [[ -n $name ]] || return 0
   # Rex creates the window's own session first, and refuses a new one while it does.
   for try in {1..10}; do
     err="$(osascript -e 'on run argv' \
@@ -202,29 +210,60 @@ rex_window() {
   [[ -z $err ]] || {
     print -u2 "yb: ${err#Rex got an error: }"
     trace "yb: could not open the $name session"
+    # Take back the window just opened (the one Rex used last) and its blank session.
+    osascript -e 'tell application "Rex" to perform "client.window.close"' >/dev/null 2>&1
+    rex_kill_blank "$before" ""
     return 1
   }
-  # The new window now shows the named session; everything else the call added is its blank session.
-  while IFS=$'\t' read -r id label; do
-    [[ -z $id || $label == "$name" ]] && continue
-    print -r -- "$before" | grep -qxF -- "$id" && continue
-    rex_cli kill "$id" >/dev/null 2>&1
-  done <<<"$(rex_sessions)"
+  # The new window now shows the named session; what else the call added is its blank session.
+  rex_kill_blank "$before" "$name"
 }
 
-# The Rex CLI: `$REX_BIN_DIR/rex` inside Rex, else the copy in the app bundle (DOTS_REX overrides it in tests).
+# Kill the blank session a new window starts with: the one session that is new since <before> (a rex_sessions
+# listing) and is not named <name>. None or several (the owner opened one meanwhile) are left alone, and so is
+# everything when Rex does not list: a session that may be the owner's is never killed.
+rex_kill_blank() {
+  local before="$1" name="$2" listing id label
+  local -a blank
+  listing="$(rex_sessions)" || {
+    trace "yb: rex ls failed; blank session left"
+    return 0
+  }
+  while IFS=$'\t' read -r id label; do
+    [[ -z $id || ( -n $name && $label == "$name" ) ]] && continue
+    print -r -- "$before" | cut -f1 | grep -qxF -- "$id" && continue
+    blank+=("$id")
+  done <<<"$listing"
+  if ((${#blank} == 1)); then
+    rex_cli kill "${blank[1]}" >/dev/null 2>&1
+  elif ((${#blank} > 1)); then
+    trace "yb: ${#blank} new Rex sessions; none killed"
+  fi
+}
+
+# The Rex CLI: `$REX_BIN_DIR/rex` inside Rex, else the copy in the app bundle (tests point DOTS_REX at a stub, or
+# DOTS_REX_APP at a fake bundle).
 # The app resolves its server from its own launch environment, but a CLI started from a shell honours
 # $XDG_RUNTIME_DIR, which this repo sets: that is another, throwaway server, so drop it unless Rex named the
 # server itself. See the spec: sessions made on one server are invisible to the other.
 rex_cli() {
   local rex="${REX_BIN_DIR:+$REX_BIN_DIR/rex}"
-  [[ -n $rex ]] || rex="${DOTS_REX:-/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
+  [[ -n $rex ]] || rex="${DOTS_REX:-${DOTS_REX_APP:-/Applications/Rex.app}/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
   if [[ -n ${REX_SERVER:-} ]]; then "$rex" "$@"; else env -u XDG_RUNTIME_DIR "$rex" "$@"; fi
 }
 
-# Every session as "<full id><tab><label>", and just the ids.
-rex_sessions() { rex_cli ls --json 2>/dev/null | jq -r '.sessions[]? | "\(.session_id)\t\(.label)"'; }
-rex_session_ids() { rex_sessions | cut -f1; }
+# Every session as "<full id><tab><label>". Fails when Rex does not answer, so a failed listing never reads as
+# "no sessions"; a server Rex has just started takes a moment, so it asks a few times.
+rex_sessions() {
+  local json try
+  for try in {1..${YB_REX_TRIES:-10}}; do
+    json="$(rex_cli ls --json 2>/dev/null)" &&
+      jq -r '.sessions | if type == "array" then .[] | "\(.session_id)\t\(.label)" else error("no sessions") end' \
+        <<<"$json" 2>/dev/null && return 0
+    ((try < ${YB_REX_TRIES:-10})) && sleep 0.2
+  done
+  return 1
+}
 
 # Rex answers AppleScript only when it runs and Automation is allowed; launch it hidden otherwise.
 rex_ready() {
@@ -269,29 +308,45 @@ follow_new_window() {
 # prints true, so the caller stops; otherwise it prints false.
 rex_tui_prepare() {
   local title="$1" listing id label found
-  listing="$(rex_sessions)"
+  listing="$(rex_sessions)" || {
+    print -u2 "yb tui: Rex does not list its sessions"
+    return 1
+  }
   while IFS=$'\t' read -r id label; do
     [[ -z $id || $label == "$title" || $label != tui:* ]] && continue
     tui_session_close "$label"
     rex_cli kill "$id" >/dev/null 2>&1
   done <<<"$listing"
-  if ! print -r -- "$listing" | cut -f2 | grep -qxF -- "$title"; then
+  id="$(print -r -- "$listing" | awk -F '\t' -v t="$title" '$2 == t { print $1; exit }')"
+  if [[ -z $id ]]; then
     print false
     return 0
   fi
-  osascript -e "tell application \"Rex\" to show \"$title\"" >/dev/null || return $?
+  # A TUI whose window was closed by hand keeps its session, and `show` would put it in one of the owner's
+  # windows: end it and open a fresh one instead.
+  if [[ -x $yabai && -z "$(rex_window_id "$title")" ]]; then
+    rex_cli kill "$id" >/dev/null 2>&1
+    print false
+    return 0
+  fi
+  osascript -e 'on run argv' -e 'tell application "Rex" to show (item 1 of argv)' -e 'end run' "$title" >/dev/null ||
+    return $?
   found="$(tui_window "$title")"
   [[ -n $found ]] && Y window --focus "${found%% *}"
   print true
 }
 
-# Close the Rex window showing session <label> (its title ends with " - <label>"), when yabai can see it.
+# The yabai id of the Rex window showing session <label> (its title ends with " - <label>"), or nothing.
+rex_window_id() {
+  "$yabai" -m query --windows 2>/dev/null |
+    jq -r --arg t " - $1" '.[]? | select(.app == "Rex" and (.title | endswith($t))) | .id' 2>/dev/null | head -n 1
+}
+
+# Close the Rex window showing session <label>, when yabai can see it.
 tui_session_close() {
-  local label="$1" id
+  local id
   [[ -x $yabai ]] || return 0
-  id="$("$yabai" -m query --windows 2>/dev/null |
-    jq -r --arg t " - $label" '.[]? | select(.app == "Rex" and (.title | endswith($t))) | .id' 2>/dev/null |
-    head -n 1)"
+  id="$(rex_window_id "$1")"
   [[ -n $id ]] && Y window "$id" --close
 }
 
