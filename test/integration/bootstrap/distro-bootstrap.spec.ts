@@ -72,6 +72,16 @@ function run(env: Record<string, string> = {}, cwd = t) {
 }
 
 describe("distros/bootstrap.sh", () => {
+  // mise 2026.12.1+ reads ~/.config/mise/conf.d only when config/ (their config root, through the link) is trusted.
+  it("trusts config/ before mise bootstrap reads the global conf.d files", () => {
+    const r = run();
+    expect(r.code).toBe(0);
+    const args = readFileSync(logFile, "utf8").split("\n").filter((l) => l.startsWith("DOTS_STRICT="));
+    const trust = args.findIndex((l) => l.endsWith(`ARGS=trust -q ${join(t, ".local/share/dots/config")}`));
+    expect(trust).toBeGreaterThanOrEqual(0);
+    expect(trust).toBeLessThan(args.findIndex((l) => l.includes("ARGS=bootstrap ")));
+  });
+
   it("runs mise bootstrap strictly for the container profile and saves it", () => {
     const r = run();
     expect(r.code).toBe(0);

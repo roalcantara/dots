@@ -144,6 +144,9 @@ if [ ! -L "$HOME/.config/mise" ]; then
   rm -rf "$HOME/.config/mise" # with age.txt: from here on the key is read from ~/.config/age/keys.txt
 fi
 ln -sfn ../.local/share/dots/config/mise "$HOME/.config/mise"
+# mise 2026.12.1+ checks the global conf.d files (~/.config/mise/conf.d, through the link) against the trust of
+# their config root, ~/.config, which resolves to config/: trusted_config_paths no longer covers them.
+mise trust -q "$DOTS/config"
 # Remember the profile for this machine: shells and later `mise bootstrap` runs load the same environment. Not
 # `--save-env`: it writes to the mise config directory of the run, the temporary ~/.config/mise replaced above.
 printf 'env = ["%s"]\n' "$PROFILE" > "$DOTS/config/mise/miserc.local.toml"

@@ -13,6 +13,9 @@ export PATH="$HOME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
 
 mkdir -p "$HOME/.config"
 ln -sfn ../.local/share/dots/config/mise "$HOME/.config/mise"
+# mise 2026.12.1+ checks the global conf.d files (~/.config/mise/conf.d, through the link) against the trust of
+# their config root, ~/.config, which resolves to config/: trusted_config_paths no longer covers them.
+"$MISE_BIN" trust -q "$HOME/.local/share/dots/config"
 
 # From HOME: in the caller's folder (PR CI: the root-owned checkout) mise would load and lock its mise.toml.
 cd "$HOME"
