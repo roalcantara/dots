@@ -8,9 +8,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ZSH = Bun.which("zsh") ?? "zsh";
-// Only the function: sourcing zim.zsh runs the whole ZIM start-up and then unfunctions its steps.
-const FN = readFileSync(join(import.meta.dir, "../../../config/zsh/opt/rc.d/zim.zsh"), "utf8")
-  .match(/^zim::mise_cache\(\) \{\n[\s\S]*?^\}\n/m)?.[0] ?? "";
+// Only the functions: sourcing zim.zsh runs the whole ZIM start-up and then unfunctions its steps.
+const ZIM_ZSH = readFileSync(join(import.meta.dir, "../../../config/zsh/opt/rc.d/zim.zsh"), "utf8");
+const fn = (name: string) => ZIM_ZSH.match(new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?^\\}\\n`, "m"))?.[0] ?? "";
+const FN = fn("zim::foreign") + fn("zim::mise_cache");
 let t: string;
 beforeEach(() => {
   t = mkdtempSync(join(tmpdir(), "zim-mise-cache-"));
@@ -57,5 +58,38 @@ before=$PATH; zim::mise_cache; [[ $PATH == $before ]] && print same`], {
       env: { HOME: t, ZIM_HOME: join(t, "zim"), ZDOTDIR: t, PATH: `${join(t, "bin")}:/usr/bin:/bin` }, stdout: "pipe",
     });
     expect(p.stdout.toString().trim()).toBe("same");
+  });
+
+  // A shell started with HOME=$(mktemp -d) inherits the owner's ZIM_HOME from ~/.profile: it must not write the caches
+  // every later terminal loads, or they all get its PATH (seen: the temp HOME's shims first, /npm, /cargo/bin).
+  it("a shell whose HOME does not own ZIM_HOME writes no cache", () => {
+    const other = join(t, "other-home");
+    mkdirSync(other);
+    const p = Bun.spawnSync([ZSH, "-fc", `${FN}
+zim::mise_cache`], {
+      env: { HOME: other, ZIM_HOME: join(t, "zim"), ZDOTDIR: t, PATH: `${join(t, "bin")}:/usr/bin:/bin` }, stdout: "pipe",
+    });
+    expect(p.exitCode).toBe(0);
+    expect(existsSync(join(t, "zim", "modules", "zim-mise", "mise-activate.zsh"))).toBe(false);
+  });
+});
+
+describe.skipIf(!Bun.which("zsh"))("zim::load", () => {
+  it("leaves ZIM alone when HOME does not own ZIM_HOME", () => {
+    const other = join(t, "other-home");
+    mkdirSync(other);
+    writeFileSync(join(t, ".zimrc"), "zmodule environment\n");
+    // A failing curl: should the guard break, the test never reaches the network.
+    writeFileSync(join(t, "bin", "curl"), "#!/bin/sh\nexit 1\n");
+    chmodSync(join(t, "bin", "curl"), 0o755);
+    const p = Bun.spawnSync([ZSH, "-fc", `${fn("zim::foreign")}${fn("zim::load")}
+zim::load; print -r -- "rc=$?"`], {
+      env: { HOME: other, ZIM_HOME: join(t, "zim"), ZDOTDIR: t, PATH: `${join(t, "bin")}:/usr/bin:/bin` },
+      stdout: "pipe", stderr: "pipe",
+    });
+    expect(p.stdout.toString().trim()).toBe("rc=0");
+    expect(p.stderr.toString()).toBe("");
+    expect(existsSync(join(t, "zim", "zimfw.zsh"))).toBe(false);
+    expect(existsSync(join(t, "zim", "init.zsh"))).toBe(false);
   });
 });
