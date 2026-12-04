@@ -56,11 +56,14 @@ case "$all" in
     printf '1.0.0\\n' ;;
   *client.quick_terminal.toggle*) printf 'osascript Rex quick terminal\\n' >> "$YB_STUB_LOG" ;;
   *client.window.close*) printf 'osascript Rex close window\\n' >> "$YB_STUB_LOG" ;;
-  *client.window.new*"new session"*) printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG" ;;
-  *"new session"*) printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG" ;;
+  *"new session"*)
+    printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG"
+    printf 'osascript Rex tui-command %s\\n' "$second" >> "$YB_STUB_LOG"
+    printf 'osascript Rex script %s\\n' "$all" >> "$YB_STUB_LOG" ;;
   *client.window.new*)
+    [ "\${REX_CREATE_FAIL:-0}" = "1" ] && exit 1
     printf 'osascript Rex new window\\n' >> "$YB_STUB_LOG" ;;
-  *show*) printf 'osascript Rex show %s\\n' "$second" >> "$YB_STUB_LOG" ;;
+  *show*) printf 'osascript Rex show %s\\n' "$all" >> "$YB_STUB_LOG" ;;
   *"make new tab"*) echo "osascript new tab" >> "$YB_STUB_LOG" ;;
   *"make new document"*) echo "osascript Safari new document" >> "$YB_STUB_LOG" ;;
 esac
@@ -335,49 +338,64 @@ describe("yb", () => {
   describe("tui", () => {
     const DISPLAY = '{"index":1,"frame":{"x":0,"y":25,"w":1512,"h":957}}';
     const DEFAULT_WINDOW =
-      '[{"id":42,"app":"Ghostty","title":"tui:psc","display":1,"frame":{"x":318,"y":178,"w":875,"h":600}}]';
-    const tui = (args: string[], env: Record<string, string> = {}) =>
-      yb(["tui", "psc", ...args], {
+      '[{"id":42,"app":"Rex","title":"Window 1a2b3c4d - tui:psc","display":1,"frame":{"x":318,"y":178,"w":875,"h":600}}]';
+    const sessions = (...labels: string[]) =>
+      JSON.stringify({ sessions: labels.map((label, i) => ({ session_id: `session:${i}`, label })) });
+    // REX_TUI_OPEN simulates a session that is already open, so prepare should switch to it.
+    const tui = (args: string[], env: Record<string, string> = {}) => {
+      const { REX_TUI_OPEN, ...rest } = env;
+      return yb(["tui", "psc", ...args], {
         YB_STUB_DISPLAY: DISPLAY,
         YB_TUI_SETTLE: "0",
         YB_STUB_WINDOWS_2: DEFAULT_WINDOW,
-        ...env,
+        DOTS_REX: join(dir, "rex"),
+        REX_STUB_LS_1: REX_TUI_OPEN ? sessions("tui:psc") : '{"sessions":[]}',
+        ...rest,
       });
-    const osa = (calls: string[]) => calls.find((c) => c.startsWith("osascript tui-new")) ?? "";
+    };
+    const created = (calls: string[]) => calls.find((c) => c.startsWith("osascript Rex tui-command")) ?? "";
+    const shown = (calls: string[]) => calls.find((c) => c.startsWith("osascript Rex show")) ?? "";
+    const newWindow = (calls: string[]) => calls.find((c) => c === "osascript Rex new window") ?? "";
     const rules = (calls: string[]) => calls.filter((c) => c.startsWith("-m rule"));
 
     it("opens the tool floating and centred on the focused screen, focused", () => {
       const r = tui(["--command", "psc"]);
       expect(r.code).toBe(0);
       expect(rules(r.calls)).toEqual([
-        "-m rule --add --one-shot label=tui-psc app=^Ghostty$ manage=off display=1 grid=957:1512:318:178:875:600",
+        "-m rule --add --one-shot label=tui-psc app=^Rex$ manage=off display=1 grid=957:1512:318:178:875:600",
       ]);
-      const o = osa(r.calls);
-      for (const part of ["/bin/zsh -lc 'psc; ", "tui:psc", "activate window", "PATH="]) expect(o).toContain(part);
+      const o = created(r.calls);
+      for (const part of ["exec env PATH=", "YB_TUI=tui:psc", "/bin/zsh -lc 'psc; "]) expect(o).toContain(part);
       // the window is placed by the rule, not moved afterwards
       expect(r.calls.filter((c) => /--(display|resize|move) /.test(c))).toEqual([]);
     });
 
     it("focuses the new window through yabai, and again if something took the focus", () => {
-      const env = { YB_STUB_WINDOWS_2: '[{"id":42,"app":"Ghostty","title":"tui:psc"}]', YB_TUI_SETTLE: "0" };
+      const env = { YB_STUB_WINDOWS_2: DEFAULT_WINDOW, YB_TUI_SETTLE: "0" };
       const kept = tui(["--command", "psc"], { ...env, YB_STUB_QUERY: '{"id":42}' });
       expect(kept.calls.filter((c) => c === "-m window --focus 42")).toHaveLength(1);
       const lost = tui(["--command", "psc"], { ...env, YB_STUB_QUERY: '{"id":7}' });
       expect(lost.calls.filter((c) => c === "-m window --focus 42")).toHaveLength(2);
     });
 
-    it("closes any other TUI first, so only one is shown", () => {
-      const r = tui(["--command", "psc"]);
-      const lookup = r.calls.find((c) => c.startsWith("osascript tui-prepare") || c.startsWith("osascript tui-lookup")) ?? "";
-      expect(lookup).toContain('close (every terminal whose name starts with "tui:" and name is not (item 1 of argv))');
-      expect(r.calls.indexOf(lookup)).toBeLessThan(r.calls.indexOf(osa(r.calls)));
+    it("closes every other TUI before opening one", () => {
+      const r = tui(["--command", "psc"], {
+        REX_STUB_LS_1: sessions("tui:other", "keep-me"),
+        YB_STUB_WINDOWS_1: '[{"id":41,"app":"Rex","title":"Window 1a2b3c4d - tui:other"}]',
+        YB_STUB_WINDOWS_2: "[]",
+        YB_STUB_WINDOWS_3: DEFAULT_WINDOW,
+      });
+      expect(r.calls).toContain("-m window 41 --close");
+      expect(r.calls.filter((c) => c.startsWith("rex kill"))).toEqual(["rex kill session:0"]);
     });
 
     it("puts the window right when it lands on the wrong screen or at the wrong size", () => {
       const env = { YB_STUB_QUERY: '{"id":42}' };
-      const good = '[{"id":42,"app":"Ghostty","title":"tui:psc","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}}]';
+      const good =
+        '[{"id":42,"app":"Rex","title":"Window 1a2b3c4d - tui:psc","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}}]';
       expect(tui(["--command", "psc"], { ...env, YB_STUB_WINDOWS_2: good }).calls.filter((c) => /--(display|resize|move) /.test(c))).toEqual([]);
-      const off = '[{"id":42,"app":"Ghostty","title":"tui:psc","display":2,"frame":{"x":611,"y":393,"w":486,"h":366}}]';
+      const off =
+        '[{"id":42,"app":"Rex","title":"Window 1a2b3c4d - tui:psc","display":2,"frame":{"x":611,"y":393,"w":486,"h":366}}]';
       expect(tui(["--command", "psc"], { ...env, YB_STUB_WINDOWS_2: off }).calls.filter((c) => /--(display|resize|move) /.test(c))).toEqual([
         "-m window 42 --display 1",
         "-m window 42 --resize abs:875:600",
@@ -385,10 +403,10 @@ describe("yb", () => {
       ]);
     });
 
-    it("rejects a new title-less Ghostty window", () => {
+    it("rejects a new title-less Rex window", () => {
       const r = tui(["--command", "psc"], {
         YB_STUB_WINDOWS_1: "[]",
-        YB_STUB_WINDOWS_2: '[{"id":42,"app":"Ghostty","title":""}]',
+        YB_STUB_WINDOWS_2: '[{"id":42,"app":"Rex","title":""}]',
       });
       expect(r.calls.filter((c) => /--(display|resize|move|focus) /.test(c))).toEqual([]);
       expect(r.calls.filter((c) => c === "-m rule --remove tui-psc")).toHaveLength(1);
@@ -397,19 +415,19 @@ describe("yb", () => {
     it("accepts the named window after a delayed title", () => {
       const r = tui(["--command", "psc"], {
         YB_STUB_WINDOWS_1: "[]",
-        YB_STUB_WINDOWS_2: '[{"id":42,"app":"Ghostty","title":""}]',
-        YB_STUB_WINDOWS_3: '[{"id":42,"app":"Ghostty","title":"tui:psc"}]',
+        YB_STUB_WINDOWS_2: '[{"id":42,"app":"Rex","title":""}]',
+        YB_STUB_WINDOWS_3: DEFAULT_WINDOW,
         YB_STUB_QUERY: '{"id":42}',
         YB_TUI_SETTLE: "0",
       });
       expect(r.calls.filter((c) => c === "-m window --focus 42")).toHaveLength(1);
     });
 
-    it("does not select an unrelated concurrent Ghostty window", () => {
+    it("does not select an unrelated concurrent Rex window", () => {
       const r = tui(["--command", "psc"], {
         YB_STUB_WINDOWS_1: "[]",
         YB_STUB_WINDOWS_2:
-          '[{"id":41,"app":"Ghostty","title":"tui:other","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}},{"id":42,"app":"Ghostty","title":"tui:psc","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}}]',
+          '[{"id":41,"app":"Rex","title":"Window 1a2b3c4d - tui:other","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}},{"id":42,"app":"Rex","title":"Window 1a2b3c4d - tui:psc","display":1,"frame":{"x":323,"y":206,"w":863,"h":575}}]',
         YB_STUB_QUERY: '{"id":42}',
         YB_TUI_SETTLE: "0",
       });
@@ -419,9 +437,9 @@ describe("yb", () => {
 
     it("requires both newness and title", () => {
       const r = tui(["--command", "psc"], {
-        YB_STUB_WINDOWS_1: '[{"id":7,"app":"Ghostty","title":"tui:psc"}]',
+        YB_STUB_WINDOWS_1: '[{"id":7,"app":"Rex","title":"Window 1a2b3c4d - tui:psc"}]',
         YB_STUB_WINDOWS_2:
-          '[{"id":7,"app":"Ghostty","title":"tui:psc"},{"id":42,"app":"Ghostty","title":""}]',
+          '[{"id":7,"app":"Rex","title":"Window 1a2b3c4d - tui:psc"},{"id":42,"app":"Rex","title":""}]',
       });
       expect(r.calls.filter((c) => c.startsWith("-m window"))).toEqual([]);
     });
@@ -436,13 +454,13 @@ describe("yb", () => {
       expect(r.calls).toContain("-m rule --remove tui-psc");
       expect(r.calls.filter((c) => c.startsWith("-m window"))).toEqual([]);
       expect(readFileSync(join(home, ".local/state/dots/tiling.log"), "utf8")).toContain(
-        "tui: could not correlate tui:psc; Ghostty window left open",
+        "tui: could not correlate tui:psc; Rex window left open",
       );
     });
 
-    it("adds the rule before asking Ghostty for the window", () => {
+    it("adds the rule before asking Rex for the window", () => {
       const r = tui(["--command", "psc"]);
-      expect(r.calls.indexOf(rules(r.calls)[0]!)).toBeLessThan(r.calls.indexOf(osa(r.calls)));
+      expect(r.calls.indexOf(rules(r.calls)[0]!)).toBeLessThan(r.calls.indexOf(newWindow(r.calls)));
     });
 
     it("uses the given size", () => {
@@ -454,92 +472,75 @@ describe("yb", () => {
       const r = tui(["--command", "psc", "--width", "wide"]);
       expect(r.code).toBe(1);
       expect(r.out).toContain("--width");
-      expect(osa(r.calls)).toBe("");
+      expect(created(r.calls)).toBe("");
     });
 
-    it("focuses the open window instead of opening another", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_TUI_OPEN: "true" });
-      const prepare = r.calls.find((c) => c.startsWith("osascript tui-prepare")) ?? "";
-      expect(prepare).toContain("activate window");
-      expect(prepare).toContain("foundWin");
-      expect(prepare).toContain("tui:psc");
-      expect(osa(r.calls)).toBe("");
+    it("focuses an open TUI", () => {
+      const r = tui(["--command", "psc"], { REX_TUI_OPEN: "true" });
+      expect(shown(r.calls)).toContain('show "tui:psc"');
+      expect(r.calls).toContain("-m window --focus 42");
+      expect(newWindow(r.calls)).toBe("");
+      expect(created(r.calls)).toBe("");
       expect(rules(r.calls)).toEqual([]);
     });
 
-    it("reports a compatible running-state failure without a rule", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_PREFLIGHT_FAIL: "1" });
+    it("makes its close line close the window and kill the session", () => {
+      const o = created(tui(["--command", "psc"]).calls);
+      expect(o).toContain("YB_TUI=tui:psc");
+      expect(o).toContain("--close");
+      expect(o).toContain("Rex");
+      expect(o).toContain('kill "$YB_TUI"');
+    });
+
+    it("says so when Rex refuses AppleScript", () => {
+      const r = tui(["--command", "psc"], { REX_PREFLIGHT_FAIL: "1" });
       expect(r.code).toBe(1);
-      expect(r.out).toContain("Ghostty AppleScript is unavailable; allow Automation access and use Ghostty 1.3 or newer");
+      expect(r.out).toContain("yb: Rex AppleScript is unavailable; allow Automation access");
       expect(rules(r.calls)).toEqual([]);
     });
 
-    it("preflights Ghostty before mutating or adding a rule", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_PREFLIGHT_FAIL: "1" });
+    it("preflights Rex before mutating or adding a rule", () => {
+      const r = tui(["--command", "psc"], { REX_PREFLIGHT_FAIL: "1" });
       expect(r.code).toBe(1);
-      expect(r.out).toContain("Ghostty AppleScript is not available");
-      expect(r.calls.some((c) => c.startsWith("osascript tui-prepare"))).toBe(false);
-      expect(r.calls.some((c) => c.startsWith("osascript tui-new"))).toBe(false);
+      expect(r.calls.some((c) => c.startsWith("rex "))).toBe(false);
+      expect(r.calls.some((c) => c.startsWith("osascript Rex show"))).toBe(false);
       expect(r.calls.some((c) => c.startsWith("-m rule"))).toBe(false);
     });
 
-    it("launches and preflights Ghostty before taking the rule", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_RUNNING: "false", YB_TUI_LAUNCH_WAIT: "0" });
-      const openIdx = r.calls.findIndex((c) => c.startsWith("open -a Ghostty"));
-      const preflightIdx = r.calls.findIndex((c) => c.startsWith("osascript tui-preflight"));
+    it("launches Rex before opening its window", () => {
+      const r = tui(["--command", "psc"], { REX_RUNNING: "false", YB_TUI_LAUNCH_WAIT: "0" });
+      const openIdx = r.calls.indexOf("open -g -a Rex");
       const ruleIdx = r.calls.findIndex((c) => c.startsWith("-m rule --add"));
       expect(openIdx).toBeGreaterThanOrEqual(0);
-      expect(r.calls[openIdx]).toContain("--initial-window=false");
-      expect(preflightIdx).toBeGreaterThan(openIdx);
-      expect(ruleIdx).toBeGreaterThan(preflightIdx);
+      expect(openIdx).toBeLessThan(ruleIdx);
+      expect(r.calls.indexOf(newWindow(r.calls))).toBeGreaterThan(ruleIdx);
     });
 
-    it("names and activates the returned creation object", () => {
-      const r = tui(["--command", "psc"]);
-      const o = osa(r.calls);
-      expect(o).toContain("set w to new window with configuration cfg");
-      expect(o).toContain("set name override of (selected tab of w) to");
-      expect(o).toContain("set t to focused terminal of selected tab of w");
-      expect(o).toContain("set name override of t to");
-      expect(o).toContain("activate window w");
-    });
-
-    it("reconciles a duplicate exact name while focusing once", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_TUI_OPEN: "true", GHOSTTY_TUI_DUPLICATES: "2" });
-      const prepare = r.calls.find((c) => c.startsWith("osascript tui-prepare")) ?? "";
-      expect(prepare).not.toBe("");
-      expect(prepare).toContain("activate window");
-      expect(osa(r.calls)).toBe("");
-      expect(rules(r.calls)).toEqual([]);
+    it("kills the blank session the new window starts with", () => {
+      const r = tui(["--command", "psc"], {
+        REX_STUB_LS_2: sessions("someone-else"),
+        REX_STUB_LS_3: sessions("someone-else", "blank", "tui:psc"),
+      });
+      expect(r.calls.filter((c) => c.startsWith("rex kill"))).toEqual(["rex kill session:1"]);
     });
 
     it("does not mutate TUI state until preflight succeeds", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_PREFLIGHT_FAIL: "1", GHOSTTY_TUI_OPEN: "true" });
-      expect(r.calls.some((c) => c.startsWith("osascript tui-prepare"))).toBe(false);
-    });
-
-    it("closes its own window when the tool exits", () => {
-      expect(osa(tui(["--command", "psc"]).calls)).toContain("close (every terminal whose name is");
+      const r = tui(["--command", "psc"], { REX_PREFLIGHT_FAIL: "1", REX_TUI_OPEN: "true" });
+      expect(r.calls.some((c) => c.startsWith("rex "))).toBe(false);
+      expect(shown(r.calls)).toBe("");
     });
 
     it("keeps quotes in the command", () => {
-      const o = osa(tui(["--command", "bash -c 'dust; read -n 1 -s'"]).calls);
+      const o = created(tui(["--command", "bash -c 'dust; read -n 1 -s'"]).calls);
       expect(o).toContain(String.raw`-lc 'bash -c '\''dust; read -n 1 -s'\''; `);
     });
 
     it("pauses before closing when asked", () => {
-      expect(osa(tui(["--command", "brew outdated", "--pause"]).calls)).toContain("-lc 'brew outdated; read -k1 -s; ");
-    });
-
-    it("launches Ghostty before adding the rule, so its own first window is not taken", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_RUNNING: "false", YB_TUI_LAUNCH_WAIT: "0" });
-      const open = r.calls.findIndex((c) => c.startsWith("open -a Ghostty"));
-      expect(open).toBeGreaterThanOrEqual(0);
-      expect(open).toBeLessThan(r.calls.indexOf(rules(r.calls)[0]!));
+      expect(created(tui(["--command", "brew outdated", "--pause"]).calls)).toContain("-lc 'brew outdated; read -k1 -s; ");
     });
 
     it("removes the rule when creation fails", () => {
-      const r = tui(["--command", "psc"], { GHOSTTY_CREATE_FAIL: "1" });
+      const r = tui(["--command", "psc"], { REX_CREATE_FAIL: "1" });
       expect(r.code).not.toBe(0);
       expect(r.calls).toContain("-m rule --remove tui-psc");
     });
@@ -547,9 +548,7 @@ describe("yb", () => {
     it("preserves opens without yabai", () => {
       const r = tui(["--command", "psc"], { DOTS_YABAI: join(dir, "no-yabai") });
       expect(r.code).toBe(0);
-      expect(r.calls.some((c) => c.startsWith("osascript tui-preflight"))).toBe(true);
-      expect(r.calls.some((c) => c.startsWith("osascript tui-prepare"))).toBe(true);
-      expect(osa(r.calls)).not.toBe("");
+      expect(created(r.calls)).not.toBe("");
       expect(r.calls.filter((c) => c.startsWith("-m"))).toEqual([]);
     });
 

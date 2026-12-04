@@ -1,4 +1,4 @@
-# TUIs opened from Raycast in a floating Ghostty window (docs/TILING.md, "TUIs"). One table per TUI; the
+# TUIs opened from Raycast in a floating Rex window (docs/TILING.md, "TUIs"). One table per TUI; the
 # table name is what `yb tui` and the window title (tui:<name>) use. After editing, run `mise run tuis:build`.
 #
 #   title   = Raycast title (default: the name)
