@@ -74,7 +74,7 @@ describe("brew/bundle.sh", () => {
     const r = bundle({ usage_profile: "desktop", STUB_FAIL: "desktop" });
     expect(r.code).toBe(0);
     expect(r.err).toContain("WARNING: brew bundle could not install: can1357/tap com.discordapp.Discord");
-    expect(r.err).toContain("retry: brew bundle install");
+    expect(r.err).toContain("retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install");
     expect(readFileSync(join(state(), "brew-bundle.failed"), "utf8")).toBe("can1357/tap com.discordapp.Discord\n");
     expect(readFileSync(join(state(), "brew-bundle.log"), "utf8")).toContain("has failed!");
   });
@@ -119,7 +119,7 @@ describe("brew/remind.sh", () => {
     const r = runStep("brew/remind.sh", env({ usage_profile: "desktop" }));
     expect(r.code).toBe(0);
     expect(r.err).toContain("bootstrap: brew bundle could not install: com.discordapp.Discord");
-    expect(r.err).toContain(`retry: brew bundle install (log: ${join(state(), "brew-bundle.log")})`);
+    expect(r.err).toContain(`retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install (log: ${join(state(), "brew-bundle.log")})`);
   });
 
   it("stays quiet when nothing failed", () => {

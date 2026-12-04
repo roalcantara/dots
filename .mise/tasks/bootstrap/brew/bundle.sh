@@ -36,6 +36,6 @@ if ! bundle desktop 2>&1 | tee "$state/brew-bundle.log"; then
     echo "brew bundle failed: ${failed:-see $state/brew-bundle.log}" >&2
     exit 1
   fi
-  printf '\nWARNING: brew bundle could not install: %s\n  log: %s\n  retry: brew bundle install\n\n' \
+  printf '\nWARNING: brew bundle could not install: %s\n  log: %s\n  retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install\n\n' \
     "${failed:-unknown}" "$state/brew-bundle.log" >&2
 fi

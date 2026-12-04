@@ -10,5 +10,5 @@ bootstrap_init
 
 failed_file="${XDG_STATE_HOME:-$HOME/.local/state}/dots/brew-bundle.failed"
 [ -s "$failed_file" ] || exit 0
-printf '\nbootstrap: brew bundle could not install: %s\n  retry: brew bundle install (log: %s)\n' \
+printf '\nbootstrap: brew bundle could not install: %s\n  retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install (log: %s)\n' \
   "$(cat "$failed_file")" "${failed_file%.failed}.log" >&2

@@ -244,7 +244,8 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **A package failed.** The core group stops the bootstrap; any other Brewfile entry only warns, completes the run,
   and writes the names to `~/.local/state/dots/brew-bundle.failed` (output in `brew-bundle.log` beside it).
   `bootstrap:brew:remind` repeats the warning at the end. Fix the entry (an architecture gate such as
-  `if OS.linux? && Hardware::CPU.intel?`, or remove it), then `brew bundle install`.
+  `if OS.linux? && Hardware::CPU.intel?`, or remove it), then `HOMEBREW_DOTS_PROFILE=desktop brew bundle install`
+  (a plain `brew bundle install` also installs the last tier).
 - **The run asked for nothing.** Interactive steps (`bootstrap:brew:install`, `bootstrap:ssh:keychain`) are skipped
   with a message when there is no terminal. Finish them with
   `mise bootstrap --only files,macos-defaults,macos-launchd-agents,task` from a terminal.

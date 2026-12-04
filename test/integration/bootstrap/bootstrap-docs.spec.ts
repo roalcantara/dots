@@ -49,6 +49,12 @@ maybe("bootstrap docs", () => {
     }
   });
 
+  it("the README names only the dots subcommands that exist", () => {
+    const readme = read("README.md");
+    expect(readme).toContain("(`setup`, `backup`)");
+    expect(readme).not.toMatch(/dots profile|`profile`\)/);
+  });
+
   it("conf.d is described as six files with one job each", () => {
     const doc = read("docs/BOOTSTRAP.md");
     for (const file of ["bootstrap.toml", "dotfiles.toml", "macos.toml", "system.toml", "tasks.toml", "vars.yaml"]) {
