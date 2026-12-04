@@ -12,7 +12,7 @@ step_profiles()
 }
 
 # Validate the step's profiles.
-# Exits 2 on any name outside desktop, dev, container.
+# Exits 2 on any name outside desktop, container.
 validate_profile()
                    {
   local item items
@@ -21,16 +21,16 @@ validate_profile()
   for item in ${items[@]+"${items[@]}"}; do
     [ -n "$item" ] || continue
     case "$item" in
-      desktop | dev | container) ;;
+      desktop | container) ;;
       *)
-        printf 'bootstrap: unknown profile: %s (expected desktop, dev, or container)\n' "$item" >&2
+        printf 'bootstrap: unknown profile: %s (expected desktop or container)\n' "$item" >&2
         exit 2
         ;;
     esac
   done
 }
 
-# True when the step's profiles contain exactly this name (split on commas or spaces): dev does not match devops.
+# True when the step's profiles contain exactly this name (split on commas or spaces): desk does not match desktop.
 has_profile()
               {
   validate_profile

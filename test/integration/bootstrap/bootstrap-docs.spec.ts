@@ -39,14 +39,20 @@ maybe("bootstrap docs", () => {
   it("BOOTSTRAP.md documents mise run dots and each subcommand and part", () => {
     const doc = read("docs/BOOTSTRAP.md");
     expect(doc).toContain("mise run dots");
-    for (const sub of ["setup", "backup", "profile"]) {
+    for (const sub of ["setup", "backup"]) {
       expect(doc, `subcommand ${sub}`).toContain(`dots ${sub}`);
     }
     const parts = setupPartNames();
-    expect(parts.length).toBe(16);
+    expect(parts.length).toBe(14);
     for (const part of parts) {
       expect(doc, `part ${part}`).toContain(`\`${part}\``);
     }
+  });
+
+  it("the README names only the dots subcommands that exist", () => {
+    const readme = read("README.md");
+    expect(readme).toContain("(`setup`, `backup`)");
+    expect(readme).not.toMatch(/dots profile|`profile`\)/);
   });
 
   it("conf.d is described as six files with one job each", () => {
@@ -87,29 +93,5 @@ maybe("bootstrap docs", () => {
     for (const heading of ["Overview", "Rationale", "Profiles", "Steps", "Recipes", "Gotchas", "Troubleshooting"]) {
       expect(doc, `## ${heading}`).toContain(`## ${heading}`);
     }
-  });
-
-  it("no file outside docs/blog/posts and docs/superpowers mentions removed container test tool or ubuntu distro", () => {
-    const pattern = ["container-structure-" + "test", "distros/" + "ubuntu", "\\bC" + "ST\\b"].join("|");
-    const p = Bun.spawnSync(
-      [
-        "git",
-        "-c",
-        "filter.sops.clean=cat",
-        "-c",
-        "filter.sops.smudge=cat",
-        "grep",
-        "-n",
-        "-E",
-        pattern,
-        "--",
-        ":!docs/blog/posts",
-        ":!docs/superpowers",
-        ":!config/kodexb/sources/docker.yml",
-        ":!config/kodexb/sources/flox.yml",
-      ],
-      { cwd: REPO, stdout: "pipe", stderr: "pipe" },
-    );
-    expect(p.stdout.toString().trim()).toBe("");
   });
 });

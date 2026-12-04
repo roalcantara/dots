@@ -1,0 +1,97 @@
+commands:
+  # Basic Brew commands for managing formulae and casks
+  brew list:
+    desc: List all installed formulae
+    tags: [brew]
+  brew doctor:
+    desc: Check your system for potential problems
+    tags: [brew]
+  brew --cache:
+    desc: Brew cache
+    tags: [brew]
+  brew --repository:
+    desc: Brew repository
+    tags: [brew]
+  brew config:
+    desc: Brew config
+    tags: [brew]
+  brew update-reset:
+    desc: Brew update reset
+    tags: [brew]
+  brew autoremove && brew update && brew upgrade && brew upgrade --cask && brew cleanup --prune=all && brew doctor:
+    desc: Brew update, upgrade, clean & doctor
+    tags: [brew]
+  brew deps --tree --installed:
+    desc: Show dependencies of installed formulae in a tree format
+    tags: [brew]
+  brew deps --tree <brewformula>:
+    desc: Show dependencies of a formula in a tree format
+    tags: [brew]
+  brew deps --tree -1 <brewformula>:
+    desc: Show dependencies of a formula in a tree format (1 level)
+    tags: [brew]
+  brew deps --include-build --tree $(brew leaves):
+    desc: Show dependencies of installed formulae in a tree format including build dependencies
+    tags: [brew]
+  brew cask zap <caskname>:
+    desc: Uninstall a cask and remove all its files
+    tags: [brew]
+  brew cask uninstall <caskname>:
+    desc: Uninstall a cask
+    tags: [brew]
+  brew list --formula | xargs -I {} brew info --formula --json=v1 {} | jq -r '.[] | "\(.name) | \(.desc) (\(.homepage))"':
+    desc: List all installed formulae with description and homepage
+    tags: [brew]
+  brew list --cask | xargs -I {} brew info --cask --json=v2 {} | jq -r '.casks[] | "\(.name[0]) | \(.desc) (\(.homepage))"':
+    desc: List all installed cask with description and homepage
+    tags: [brew]
+  brew bundle upgrade --upgrade --zap --force --force-cleanup --verbose:
+    desc: Upgrade all dependencies listed in the Brewfile with force, cleanup, zap, and verbose output
+    tags: [brew]
+  brew autoremove && brew update --auto-update --force --verbose:
+    desc: Autoremove and update brew with auto-update, force, and verbose output
+    tags: [brew]
+  brew upgrade --greedy --greedy-latest --greedy-auto-updates --yes --force:
+    desc: Upgrade all formulae with greedy options, yes to prompts, and force
+    tags: [brew]
+  brew upgrade --greedy --greedy-latest --greedy-auto-updates --force --yes --cask:
+    desc: Upgrade all casks with greedy options, force, and yes to prompts
+    tags: [brew]
+  brew cleanup --prune=all && brew doctor:
+    desc: Cleanup all outdated files and run brew doctor
+    tags: [brew]
+  brew bundle upgrade --upgrade --zap --force --force-cleanup --verbose && brew autoremove && brew update --auto-update --force --verbose && brew upgrade --greedy --greedy-latest --greedy-auto-updates --yes --force && brew upgrade --greedy --greedy-latest --greedy-auto-updates --force --yes --cask && brew cleanup --prune=all && brew doctor:
+    desc: Perform a full system update including Brewfile upgrade, autoremove, update, greedy upgrades, cleanup, and brew doctor
+    tags: [brew]
+
+  # Brew bundle commands for managing Brewfile
+  brew style homebrew/bundle:
+    desc: Syntax linting of Brewfile
+    tags: [brew]
+  brew bundle dump --file ~/.config/script/Brewfile:
+    desc: Write all installed casks/formulae/images/taps into ~/.config/script/Brewfile
+    tags: [brew]
+  brew bundle --file ~/.config/script/Brewfile:
+    desc: Brew bundle ~/.config/script/Brewfile
+    tags: [brew]
+  brew bundle --force cleanup --file ~/.config/script/Brewfile:
+    desc: If you want your current system configuration to match your Brewfile
+    tags: [brew]
+  brew bundle --force cleanup:
+    desc: If you want your current system configuration to match your Brewfile
+    tags: [brew]
+  brew bundle cleanup:
+    desc: Uninstall all dependencies not listed from the Brewfile
+    tags: [brew]
+  brew bundle check --verbose:
+    desc: Check if all dependencies are installed from the Brewfile (useful for scripting)
+    tags: [brew]
+  brew bundle list:
+    desc: List all dependencies present in the Brewfile (only Homebrew By default)
+    tags: [brew]
+  brew bundle exec command:
+    desc: Run an external command in an isolated build environment based on the Brewfile dependencies
+    tags: [brew]
+  brew bundle upgrade --upgrade --force-cleanup --zap:
+    desc: Upgrade all dependencies listed in the Brewfile, and perform cleanup after installing dependencies without asking and zap
+    tags: [brew]

@@ -1,0 +1,105 @@
+# Lig: IDE-style completion popup for the terminal (Fig specs, then the shell's own completion).
+bookmarks:
+  https://github.com/KevenGoncalves/lig:
+    desc: Lig, IDE-style autocomplete for the terminal (fish, zsh, bash, nu, PowerShell)
+    tags: [shell, lig, completion]
+commands:
+  lig complete <line>:
+    cmd: lig complete "brew bundle "
+    desc: Print the suggestions lig would show for a command line, to debug why something does not complete
+    hint: 'Quote the line and keep the trailing space to list what comes next; --cwd <dir> and --alias <name>=<value> fake the shell state'
+    tags: [shell, lig, completion, debug]
+  lig specs list:
+    cmd: lig specs list | grep <command>
+    desc: List commands with a spec and where it comes from (fig = built-in, or a user spec)
+    tags: [shell, lig, completion]
+  lig specs path:
+    desc: Show the user specs folder and the --help parsing cache
+    hint: User specs live in $XDG_CONFIG_HOME/lig/specs (~/.config/lig/specs); the help cache in ~/Library/Caches/lig/help on macOS
+    tags: [shell, lig, completion]
+  lig specs new <command> [--from-help] [--force]:
+    cmd: lig specs new <command>
+    desc: Write a user spec for a command, starting from the built-in one (or parsed from --help with --from-help)
+    hint: '--force replaces an existing user spec, e.g. to refresh a copied built-in after a lig upgrade'
+    tags: [shell, lig, completion]
+  lig specs check [<command>]:
+    cmd: lig specs check
+    desc: Report what lig cannot use in user spec files (every user spec by default)
+    tags: [shell, lig, completion]
+  lig specs generators:
+    desc: List the native generators a spec can use as {"builtin":"<id>"} (git:branches, docker:containers, npm:scripts…)
+    tags: [shell, lig, completion]
+  lig specs clear-cache:
+    desc: Forget cached --help parsing results
+    hint: From lig's help; not run in the session that recorded it
+    tags: [shell, lig, completion]
+  lig config:
+    desc: Print the default configuration, every key with its default value
+    hint: Save overrides to the file `lig config path` names
+    tags: [shell, lig, config]
+  XDG_CONFIG_HOME=<dir> lig specs new <command>:
+    cmd: XDG_CONFIG_HOME=<dir> lig specs new <command> && XDG_CONFIG_HOME=<dir> lig complete "<command> "
+    desc: Try a user spec in a throwaway config folder without touching ~/.config/lig
+    hint: lig reads and writes specs under $XDG_CONFIG_HOME/lig/specs; prefix every lig call with the same XDG_CONFIG_HOME
+    tags: [shell, lig, completion, debug]
+cheats:
+  'Lig user specs: a user spec replaces the built-in one; extend it with a copy plus loadSpec':
+    desc: How to add a missing subcommand (e.g. brew bundle) to a command lig already has a built-in spec for
+    hint: Checked with lig 1.4.7
+    tags: [shell, lig, completion]
+    content:
+      md: | #markdown
+        A user spec in `~/.config/lig/specs/<command>.json` **replaces** the built-in spec; it is not merged.
+        A spec with only the new subcommand drops every built-in one (`brew i` stops suggesting `install`).
+
+        1. Copy the built-in: `lig specs new brew` writes `~/.config/lig/specs/brew.json`.
+        2. Add one subcommand that loads its own file:
+
+           ```json
+           { "name": "bundle", "description": "Bundler for non-Ruby dependencies", "loadSpec": "brew-bundle" }
+           ```
+
+        3. Write `~/.config/lig/specs/brew-bundle.json` (`"name": "brew-bundle"`, its `subcommands` and `options`).
+        4. `lig specs check`, then `lig complete "brew bundle "` and `lig complete "brew i"` (built-ins still there).
+
+        The copy is frozen: after a lig upgrade, `lig specs new brew --force` and add the `loadSpec` entry back.
+  'Lig fallbacks: the shell completer and --help parsing only run for commands with no spec':
+    desc: Why a subcommand missing from a built-in Fig spec never completes, even with completers = ["shell"]
+    tags: [shell, lig, completion]
+    content:
+      md: | #markdown
+        - `completers = ["shell"]` in `[behavior]` (`~/.config/lig/config.toml`) asks zsh's own completion, and
+          `help_parsing = true` (default) parses `<command> --help`, **only for commands without a spec**.
+        - A command with a built-in Fig spec (`lig specs list` shows `fig`) completes from that spec alone. An unknown
+          subcommand falls back to the command's top-level options: `lig complete "brew bundle "` showed only `--version`.
+        - Fix: a user spec that adds the subcommand (see "Lig user specs").
+  'Lig spec fields: generators, templates, isCommand, isPersistent, loadSpec':
+    desc: The Fig spec fields that worked in a lig user spec
+    hint: All passed lig specs check and completed with lig 1.4.7
+    tags: [shell, lig, completion]
+    content:
+      md: | #markdown
+        | Field | Example | Completes |
+        | - | - | - |
+        | `args.template` | `{"name": "file", "template": "filepaths"}` (or `"folders"`) | paths after the option |
+        | `args.generators` | `[{"script": ["brew", "bundle", "list", "--all"]}]` | one suggestion per output line |
+        | `args.isVariadic` | `{"name": "name", "isVariadic": true, ...}` | the argument repeats |
+        | `args.isCommand` | `{"name": "command", "isCommand": true}` | command names |
+        | `isPersistent` | `true` on an option of the parent | the option after any subcommand too |
+        | `loadSpec` | `"loadSpec": "brew-bundle"` on a subcommand | from `specs/brew-bundle.json` |
+
+        An option with aliases uses a list: `"name": ["-f", "--force"]`.
+  "brew bundle flags: brew bundle -h omits each subcommand's flags; Homebrew's fish completion has them":
+    desc: Where to find every brew bundle subcommand flag, e.g. to write a completion spec
+    tags: [brew, completion]
+    content:
+      md: | #markdown
+        `brew bundle -h` (and `brew bundle dump -h`) print only the shared flags. Each subcommand's own flags
+        (`install --no-upgrade`, `cleanup --zap`, `dump --no-describe`…) are listed, deprecated ones left out, in:
+
+        ```sh
+        grep "__fish_brew_complete_sub_arg 'bundle'" "$(brew --repository)/completions/fish/brew.fish"
+        ```
+
+        Lines read `__fish_brew_complete_sub_arg 'bundle' '<sub> [<sub>…]' -l <flag> -d '<desc>'`; a fish `\'` escapes a
+        quote. The source is `$(brew --repository)/Library/Homebrew/bundle/subcommand/<sub>.rb`.

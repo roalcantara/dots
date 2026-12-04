@@ -57,6 +57,12 @@ auto_install = true
 # https://mise.jdx.dev/configuration/settings.html#not_found_auto_install
 not_found_auto_install = true
 
+# Keep the shims directory off PATH in activated shells. It holds a shim for every tool any project ever installed,
+# and outside that project the shim fails ("No version is set for shim: cargo"), breaking callers that probe PATH,
+# such as `brew bundle dump` running `cargo install --list`. `mise activate` already puts the active tools on PATH.
+# https://mise.jdx.dev/configuration/settings.html#activate_shims
+activate_shims = false
+
 # Set the package manager for npm: npm | bun | pnpm
 # https://mise.jdx.dev/configuration/settings.html#npm_package_manager
 # npm.package_manager = "bun"

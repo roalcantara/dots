@@ -75,8 +75,8 @@ describe("brew:install", () => {
 
 describe("brew:bundle", () => {
   it("uses usage_profile, never the parent process", () => {
-    const r = runStep(BUNDLE, base({ usage_profile: "desktop,dev" }));
+    const r = runStep(BUNDLE, base({ usage_profile: "desktop", DOTS_PROFILE: "container" }));
     expect(r.code).toBe(0);
-    expect(readFileSync(join(t, "calls"), "utf8").trim().split("\n")).toEqual(["container", "desktop,dev"]);
+    expect(readFileSync(join(t, "calls"), "utf8").trim().split("\n")).toEqual(["container", "desktop"]);
   });
 });

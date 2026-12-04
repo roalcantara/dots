@@ -1,7 +1,7 @@
 # Bootstrap
 
-`install` prepares mise and clones this repo; `mise bootstrap` applies everything else. Day-to-day setup, backup, and
-profile changes go through one global front door: `mise run dots`. This page is the single source for what that run
+`install` prepares mise and clones this repo; `mise bootstrap` applies everything else. Day-to-day setup and backup go
+through one global front door: `mise run dots`. This page is the single source for what that run
 does, how the pieces fit, and how to run or debug a single step.
 
 ## Overview
@@ -19,7 +19,7 @@ mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `confi
 | `dotfiles.toml` | Symlinks (`[dotfile_groups.config]` for `~/.config/<name>`, plus plain `[dotfiles]` entries outside it) |
 | `macos.toml` | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders) |
 | `system.toml` | Linux apt packages needed before Homebrew |
-| `tasks.toml` | Every bootstrap task, declared once: the `mise run dots` front door (`setup`, `backup`, `profile`), the parts table `dots setup` runs (`vars.dots_setup_parts`), the final `bootstrap` task, the `bootstrap_step` template, and the `mise doctor` checks |
+| `tasks.toml` | Every bootstrap task, declared once: the `mise run dots` front door (`setup`, `backup`), the parts table `dots setup` runs (`vars.dots_setup_parts`), the final `bootstrap` task, the `bootstrap_step` template, and the `mise doctor` checks |
 
 Declarative parts (directories, files, packages, dotfiles, settings) come from those TOML files; each hook and the
 global `bootstrap` task call `mise run dots setup` with the parts of their phase:
@@ -40,7 +40,7 @@ flowchart TD
   postDef --> launchd[launchd agents]
   launchd --> shell[login shell]
   shell --> tools[tools]
-  tools --> final["bootstrap task<br/>dots setup git shell dev secrets tiling ai skills nvim"]
+  tools --> final["bootstrap task<br/>dots setup git shell secrets tiling ai nvim"]
 ```
 
 The front door, the parts table, `[tasks.bootstrap]`, the step template and the doctor checks live in
@@ -50,8 +50,8 @@ The front door, the parts table, `[tasks.bootstrap]`, the step template and the 
 
 ## Rationale
 
-- **One front door.** `mise run dots --help` lists only what dots can do: `dots setup`, `dots backup`, and
-  `dots profile`. Their parts, actions and profiles are positional arguments with a `complete` list, so Tab shows
+- **One front door.** `mise run dots --help` lists only what dots can do: `dots setup` and `dots backup`.
+  Their parts and actions are positional arguments with a `complete` list, so Tab shows
   each with its help from the first keystroke (`choices` would show bare names, and flags only after `--`); the
   task's script (for backup actions, `backup.ts`) rejects an unknown name with exit 2. Every step task
   (`bootstrap:<area>:<step>`) is hidden (`hide = true`), so `mise tasks ls` stays clean while
@@ -83,29 +83,25 @@ Decisions live in [`docs/adr/`](adr/README.md); this page records the mechanics.
 
 ## Profiles
 
-The profile is a validated `--profile` flag (`desktop`, `dev`, `container`). `dots setup` accepts repeatable
-`--profile` flags or a comma list (including `DOTS_PROFILE=desktop,dev`), exits 2 on unknown names, and when neither
+The profile is a validated `--profile` flag (`desktop`, `container`). `dots setup` accepts repeatable
+`--profile` flags or a comma list (`DOTS_PROFILE=desktop,container`), exits 2 on unknown names, and when neither
 `--profile` nor `DOTS_PROFILE` is given uses this run's filtered `mise_env` (`miserc.local.toml` / `-E`), else
-`desktop`. `mise run dots profile <profile>` runs `mise bootstrap -E <list> --save-env --yes`, which records it in
-`config/mise/miserc.local.toml` (even when the run fails); `mise bootstrap -E <profile>` alone overrides it for one
-run. `install` writes that file itself: its bootstrap runs with a temporary `~/.config/mise`, where `--save-env` would
-save it. Steps check `has_profile`, which validates `usage_profile` and matches whole names (`dev` does not match
-`devops`).
+`desktop`. `mise bootstrap -E <profile> --save-env` records it in `config/mise/miserc.local.toml`;
+`mise bootstrap -E <profile>` alone overrides it for one run. `install` writes that file itself: its bootstrap runs
+with a temporary `~/.config/mise`, where `--save-env` would save it. Steps check `has_profile`, which validates
+`usage_profile` and matches whole names (`desk` does not match `desktop`).
 
 | Profile | What runs |
 | --- | --- |
-| `container` | Git filters, packages, links, the login shell. No desktop steps, no hooks beyond the hand-overs. |
-| `desktop` | The above, plus git hooks, gopass, SSH, tiling, models and Neovim. |
-| `desktop,dev` | The above, plus the Python 3.13 tools and the agent-skills restore. |
+| `container` | Git filters, the Brewfile's `container` tier, links, the login shell. No desktop steps, no hooks beyond the hand-overs. |
+| `desktop` | The above, plus the Brewfile's `desktop` tier, git hooks, gopass, SSH, tiling, models and Neovim. |
 
-```sh
-mise run dots profile dev       # desktop + dev
-mise run dots profile desktop   # back to desktop (uninstalls nothing)
-```
+The Brewfile's last tier (development tools, linters) is never installed by the bootstrap: a plain `brew bundle`
+(no `HOMEBREW_DOTS_PROFILE`) installs the whole file. Agent skills come from `mise run skills:restore`.
 
 ## Steps
 
-`mise run dots setup [part]...` runs the parts given (or all 16 when none is given) in this fixed order, whatever
+`mise run dots setup [part]...` runs the parts given (or all 14 when none is given) in this fixed order, whatever
 order you type them in; `mise run dots setup` then Tab lists each part with its help. It ends with
 `bootstrap:brew:remind` once per manual run (and once at the end of `mise bootstrap`, via
 `[tasks.bootstrap]`; the four earlier hooks pass `--no-remind`). The table tells you each part, what each step
@@ -127,7 +123,6 @@ does, when it skips, and whether it can ask for input.
 | `git` | `bootstrap:git:home-config` | `bootstrap` task | all | Warns when a real `~/.gitconfig` overrides the dots git config | — | no |
 | `git` | `bootstrap:git:hooks` | `bootstrap` task | desktop | `mise run setup:hooks` | — | no |
 | `shell` | `bootstrap:zsh:warm-caches` | `bootstrap` task | all | `zsh -ic 'exit'` to build the shell caches | — | no |
-| `dev` | `bootstrap:dev:python-tools` | `bootstrap` task | dev | `uv tool install` graphifyy and code-review-graph with Python 3.13 | — (`uv tool list`) | no |
 | `secrets` | `bootstrap:gopass:store` | `bootstrap` task | desktop | Clones `pass-store` once the age identity is there | `skip_if`: `password-store/.git` exists | no |
 | `secrets` | `bootstrap:gopass:keyring` | `bootstrap` task | desktop | Warns when the keyring still uses a passphrase or an identity file is missing | — | no |
 | `secrets` | `bootstrap:gopass:pass-link` | `bootstrap` task | desktop | Links `~/.local/bin/pass` to gopass, never replacing a real `pass` | — (idempotent) | no |
@@ -135,7 +130,6 @@ does, when it skips, and whether it can ask for input.
 | `tiling` | `bootstrap:tiling:checks` | `bootstrap` task | desktop, macOS | Clones the kb Raycast extension and prints SIP/yabai hints | — | no |
 | `tiling` | `bootstrap:borders:build` | `bootstrap` task | desktop, macOS | Builds JankyBorders at the pinned commit and restarts its service | `skip_if`: `.rev` matches the pin | no |
 | `ai` | `bootstrap:omlx:models` | `bootstrap` task | desktop, macOS with oMLX | Downloads only the missing models | per-model `config.json` | no |
-| `skills` | `bootstrap:skills:restore` | `bootstrap` task | dev | Restores the agent skills in the background | — | no |
 | `nvim` | `bootstrap:nvim:providers` | `bootstrap` task | desktop | Installs the npm and gem Neovim providers when missing | per-provider check | no |
 | `nvim` | `bootstrap:nvim:plugins` | `bootstrap` task | desktop | `nvim --headless "+Lazy! restore"` | `sources`: `config/nvim/lazy-lock.json` | no |
 | _(always last)_ | `bootstrap:brew:remind` | `bootstrap` task | all | Repeats the `brew-bundle.failed` warning | — | no |
@@ -154,17 +148,16 @@ mise run dots backup --help
 
 # Run one or more setup parts (always in fixed order, followed by brew:remind)
 mise run dots setup brew yabai
-mise run dots setup git shell --profile desktop --profile dev
+mise run dots setup git shell --profile desktop
 mise run dots setup --dry-run
 
 # Run a single hidden step by hand (inherits --profile default desktop, or DOTS_PROFILE)
-mise run bootstrap:brew:bundle --profile desktop,dev
+mise run bootstrap:brew:bundle --profile container
 mise run --force bootstrap:bat:cache
 mise tasks ls --hidden | grep bootstrap:
 
-# Switch profile (desktop vs desktop + dev tools)
-mise run dots profile dev
-mise run dots profile desktop
+# Everything in the Brewfile, beyond the bootstrap's tiers
+brew bundle install --no-upgrade
 
 # Backups and reinstall audit (details in docs/REINSTALL.md)
 mise run dots backup backup
@@ -216,7 +209,7 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **Hooks see neither `[env]` nor `MISE_ENV`.** Tasks get both; bootstrap hooks get neither, and `-E` does not reach
   them as `MISE_ENV`. They do render templates first, and `{{ mise_env }}` holds the environments the run selected
   (`-E`, `MISE_ENV` or `miserc.local.toml`), so `vars.dots_profiles` filters `mise_env` to known profile names
-  (`desktop`, `dev`, `container`) and passes them as `--profile` flags to `dots setup`. A step run by hand takes
+  (`desktop`, `container`) and passes them as `--profile` flags to `dots setup`. A step run by hand takes
   `--profile <list>` (backed by `DOTS_PROFILE`, default `desktop`).
 - **Early phases run before the dotfiles and most tools.** `post-packages` runs before `~/.local/bin` is linked and
   before Bun exists, so its steps are plain bash with no task `tools`.
@@ -241,13 +234,18 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `install` gives its bootstrap run the gh helper through `GIT_CONFIG_*` variables instead, and `bootstrap:git:home-config`
   and `mise doctor project` (`home-gitconfig`) report a stray file. Merge what you need into `config/git/config`, then
   move it aside.
+- **A LaunchAgent dropped from the config stays installed.** `mise bootstrap macos launchd-agents apply` installs and
+  loads `[bootstrap.macos.launchd.agents.*]` but never removes a `dev.mise.*` agent no longer declared, so it keeps
+  starting at login. `mise doctor project` (`launchd-leftovers`) names each one; `mise run launchd:prune --dry-run`
+  lists them and `mise run launchd:prune` stops them and moves their plists to the Trash.
 
 ## Troubleshooting
 
 - **A package failed.** The core group stops the bootstrap; any other Brewfile entry only warns, completes the run,
   and writes the names to `~/.local/state/dots/brew-bundle.failed` (output in `brew-bundle.log` beside it).
   `bootstrap:brew:remind` repeats the warning at the end. Fix the entry (an architecture gate such as
-  `if OS.linux? && Hardware::CPU.intel?`, or remove it), then `brew bundle install`.
+  `if OS.linux? && Hardware::CPU.intel?`, or remove it), then `HOMEBREW_DOTS_PROFILE=desktop brew bundle install`
+  (a plain `brew bundle install` also installs the last tier).
 - **The run asked for nothing.** Interactive steps (`bootstrap:brew:install`, `bootstrap:ssh:keychain`) are skipped
   with a message when there is no terminal. Finish them with
   `mise bootstrap --only files,macos-defaults,macos-launchd-agents,task` from a terminal.

@@ -164,3 +164,41 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
     expect(p.stdout.toString()).toContain("lig=none");
   });
 });
+
+// config/lig/specs: Lig's built-in brew spec has no `bundle`, so brew.json (the built-in one, from
+// `lig specs new brew`) loads it from brew-bundle.json. Runs the real lig against this repo's specs.
+describe.skipIf(!Bun.which("lig"))("config/lig/specs", () => {
+  beforeEach(() => symlinkSync(join(REPO, "config/lig"), join(t, "lig")));
+  const lig = (...args: string[]) => {
+    const p = Bun.spawnSync(["lig", ...args], {
+      cwd: t,
+      env: { ...process.env, XDG_CONFIG_HOME: t },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    return { code: p.exitCode, out: p.stdout.toString() + p.stderr.toString() };
+  };
+  // `lig complete` prints one row per suggestion: its kind, then its label.
+  const labels = (line: string) =>
+    lig("complete", line)
+      .out.split("\n")
+      .map((row) => row.trim().split(/\s{2,}/)[1])
+      .filter(Boolean);
+
+  it("are all valid", () => {
+    const r = lig("specs", "check");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("brew.json: ok");
+    expect(r.out).toContain("brew-bundle.json: ok");
+  });
+
+  it("complete brew bundle's subcommands and their flags", () => {
+    expect(labels("brew bundle ")).toEqual(expect.arrayContaining(["install", "dump", "cleanup", "check", "add", "remove"]));
+    expect(labels("brew bundle install --")).toContain("--no-upgrade");
+    expect(labels("brew bundle --fi")).toContain("--file");
+  });
+
+  it("keep the built-in brew subcommands", () => {
+    expect(labels("brew i")).toContain("install");
+  });
+});

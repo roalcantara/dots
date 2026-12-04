@@ -58,7 +58,7 @@ function writeStub(dir: string, name: string, body: string) {
 
 describe.skipIf(!MISE)("doctor checks", () => {
   it("each check does not apply outside the container profile", () => {
-    setProfile(["desktop", "dev"]);
+    setProfile(["desktop"]);
     for (const task of CHECKS) {
       const r = runCheck(task);
       expect(r.code, `${task}: ${r.err}`).toBe(0);
@@ -102,12 +102,12 @@ exit 0`,
     const pass = runCheck("doctor:profile-parts", { DOTS_DIR: REPO });
     expect(pass.code, pass.err).toBe(0);
 
-    // Create an artifact declared by .mise/tasks/bootstrap/skills/restore.sh.
-    mkdirSync(join(t, ".agents/skills"), { recursive: true });
+    // Create an artifact declared by .mise/tasks/bootstrap/omlx/models.sh.
+    mkdirSync(join(t, ".omlx/models"), { recursive: true });
     const fail = runCheck("doctor:profile-parts", { DOTS_DIR: REPO });
     expect(fail.code).not.toBe(0);
-    expect(fail.err).toContain(".agents/skills");
-    expect(fail.err).toContain("skills/restore.sh");
+    expect(fail.err).toContain(".omlx/models");
+    expect(fail.err).toContain("omlx/models.sh");
   });
 
   it("sops-encrypted fails naming a plain-text file, passes on an encrypted one", () => {

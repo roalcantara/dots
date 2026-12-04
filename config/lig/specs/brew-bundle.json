@@ -1,0 +1,795 @@
+{
+  "name": "brew-bundle",
+  "description": "Bundler for non-Ruby dependencies from a Brewfile",
+  "subcommands": [
+    {
+      "name": "install",
+      "description": "Install and upgrade (by default) all dependencies from the Brewfile",
+      "options": [
+        {
+          "name": [
+            "-f",
+            "--force"
+          ],
+          "description": "Run with --force/--overwrite"
+        },
+        {
+          "name": "--force-cleanup",
+          "description": "Perform cleanup after installing dependencies without asking"
+        },
+        {
+          "name": "--no-upgrade",
+          "description": "Do not run brew upgrade on outdated dependencies"
+        },
+        {
+          "name": "--upgrade",
+          "description": "Run brew upgrade on outdated dependencies, even if $HOMEBREW_BUNDLE_NO_UPGRADE is set"
+        },
+        {
+          "name": "--upgrade-formulae",
+          "description": "Run brew upgrade on any of these comma-separated formulae, even if $HOMEBREW_BUNDLE_NO_UPGRADE is set",
+          "args": {
+            "name": "formulae",
+            "generators": [
+              {
+                "script": [
+                  "brew",
+                  "bundle",
+                  "list",
+                  "--formula"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "--zap",
+          "description": "Use zap instead of uninstall when cleaning up casks after installing dependencies"
+        }
+      ]
+    },
+    {
+      "name": "upgrade",
+      "description": "Shorthand for `brew bundle install --upgrade`",
+      "options": [
+        {
+          "name": [
+            "-f",
+            "--force"
+          ],
+          "description": "Run with --force/--overwrite"
+        },
+        {
+          "name": "--force-cleanup",
+          "description": "Perform cleanup after installing dependencies without asking"
+        },
+        {
+          "name": "--no-upgrade",
+          "description": "Do not run brew upgrade on outdated dependencies"
+        },
+        {
+          "name": "--upgrade",
+          "description": "Run brew upgrade on outdated dependencies, even if $HOMEBREW_BUNDLE_NO_UPGRADE is set"
+        },
+        {
+          "name": "--upgrade-formulae",
+          "description": "Run brew upgrade on any of these comma-separated formulae, even if $HOMEBREW_BUNDLE_NO_UPGRADE is set",
+          "args": {
+            "name": "formulae",
+            "generators": [
+              {
+                "script": [
+                  "brew",
+                  "bundle",
+                  "list",
+                  "--formula"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "--zap",
+          "description": "Use zap instead of uninstall when cleaning up casks after installing dependencies"
+        }
+      ]
+    },
+    {
+      "name": "dump",
+      "description": "Write all installed casks/formulae/images/taps into a Brewfile",
+      "options": [
+        {
+          "name": "--cargo",
+          "description": "Dump Cargo packages"
+        },
+        {
+          "name": "--cask",
+          "description": "Dump Homebrew cask dependencies"
+        },
+        {
+          "name": "--flatpak",
+          "description": "Dump Flatpak packages"
+        },
+        {
+          "name": [
+            "-f",
+            "--force"
+          ],
+          "description": "Uninstall dependencies or overwrite an existing Brewfile"
+        },
+        {
+          "name": "--formula",
+          "description": "Dump Homebrew formula dependencies"
+        },
+        {
+          "name": "--go",
+          "description": "Dump Go packages"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before dumping dependencies"
+        },
+        {
+          "name": "--krew",
+          "description": "Dump Krew plugins"
+        },
+        {
+          "name": "--mas",
+          "description": "Dump Mac App Store dependencies"
+        },
+        {
+          "name": "--no-cargo",
+          "description": "dump without Cargo packages"
+        },
+        {
+          "name": "--no-cask",
+          "description": "Dump without Homebrew cask dependencies"
+        },
+        {
+          "name": "--no-describe",
+          "description": "Do not add description comments above each line"
+        },
+        {
+          "name": "--no-dump-brew",
+          "description": "Dump without Homebrew formula dependencies"
+        },
+        {
+          "name": "--no-dump-cargo",
+          "description": "dump without Cargo packages"
+        },
+        {
+          "name": "--no-dump-cask",
+          "description": "Dump without Homebrew cask dependencies"
+        },
+        {
+          "name": "--no-dump-flatpak",
+          "description": "dump without Flatpak packages"
+        },
+        {
+          "name": "--no-dump-go",
+          "description": "dump without Go packages"
+        },
+        {
+          "name": "--no-dump-krew",
+          "description": "dump without Krew plugins"
+        },
+        {
+          "name": "--no-dump-mas",
+          "description": "dump without Mac App Store dependencies"
+        },
+        {
+          "name": "--no-dump-npm",
+          "description": "dump without npm packages"
+        },
+        {
+          "name": "--no-dump-tap",
+          "description": "Dump without Homebrew tap dependencies"
+        },
+        {
+          "name": "--no-dump-uv",
+          "description": "dump without uv tools"
+        },
+        {
+          "name": "--no-dump-vscode",
+          "description": "dump without VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--no-dump-winget",
+          "description": "dump without WinGet packages"
+        },
+        {
+          "name": "--no-flatpak",
+          "description": "dump without Flatpak packages"
+        },
+        {
+          "name": "--no-formula",
+          "description": "Dump without Homebrew formula dependencies"
+        },
+        {
+          "name": "--no-go",
+          "description": "dump without Go packages"
+        },
+        {
+          "name": "--no-krew",
+          "description": "dump without Krew plugins"
+        },
+        {
+          "name": "--no-mas",
+          "description": "dump without Mac App Store dependencies"
+        },
+        {
+          "name": "--no-npm",
+          "description": "dump without npm packages"
+        },
+        {
+          "name": "--no-restart",
+          "description": "Do not add restart_service to formula lines"
+        },
+        {
+          "name": "--no-tap",
+          "description": "Dump without Homebrew tap dependencies"
+        },
+        {
+          "name": "--no-uv",
+          "description": "dump without uv tools"
+        },
+        {
+          "name": "--no-vscode",
+          "description": "dump without VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--no-winget",
+          "description": "dump without WinGet packages"
+        },
+        {
+          "name": "--npm",
+          "description": "Dump npm packages"
+        },
+        {
+          "name": "--tap",
+          "description": "Dump Homebrew tap dependencies"
+        },
+        {
+          "name": "--uv",
+          "description": "Dump uv tools"
+        },
+        {
+          "name": "--vscode",
+          "description": "Dump VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--winget",
+          "description": "Dump WinGet packages"
+        }
+      ]
+    },
+    {
+      "name": "cleanup",
+      "description": "Uninstall all dependencies not present in the Brewfile",
+      "options": [
+        {
+          "name": "--all",
+          "description": "Clean up all supported dependencies"
+        },
+        {
+          "name": "--cargo",
+          "description": "Clean up Cargo packages"
+        },
+        {
+          "name": "--cask",
+          "description": "Clean up Homebrew cask dependencies"
+        },
+        {
+          "name": "--flatpak",
+          "description": "Clean up Flatpak packages"
+        },
+        {
+          "name": [
+            "-f",
+            "--force"
+          ],
+          "description": "Uninstall dependencies or overwrite an existing Brewfile"
+        },
+        {
+          "name": "--formula",
+          "description": "Clean up Homebrew formula dependencies"
+        },
+        {
+          "name": "--go",
+          "description": "Clean up Go packages"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before cleaning up dependencies"
+        },
+        {
+          "name": "--krew",
+          "description": "Clean up Krew plugins"
+        },
+        {
+          "name": "--mas",
+          "description": "Clean up Mac App Store dependencies"
+        },
+        {
+          "name": "--no-cargo",
+          "description": "cleanup without Cargo packages"
+        },
+        {
+          "name": "--no-cask",
+          "description": "Clean up without Homebrew cask dependencies"
+        },
+        {
+          "name": "--no-cleanup-brew",
+          "description": "Clean up without Homebrew formula dependencies"
+        },
+        {
+          "name": "--no-cleanup-cargo",
+          "description": "cleanup without Cargo packages"
+        },
+        {
+          "name": "--no-cleanup-cask",
+          "description": "Clean up without Homebrew cask dependencies"
+        },
+        {
+          "name": "--no-cleanup-flatpak",
+          "description": "cleanup without Flatpak packages"
+        },
+        {
+          "name": "--no-cleanup-go",
+          "description": "cleanup without Go packages"
+        },
+        {
+          "name": "--no-cleanup-krew",
+          "description": "cleanup without Krew plugins"
+        },
+        {
+          "name": "--no-cleanup-mas",
+          "description": "cleanup without Mac App Store dependencies"
+        },
+        {
+          "name": "--no-cleanup-npm",
+          "description": "cleanup without npm packages"
+        },
+        {
+          "name": "--no-cleanup-tap",
+          "description": "Clean up without Homebrew tap dependencies"
+        },
+        {
+          "name": "--no-cleanup-uv",
+          "description": "cleanup without uv tools"
+        },
+        {
+          "name": "--no-cleanup-vscode",
+          "description": "cleanup without VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--no-cleanup-winget",
+          "description": "cleanup without WinGet packages"
+        },
+        {
+          "name": "--no-flatpak",
+          "description": "cleanup without Flatpak packages"
+        },
+        {
+          "name": "--no-formula",
+          "description": "Clean up without Homebrew formula dependencies"
+        },
+        {
+          "name": "--no-go",
+          "description": "cleanup without Go packages"
+        },
+        {
+          "name": "--no-krew",
+          "description": "cleanup without Krew plugins"
+        },
+        {
+          "name": "--no-mas",
+          "description": "cleanup without Mac App Store dependencies"
+        },
+        {
+          "name": "--no-npm",
+          "description": "cleanup without npm packages"
+        },
+        {
+          "name": "--no-tap",
+          "description": "Clean up without Homebrew tap dependencies"
+        },
+        {
+          "name": "--no-uv",
+          "description": "cleanup without uv tools"
+        },
+        {
+          "name": "--no-vscode",
+          "description": "cleanup without VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--no-winget",
+          "description": "cleanup without WinGet packages"
+        },
+        {
+          "name": "--npm",
+          "description": "Clean up npm packages"
+        },
+        {
+          "name": "--tap",
+          "description": "Clean up Homebrew tap dependencies"
+        },
+        {
+          "name": "--uv",
+          "description": "Clean up uv tools"
+        },
+        {
+          "name": "--vscode",
+          "description": "Clean up VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--winget",
+          "description": "Clean up WinGet packages"
+        },
+        {
+          "name": "--zap",
+          "description": "Clean up casks using the zap command instead of uninstall"
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "description": "Check if all dependencies present in the Brewfile are installed",
+      "options": [
+        {
+          "name": "--install",
+          "description": "Run install before checking dependencies"
+        },
+        {
+          "name": "--no-upgrade",
+          "description": "Do not check for outdated dependencies"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "description": "List all dependencies present in the Brewfile",
+      "options": [
+        {
+          "name": "--all",
+          "description": "List all dependencies"
+        },
+        {
+          "name": "--cargo",
+          "description": "List Cargo packages"
+        },
+        {
+          "name": "--cask",
+          "description": "List Homebrew cask dependencies"
+        },
+        {
+          "name": "--flatpak",
+          "description": "List Flatpak packages"
+        },
+        {
+          "name": "--formula",
+          "description": "List Homebrew formula dependencies"
+        },
+        {
+          "name": "--go",
+          "description": "List Go packages"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before listing dependencies"
+        },
+        {
+          "name": "--krew",
+          "description": "List Krew plugins"
+        },
+        {
+          "name": "--mas",
+          "description": "List Mac App Store dependencies"
+        },
+        {
+          "name": "--npm",
+          "description": "List npm packages"
+        },
+        {
+          "name": "--tap",
+          "description": "List Homebrew tap dependencies"
+        },
+        {
+          "name": "--uv",
+          "description": "List uv tools"
+        },
+        {
+          "name": "--vscode",
+          "description": "List VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--winget",
+          "description": "List WinGet packages"
+        }
+      ]
+    },
+    {
+      "name": "add",
+      "description": "Add entries to your Brewfile",
+      "options": [
+        {
+          "name": "--cargo",
+          "description": "Add entries for Cargo packages"
+        },
+        {
+          "name": "--cask",
+          "description": "Add Homebrew cask entries"
+        },
+        {
+          "name": "--flatpak",
+          "description": "Add entries for Flatpak packages"
+        },
+        {
+          "name": "--formula",
+          "description": "Add Homebrew formula entries"
+        },
+        {
+          "name": "--go",
+          "description": "Add entries for Go packages"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before adding entries"
+        },
+        {
+          "name": "--krew",
+          "description": "Add entries for Krew plugins"
+        },
+        {
+          "name": "--no-describe",
+          "description": "Do not add description comments above each line"
+        },
+        {
+          "name": "--npm",
+          "description": "Add entries for npm packages"
+        },
+        {
+          "name": "--tap",
+          "description": "Add Homebrew tap entries"
+        },
+        {
+          "name": "--uv",
+          "description": "Add entries for uv tools"
+        },
+        {
+          "name": "--vscode",
+          "description": "Add entries for VSCode (and forks/variants) extensions"
+        }
+      ],
+      "args": {
+        "name": "name",
+        "isVariadic": true,
+        "generators": [
+          {
+            "script": [
+              "brew",
+              "formulae"
+            ]
+          },
+          {
+            "script": [
+              "brew",
+              "casks"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "remove",
+      "description": "Remove entries that match name from your Brewfile",
+      "options": [
+        {
+          "name": "--cargo",
+          "description": "Remove entries for Cargo packages"
+        },
+        {
+          "name": "--cask",
+          "description": "Remove Homebrew cask entries"
+        },
+        {
+          "name": "--flatpak",
+          "description": "Remove entries for Flatpak packages"
+        },
+        {
+          "name": "--formula",
+          "description": "Remove Homebrew formula entries, including matches against formula aliases and old names"
+        },
+        {
+          "name": "--go",
+          "description": "Remove entries for Go packages"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before removing entries"
+        },
+        {
+          "name": "--krew",
+          "description": "Remove entries for Krew plugins"
+        },
+        {
+          "name": "--mas",
+          "description": "Remove entries for Mac App Store dependencies"
+        },
+        {
+          "name": "--npm",
+          "description": "Remove entries for npm packages"
+        },
+        {
+          "name": "--tap",
+          "description": "Remove Homebrew tap entries"
+        },
+        {
+          "name": "--uv",
+          "description": "Remove entries for uv tools"
+        },
+        {
+          "name": "--vscode",
+          "description": "Remove entries for VSCode (and forks/variants) extensions"
+        },
+        {
+          "name": "--winget",
+          "description": "Remove entries for WinGet packages"
+        }
+      ],
+      "args": {
+        "name": "name",
+        "isVariadic": true,
+        "generators": [
+          {
+            "script": [
+              "brew",
+              "bundle",
+              "list",
+              "--all"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "edit",
+      "description": "Edit the Brewfile in your editor",
+      "options": [
+        {
+          "name": "--install",
+          "description": "Run install before editing the Brewfile"
+        }
+      ]
+    },
+    {
+      "name": "exec",
+      "description": "Run an external command in an isolated build environment based on the Brewfile dependencies",
+      "options": [
+        {
+          "name": "--check",
+          "description": "Check that all dependencies in the Brewfile are installed before executing the command"
+        },
+        {
+          "name": "--deny-network",
+          "description": "Deny network access from inside the sandbox"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before executing the command"
+        },
+        {
+          "name": "--no-secrets",
+          "description": "Attempt to remove secrets from the environment before executing the command"
+        },
+        {
+          "name": "--sandbox",
+          "description": "Run command in Homebrew's sandbox, allowing writes to path and Homebrew's temporary and cache directories",
+          "args": {
+            "name": "path",
+            "template": "folders"
+          }
+        },
+        {
+          "name": "--services",
+          "description": "Temporarily start services while executing the command"
+        }
+      ],
+      "args": {
+        "name": "command",
+        "isCommand": true
+      }
+    },
+    {
+      "name": "env",
+      "description": "Print the environment variables that would be set in a `brew bundle exec` environment",
+      "options": [
+        {
+          "name": "--check",
+          "description": "Check that all dependencies in the Brewfile are installed before printing the environment"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before printing the environment"
+        },
+        {
+          "name": "--no-secrets",
+          "description": "Attempt to remove secrets from the environment before printing it"
+        }
+      ]
+    },
+    {
+      "name": "sh",
+      "description": "Run your shell in a `brew bundle exec` environment",
+      "options": [
+        {
+          "name": "--check",
+          "description": "Check that all dependencies in the Brewfile are installed before starting the shell"
+        },
+        {
+          "name": "--install",
+          "description": "Run install before starting the shell"
+        },
+        {
+          "name": "--no-secrets",
+          "description": "Attempt to remove secrets from the environment before starting the shell"
+        },
+        {
+          "name": "--services",
+          "description": "Temporarily start services while running the shell"
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "name": [
+        "-d",
+        "--debug"
+      ],
+      "description": "Display any debugging information",
+      "isPersistent": true
+    },
+    {
+      "name": "--file",
+      "description": "Read from or write to the Brewfile from this location",
+      "args": {
+        "name": "file",
+        "template": "filepaths"
+      },
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-g",
+        "--global"
+      ],
+      "description": "Read from or write to the Brewfile from $HOMEBREW_BUNDLE_FILE_GLOBAL (if set), ${XDG_CONFIG_HOME}/homebrew/Brewfile (if $XDG_CONFIG_HOME is set), ~/.homebrew/Brewfile or ~/.Brewfile otherwise",
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-h",
+        "--help"
+      ],
+      "description": "Show this message",
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-q",
+        "--quiet"
+      ],
+      "description": "Make some output more quiet",
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "Print more details",
+      "isPersistent": true
+    }
+  ]
+}

@@ -29,14 +29,13 @@ fi
 state="${XDG_STATE_HOME:-$HOME/.local/state}/dots"
 mkdir -p "$state"
 rm -f "$state/brew-bundle.failed"
-profile_list="$(printf '%s' "${usage_profile:-desktop}" | tr ' ' ',')"
-if ! bundle "$profile_list" 2>&1 | tee "$state/brew-bundle.log"; then
+if ! bundle desktop 2>&1 | tee "$state/brew-bundle.log"; then
   failed="$(sed -nE 's/^(Installing|Tapping) (.+) has failed!$/\2/p' "$state/brew-bundle.log" | sort -u | paste -sd ' ' -)"
   printf '%s\n' "${failed:-unknown (see the log)}" > "$state/brew-bundle.failed"
   if [ -n "${DOTS_STRICT:-}${CI:-}" ]; then
     echo "brew bundle failed: ${failed:-see $state/brew-bundle.log}" >&2
     exit 1
   fi
-  printf '\nWARNING: brew bundle could not install: %s\n  log: %s\n  retry: brew bundle install\n\n' \
+  printf '\nWARNING: brew bundle could not install: %s\n  log: %s\n  retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install\n\n' \
     "${failed:-unknown}" "$state/brew-bundle.log" >&2
 fi

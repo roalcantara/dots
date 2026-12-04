@@ -315,7 +315,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 |   ✓   | Layout  | fn + b              | Balance the splits                                                   |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + →      | Rotate the layout clockwise                                          |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + ←      | Rotate the layout counter-clockwise                                  |
-|   ✓   |  Apps   | fn + Return         | New Ghostty window, also while Ghostty is in front                   |
+|   ✓   |  Apps   | fn + Return         | New Ghostty window on the focused screen, also while Ghostty is in front |
 |   ✓   |  Apps   | fn + ⇧ + Return     | New tab in the default browser's front window                        |
 |   ✓   |  Apps   | fn + ⌥ + ⇧ + Return | New default browser window, on the focused screen                    |
 |   ✓   |  Apps   | fn + ⇧ + f          | Finder                                                               |

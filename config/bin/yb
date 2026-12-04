@@ -186,6 +186,9 @@ ghostty_window() {
     display="$("$yabai" -m query --displays --display 2>/dev/null | jq -r '.index' 2>/dev/null)"
     before="$("$yabai" -m query --windows 2>/dev/null | jq -c '[.[] | select(.app == "Ghostty") | .id]' 2>/dev/null)"
   fi
+  # yabai places the window as it is created, so it never shows on another screen first. The label makes a rule
+  # that never fired replace the last one instead of piling up; follow_new_window stays as the fallback.
+  [[ -n ${display:-} ]] && { Y rule --add --one-shot label=yb-term 'app=^Ghostty$' "display=$display" || true; }
   ghostty_open "$@"
   [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window Ghostty "$before" "$display"
 }
