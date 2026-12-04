@@ -48,7 +48,6 @@ exclude = ["*", ".*"]
 "~/.config/sops" = { mode = "symlink" }
 "~/.config/swiftbar" = { mode = "symlink" }
 "~/.config/television" = { mode = "symlink" }
-"~/.config/theme" = { mode = "symlink" }
 "~/.config/tombi" = { mode = "symlink" }
 "~/.config/vscode" = { mode = "symlink" }
 "~/.config/wakatime" = { mode = "symlink" }

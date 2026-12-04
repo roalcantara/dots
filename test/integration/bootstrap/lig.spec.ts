@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { runStep } from "./step";
 
 const REPO = join(import.meta.dir, "../../..");
-const THEMES = join(REPO, "config/theme/themes");
 
 let t: string;
 let bin: string;

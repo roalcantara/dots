@@ -1,28 +1,19 @@
 #!/usr/bin/env bun
 // Risky commands (rm -rf, git push --force, …) get the theme's warning colour while typed.
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "../bin/support/paths";
 
 const HOME = process.env.HOME as string;
-const THEMES = join(repoRoot, "config/theme/themes");
-const MOCHA = join(THEMES, "catppuccin-mocha");
+const THEME_DIR = join(repoRoot, "config/dots/theme");
 
 const WARN_STYLE = (() => {
-  const env = readFileSync(join(MOCHA, "env.zsh"), "utf8");
+  const env = readFileSync(join(THEME_DIR, "env.zsh"), "utf8");
   const match = env.match(/export DOTS_WARN_STYLE="([^"]+)"/);
   if (!match) throw new Error("env.zsh has no DOTS_WARN_STYLE");
   return match[1].toLowerCase();
 })();
-
-let dir = "";
-beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "dots-warn-"));
-  writeFileSync(join(dir, "config.toml"), '[theme]\nname = "catppuccin-mocha"\n');
-});
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 // No tty: the zle hook's body is called directly, because a pre-redraw hook needs real keystrokes to fire and
 // completing "rm x" in a pty opens a completion menu instead of returning.
@@ -37,10 +28,7 @@ const zsh = (script: string) => {
       `ZIM_HOME=${process.env.ZIM_HOME ?? join(HOME, ".local/state/zim")}`,
       "TERM=xterm-256color",
       `ZDOTDIR=${HOME}/.config/zsh`,
-      `DOTS_CONFIG=${join(dir, "config.toml")}`,
-      `DOTS_THEME_LINK=${join(dir, "link")}`,
-      "DOTS_ZSH_PATINA=true",
-      `DOTS_THEMES_DIR=${THEMES}`,
+      `DOTS_THEME_DIR=${THEME_DIR}`,
       "zsh",
       "-ic",
       `HISTFILE=/dev/null; ${script}`,
