@@ -81,6 +81,8 @@ brew "zsh-patina"  # Blazingly fast Zsh syntax highlighter
 brew "asmvik/formulae/yabai", trusted: true if OS.mac?  # A tiling window manager for macos
 brew "mole" if OS.mac? # Deep clean and optimize your Mac
 brew "hyperfine"  # Command-line benchmarking tool
+brew "charmbracelet/tap/crush", trusted: true if OS.mac? # A powerful terminal-based AI assistant for developers, providing intelligent coding assistance directly in your terminal.
+brew "matheusml/zsh-ai/zsh-ai", trusted: true # Lightweight AI assistant for your terminal
 # Desktop: casks
 cask_args appdir: "/Applications" if OS.mac?
 cask "bitwarden" if OS.mac?  # Password manager
@@ -117,11 +119,11 @@ cask "font-fira-code-nerd-font"
 cask "font-hack-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 # Desktop: Linux apps (system-wide; Flathub comes from /etc/flatpak/remotes.d, declared in bootstrap.toml)
-flatpak "org.chromium.Chromium"  # Chromium browser
-flatpak "com.visualstudio.code"  # VS Code editor
-flatpak "com.rtosta.zapzap"  # WhatsApp client
-flatpak "com.bitwarden.desktop"  # Password manager
-flatpak "com.discordapp.Discord" if Hardware::CPU.intel?  # Flathub builds it for x86_64 only
+flatpak "org.chromium.Chromium" unless OS.mac?  # Chromium browser
+flatpak "com.visualstudio.code" unless OS.mac?  # VS Code editor
+flatpak "com.rtosta.zapzap" unless OS.mac?  # WhatsApp client
+flatpak "com.bitwarden.desktop" unless OS.mac?  # Password manager
+flatpak "com.discordapp.Discord" if Hardware::CPU.intel? and !OS.mac?  # Flathub builds it for x86_64 only
 
 # DEVTOOLS (dev profile only: `mise run dots profile dev`)
 return unless dev
@@ -130,6 +132,7 @@ brew "ast-grep"  # Code searching, linting, rewriting
 brew "can1357/tap/omp", trusted: true if OS.mac?  # Coding agent with the IDE wired in
 brew "devcontainer" if OS.mac?  # Development Containers reference implementation
 brew "docker-language-server"  # LSP for Dockerfiles and Compose files
+brew "go"  # Go toolchain, for the `go` entries below
 brew "gopls"  # Go language server
 cask "github-copilot-app"  # GitHub Copilot app
 brew "gofumpt"  # Go code formatter
@@ -161,6 +164,7 @@ cask "codex"  # OpenAI coding agent
 cask "copilot-cli@prerelease"  # Copilot coding agent CLI
 cask "docker-desktop" if OS.mac?  # Container tooling
 cask "google-gemini" if OS.mac?  # Google Gemini app
+cask "herdr-app" if OS.mac? # Desktop app for terminals and coding agents
 cask "zed"  # Multiplayer code editor
 brew "rust"  # Rust toolchain
 brew "gitleaks"  # Secret scanner (kb repo gates)
@@ -171,8 +175,11 @@ brew "pinact"  # Pin GitHub Actions to commits (kb repo gates)
 brew "zizmor"  # GitHub Actions security linter (kb repo gates)
 brew "biome"  # TypeScript formatter and linter (kb repo gates)
 brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
+brew "container-structure-test" # Validate the structure of your container images
 cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.0.1"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 # DEVTOOLS: Python tools (graphifyy and code-review-graph need Python 3.13: the bootstrap task installs them)
+uv "code-review-graph"
+uv "graphifyy"
 uv "pynvim"
 uv "debugpy"
 uv "commit-check"
@@ -182,6 +189,5 @@ npm "react-devtools"
 npm "@vscode/js-debug-browsers"
 npm "quick-commitlint"
 npm "react-doctor"
-brew "go"  # Go toolchain, for the `go` entries below
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
 cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)
