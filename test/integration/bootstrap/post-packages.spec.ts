@@ -137,13 +137,13 @@ describe("brew/remind.sh", () => {
 
 describe("Homebrew install needs sudo", () => {
   const step = readFileSync(join(STEPS, INSTALL), "utf8");
-  const runInstall = (sudoOk: boolean) => {
+  const runInstall = (sudoOk: boolean, noTty = false) => {
     writeFileSync(join(t, "bin", "id"), "#!/bin/sh\necho 501\n");
     writeFileSync(join(t, "bin", "sudo"), `#!/bin/sh\necho "sudo $*" >> "${join(t, "sudo.log")}"\nexit ${sudoOk ? 0 : 1}\n`);
     // The installer body itself: a no-op, so the test never reaches the network.
     writeFileSync(join(t, "bin", "curl"), "#!/bin/sh\necho 'exit 0'\n");
     for (const n of ["id", "sudo", "curl"]) chmodSync(join(t, "bin", n), 0o755);
-    return runStep(INSTALL, env(), { stdin: "ignore" });
+    return runStep(INSTALL, env(), { stdin: "ignore", noTty });
   };
 
   it("asks for sudo before running the installer", () => {
@@ -158,7 +158,7 @@ describe("Homebrew install needs sudo", () => {
   });
 
   it("without a ticket or a terminal, stops with what to run", () => {
-    const r = runInstall(false);
+    const r = runInstall(false, true);
     expect(r.code).toBe(1);
     expect(r.err).toContain("run 'sudo -v', then mise bootstrap");
   });

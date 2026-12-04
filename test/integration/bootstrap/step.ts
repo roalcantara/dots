@@ -26,11 +26,14 @@ function defaults(rel: string): Record<string, string> {
 export function runStep(
   rel: string,
   env: Record<string, string>,
-  opts: { stdin?: "ignore" } = {},
+  opts: { stdin?: "ignore"; noTty?: boolean } = {},
 ): { code: number; out: string; err: string } {
+  // noTty: a new session (setsid) has no controlling terminal, so the step cannot open /dev/tty even when the specs
+  // run in one. Redirecting stdin alone leaves /dev/tty reachable.
   const proc = Bun.spawnSync(["bash", join(STEPS, rel)], {
     env: { ...defaults(rel), ...env },
     stdin: opts.stdin ?? "ignore",
+    detached: opts.noTty ?? false,
     stdout: "pipe",
     stderr: "pipe",
   });
