@@ -64,7 +64,12 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion a
     const tabBinding = styles("bindkey '^I'");
     expect(tabBinding).not.toContain("fzf-tab");
     expect(tabBinding).not.toContain("fzf-completion");
-    expect(tabBinding).toMatch(/\b(complete-word|expand-or-complete)\b/);
+    // Named *complete*, so Lig's integration hides its popup while zsh's menu is up.
+    expect(tabBinding).toMatch(/complete/);
+  });
+
+  it("Esc leaves zsh's menu", () => {
+    expect(styles("bindkey -M menuselect '^['")).toContain("send-break");
   });
 
   it("zsh's menu opens on the first Tab and moves with the arrow keys", () => {

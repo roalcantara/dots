@@ -53,8 +53,3 @@ export FZF_CTRL_R_OPTS="
       --preview 'echo {2..} | bat --language=zsh --style=plain --color=always'
       --preview-window 'down:3:wrap'
       --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'"
-
-# Zim's fzf module binds Tab (^I) to fzf-completion, which defaults to the ** trigger even
-# with FZF_COMPLETION_TRIGGER unset and does not match Lig's *complete* widget guard.
-# Restore zsh's own completion widget on Tab.
-bindkey '^I' "${fzf_default_completion:-expand-or-complete}"
