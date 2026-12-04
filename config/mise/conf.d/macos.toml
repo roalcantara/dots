@@ -30,7 +30,7 @@ show_recents = false
 # Apple's default tiles; Finder, Trash and the Downloads stack stay. Every app must be installed (Brewfile casks).
 apps = [
   "/Applications/Google Chrome.app",
-  "/Applications/Ghostty.app",
+  "/Applications/Rex.app",
   "/Applications/Visual Studio Code.app",
   "/Applications/Claude.app",
   "/Applications/ChatGPT.app",
@@ -189,12 +189,11 @@ program = "/usr/bin/ssh-add"
 args = ["--apple-load-keychain"]
 run_at_load = true
 
-# At login, initialize Ghostty warm in the background without an initial window.
-# With quit-after-last-window-closed = false, Ghostty stays running warm so TUIs
-# launched via Raycast or yb tui open instantly without a cold-start flash or window jump.
-[bootstrap.macos.launchd.agents.ghostty]
+# At login, start Rex hidden, so it stays warm for `yb` and every entry point that opens a Rex window skips the
+# cold start. Rex keeps running when its last window closes.
+[bootstrap.macos.launchd.agents.rex]
 program = "/usr/bin/open"
-args = ["-g", "-a", "Ghostty", "--args", "--initial-window=false"]
+args = ["-g", "-a", "Rex"]
 run_at_load = true
 
 # Tiling (docs/TILING.md)

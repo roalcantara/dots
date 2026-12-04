@@ -825,7 +825,7 @@
     "Q_NEW_SESSION": "1"
   },
   "terminal.explorerKind": "external",
-  "terminal.external.osxExec": "Ghostty.app",
+  "terminal.external.osxExec": "Rex.app",
   "terminal.integrated.stickyScroll.enabled": false,
   "terminal.integrated.allowedLinkSchemes": [
     "file",

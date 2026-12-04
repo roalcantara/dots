@@ -42,7 +42,7 @@ describe("macOS defaults (config/mise/conf.d/macos.toml)", () => {
 
   it("pins and starts only apps the Brewfile installs (or macOS ships)", () => {
     const brewfile = readFileSync(join(REPO, "config/homebrew/Brewfile"), "utf8");
-    const casks: Record<string, string> = { "Google Chrome": "google-chrome", Ghostty: "ghostty",
+    const casks: Record<string, string> = { "Google Chrome": "google-chrome", Ghostty: "ghostty", Rex: "rex-app",
       "Visual Studio Code": "visual-studio-code", Claude: "claude", ChatGPT: "chatgpt", WhatsApp: "whatsapp",
       Discord: "discord", noTunes: "notunes", Raycast: "raycast", Vorssaint: "vorssaint", Bitwarden: "bitwarden",
       "Google Drive": "google-drive", SwiftBar: "swiftbar", CodexBar: "codexbar" };

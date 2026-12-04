@@ -69,8 +69,12 @@ the GUI binary and launches a second app instance.
   `yb` must unset `XDG_RUNTIME_DIR` for `rex` when `REX_SERVER` is unset (inside Rex the app sets `REX_SERVER`, which
   wins). `TERM_PROGRAM` inside Rex is `rex`.
 - `client.setting.interface.launch.show_window` exists, but Rex's Remote Control is off by default (`rex do` refuses
-  client settings) and the value is not a `com.superlogical.rex` default. Whether Rex opens a window at launch is
-  checked again in Task 3.
+  client settings) and it is not a `com.superlogical.rex` default; hand-writing `interface.launch.show-window` changes
+  nothing. Rex opens no new empty window at launch: with no saved workspace it starts windowless, and otherwise it
+  restores the last workspace window.
+- `open` hands the calling environment to the app it launches. A shell with `XDG_RUNTIME_DIR=/tmp/runtime-…` started
+  Rex against the throwaway CLI server, where the owner's sessions were invisible; `yb` unsets it for the app launch
+  as well as for the CLI. The launchd agent starts from launchd's environment, which has no `XDG_RUNTIME_DIR`.
 
 ## Design
 

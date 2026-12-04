@@ -74,7 +74,7 @@ ctrl-alt-cmd-backtick = 'workspace-back-and-forth'
 ctrl-alt-cmd-enter = 'exec-and-forget ~/.config/dinky/bin/new-window Terminal'
 hyper-enter = 'exec-and-forget open -na "Brave Browser" --args --new-window'
 hyper-f = "exec-and-forget ~/.config/dinky/bin/new-window Finder 'New Finder Window'"
-hyper-n = 'exec-and-forget open -na Ghostty.app --args -e nvim'
+hyper-n = 'exec-and-forget ~/.local/bin/yb nvim'
 hyper-slash = 'exec-and-forget open -a Bitwarden'
 
 ctrl-alt-cmd-semicolon = 'mode alt'
