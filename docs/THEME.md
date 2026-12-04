@@ -59,7 +59,8 @@ The `zsh-patina` CLI expands `$DOTS_THEME_DIR` from `config/zsh-patina/config.to
 
 Completions pop up under the cursor as you type, from [Lig](https://github.com/KevenGoncalves/lig): Fig's specs for
 about 800 commands, and zsh's own completion for the rest (`completers = ["shell"]`, so `xc` comes from `_xc` and
-the `config/bin` scripts from their usage completions).
+the `config/bin` scripts from their usage completions). Specs in [`config/lig/specs`](../config/lig/specs) replace a
+built-in one: `brew.json` adds `brew bundle`, which Fig's brew spec lacks ([`config/lig/README.md`](../config/lig/README.md)).
 
 - `Tab` and `Enter` accept the highlighted candidate; `Down`/`Ctrl-N` and `Shift-Tab`/`Up`/`Ctrl-P` move through
   the list; `Esc` closes the popup; `Ctrl-Space` opens and closes it (including on command names).
