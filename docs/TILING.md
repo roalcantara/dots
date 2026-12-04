@@ -5,7 +5,7 @@ description: Omarchy-style tiling on macOS with yabai, ten labelled spaces, and 
 
 # Tiling and the fn layer
 
-> Last reviewed: 2026-11-07
+> Last reviewed: 2026-12-04
 
 The Mac tiles windows the way [Omarchy](https://omarchy.org/manual/hotkeys/) does on Linux, with **fn** in the
 role of Super: ⌘ keeps copy, paste and app shortcuts, and every window, space and layout action is fn plus a key.
@@ -57,6 +57,10 @@ Karabiner acts on a fn combination only when the layer binds it, so fn + F is ya
 fn + Q opens Raycast Notes instead of macOS's Quick Note. fn alone does nothing (Keyboard → Press 🌐 key
 to: Do Nothing); macOS's other fn shortcuts (fn + E emoji, fn + A, C, N) are not bound and keep working.
 
+The Quick Terminal (fn + ⇧t) reopens on the screen that holds its remembered frame — Rex stores one frame per
+display — so it may appear on the other screen from the focused one. Ghostty stays installed and opening it by hand
+still works; nothing opens it now, and going back means reverting the commits that introduced Rex.
+
 ### Change a key
 
 1. Edit [`config/karabiner/src/bindings.ts`](../config/karabiner/src/bindings.ts).
@@ -67,14 +71,19 @@ to: Do Nothing); macOS's other fn shortcuts (fn + E emoji, fn + A, C, N) are not
 ## TUIs
 
 Terminal tools listed in [`config/tuis.toml`](../config/tuis.toml) open from Raycast (⌘ + Space, then the
-tool's title, such as "Copy a secret" for `psc`) in their own Ghostty window: floating, centred on the
+tool's title, such as "Copy a secret" for `psc`) in their own Rex window: floating, centred on the
 focused screen, 875×600 unless the entry sets `size`. The window closes when the tool quits (`q`, or Esc
 in tools that quit on Esc, such as psc's picker); Esc is never taken away from the tool. Running it again
-while its window is open focuses that window (it is titled `tui:<name>`); opening another TUI closes it,
+while its window is open focuses that window (its title ends in `tui:<name>`); opening another TUI closes it,
 so one is shown at a time. The work is `yb tui`; without
 yabai the window still opens, just not floated or moved.
 
-Ghostty 1.3+ AppleScript Automation access is required for TUI lifecycle operations; an AppleScript denial prints an error before mutating any TUI or adding rules. Without yabai the TUI still opens, focuses, and closes natively through Ghostty, but is not placed. When yabai is present, exact placement waits for a uniquely matching `tui:<name>` window correlated against the pre-launch snapshot; an ambiguous or unconfirmed window is left open cleanly instead of geometry-correcting or focusing an unrelated Ghostty window.
+Rex's Automation access is required for TUI lifecycle operations; macOS asks once, on the first `yb tui`, and the
+answer lives in System Settings → Privacy & Security → Automation. An AppleScript denial prints an error before
+mutating any TUI or adding rules. Without yabai the TUI still opens, focuses, and closes natively through Rex, but is
+not placed. When yabai is present, exact placement waits for a uniquely matching `tui:<name>` window correlated
+against the pre-launch snapshot; an ambiguous or unconfirmed window is left open cleanly instead of
+geometry-correcting or focusing an unrelated Rex window.
 
 To add one:
 
@@ -204,26 +213,26 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 
 ### Apps
 
-- [ ] fn + Return opens a new Ghostty window, also while Ghostty is in front.
-- [ ] fn + ⇧n opens Neovim in a new Ghostty window.
+- [x] fn + Return opens a new Rex window, also while Rex is in front.
+- [x] fn + ⇧n opens Neovim in a new Rex window.
 - [ ] fn + ⇧Return opens a new tab in the default browser's front window; fn + ⌥⇧Return opens a new browser window on the focused screen.
 - [ ] fn + ⇧f Finder, ⇧c Claude, ⇧v VS Code, ⇧g Gemini.
 - [ ] ⌘ + Space → "Copy a secret" opens psc floating and centred on the focused screen; running it
       again focuses that window; picking a secret (or Esc) closes it.
-- [x] TUI first launch with Ghostty stopped: `psc` opens after one explicit launch and never tiles.
+- [x] TUI first launch with Rex stopped: `psc` opens after one explicit launch and never tiles.
 - [x] TUI repeated invocation: second invocation focuses the existing window with no duplicate.
 - [x] TUI duplicate exact names: only one terminal remains after invocation.
 - [x] TUI another tool: invoking another TUI closes `psc` and leaves only the new terminal open.
 - [x] TUI single display: 875×600 and custom sizes are centred and floating.
 - [x] TUI multiple displays: invocation lands on the focused display.
-- [x] TUI concurrency: an unrelated Ghostty window opened concurrently is never moved, resized, or focused as the TUI.
+- [x] TUI concurrency: an unrelated Rex window opened concurrently is never moved, resized, or focused as the TUI.
 - [x] TUI tool exit: closes only the matching terminal, including split/tab safety.
 - [x] TUI Automation denial: fails visibly before closing any TUI or adding rules.
-- [x] TUI without yabai: terminal still opens, focuses, and closes through Ghostty.
-- [x] fn + ⇧t drops the Ghostty Quick Terminal from the top of the focused screen, also while another app is in
-      front; pressing it again hides it.
-- [x] After login, Ghostty is running with no window (`dev.mise.ghostty` LaunchAgent), and closing its last window
-      leaves it running, so the next TUI opens without a cold start.
+- [x] TUI without yabai: terminal still opens, focuses, and closes through Rex.
+- [x] fn + ⇧t shows the Rex Quick Terminal, also while another app is in front; pressing it again hides it. It
+      reopens on the screen of its remembered frame.
+- [x] After login, Rex is running (`dev.mise.rex` LaunchAgent) — windowless on a fresh login, or with its last
+      workspace window restored; closing its last window leaves it running, so the next TUI opens without a cold start.
 
 ### System and keyboard
 
@@ -315,7 +324,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 |   ✓   | Layout  | fn + b              | Balance the splits                                                   |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + →      | Rotate the layout clockwise                                          |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + ←      | Rotate the layout counter-clockwise                                  |
-|   ✓   |  Apps   | fn + Return         | New Ghostty window, also while Ghostty is in front                   |
+|   ✓   |  Apps   | fn + Return         | New terminal window, also while Rex is in front                      |
 |   ✓   |  Apps   | fn + ⇧ + Return     | New tab in the default browser's front window                        |
 |   ✓   |  Apps   | fn + ⌥ + ⇧ + Return | New default browser window, on the focused screen                    |
 |   ✓   |  Apps   | fn + ⇧ + f          | Finder                                                               |
@@ -323,7 +332,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 |   ✓   |  Apps   | fn + ⇧ + v          | Visual Studio Code                                                   |
 |   ✓   |  Apps   | fn + ⇧ + g          | Gemini                                                               |
 |   ✓   |  Apps   | fn + ⇧ + n          | Neovim                                                               |
-|   ✓   |  Apps   | fn + ⇧ + t          | Ghostty Quick Terminal                                               |
+|   ✓   |  Apps   | fn + ⇧ + t          | Quick Terminal                                                       |
 |   ✓   |  Apps   | fn + q              | Raycast Notes (instead of Quick Note)                                |
 |   ?   |  Apps   | ⌘ + Space, a TUI    | Open that TUI floating and centred (config/tuis.toml)                |
 |   ✓   |  Apps   | fn + e              | Raycast emoji picker (instead of macOS emoji picker)                 |

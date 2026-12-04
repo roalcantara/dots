@@ -5,7 +5,7 @@ description: The macOS defaults that mise bootstrap applies, how to preview, che
 
 # macOS preferences guide
 
-> Last reviewed: 2026-11-06
+> Last reviewed: 2026-12-04
 
 `mise bootstrap` applies a set of macOS preferences tuned for keyboard-driven development. They live in
 [`config/mise/conf.d/macos.toml`](../config/mise/conf.d/macos.toml), each with a one-line reason above it. Linux
@@ -21,13 +21,14 @@ Items marked † are there for Raycast (launcher on ⌘Space) or yabai (tiling w
 | Keyboard | Fastest key repeat System Settings allows (`2`/`15`); held keys repeat instead of opening the accent menu; no auto-capitalize, autocorrect, smart quotes, smart dashes or double-space period; Tab reaches every control; † the 🌐/fn key does nothing on its own, so the fn layer owns it. |
 | Spotlight † | Moved to ⌥Space, so ⌘Space is free for Raycast. |
 | Trackpad and mouse | Tap to click (login window included), light click on built-in and Magic trackpads, natural scrolling, maximum tracking speed for both; three-finger drag off (keeps three-finger Space swipes). |
-| Dock and Spaces | Eight pinned apps (Chrome, Ghostty, VS Code, Claude, ChatGPT, WhatsApp, Discord, System Settings); auto-hides at once, no recent apps, "scale" minimize; † Spaces never rearranged, one set per display. |
+| Dock and Spaces | Eight pinned apps (Chrome, Rex, VS Code, Claude, ChatGPT, WhatsApp, Discord, System Settings); auto-hides at once, no recent apps, "scale" minimize; † Spaces never rearranged, one set per display. |
 | Windows † | macOS edge tiling, Stage Manager and click-wallpaper-to-show-desktop off. |
 | Finder | Hidden files, all extensions, path and status bars, folders first, list view, search the current folder, no extension-change warning, new documents save locally, expanded save/print dialogs. |
 | Volumes | No `.DS_Store` on network shares or USB drives. |
 | Screenshots | PNG, no window shadow, saved to `~/Pictures/Screenshots`. |
 | Odds and ends | Time Machine stops offering new disks (restic is the backup); Photos stays closed when a phone connects. |
 | Login items | noTunes, Raycast, Vorssaint, Bitwarden and Google Drive open at login; other login items stay. |
+| Terminal | A `dev.mise.rex` LaunchAgent starts Rex at login, hidden, so the first terminal or TUI opens warm. |
 | Default apps | Text, code and config files open in VS Code ([`config/duti/defaults.duti`](../config/duti/defaults.duti)). |
 | Touch ID for `sudo` | `/etc/pam.d/sudo_local` (root-owned, written with `sudo`; the one bootstrap step that asks for a password, once). |
 | SSH key | The GitHub key (git's signing key) is stored in Keychain once and loaded into the agent at every login. |
