@@ -34,14 +34,17 @@ fi
   # Fixed shell theme in config/dots/theme: env.bash for bat/mise/glow and eza.sh for eza/LS_COLORS.
   # eza prefers EZA_COLORS/EXA_COLORS to eza/theme.yml; drop any inherited from the pre-theme palette.
   unset EZA_COLORS EXA_COLORS LSCOLORS
-  DOTS_THEME_DIR="${DOTS_THEME_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/dots/theme}"
-  if [ -r "$DOTS_THEME_DIR/env.bash" ]; then
-    export DOTS_THEME_DIR DOTS_EZA_DIR="$DOTS_THEME_DIR"
+  # An inherited DOTS_THEME_DIR is kept only while its folder is there (a shell from before the move passes a dead path).
+  _dots_theme="${XDG_CONFIG_HOME:-$HOME/.config}/dots/theme"
+  [ -n "${DOTS_THEME_DIR-}" ] && [ -r "$DOTS_THEME_DIR/env.bash" ] && _dots_theme=$DOTS_THEME_DIR
+  if [ -r "$_dots_theme/env.bash" ]; then
+    export DOTS_THEME_DIR="$_dots_theme" DOTS_EZA_DIR="$_dots_theme"
     . "$DOTS_THEME_DIR/env.bash"
     [ -r "$DOTS_EZA_DIR/eza.sh" ] && . "$DOTS_EZA_DIR/eza.sh"
   else
-    unset DOTS_THEME_DIR
+    unset DOTS_THEME_DIR DOTS_EZA_DIR
   fi
+  unset _dots_theme
 # }
 
 # PATH; Where the shell searches for commands; set PATH so it includes user's private bin if it exists

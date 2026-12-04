@@ -28,8 +28,10 @@ and `eza` palettes.
 
 At startup, `config/zsh/opt/rc.d/theme.zsh` (and the `THEME` block in `config/bash/bashrc`) exports
 `DOTS_THEME_DIR` and `DOTS_EZA_DIR` pointing at `${XDG_CONFIG_HOME:-$HOME/.config}/dots/theme`, then sources
-`env.zsh` (or `env.bash`) and `eza.sh`. No subprocess runs. Without the folder (a bare container, say), the shells
-export nothing and leave each tool on its own colours.
+`env.zsh` (or `env.bash`) and `eza.sh`. No subprocess runs. An inherited `DOTS_THEME_DIR` wins only while its folder
+exists, so a stale path from an older parent falls back to the default. Without the folder (a bare container, say),
+the shells export no colours and leave each tool on its own; zsh also exports `ZSH_PATINA_CONFIG_PATH=/dev/null`, so
+zsh-patina runs on its built-in defaults instead of failing on the unset `$DOTS_THEME_DIR`.
 
 The `zsh-patina` CLI expands `$DOTS_THEME_DIR` from `config/zsh-patina/config.toml`, so run
 `zsh-patina list-themes` or `zsh-patina check` from zsh (or set `DOTS_THEME_DIR` first), and run

@@ -85,17 +85,39 @@ describe("the fixed shell theme", () => {
     expect(ezaDir).toBeTruthy();
   });
 
-  it("a missing theme folder leaves the shell quiet and uncoloured", () => {
+  it("a stale inherited DOTS_THEME_DIR falls back to config/dots/theme", () => {
     for (const shell of ["zsh", "bash"] as const) {
-      const { out, err } = runShell(shell, 'printf "THEME=[%s|%s]\\n" "${DOTS_THEME_DIR-}" "${EZA_CONFIG_DIR-}"', {
-        DOTS_THEME_DIR: "/nonexistent",
+      const out = envOf(shell, 'printf "THEME=%s|%s\\n" "$DOTS_THEME_DIR" "$DOTS_EZA_DIR"', {
+        DOTS_THEME_DIR: join(dir, "gone"),
+        DOTS_EZA_DIR: join(dir, "gone-eza"),
       });
-      expect(err).toBe("");
-      const idx = out.indexOf("THEME=");
-      expect(idx).toBeGreaterThanOrEqual(0);
-      // Startup (everything before our marker) must print nothing.
-      expect(out.slice(0, idx).replace(/[\b\x08]/g, "").trim()).toBe("");
-      expect(out.slice(idx).split("\n")[0]).toBe("THEME=[|]");
+      const [themeDir, ezaDir] = ((out.match(/THEME=([^\n]+)/) as RegExpMatchArray)[1] as string).split("|");
+      expect(realpathSync(themeDir as string)).toBe(realpathSync(THEME_DIR));
+      expect(ezaDir).toBe(themeDir);
+    }
+  });
+
+  it("a missing theme folder leaves the shell quiet and uncoloured", () => {
+    // A throwaway HOME has no ~/.config/dots/theme to fall back to (the real ~/.profile would reset XDG_CONFIG_HOME).
+    const bareHome = join(dir, "bare-home");
+    mkdirSync(bareHome, { recursive: true });
+    const probe = 'printf "THEME=[%s|%s|%s]\\n" "${DOTS_THEME_DIR-}" "${DOTS_EZA_DIR-}" "${EZA_CONFIG_DIR-}"';
+    // Only the theme loaders: the rest of a real startup in a bare HOME has its own, unrelated output.
+    const bashrc = readFileSync(join(repoRoot, "config/bash/bashrc"), "utf8");
+    const themeBlock = (bashrc.match(/# THEME \{\n([\s\S]*?)\n# \}/) as RegExpMatchArray)[1] as string;
+    const runs = {
+      zsh: ["zsh", "-f", "-c", `source ${join(repoRoot, "config/zsh/opt/rc.d/theme.zsh")}; ${probe}`],
+      bash: ["bash", "--norc", "--noprofile", "-c", `${themeBlock}\n${probe}`],
+    };
+    for (const [shell, cmd] of Object.entries(runs)) {
+      const r = Bun.spawnSync(
+        ["env", "-i", `HOME=${bareHome}`, `PATH=${process.env.PATH}`, "HISTFILE=/dev/null", "TERM=dumb",
+          `DOTS_THEME_DIR=${join(dir, "gone")}`, `DOTS_EZA_DIR=${join(dir, "gone-eza")}`,
+          `${Bun.which(cmd[0] as string)}`, ...cmd.slice(1)],
+        { stdout: "pipe", stderr: "pipe" },
+      );
+      expect({ shell, err: r.stderr.toString() }).toEqual({ shell, err: "" });
+      expect({ shell, out: r.stdout.toString() }).toEqual({ shell, out: "THEME=[||]\n" });
     }
   });
 
