@@ -1,142 +1,142 @@
 cheats:
   useContext | React.js:
     desc: Acesse o contexto React em componentes funcionais
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
-            # TL;DR
-            ## useContext
+          # TL;DR
+          ## useContext
 
-            > React's createContext provides a way to pass data down the component tree
-            > without having to manually pass props through every level
-            > — a problem commonly known as prop drilling.
+          > React's createContext provides a way to pass data down the component tree
+          > without having to manually pass props through every level
+          > — a problem commonly known as prop drilling.
 
-            ```jsx
-            import React, { useContext } from 'react';
+          ```jsx
+          import React, { useContext } from 'react';
 
-            const MyContext = React.createContext();
+          const MyContext = React.createContext();
 
-            function MyComponent() {
-              const value = useContext(MyContext);
-              return <p>{value}</p>;
-            }
-            ```
+          function MyComponent() {
+            const value = useContext(MyContext);
+            return <p>{value}</p>;
+          }
+          ```
 
-            ## KEY TAKEAWAYS
+          ## KEY TAKEAWAYS
 
-            - **Solves Prop Drilling**:
-              - Eliminates the need to pass unnecessary props through intermediate layout components.
-            - **Use when**:
-              - Use context for global or structural data such as theme, auth, locale, or app-wide UI state.
-            - **Avoid when**:
-              - Avoid context for local state or frequently changing values in large trees, because consumers re-render when the context value changes.
+          - **Solves Prop Drilling**:
+            - Eliminates the need to pass unnecessary props through intermediate layout components.
+          - **Use when**:
+            - Use context for global or structural data such as theme, auth, locale, or app-wide UI state.
+          - **Avoid when**:
+            - Avoid context for local state or frequently changing values in large trees, because consumers re-render when the context value changes.
       - md: | #markdown
-            # How `createContext` Works
+          # How `createContext` Works
 
-            `createContext` creates a Context object that acts as a global data bus
-             for a specific branch of your React tree. It consists of two main components:
+          `createContext` creates a Context object that acts as a global data bus
+           for a specific branch of your React tree. It consists of two main components:
 
-            1. `Provider Component`:
-              - Wraps a group of components and accepts a value prop.
-              - Any child component inside this tree can access this value.
-            2. `useContext Hook (or Consumer)`:
-              - Used inside child components to read the current context value from
-                the nearest matching Provider above it in the tree.
+          1. `Provider Component`:
+            - Wraps a group of components and accepts a value prop.
+            - Any child component inside this tree can access this value.
+          2. `useContext Hook (or Consumer)`:
+            - Used inside child components to read the current context value from
+              the nearest matching Provider above it in the tree.
 
-            Whenever the value passed to the Provider changes, React automatically
-            re-renders all child components that consume that context.
+          Whenever the value passed to the Provider changes, React automatically
+          re-renders all child components that consume that context.
 
-            ## THE PROBLEM: Prop Drilling (Without Context)
+          ## THE PROBLEM: Prop Drilling (Without Context)
 
-            Given a simple app where a UserGreeting component needs the user's name,
-            but it is deeply nested inside App, Header, and Nav.
+          Given a simple app where a UserGreeting component needs the user's name,
+          but it is deeply nested inside App, Header, and Nav.
 
-            ```jsx
-            // Without Context: Passing `username` down through every level
+          ```jsx
+          // Without Context: Passing `username` down through every level
 
-            function App() {
-              const username = "Alex";
-              return <Header username={username} />;
-            }
+          function App() {
+            const username = "Alex";
+            return <Header username={username} />;
+          }
 
-            // Header doesn't use `username`, but has to receive and forward it
-            function Header({ username }) {
-              return (
-                <header>
-                  <Nav username={username} />
-                </header>
-              );
-            }
+          // Header doesn't use `username`, but has to receive and forward it
+          function Header({ username }) {
+            return (
+              <header>
+                <Nav username={username} />
+              </header>
+            );
+          }
 
-            // Nav doesn't use `username` either, but forwards it again
-            function Nav({ username }) {
-              return (
-                <nav>
-                  <UserGreeting username={username} />
-                </nav>
-              );
-            }
+          // Nav doesn't use `username` either, but forwards it again
+          function Nav({ username }) {
+            return (
+              <nav>
+                <UserGreeting username={username} />
+              </nav>
+            );
+          }
 
-            // UserGreeting finally uses the data
-            function UserGreeting({ username }) {
-              return <h1>Hello, {username}!</h1>;
-            }
-            ```
+          // UserGreeting finally uses the data
+          function UserGreeting({ username }) {
+            return <h1>Hello, {username}!</h1>;
+          }
+          ```
 
-            ## THE ISSUE
+          ## THE ISSUE
 
-            Header and Nav are forced to handle username strictly as messengers.
-            This clutter makes components harder to reuse, refactor, and maintain.
+          Header and Nav are forced to handle username strictly as messengers.
+          This clutter makes components harder to reuse, refactor, and maintain.
 
-            ## THE SOLUTION: Using `createContext`
+          ## THE SOLUTION: Using `createContext`
 
-            > With createContext, intermediate components like Header and
-            > Nav do not need to know about username at all.
+          > With createContext, intermediate components like Header and
+          > Nav do not need to know about username at all.
 
-            ```jsx
-            import { createContext, useContext } from "react";
+          ```jsx
+          import { createContext, useContext } from "react";
 
-            // 1. Create the Context
-            const UserContext = createContext(null);
+          // 1. Create the Context
+          const UserContext = createContext(null);
 
-            function App() {
-              const username = "Alex";
+          function App() {
+            const username = "Alex";
 
-              // 2. Wrap the tree with the Provider and supply the value
-              return (
-                <UserContext.Provider value={username}>
-                  <Header />
-                </UserContext.Provider>
-              );
-            }
+            // 2. Wrap the tree with the Provider and supply the value
+            return (
+              <UserContext.Provider value={username}>
+                <Header />
+              </UserContext.Provider>
+            );
+          }
 
-            // Header no longer needs `username` props
-            function Header() {
-              return (
-                <header>
-                  <Nav />
-                </header>
-              );
-            }
+          // Header no longer needs `username` props
+          function Header() {
+            return (
+              <header>
+                <Nav />
+              </header>
+            );
+          }
 
-            // Nav no longer needs `username` props
-            function Nav() {
-              return (
-                <nav>
-                  <UserGreeting />
-                </nav>
-              );
-            }
+          // Nav no longer needs `username` props
+          function Nav() {
+            return (
+              <nav>
+                <UserGreeting />
+              </nav>
+            );
+          }
 
-            // 3. Consume the context directly where it is needed
-            function UserGreeting() {
-              const username = useContext(UserContext);
-              return <h1>Hello, {username}!</h1>;
-            }
-            ```
+          // 3. Consume the context directly where it is needed
+          function UserGreeting() {
+            const username = useContext(UserContext);
+            return <h1>Hello, {username}!</h1>;
+          }
+          ```
   useState | React.js:
     desc: Adicione o estado React a componentes funcionais
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -171,7 +171,7 @@ cheats:
             - Avoid state for values that can be derived from props or other state.
   useEffect | React.js:
     desc: Execute efeitos colaterais em componentes funcionais
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -216,7 +216,7 @@ cheats:
             - Return a cleanup function to avoid leaks when the component unmounts or dependencies change.
   useReducer | React.js:
     desc: Gerencie estados complexos em componentes React
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -263,7 +263,7 @@ cheats:
             - Keeps transitions centralized in one reducer function.
   useRef | React.js:
     desc: Acesse o nó DOM de um componente React
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -300,7 +300,7 @@ cheats:
             - Avoid refs for state that should drive UI updates, because they do not trigger re-renders.
   useMemo | React.js:
     desc: Memorize valores computados em componentes React
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -331,7 +331,7 @@ cheats:
             - Avoid memoization for simple computations that are cheap and not repeated often.
   useCallback | React.js:
     desc: Memorize funções em componentes React
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -365,7 +365,7 @@ cheats:
             - Avoid callback for simple functions that do not affect performance or identity stability.
   useImperativeHandle | React.js:
     desc: Personalize o valor retornado por um componente React
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -397,7 +397,7 @@ cheats:
             - Avoid imperative handle when props and declarative patterns are enough; it should be used sparingly.
   useLayoutEffect | React.js:
     desc: Execute efeitos colaterais após as mudanças no DOM
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -427,7 +427,7 @@ cheats:
             - Avoid layout effect for most side effects; prefer useEffect when painting can happen normally.
   Hook Custom | React.js:
     desc: Extraia lógica de componentes React em funções reutilizáveis
-    tags: [AVN, react, hooks]
+    tags: [avn, react, hooks]
     notes:
       - md: | #markdown
           # TL;DR
@@ -457,7 +457,7 @@ cheats:
             - Avoid generic hooks that mix unrelated concerns; keep each hook focused and easy to reason about.
   Router | React.js:
     desc: Navegação declarativa
-    tags: [AVN, react, router]
+    tags: [avn, react, router]
     notes:
       - md: | #markdown
           # TL;DR
@@ -506,7 +506,7 @@ cheats:
             - Avoid a router for very small apps with only one screen, where conditional rendering is simpler.
   Project Structure > technical folders | React.js:
     desc: Estrutura de pastas para projetos React
-    tags: [AVN, react, project-structure]
+    tags: [avn, react, project-structure]
     links: [React Folder Structure Best Practices: https://robinwieruch.de/react-folder-structure]
     notes:
       - md: | #markdown

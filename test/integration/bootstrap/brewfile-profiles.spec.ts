@@ -30,8 +30,8 @@ describe.skipIf(!brew)("Brewfile profiles", () => {
     expect(dev).toContain("shellcheck");
   });
   it("dev alone implies desktop", () => expect(list("dev")).toContain("gopass"));
-  it("lida (cargo) is declared after rust", () => {
+  it("xc (cargo) is declared after rust", () => {
     const text = readFileSync(BREWFILE, "utf8"); // install order is file order: cargo needs rust first
-    expect(text.indexOf('cargo "lida"')).toBeGreaterThan(text.indexOf('brew "rust"'));
+    expect(text.indexOf('cargo "xc"')).toBeGreaterThan(text.indexOf('brew "rust"'));
   });
 });

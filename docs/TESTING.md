@@ -68,15 +68,14 @@ bun test test/integration/bin/xc-fabric.spec.ts
 Feature files declare user-observable behavior using Gherkin syntax:
 
 ```gherkin
-Feature: Command discovery
-  The interactive launcher discovers xc-* scripts in executable folders.
+Feature: List Fabric patterns
+  The xc-fabric command lets terminal users inspect available Fabric patterns.
 
-  Scenario: Launcher lists available tools
-    Given the fixture bin directory contains executable xc tools
-    And the xc launcher is available
-    When Alice runs `xc list`
+  Scenario: User lists fixture Fabric patterns as raw output
+    Given fixture Fabric patterns exist
+    When Alice runs `xc-fabric ls --raw`
     Then Alice sees the command succeed
-    And Alice sees "xc-sample" in the output
+    And Alice sees "summarize" in the output
 ```
 
 ### Screenplay pattern
@@ -93,7 +92,7 @@ Step definitions translate Gherkin lines into Screenplay calls without inlining 
 
 Container setup is verified with `mise doctor project` rather than a separate test framework:
 
-- **PR Preview (`.github/workflows/preview.yml`):** When a PR changes anything outside `docs/**` and `*.md`, the `bootstrap` job runs `distros/bootstrap.sh` strictly (`DOTS_STRICT=1`, `--save-env`) inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, then runs `mise doctor project`.
+- **PR Preview (`.github/workflows/preview.yml`):** When a PR changes anything outside `docs/**` and `*.md`, and every Monday on `main`, the `bootstrap` job runs `distros/bootstrap.sh` strictly (`DOTS_STRICT=1`, `--save-env`) inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, then runs `mise doctor project`.
 - **Release (`.github/workflows/publish.yml`):** Builds the `linux/amd64` Debian image, runs `mise doctor project` inside it, checks the image size budget, and then builds and pushes the multi-platform Debian image.
 - **Locally:** Build and run `mise doctor project` inside the image via:
 

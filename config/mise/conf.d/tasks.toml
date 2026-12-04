@@ -182,14 +182,7 @@ case "${usage_cmd:-}" in
 esac
 '''
 
-# `mise doctor project` runs these from any folder. The first two call repo file tasks (.mise/tasks/mise/).
-# This Mac's mise is the reference for every committed MISE_VERSION pin (install and distros/bootstrap.sh).
-[doctor.checks.mise-version]
-description = "Every MISE_VERSION pin matches this Mac's mise"
-run = "mise run -C {{ vars.dots }} mise:version --check"
-hint = "mise run -C {{ vars.dots }} mise:version --sync"
-os = "macos"
-
+# `mise doctor project` runs these from any folder. The first calls a repo file task (.mise/tasks/mise/).
 # Only `mise lsp` reports deprecated-key, so a check runs the small client in the repo's .mise/tasks/mise/diagnostics.ts.
 # Requires Bun (desktop-only in Brewfile), so macOS only.
 [doctor.checks.mise-diagnostics]

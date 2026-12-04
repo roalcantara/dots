@@ -9,7 +9,7 @@ bookmarks:
     desc: Chrome Experiments is a showcase of work by coders who are pushing the boundaries of web technology, creating beautiful, unique web experiences.
     tags: [browser]
 
-commmands:
+commands:
   brew install --cask google-chrome@beta:
     desc: Beta version. updated weekly. Good balance between stability and new features. Ideal for Devs testing upcoming release
     links: [https://google.com/chrome/beta, https://developer.chrome.com, https://chromium.org/chromium-projects]

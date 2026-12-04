@@ -22,7 +22,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 function build(body: string | null, ...args: string[]) {
   if (body !== null) writeFileSync(toml, body);
-  const r = Bun.spawnSync(["bun", BUILD, ...args], {
+  const r = Bun.spawnSync([process.execPath, BUILD, ...args], {
     stdout: "pipe",
     stderr: "pipe",
     env: { ...process.env, DOTS_TUIS_TOML: toml, DOTS_TUIS_DIR: out },
@@ -99,7 +99,7 @@ describe("tuis:build", () => {
     });
 
     it("the committed scripts are current", () => {
-      const r = Bun.spawnSync(["bun", BUILD, "--check"], { stdout: "pipe", stderr: "pipe" });
+      const r = Bun.spawnSync([process.execPath, BUILD, "--check"], { stdout: "pipe", stderr: "pipe" });
       expect(r.stderr.toString()).toBe("");
       expect(r.exitCode).toBe(0);
     });

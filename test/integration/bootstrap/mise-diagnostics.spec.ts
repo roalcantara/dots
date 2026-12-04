@@ -11,7 +11,7 @@ const FIXTURES = join(import.meta.dir, "fixtures");
 const maybe = Bun.which("mise") ? describe : describe.skip;
 
 function run(args: string[] = []) {
-  const p = Bun.spawnSync(["bun", SCRIPT, ...args], {
+  const p = Bun.spawnSync([process.execPath, SCRIPT, ...args], {
     cwd: REPO,
     env: {
       PATH: process.env.PATH ?? "/usr/bin:/bin",

@@ -1,0 +1,891 @@
+bookmarks:
+  https://code.claude.com/docs/llms.txt:
+    desc: Claude Code docs index (llms.txt)
+    hint: Every docs page is also available as Markdown by adding .md to its URL
+    tags: [ai, claude]
+
+  https://code.claude.com/docs/en/quickstart:
+    desc: Claude Code quickstart
+    hint: Install, sign in, first questions, first change, Git, essential commands
+    tags: [ai, claude]
+
+  https://code.claude.com/docs/en/best-practices:
+    desc: Claude Code best practices
+    hint: Tell Claude what it can't see, give it a check to run, enforce rules that can't have exceptions
+    tags: [ai, claude]
+
+  https://code.claude.com/docs/en/common-workflows:
+    desc: Claude Code common workflows
+    hint: Prompt recipes, resume, worktrees, plan mode, subagents, piping into scripts
+    tags: [ai, claude, workflow]
+
+  https://code.claude.com/docs/en/cli-reference:
+    desc: Claude Code CLI reference
+    hint: Every shell command and flag of `claude`
+    tags: [ai, claude, cli]
+
+  https://code.claude.com/docs/en/commands:
+    desc: Claude Code commands reference
+    hint: Every built-in slash command and bundled skill
+    tags: [ai, claude, slash]
+
+  https://code.claude.com/docs/en/interactive-mode:
+    desc: Claude Code interactive mode
+    hint: Keyboard shortcuts, vim mode, shell mode, queued messages, /btw, /diff
+    tags: [ai, claude, shortcuts]
+
+  https://code.claude.com/docs/en/settings:
+    desc: Claude Code settings
+    hint: Settings files, scopes and precedence
+    tags: [ai, claude, config]
+
+  https://code.claude.com/docs/en/memory:
+    desc: Claude Code memory (CLAUDE.md, rules, auto memory)
+    tags: [ai, claude, memory]
+
+  https://code.claude.com/docs/en/hooks-guide:
+    desc: Claude Code hooks guide
+    hint: Notifications, auto-format, protected files, matchers, Stop hooks
+    tags: [ai, claude, hooks]
+
+  https://code.claude.com/docs/en/skills:
+    desc: Claude Code skills
+    hint: SKILL.md, frontmatter reference, arguments, dynamic context
+    tags: [ai, claude, skills]
+
+  https://code.claude.com/docs/en/sub-agents:
+    desc: Claude Code subagents
+    hint: Built-in and custom subagents, scopes, frontmatter, forks
+    tags: [ai, claude, agents]
+
+  https://code.claude.com/docs/en/mcp:
+    desc: Claude Code MCP servers
+    hint: Add, scope, authenticate and manage MCP servers
+    tags: [ai, claude, mcp]
+
+commands:
+  claude [prompt]:
+    cmd: claude
+    desc: Start an interactive session, optionally with an initial prompt
+    hint: e.g. claude "fix the build error"
+    tags: [ai, claude, cli]
+
+  claude -p, --print <query>:
+    cmd: claude -p "query"
+    desc: Run a one-off query non-interactively, print the response and exit
+    hint: 'Pipe input in: git log --oneline -20 | claude -p "summarize these recent commits"'
+    tags: [ai, claude, cli, automation]
+
+  claude -c, --continue:
+    cmd: claude -c
+    desc: Continue the most recent conversation in the current directory
+    tags: [ai, claude, cli]
+
+  claude -r, --resume [session]:
+    cmd: claude --resume
+    desc: Resume a session by ID or name, or pick one from a list
+    hint: Name sessions with `/rename <name>` or `-n <name>` to resume them by name later
+    tags: [ai, claude, cli]
+
+  claude -n, --name <name>:
+    cmd: claude -n "my-feature-work"
+    desc: Set a display name for the session, shown in /resume and the terminal title
+    tags: [ai, claude, cli]
+
+  claude -w, --worktree [name]:
+    cmd: claude -w feature-auth
+    desc: Start Claude in an isolated git worktree at <repo>/.claude/worktrees/<name>
+    hint: Run one per task in separate terminals so parallel edits can't collide
+    tags: [ai, claude, cli, git, parallel]
+
+  claude --permission-mode <mode>:
+    cmd: claude --permission-mode plan
+    desc: Begin in a permission mode
+    hint: default (manual), acceptEdits, plan, auto, dontAsk, bypassPermissions
+    tags: [ai, claude, cli, permissions]
+
+  claude --model <model>:
+    cmd: claude --model sonnet
+    desc: Set the model for the session with an alias (sonnet, opus, haiku, fable) or a full name
+    tags: [ai, claude, cli]
+
+  claude --output-format <format>:
+    cmd: claude -p "query" --output-format json
+    desc: Set print-mode output format (text, json, stream-json)
+    hint: stream-json needs --verbose to stream events as they happen
+    tags: [ai, claude, cli, automation]
+
+  claude --max-turns <n>:
+    cmd: claude -p --max-turns 3 "query"
+    desc: Limit the number of agentic turns (print mode only)
+    hint: --max-budget-usd caps estimated spend the same way
+    tags: [ai, claude, cli, automation]
+
+  claude --bare:
+    cmd: claude --bare -p "query"
+    desc: Minimal mode that skips hooks, skills, plugins, MCP servers, auto memory and CLAUDE.md so scripted calls start faster
+    hint: Doesn't use your claude.ai login; auth comes from ANTHROPIC_API_KEY or an apiKeyHelper
+    tags: [ai, claude, cli, automation]
+
+  claude --safe-mode:
+    cmd: claude --safe-mode
+    desc: Start with all customizations disabled to troubleshoot a broken configuration
+    tags: [ai, claude, cli, diagnostics]
+
+  claude update:
+    cmd: claude update
+    desc: Update to the latest version
+    hint: Native installs auto-update; Homebrew needs brew upgrade claude-code
+    tags: [ai, claude, cli]
+
+  claude doctor:
+    cmd: claude doctor
+    desc: Print read-only installation and settings diagnostics without starting a session
+    hint: In a session, /doctor also proposes and applies fixes
+    tags: [ai, claude, cli, diagnostics]
+
+  claude auth status:
+    cmd: claude auth status
+    desc: Show authentication status as JSON
+    tags: [ai, claude, cli, auth]
+
+  claude setup-token:
+    cmd: claude setup-token
+    desc: Generate a long-lived OAuth token for CI and scripts
+    hint: Prints the token without saving it; requires a Claude subscription
+    tags: [ai, claude, cli, auth, automation]
+
+  claude mcp add:
+    cmd: claude mcp add --transport http <name> <url>
+    desc: Add an MCP server
+    hint: 'Local stdio: claude mcp add <name> -- <command> [args]; pick --scope local|project|user'
+    tags: [ai, claude, cli, mcp]
+
+  claude mcp add-json:
+    cmd: claude mcp add-json <name> '<json>'
+    desc: Add an MCP server from a JSON configuration
+    tags: [ai, claude, cli, mcp]
+
+  claude mcp list:
+    cmd: claude mcp list
+    desc: List configured MCP servers
+    hint: claude mcp get <name> shows one server
+    tags: [ai, claude, cli, mcp]
+
+  claude purge [path]:
+    cmd: claude purge --dry-run
+    desc: Delete all local Claude Code state for a project
+    hint: Transcripts, task lists, logs, edit history and the project's entry in ~/.claude.json; --dry-run previews
+    tags: [ai, claude, cli]
+
+  claude /init:
+    cmd: /init
+    desc: Initialize the project with a CLAUDE.md guide
+    hint: Then mostly remove lines; keep it under 200
+    tags: [ai, claude, slash, memory]
+
+  claude /clear [name]:
+    cmd: /clear
+    desc: Start a new conversation with empty context
+    hint: Pass a name to label the previous conversation in the /resume picker
+    tags: [ai, claude, slash]
+
+  claude /compact [instructions]:
+    cmd: /compact
+    desc: Free up context by summarizing the conversation so far
+    hint: Give it a focus, e.g. `/compact keep the API changes and the test commands`
+    tags: [ai, claude, slash]
+
+  claude /context [all]:
+    cmd: /context all
+    desc: Visualize current context usage as a colored grid
+    hint: Lists loaded memory files, so it confirms CLAUDE.md loaded
+    tags: [ai, claude, slash]
+
+  claude /resume [session]:
+    cmd: /resume
+    desc: Resume a conversation by ID or name, or open the session picker
+    tags: [ai, claude, slash]
+
+  claude /rewind, /checkpoint, /undo:
+    cmd: /rewind
+    desc: Rewind the conversation and/or code to a previous point
+    hint: Esc twice on an empty prompt opens the same menu; Bash-only file changes aren't restored
+    tags: [ai, claude, slash, undo]
+
+  claude /btw [question]:
+    cmd: /btw
+    desc: Ask a side question about the session without adding it to the conversation
+    tags: [ai, claude, slash]
+
+  claude /usage, /cost, /stats:
+    cmd: /usage
+    desc: Show session cost, plan usage limits, and activity stats
+    hint: On subscription plans it breaks usage down by skill, subagent, plugin and MCP server
+    tags: [ai, claude, slash]
+
+  claude /model [model]:
+    cmd: /model
+    desc: Switch the model and save it as your default for new sessions
+    hint: In the picker, press s to switch for the current session only
+    tags: [ai, claude, slash]
+
+  claude /effort [level]:
+    cmd: /effort high
+    desc: Set the effort level (low, medium, high, xhigh, max, auto)
+    hint: max is session-only; `/effort status` prints the current level
+    tags: [ai, claude, slash]
+
+  claude /config [key=value]:
+    cmd: /config
+    desc: Open the Settings interface, or set a setting directly
+    hint: e.g. /config theme=dark, /config model=sonnet
+    tags: [ai, claude, slash, config]
+
+  claude /permissions:
+    cmd: /permissions
+    desc: Manage allow, ask, and deny rules for tool permissions
+    hint: Also shows recent auto mode denials you can approve for retry
+    tags: [ai, claude, slash, permissions]
+
+  claude /fewer-permission-prompts:
+    cmd: /fewer-permission-prompts
+    desc: Add an allowlist of common read-only calls from your transcripts to .claude/settings.json
+    tags: [ai, claude, slash, permissions]
+
+  claude /hooks:
+    cmd: /hooks
+    desc: View hook configurations
+    tags: [ai, claude, slash, hooks]
+
+  claude /mcp:
+    cmd: /mcp
+    desc: Manage MCP server connections and OAuth authentication
+    hint: /mcp reconnect all retries every failed server; disable servers you don't need to save context
+    tags: [ai, claude, slash, mcp]
+
+  claude /memory:
+    cmd: /memory
+    desc: Edit CLAUDE.md files, toggle auto memory, and view auto memory entries
+    tags: [ai, claude, slash, memory]
+
+  claude /skills:
+    cmd: /skills
+    desc: List available skills
+    hint: Press t to sort by token count
+    tags: [ai, claude, slash, skills]
+
+  claude /agents:
+    cmd: /agents
+    desc: Reminder to ask Claude to create or manage subagents, or edit .claude/agents/ directly
+    tags: [ai, claude, slash, agents]
+
+  claude /plan [description]:
+    cmd: /plan
+    desc: Enter plan mode, where Claude reads and proposes but edits nothing until you approve
+    hint: e.g. /plan fix the auth bug
+    tags: [ai, claude, slash, plan]
+
+  claude /diff:
+    cmd: /diff
+    desc: Review the changes in your working tree, including Claude's edits so far
+    tags: [ai, claude, slash, git, review]
+
+  claude /code-review, /review [level] [target]:
+    cmd: /code-review
+    desc: Review the current diff, a PR, branch or path for correctness bugs in a fresh subagent
+    hint: --fix applies findings, --comment posts them on the PR
+    tags: [ai, claude, slash, review]
+
+  claude /security-review:
+    cmd: /security-review
+    desc: Analyze the changes on the current branch for security vulnerabilities
+    hint: Needs an origin remote
+    tags: [ai, claude, slash, review, security]
+
+  claude /simplify [target]:
+    cmd: /simplify
+    desc: Review the changed code for cleanup opportunities and apply the fixes
+    hint: Doesn't look for bugs; use /code-review for that
+    tags: [ai, claude, slash, review]
+
+  claude /verify:
+    cmd: /verify
+    desc: Build and run the app and observe the result to confirm a change works
+    tags: [ai, claude, slash, test]
+
+  claude /doctor [prompt-audit [path]]:
+    cmd: /doctor
+    desc: Run a setup checkup that diagnoses and proposes fixes for install, settings and CLAUDE.md problems
+    hint: /doctor prompt-audit flags outdated, broken or contradicting instructions
+    tags: [ai, claude, slash, diagnostics]
+
+  claude /goal [condition|clear]:
+    cmd: /goal all tests in tests/auth pass and lint is clean
+    desc: Keep Claude working across turns until a condition is met
+    hint: A separate model checks the condition after every turn, which costs requests
+    tags: [ai, claude, slash]
+
+  claude /loop [interval] [prompt]:
+    cmd: /loop 5m check if the deploy finished
+    desc: Run a prompt repeatedly while the session stays open
+    hint: Each run is a turn in the same session; omit the interval to let Claude self-pace
+    tags: [ai, claude, slash, schedule]
+
+  claude /schedule [description]:
+    cmd: /schedule
+    desc: Create, update, list, or run cloud scheduled tasks
+    hint: Runs while your laptop is closed; needs a claude.ai login
+    tags: [ai, claude, slash, schedule]
+
+  claude /batch <instruction>:
+    cmd: /batch migrate every handler to the v2 response helpers
+    desc: Split a large change into 5–30 units, each run by a background subagent in its own worktree
+    tags: [ai, claude, slash, parallel]
+
+  claude /branch [name]:
+    cmd: /branch
+    desc: Branch the conversation at this point to try another direction, keeping the original
+    tags: [ai, claude, slash]
+
+  claude /fork [prompt]:
+    cmd: /fork
+    desc: Copy the conversation into a new background session and keep working here
+    tags: [ai, claude, slash, parallel]
+
+  claude /tasks, /bashes:
+    cmd: /tasks
+    desc: View and manage background work in the session, including finished subagents
+    tags: [ai, claude, slash]
+
+  claude /rename [name]:
+    cmd: /rename
+    desc: Rename the current session and show the name on the prompt bar
+    hint: Then claude --resume <name> picks it back up later
+    tags: [ai, claude, slash]
+
+  claude /export [filename]:
+    cmd: /export
+    desc: Export the current conversation as plain text
+    tags: [ai, claude, slash]
+
+  claude /add-dir <path>:
+    cmd: /add-dir
+    desc: Add a working directory for file access
+    tags: [ai, claude, slash]
+
+  claude /sandbox:
+    cmd: /sandbox
+    desc: Toggle sandbox mode, which confines shell commands at the OS level
+    tags: [ai, claude, slash, security]
+
+  claude /terminal-setup:
+    cmd: /terminal-setup
+    desc: Install a Shift+Enter keybinding for newlines in terminals that lack it
+    tags: [ai, claude, slash, term]
+
+  claude /statusline:
+    cmd: /statusline
+    desc: Configure the status line; run without arguments to derive it from your shell prompt
+    tags: [ai, claude, slash, ui]
+
+  claude /help:
+    cmd: /help
+    desc: Show help and available commands
+    tags: [ai, claude, slash]
+
+  claude /exit:
+    cmd: /exit
+    desc: Exit the CLI
+    hint: Ctrl+D twice also exits
+    tags: [ai, claude, slash]
+
+cheats:
+  'Shortcuts: Esc stops, Esc Esc rewinds, Shift+Tab cycles permission modes':
+    desc: The keyboard shortcuts worth knowing by heart in a Claude Code session
+    hint: Press ? on an empty prompt for the full shortcut panel
+    tags: [ai, claude, shortcuts]
+    content:
+      md: |
+        | Key | Does |
+        | - | - |
+        | `Esc` | Stop Claude mid-action, keeping the work so far |
+        | `Esc` `Esc` | Clear the draft, or on an empty prompt open the rewind menu |
+        | `Shift+Tab` | Cycle permission modes (Manual, acceptEdits, plan, auto…) |
+        | `Ctrl+C` | Interrupt, or clear input; twice exits |
+        | `Ctrl+O` | Toggle the transcript viewer (full tool output) |
+        | `Ctrl+R` | Reverse-search prompt history |
+        | `Ctrl+B` | Background running Bash commands and agents |
+        | `Ctrl+T` | Toggle Claude's task checklist |
+        | `Ctrl+G` | Edit the prompt in your `$EDITOR` |
+        | `Ctrl+S` | Stash the prompt; press again to restore |
+        | `Ctrl+V` | Paste an image from the clipboard |
+        | `Option+P` | Switch model without clearing the prompt |
+        | `Option+O` | Toggle fast mode |
+        | `Ctrl+L` | Redraw a garbled screen |
+    links:
+      - https://code.claude.com/docs/en/interactive-mode#keyboard-shortcuts
+
+  'Prompt prefixes: / commands, ! shell, @ files, ? help':
+    desc: What the first character of a prompt does in Claude Code
+    tags: [ai, claude, shortcuts]
+    content:
+      md: |
+        | Prefix | Does |
+        | - | - |
+        | `/` | Command or skill (`/` alone lists them) |
+        | `!` | Shell mode: run the command, add its output to the session, Claude responds |
+        | `@` | File path mention with autocomplete; includes the file contents |
+        | `?` | On an empty prompt, toggle the shortcut help panel |
+        | `:` | Emoji shortcode |
+    links:
+      - https://code.claude.com/docs/en/interactive-mode#quick-commands
+
+  'Multiline input: \ + Enter everywhere, Ctrl+J in any terminal':
+    desc: Ways to insert a newline in the Claude Code prompt
+    tags: [ai, claude, shortcuts]
+    content:
+      md: |
+        - `\` then `Enter`: works in all terminals
+        - `Ctrl+J`: works in any terminal without configuration
+        - `Shift+Enter`: native in iTerm2, WezTerm, Ghostty, Kitty, Warp, Windows Terminal; elsewhere run `/terminal-setup`
+        - `Option+Enter`: on macOS after enabling Option as Meta
+        - Paste: multiline pastes (code, logs) keep their newlines
+    links:
+      - https://code.claude.com/docs/en/interactive-mode#multiline-input
+
+  'Steering: Esc early, and after two failed corrections /clear and re-prompt':
+    desc: How to redirect a session that drifts instead of piling on corrections
+    tags: [ai, claude, workflow]
+    content:
+      md: |
+        - Watch the first minute; press `Esc` the moment Claude drifts. Work so far is kept.
+        - `/rewind` (or `Esc` `Esc` on an empty prompt) rolls code, conversation, or both back to an earlier prompt, so trying the bolder approach first is cheap.
+        - Corrected the same thing twice and still wrong? `/clear` and write one better prompt that folds in what you learned. A third correction mostly adds failed attempts for Claude to re-read.
+        - `/btw` asks a quick side question without adding to the history.
+        - `/rename <name>` a multi-day session, then `claude --resume <name>` later.
+        - Checkpoints cover only edits made with Claude's file tools; they work alongside git, not instead of it.
+    links:
+      - https://code.claude.com/docs/en/best-practices#steer-the-session
+
+  'Guidelines vs rules: CLAUDE.md for guidelines, hooks and deny rules for musts':
+    desc: Pick a non-deterministic instruction (Claude decides) or a deterministic one (Claude Code enforces)
+    hint: If you keep adding emphasis to a CLAUDE.md line and Claude still misses it, it belongs in a hook
+    tags: [ai, claude, config]
+    content:
+      md: |
+        | | Claude decides | Claude Code enforces |
+        | - | - | - |
+        | What to do | prompt, `CLAUDE.md`, skills | hooks, user-only skills |
+        | What it can touch | auto mode classifier | deny rules, strict sandbox, managed settings |
+        | When it's done | ask for evidence, `/goal`, `/code-review` | tests, typecheck, `Stop` hook, CI |
+        | How much it spends | effort level | `--max-turns`, `--max-budget-usd`, spend limit |
+        | Last word | Claude's summary | branch protection, a human approving the merge |
+
+        - Default to letting Claude decide; it judges with the code in front of it.
+        - Enforce only what must *always* or *never* happen, and keep that set small. Delete hooks that only encode preferences.
+    links:
+      - https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions
+
+  'CLAUDE.md: keep it short, only what Claude cannot find in the repo':
+    desc: What belongs in a project CLAUDE.md and a template that passes the test
+    hint: Before adding a line, ask whether Claude could find it by reading the code and would actually look; if both, leave it out
+    tags: [ai, claude, memory]
+    content:
+      - md: |
+          Keep under 200 lines. Include only:
+          - How to confirm work: exact test, typecheck, lint commands, and how to run one test file
+          - Where the code misleads: patterns not to copy, dirs that look dead but aren't
+          - Decisions not in the repo: chosen helpers, deploy process, review requirements
+          - Anything you've had to correct twice
+
+          Personal preferences go in a gitignored `CLAUDE.local.md`. Start with `/init`, trim, then `/doctor prompt-audit`.
+          Confirm it loaded with `/context all`.
+      - md: |
+          ```markdown
+          <!-- CLAUDE.md -->
+          # Commands
+          - Install: pnpm install
+          - Run one test file: pnpm vitest run path/to/file.test.ts
+          - Typecheck: pnpm tsc --noEmit
+
+          # Conventions
+          - Use the error helpers in src/lib/errors.ts, never throw raw strings
+          - src/legacy/ is still live but don't copy its patterns into new code
+
+          # Gotchas
+          - Integration tests need DATABASE_URL set, see .env.example
+          ```
+    links:
+      - https://code.claude.com/docs/en/best-practices#keep-claude-md-short
+      - https://code.claude.com/docs/en/memory#write-effective-instructions
+
+  'CLAUDE.md locations: user, project, local, plus @path imports':
+    desc: Where CLAUDE.md files live, who they apply to, and how to import other files
+    tags: [ai, claude, memory]
+    content:
+      md: |
+        | Scope | Location | Shared with |
+        | - | - | - |
+        | Managed | `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS), `/etc/claude-code/CLAUDE.md` (Linux) | everyone in the org |
+        | User | `~/.claude/CLAUDE.md` | only you, all projects |
+        | Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` | the team, via git |
+        | Local | `./CLAUDE.local.md` (gitignore it) | only you, this project |
+
+        - Files in parent directories load at launch; files in subdirectories load on demand.
+        - Import with `@path` anywhere in the file: `See @README and @package.json`, `- git workflow @docs/git-instructions.md`.
+        - Relative paths resolve from the importing file; max depth 4; escape spaces with `\ `; backticks keep `@path` literal.
+        - Share personal instructions across worktrees: `- @~/.claude/my-project-instructions.md`.
+    links:
+      - https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files
+      - https://code.claude.com/docs/en/memory#import-additional-files
+
+  'Path-scoped rules: .claude/rules/*.md with paths loads only where relevant':
+    desc: Put a rule that matters in one part of the codebase in a rule file with a paths filter
+    tags: [ai, claude, memory]
+    content:
+      md: |
+        ```markdown
+        <!-- .claude/rules/api.md -->
+        ---
+        paths:
+          - "src/api/**/*.ts"
+        ---
+        - Validate request bodies with the zod schemas in src/api/schemas/, don't hand-roll checks
+        - Every new endpoint needs an entry in openapi.yaml, CI fails without it
+        ```
+    links:
+      - https://code.claude.com/docs/en/memory#organize-rules-with-claude-rules
+
+  'Skills: SKILL.md with frontmatter, $ARGUMENTS and !`cmd` context injection':
+    desc: Write a skill for a team procedure; Claude sees only its description until it is needed
+    hint: Personal skills in ~/.claude/skills/<name>/, project skills in .claude/skills/<name>/
+    tags: [ai, claude, skills]
+    content:
+      - md: |
+          Key frontmatter:
+          - `description`: what it does and when to use it (Claude matches on this)
+          - `disable-model-invocation: true`: only you can run it with `/name`; use for side effects like releases
+          - `user-invocable: false`: only Claude can run it
+          - `allowed-tools`, `model`, `effort`, `context: fork`, `paths`, `argument-hint`
+
+          In the body: `$ARGUMENTS`, `$0`/`$1`, `${CLAUDE_SKILL_DIR}`; `` !`cmd` `` is replaced by the command's output before Claude reads it.
+      - md: |
+          ```markdown
+          <!-- .claude/skills/release/SKILL.md -->
+          ---
+          name: release
+          description: Cut a new release. Bumps the version, writes the changelog entry, tags it and pushes the tag so CI can publish.
+          disable-model-invocation: true
+          ---
+          1. Make sure you're on main with a clean tree. If not, stop and ask.
+          2. Run `pnpm changeset version` and commit the result.
+          3. Summarize the PRs merged since the last tag into CHANGELOG.md, one line each, user-facing changes only.
+          4. Tag `v<new version>` and push the tag. CI publishes from there, never publish from your machine.
+          ```
+      - md: |
+          ```markdown
+          <!-- ~/.claude/skills/summarize-changes/SKILL.md -->
+          ---
+          description: Summarizes uncommitted changes and flags anything risky. Use when the user asks what changed, wants a commit message, or asks to review their diff.
+          ---
+          ## Current changes
+          !`git diff HEAD`
+
+          ## Instructions
+          Summarize the changes above in two or three bullet points, then list any risks.
+          ```
+    links:
+      - https://code.claude.com/docs/en/skills#create-your-first-skill
+      - https://code.claude.com/docs/en/skills#frontmatter-reference
+
+  'Reviewer subagent: tools Read, Grep, Glob makes it unable to edit':
+    desc: A custom read-only subagent that reviews changes against a spec
+    hint: Set model haiku for simple jobs; subagents cost tokens and don't give smarter answers, only parallelism or fresh eyes
+    tags: [ai, claude, agents, review]
+    content:
+      md: |
+        ```markdown
+        <!-- .claude/agents/reviewer.md (project) or ~/.claude/agents/reviewer.md (all projects) -->
+        ---
+        name: reviewer
+        description: Reviews changed files against the spec they were built from. Use after implementing a feature, before opening the PR.
+        tools: Read, Grep, Glob
+        ---
+        You're reviewing code you didn't write. Compare the changed files against the spec you're given,
+        check that every requirement is implemented and the listed edge cases have tests,
+        and report only the gaps that affect correctness. Skip style.
+        ```
+
+        Use it: `have the reviewer compare the rate limiter against SPEC.md`.
+    links:
+      - https://code.claude.com/docs/en/best-practices#know-what-subagents-cost
+      - https://code.claude.com/docs/en/sub-agents
+
+  'Stop hook: block the turn from ending until a check passes':
+    desc: Enforce typecheck/tests before Claude may finish; exit 2 sends stderr back to Claude
+    hint: After 8 consecutive blocked stops with no tool call between them, Claude Code lets the stop through
+    tags: [ai, claude, hooks]
+    content:
+      jsonc: |
+        // .claude/settings.json
+        {
+          "hooks": {
+            "Stop": [
+              { "hooks": [ { "type": "command", "command": "pnpm tsc --noEmit 1>&2 || exit 2" } ] }
+            ]
+          }
+        }
+    links:
+      - https://code.claude.com/docs/en/best-practices#enforce-the-check-with-a-stop-hook
+
+  'PostToolUse hook: format every file Claude edits':
+    desc: Run a formatter after every Edit or Write, whether or not Claude remembers to
+    hint: The matcher filters by tool name; files changed through Bash don't trigger it
+    tags: [ai, claude, hooks, format]
+    content:
+      jsonc: |
+        // .claude/settings.json
+        {
+          "hooks": {
+            "PostToolUse": [
+              {
+                "matcher": "Edit|Write",
+                "hooks": [
+                  { "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }
+                ]
+              }
+            ]
+          }
+        }
+    links:
+      - https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks
+
+  'Notification hook: macOS alert when Claude needs input':
+    desc: Get a desktop notification when Claude is waiting for input or permission
+    hint: If nothing shows, allow notifications for Script Editor in System Settings > Notifications
+    tags: [ai, claude, hooks, macos]
+    content:
+      jsonc: |
+        // ~/.claude/settings.json
+        {
+          "hooks": {
+            "Notification": [
+              {
+                "matcher": "",
+                "hooks": [
+                  { "type": "command", "command": "osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'" }
+                ]
+              }
+            ]
+          }
+        }
+    links:
+      - https://code.claude.com/docs/en/hooks-guide#get-notified-when-claude-needs-input
+
+  'Deny rules: keep secrets unreadable in every permission mode':
+    desc: Permission rules that allow, ask for, or deny tool calls; deny holds even in auto and bypassPermissions
+    hint: A Read deny also catches cat .env, but not a script that opens the file; add /sandbox for OS-level limits
+    tags: [ai, claude, permissions, secrets]
+    content:
+      jsonc: |
+        // .claude/settings.json
+        {
+          "permissions": {
+            "allow": ["Bash(pnpm tsc --noEmit)"],
+            "ask": ["Bash(git push *)"],
+            "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./secrets/**)"]
+          }
+        }
+    links:
+      - https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox
+
+  'Settings precedence: managed > CLI > local > project > user':
+    desc: Which settings file wins and who each one applies to
+    hint: Lists such as permission rules merge across levels instead of overriding
+    tags: [ai, claude, config]
+    content:
+      md: |
+        Highest first:
+        1. Managed settings (org: admin console, MDM, `managed-settings.json`); cannot be overridden
+        2. Command line: `--settings <file-or-json>`, this session only
+        3. `.claude/settings.local.json`: you, this project (gitignored; "don't ask again" saves here)
+        4. `.claude/settings.json`: everyone in the repo once committed
+        5. `~/.claude/settings.json`: you, every project
+    links:
+      - https://code.claude.com/docs/en/settings#settings-precedence
+
+  'Auto mode: describe trusted infra to the classifier and keep $defaults':
+    desc: Stop auto mode from repeatedly blocking routine actions in your setup
+    hint: Must live in ~/.claude/settings.json; the classifier ignores autoMode in project settings
+    tags: [ai, claude, permissions]
+    content:
+      jsonc: |
+        // ~/.claude/settings.json
+        {
+          "autoMode": {
+            "environment": [
+              "$defaults",
+              "Source control: github.com/example-org and every repo under it",
+              "Trusted internal domains: *.internal.example.com"
+            ],
+            "allow": [
+              "$defaults",
+              "Deploying to the staging namespace is fine, it's isolated from production and resets nightly"
+            ]
+          }
+        }
+        // Without "$defaults" a list replaces the built-in rules instead of extending them.
+    links:
+      - https://code.claude.com/docs/en/best-practices#change-the-permission-mode
+
+  'Effort: medium by default, high for subtle work, low for fast iteration':
+    desc: When to change the effort level, the main control for how long Claude thinks
+    tags: [ai, claude, config]
+    content:
+      md: |
+        - `medium` (default): everyday feature work with a clear scope
+        - `/effort high` or `xhigh`: easy-to-miss cases, such as bugs in unfamiliar code, flaky tests, schema changes with many readers
+        - `/effort low`: quick back-and-forth you review anyway, such as brainstorming, sketches, small renames
+        - `max`: hard problems worked without you; overthinks ordinary tasks
+        - One hard question only: put `ultrathink` in that prompt
+        - "think hard" or "be thorough" are plain text, not effort switches
+    links:
+      - https://code.claude.com/docs/en/best-practices#change-the-model-and-effort
+
+  'Done checks: give Claude something that returns pass or fail':
+    desc: Ways to let Claude verify its own work, from asking to enforcing
+    hint: Always ask for evidence, meaning the command it ran and its output, not just "all tests pass"
+    tags: [ai, claude, test, workflow]
+    content:
+      md: |
+        From least to most enforced:
+        1. In the prompt: `run the auth tests after, and keep going until they pass`
+        2. A goal: `/goal all tests in tests/auth pass and lint is clean` (a separate model checks after every turn)
+        3. A `Stop` hook that exits 2 until the check passes (enforced by the harness)
+        4. A fresh reviewer: `/code-review`, which reviews the diff without having seen your conversation
+        5. After "done": `/verify` builds and runs the app to catch what tests miss
+
+        The most useful line in CLAUDE.md is the command that runs the check.
+    links:
+      - https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run
+
+  'Unattended runs: done, check, scope, cap, sign-off':
+    desc: Five questions to settle before a run goes unattended, plus a scripted -p loop
+    tags: [ai, claude, automation]
+    content:
+      - md: |
+          1. Does it know what done looks like? A goal, a spec, or a failing test to turn green
+          2. Can it check its own work? Tests, a `Stop` hook, a review step
+          3. What may it touch? Permission rules, `dontAsk`, sandbox, worktree, one branch
+          4. What stops it? `--max-turns`, `--max-budget-usd`, a spend limit
+          5. Where does the result go, and who signs off? A PR or summary, and a person approves
+      - bash: |
+          # Try on three files first, fix the prompt, then run the rest
+          for file in $(cat files.txt); do
+            claude --bare -p "Migrate $file to the new logger API and commit. Reply OK or FAIL." \
+              --allowedTools "Read,Edit,Bash(git add *),Bash(git commit *)" \
+              --permission-mode dontAsk \
+              --max-turns 20
+          done
+    links:
+      - https://code.claude.com/docs/en/best-practices#let-claude-run-without-you
+
+  'Worktrees: one claude -w per task, .worktreeinclude for gitignored files':
+    desc: Run parallel sessions in separate git worktrees so edits can't collide
+    hint: claude -p --worktree runs aren't cleaned up; git worktree remove <path> them yourself
+    tags: [ai, claude, git, parallel]
+    content:
+      - bash: |
+          claude -w feature-auth   # terminal 1
+          claude -w bugfix-123     # terminal 2
+      - md: |
+          A worktree is a fresh checkout, so gitignored files are missing and dependencies aren't installed.
+          List small gitignored files to copy in `.worktreeinclude` at the repo root (gitignore syntax):
+
+          ```text
+          .env
+          .env.local
+          config/dev-credentials.json
+          ```
+
+          For big dirs such as `node_modules`, use `worktree.symlinkDirectories` or put the install command in CLAUDE.md.
+    links:
+      - https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel
+
+  'Cost and context: /clear between tasks, focused /compact, check /usage':
+    desc: Every request resends the whole conversation, so stop paying for history you don't need
+    tags: [ai, claude, workflow]
+    content:
+      md: |
+        - `/usage` first: see where usage went, by skill, subagent, plugin and MCP server
+        - `/clear <name>` between unrelated tasks; it's free and the old session stays resumable
+        - `/compact <focus>` on long sessions, e.g. `/compact keep the API changes and the test commands`
+        - Background work keeps spending: `/loop`, a `/goal`'s per-turn check, subagents
+        - Disable unused MCP servers in `/mcp`; their tool definitions sit in context
+        - Prompt cache lasts about 1h on a subscription and 5m on API keys or cloud providers
+    links:
+      - https://code.claude.com/docs/en/best-practices#keep-cost-and-context-down
+
+  'Outdated advice: drop ALL CAPS, think harder, architecture dumps':
+    desc: Habits current models made unnecessary, and what replaces them
+    tags: [ai, claude, workflow]
+    content:
+      md: |
+        | Old advice | Instead |
+        | - | - |
+        | Manage the context window aggressively | 1M window plus auto-compaction; still `/clear` between tasks |
+        | IMPORTANT / ALL CAPS on missed rules | Plain wording; a rule that can't bend goes in a hook |
+        | Subagents to protect context | Use them for parallel work, noisy output, fresh review |
+        | Delegate for a better answer | Same model, same answer; only a fresh reviewer helps |
+        | `think hard`, `be thorough` | Set effort; `ultrathink` still works per prompt |
+        | "Keep going, don't be lazy" | Give it a check to pass |
+        | Describe architecture in CLAUDE.md | Claude reads the repo; write only what isn't there |
+    links:
+      - https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing
+
+  'Spec interview: let Claude ask until it can write the spec':
+    desc: Brainstorm an unclear feature by having Claude interview you, then build from SPEC.md in a fresh session
+    tags: [ai, claude, prompts]
+    content: |
+      I want to add <feature> but haven't thought it through yet. Interview me until you could write the spec, then write it to SPEC.md.
+
+  'Spec review: check the diff against SPEC.md and skip style':
+    desc: Review a change against its spec rather than hunting for any problem
+    hint: Keep "skip style"; a reviewer asked to find problems always finds something
+    tags: [ai, claude, prompts, review]
+    content: |
+      use a subagent to review the <feature> diff against SPEC.md, check every requirement is implemented and the listed edge cases have tests, report gaps that affect correctness and skip style
+
+  'Specific prompt: name the file, the symptom, and what fixed looks like':
+    desc: Give Claude the information it can't read from the code, and say "be ambitious" when you want the fuller version
+    hint: Hand over what you have; @file, a pasted screenshot, or cat error.log | claude -p "what's going on here"
+    tags: [ai, claude, prompts]
+    content: |
+      Instead of: fix the login bug
+      Try: users report login fails after the session times out. look at token refresh in src/auth/, write a failing test that reproduces it, then fix it
+
+      Instead of: add a calendar widget
+      Try: follow the pattern in HotDogWidget.php and build a calendar widget that lets you pick a month and page between years. no new libraries
+
+      Scope: build the settings page from the mockup. be ambitious: empty and error states, the save flow wired up, keyboard navigation, not just the layout
+
+  'Codebase onboarding: let Claude explore before it changes anything':
+    desc: First questions to ask Claude in an unfamiliar project
+    tags: [ai, claude, prompts]
+    content: |
+      what does this project do?
+      what technologies does this project use?
+      where is the main entry point?
+      explain the folder structure
+      use a subagent to investigate how our auth system handles token refresh
+
+  'Git prompts: Claude makes Git conversational':
+    desc: Everyday Git requests to hand to Claude in plain language
+    tags: [ai, claude, prompts, git]
+    content: |
+      what files have I changed?
+      commit my changes with a descriptive message
+      create a new branch called feature/<name>
+      show me the last 5 commits
+      help me resolve merge conflicts

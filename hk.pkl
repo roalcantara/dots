@@ -4,7 +4,7 @@
 amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Builtins.pkl"
 
-exclude = List("node_modules", ".git")
+exclude_vendors = List("node_modules", ".git")
 
 display_skip_reasons = List()
 
@@ -16,36 +16,40 @@ local stagingLinters = new Mapping<String, Step> {
     batch = true
     glob  = List("**/*.sh", "**/*.bash")
     check = "shellcheck --rcfile .shellcheckrc {{files}}"
+    exclude = exclude_vendors
   }
   ["shfmt"] {
     batch = true
     glob  = List("**/*.sh", "**/*.bash", "**/*.bats")
+    exclude = exclude_vendors
     check = "shfmt -d {{files}}"
     fix   = "shfmt -w {{files}}"
   }
   // zsh -n is the only parser that understands zsh syntax.
   ["zsh-syntax"] {
     glob  = List("**/*.zsh", "config/zsh/.z*", "\(read("env:HOME"))/.config/zsh/.z*")
+    exclude = exclude_vendors
     check = "zsh -n {{files}}"
   }
   ["markdownlint"] = (Builtins.markdown_lint) {
     // Vendored skills (skills-lock.json) are upstream files: lint our docs, not theirs.
-    exclude = List("README.md", "config/git/README.md", ".agents/skills/**")
+    exclude = exclude_vendors + List("README.md", "config/git/README.md", ".agents/skills/**")
   }
   ["hadolint"] = (Builtins.hadolint) {
     glob = List("**/Dockerfile", "**/Dockerfile.*")
+    exclude = exclude_vendors
   }
   ["yamllint"] {
     glob    = List("**/*.yml", "**/*.yaml")
-    // Written by the lida CLI (the blog wrapper and the root list) in its own layout, and a test fixture that copies that layout.
-    exclude = List("TODO.yaml", "docs/blog/TODO.yaml", "test/integration/blog/fixtures/TODO.yaml")
+    // Written by the xc CLI (the blog wrapper and the root list) in its own layout, and a test fixture that copies that layout.
+    exclude = exclude_vendors + List("TODO.yaml", "docs/blog/TODO.yaml", "test/integration/blog/fixtures/TODO.yaml")
     check   = "yamllint {{files}}"
   }
   ["taplo"] {
     glob    = List("**/*.toml")
     // config/tombi/config.toml declares toml-version = "v1.1.0" and uses a
     // multi-line inline table, which taplo (TOML 1.0) cannot parse.
-    exclude = List("config/tombi/config.toml", "\(read("env:HOME"))/.config/tombi/config.toml")
+    exclude = exclude_vendors + List("config/tombi/config.toml", "\(read("env:HOME"))/.config/tombi/config.toml")
     check   = "taplo fmt --check {{files}}"
     fix     = "taplo fmt {{files}}"
   }
@@ -54,12 +58,13 @@ local stagingLinters = new Mapping<String, Step> {
   ["tombi"] {
     glob    = List("**/*.toml")
     // Manifests that are invalid on purpose, for the backup validation specs.
-    exclude = List("test/integration/backup/fixtures/**")
+    exclude = exclude_vendors + List("test/integration/backup/fixtures/**")
     check   = "tombi lint --error-on-warnings {{files}}"
   }
   // The generated fn layer must match config/karabiner/src/bindings.ts (mise run karabiner:build).
   ["karabiner"] {
-    glob  = List("config/karabiner/src/**/*.ts", "config/karabiner/karabiner.json", "config/karabiner/hotkeys.json")
+    glob  = List("config/karabiner/src/**/*.ts", "config/karabiner/karabiner.json", "config/dots/hotkeys.json")
+    exclude = exclude_vendors
     check = "bun install --frozen-lockfile --cwd config/karabiner >/dev/null && bun config/karabiner/src/build.ts --check"
   }
   ["taplo-schema"] {
@@ -67,11 +72,13 @@ local stagingLinters = new Mapping<String, Step> {
     // never fetches remote schemas for other TOML files.
     glob  = List("config/restic/backup.toml")
     check = "taplo check {{files}}"
+    exclude = exclude_vendors
   }
   // Only `mise lsp` reports deprecated-key; this keeps the editor's Problems panel at zero.
   ["mise-diagnostics"] {
     glob  = List("mise.toml", "config/mise/**/*.toml", "config/bin/mise.toml")
     check = "command -v mise >/dev/null || exit 0; mise run mise:diagnostics"
+    exclude = exclude_vendors
   }
 }
 

@@ -147,7 +147,6 @@ brew "ruby-lsp"  # Ruby language server
 brew "shfmt"  # Shell script formatter
 brew "shellcheck"  # Shell script static analysis tool
 brew "shellspec" if OS.mac?  # BDD framework for shells
-brew "vivid"  # LS_COLORS generator: `mise run theme:build`
 brew "tombi"  # TOML formatter, linter, and language server
 brew "typescript-language-server" if OS.mac?  # LSP for TypeScript
 brew "opencode" # AI coding agent, built for the terminal
@@ -163,7 +162,15 @@ cask "docker-desktop" if OS.mac?  # Container tooling
 cask "google-gemini" if OS.mac?  # Google Gemini app
 cask "zed"  # Multiplayer code editor
 brew "rust"  # Rust toolchain
-cargo "lida", source: "https://github.com/roalcantara/lida?tag=v0.4.0"  # lida: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
+brew "gitleaks"  # Secret scanner (kb repo gates)
+brew "actionlint"  # GitHub Actions linter (kb repo gates)
+brew "dprint"  # Pluggable code formatter (kb repo gates)
+brew "ls-lint"  # File and directory naming linter (kb repo gates)
+brew "pinact"  # Pin GitHub Actions to commits (kb repo gates)
+brew "zizmor"  # GitHub Actions security linter (kb repo gates)
+brew "biome"  # TypeScript formatter and linter (kb repo gates)
+brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
+cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.0.1"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 # DEVTOOLS: Python tools (graphifyy and code-review-graph need Python 3.13: the bootstrap task installs them)
 uv "pynvim"
 uv "debugpy"
@@ -172,5 +179,8 @@ uv "commit-check"
 npm "bun-dap-x"
 npm "react-devtools"
 npm "@vscode/js-debug-browsers"
+npm "quick-commitlint"
+npm "react-doctor"
 brew "go"  # Go toolchain, for the `go` entries below
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
+cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)

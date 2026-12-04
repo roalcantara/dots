@@ -2,10 +2,10 @@
 # Sets up this machine: mise, the dots checkout, the age key, then mise bootstrap.
 # curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
 # Env: DOTS_BRANCH (main), DOTS_REPO (clone URL), DOTS_HISTORY (the private history origin),
-#      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal).
+#      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal),
+#      MISE_VERSION (vYYYY.M.P, read by the mise installer: a way around a broken release; default: the latest).
 set -euo pipefail
 
-MISE_VERSION="2026.11.14"
 DOTS="$HOME/.local/share/dots"
 KEY="$DOTS/config/age/keys.txt"
 BRANCH="${DOTS_BRANCH:-main}"
@@ -50,7 +50,7 @@ if [ "$PROFILE" = desktop ] && command -v apt-get >/dev/null && ! command -v fla
   apt_install flatpak
 fi
 
-command -v mise >/dev/null || curl -fsSL https://mise.run | MISE_VERSION="v$MISE_VERSION" sh
+command -v mise >/dev/null || curl -fsSL https://mise.run | sh
 [ -d "$DOTS/.git" ] || git clone --branch "$BRANCH" "$REPO" "$DOTS"
 
 if [ ! -s "$KEY" ]; then
@@ -144,6 +144,9 @@ if [ ! -L "$HOME/.config/mise" ]; then
   rm -rf "$HOME/.config/mise" # with age.txt: from here on the key is read from ~/.config/age/keys.txt
 fi
 ln -sfn ../.local/share/dots/config/mise "$HOME/.config/mise"
+# mise 2026.12.1+ checks the global conf.d files (~/.config/mise/conf.d, through the link) against the trust of
+# their config root, ~/.config, which resolves to config/: trusted_config_paths no longer covers them.
+mise trust -q "$DOTS/config"
 # Remember the profile for this machine: shells and later `mise bootstrap` runs load the same environment. Not
 # `--save-env`: it writes to the mise config directory of the run, the temporary ~/.config/mise replaced above.
 printf 'env = ["%s"]\n' "$PROFILE" > "$DOTS/config/mise/miserc.local.toml"
@@ -165,3 +168,14 @@ if [ "$PROFILE" = desktop ]; then
 fi
 
 mise bootstrap "${BOOTSTRAP_ARGS[@]}" <"$tty_in"
+
+# mise-cleanup: begin
+# The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
+# run. The shims link to the mise that made them, so rebuild them.
+for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
+  if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version >/dev/null 2>&1; then
+    rm -f "$HOME/.local/bin/mise"
+    "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
+  fi
+done
+# mise-cleanup: end

@@ -1,0 +1,6 @@
+# zsh-patina's colours. config/zsh-patina/config.toml loads it through
+# `theme = "file:$DOTS_THEME_DIR/zsh-patina.toml"`. Extending the built-in keeps
+# zsh-patina's own theme file as the source; run `zsh-patina restart` after edits.
+
+[metadata]
+extends = "tokyonight"

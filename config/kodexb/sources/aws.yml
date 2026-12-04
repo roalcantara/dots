@@ -481,6 +481,7 @@ bookmarks:
     desc: Run your Lambda functions using a local HTTP server for use with the AWS CLI or SDKs - Guide on how to run your Lambda functions using a local HTTP server for use with the AWS CLI or SDKs.
     tags: [aws, serverless, sam]
   https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html:
+    desc: What is AWS SAM - Overview of the AWS Serverless Application Model (SAM) and its capabilities.
     tags: [aws, serverless, sam]
   https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-start-api.html:
     desc: SAM CLI Command Reference - sam local start-api - Documentation for the 'sam local start-api' command used to run a local API Gateway from a SAM template.
@@ -1072,6 +1073,7 @@ commands:
     tags: [aws, serverless, localstack]
   # LocalStack & AWS-CLI/Lambda
   aws --profile localstack lambda list-functions:
+    desc: List Lambda functions in LocalStack
     tags: [aws, serverless, localstack]
     links:
       - https://youtu.be/DFS3CnB-Z0k
@@ -1080,17 +1082,23 @@ commands:
     desc: Create 'address_get' Lambda function in LocalStack
     tags: [aws, serverless, localstack]
   aws --profile localstack lambda get-function --function-name address_get:
+    desc: Get details of the 'address_get' Lambda function in LocalStack
     tags: [aws, serverless, localstack]
   aws --profile localstack lambda invoke --function-name address_get --cli-binary-format raw-in-base64-out --payload '{ "name":"Bob" }' response.json:
+    desc: Invoke the 'address_get' Lambda function in LocalStack
     tags: [aws, serverless, localstack]
   aws --profile localstack lambda delete-function --function-name address_get:
+    desc: Delete the 'address_get' Lambda function in LocalStack
     tags: [aws, serverless, localstack]
   aws --profile localstack lambda list-layers --compatible-runtime python3.11:
+    desc: List Lambda layers compatible with Python 3.11 in LocalStack
     tags: [aws, serverless, localstack]
   aws --profile localstack lambda list-layers --compatible-runtime nodejs20.x:
+    desc: List Lambda layers compatible with Node.js 20.x in LocalStack
     tags: [aws, serverless, localstack]
   # LocalStack & AWS-CLI/DynamoDB
   aws --profile localstack dynamodb list-tables:
+    desc: List DynamoDB tables in LocalStack
     tags: [aws, serverless, localstack]
     links:
       - https://docs.aws.amazon.com/cli/v1/userguide/cli_dynamodb_code_examples.html

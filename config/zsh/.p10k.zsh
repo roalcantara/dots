@@ -38,7 +38,7 @@
   [[ $ZSH_VERSION == (5.<1->*|<6->.*) ]] || return
 
   # Prompt colors.
-  # The shell theme's colours (DOTS_P10K_*, exported by theme.zsh); these are the pre-theme defaults.
+  # Colours from config/dots/theme/env.zsh (DOTS_P10K_*, exported by theme.zsh); these are the fallbacks.
   local grey="${DOTS_P10K_GREY:-242}"
   local red="${DOTS_P10K_RED:-#FF5C57}"
   local yellow="${DOTS_P10K_YELLOW:-#F3F99D}"

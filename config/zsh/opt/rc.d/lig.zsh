@@ -4,12 +4,19 @@
 #DECLARES lig::pre  lig::post
 
 # True when the cached block $1 (pre or post) can be sourced: lig is installed, not disabled, the block exists, and
-# the cache came from this lig binary (${commands[lig]:A} resolves the Homebrew link without a process).
+# the cache came from this lig binary (${lig:A} resolves the Homebrew link without a process).
 lig::_fresh() {
-  local cache=${DOTS_LIG_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/dots/lig} from
-  [[ -z ${LIG_DISABLE-} && -n ${commands[lig]-} && -r $cache/$1.zsh && -r $cache/bin ]] || return 1
+  local cache=${DOTS_LIG_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/dots/lig} from lig=${commands[lig]-} dir
+  # lig::pre runs before env.zsh puts Homebrew on PATH, and terminals such as Ghostty start zsh with only the system
+  # folders: look in Homebrew's bin as well.
+  if [[ -z $lig ]]; then
+    for dir in ${=DOTS_LIG_DIRS:-/opt/homebrew/bin /home/linuxbrew/.linuxbrew/bin}; do
+      [[ -x $dir/lig ]] && { lig=$dir/lig; break }
+    done
+  fi
+  [[ -z ${LIG_DISABLE-} && -n $lig && -r $cache/$1.zsh && -r $cache/bin ]] || return 1
   read -r from < $cache/bin
-  [[ $from == ${commands[lig]:A} ]] && return 0
+  [[ $from == ${lig:A} ]] && return 0
   # Another lig made the cache (brew upgrade): start without the popup rather than source stale code, and say how
   # to fix it, once per shell (LIG_DISABLE also keeps lig::post and child shells out).
   print -u2 -r -- "lig: upgraded; run \`mise run zsh:lig\` (this shell starts without the popup)"

@@ -45,7 +45,7 @@
 
 # order: ⌃ ⌥ ⇧ ⌘ A..
 # ✦: ⌘⌃⌥
-shortcuts:
+_shortcuts:
   # cursor: # ← entry.key AND app slug for all bindings inside
   #   desc: Cursor keymap
   #   platform: any # default for all bindings
@@ -2115,7 +2115,7 @@ cheats:
           | CapsLock Space Space | — (mdash)                        |
           | CapsLock Space N     | Your name (as entered on setup)  |
           | CapsLock Space E     | Your email (as entered on setup) |
-legacy:
+_legacy:
   zsh:
     ⌥ c:
       desc: Fuzzy find directory

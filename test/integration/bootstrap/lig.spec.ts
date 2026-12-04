@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { runStep } from "./step";
 
 const REPO = join(import.meta.dir, "../../..");
-const THEMES = join(REPO, "config/theme/themes");
 
 let t: string;
 let bin: string;
@@ -100,9 +99,11 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
   };
   // The script goes in on stdin: `zsh -c` and `zsh file` are exactly the shells lig::pre must leave alone.
   const SCRIPT = `source ${MODULE}; lig::pre; lig::post; print -r -- "pre=\${LIG_PRE_RAN:-0} post=\${LIG_POST_RAN:-0}"`;
-  const shell = (path = `${bin}:/usr/bin:/bin`, argv = ["zsh", "-f"]) => {
+  // DOTS_LIG_DIRS: where lig.zsh looks when lig is not on PATH yet. A folder that does not exist unless a test says
+  // otherwise, so this machine's own Homebrew lig never takes part.
+  const shell = (path = `${bin}:/usr/bin:/bin`, argv = ["zsh", "-f"], dirs = join(t, "no-brew")) => {
     const p = Bun.spawnSync(argv, {
-      env: { PATH: path, HOME: t, DOTS_LIG_CACHE: join(t, "cache") },
+      env: { PATH: path, HOME: t, DOTS_LIG_CACHE: join(t, "cache"), DOTS_LIG_DIRS: dirs },
       stdin: Buffer.from(SCRIPT),
       stdout: "pipe",
       stderr: "pipe",
@@ -122,6 +123,13 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
     fakeLig();
     cache();
     expect(shell()).toEqual({ out: "pre=1 post=1", err: "" });
+  });
+
+  it("finds lig in Homebrew's folder before .zshrc puts it on PATH (Ghostty's login PATH)", () => {
+    fakeLig();
+    cache();
+    const ghostty = "/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Ghostty.app/Contents/MacOS";
+    expect(shell(ghostty, undefined, `${join(t, "no-brew")} ${bin}`)).toEqual({ out: "pre=1 post=1", err: "" });
   });
 
   it("zsh -c and zsh <file> never enter Lig, so their command still runs", () => {
@@ -150,7 +158,7 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
 
   it("an interactive shell without a terminal never enters Lig", () => {
     const p = Bun.spawnSync(
-      ["env", "-i", `HOME=${process.env.HOME}`, `PATH=${process.env.PATH}`, "TERM=xterm-256color", `ZDOTDIR=${process.env.HOME}/.config/zsh`, "zsh", "-ic", "print -r -- lig=${_lig_loaded:-none}"],
+      ["env", "-i", `HOME=${process.env.HOME}`, `PATH=${process.env.PATH}`, "TERM=xterm-256color", `ZDOTDIR=${process.env.HOME}/.config/zsh`, "zsh", "-ic", "HISTFILE=/dev/null; print -r -- lig=${_lig_loaded:-none}"],
       { stdout: "pipe", stderr: "pipe" },
     );
     expect(p.stdout.toString()).toContain("lig=none");

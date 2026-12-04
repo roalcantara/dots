@@ -31,12 +31,23 @@ zmodule $HOME/.config/zsh/opt --fpath completions
 # preamble and therefore also triggered p10k's instant-prompt warning.
 zmodule completion
 
+# LAZY COMPLETIONS | opt/zim/lazy-completion
+# For tools that print their own completion and that no package manager installs one for, or whose packaged completion
+# offers nothing on the first Tab. No cache: each shell asks the installed tool on its first Tab, so upgrades need nothing.
+# Only list commands that print a completion and do nothing else.
+# Must come after `completion`, which defines compdef.
+zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
+  'xc completion zsh' \
+  'gopass completion zsh' \
+  'bun completions zsh'"
+
 # TOOL INTEGRATION | https://zimfw.sh/docs/modules
 # After `completion`: compdef already exists, so mise skips its own compinit.
 # Their fpath entries are emitted at the top of init.zsh regardless of order.
 zmodule joke/zim-mise --if-command mise                                                       # Sets up mise Zsh shell integration (https://github.com/joke/zim-mise)
-zmodule fzf --if-command fzf --if '[[ -t 0 ]]'                                                  # Fuzzy finder (https://github.com/zimfw/fzf)
-zmodule Aloxaf/fzf-tab --source fzf-tab.zsh --if-command fzf                                  # MUST be sourced after compinit but before other plugins
+# A terminal, not stdin: p10k's instant prompt puts stdin on /dev/null while .zshrc runs, so `-t 0` is false in every
+# tab; a container run without -t has no TTY and still skips it.
+zmodule fzf --if-command fzf --if '[[ -n $TTY ]]'                                               # Fuzzy finder (https://github.com/zimfw/fzf)
 
 # MUST be sourced after completion. Skip in Warp Terminal as it has native syntax highlighting
 # zmodule zdharma-continuum/fast-syntax-highlighting --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'

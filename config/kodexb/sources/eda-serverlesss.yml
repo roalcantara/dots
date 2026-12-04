@@ -36,7 +36,7 @@ bookmarks:
       - DevOps Tools & Resources on AWS Free Tier: https://aws.amazon.com/free/devops
       - Bootstrapping AWS CDK Automation with Amazon CodeCatalyst: https://community.aws/content/2bDIo1kvliGyUppSzFt97TGLWLF/bootstrapping-aws-cdk-automation-with-amazon-codecatalyst
       - Tools to Build on AWS: https://aws.amazon.com/developer/tools/
-      - DevOps Guidance: DevOps Guidance
+      - DevOps Guidance: https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/devops-guidance.html
       - AWS DevOps Blog: https://aws.amazon.com/blogs/devops/
       - Solutions for Application Development & DevOps: https://aws.amazon.com/solutions/app-development/
       - AI for Dev & DevOps: https://aws.amazon.com/solutions/ai/ai-dev-devops/

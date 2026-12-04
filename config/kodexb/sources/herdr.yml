@@ -1,0 +1,912 @@
+bookmarks:
+  https://herdr.dev:
+    desc: Desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
+    tags: [ai, herdr]
+    links:
+      - Core: https://herdr.dev/core
+      - Layouts: https://herdr.dev/gallery
+      - Mods: https://herdr.dev/gallery/?type=mods
+      - GitHub: https://github.com/herdrdev/herdr-app
+    notes:
+      - md: | #markdown
+          The Herdr app allows you to manage coding agents and mods efficiently within a desktop environment.
+
+          ## Installation
+
+          ```bash
+          brew install --cask herdr-app
+          ```
+  https://herdr.dev/core:
+    desc: Terminal runtime for coding agents. hc runs programs in terminals that stay alive, lets agents start and steer other agents, and lets you attach to any of them and take over. The Herdr app is built on it.
+    tags: [ai, herdr]
+    links:
+      - Core: https://herdr.dev/core
+      - GitHub: https://github.com/herdrdev/herdr-core
+      - Commands: https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md
+      - Templates: https://github.com/herdrdev/herdr-core/blob/master/docs/templates.md
+      - Machines: https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md
+      - API: https://github.com/herdrdev/herdr-core/blob/master/schema/README.md
+    notes:
+      - md: | #markdown
+          # Terminals that never let go.
+
+          > Terminal runtime for coding agents. hc runs programs in terminals that stay alive, lets agents start and steer other agents, and lets you attach to any of them and take over.
+          > The Herdr app is built on it.
+
+          ## Installation
+
+          ```bash
+          curl -fsSL https://releases.herdr.dev/core/install.sh | sh
+          ```
+  https://herdr.dev/gallery:
+    desc: Gallery of layouts and mods for the Herdr app.
+    tags: [ai, herdr, layout]
+  https://herdr.dev/gallery/?type=mods:
+    desc: Gallery of mods for the Herdr app.
+    tags: [ai, herdr, mod]
+  https://github.com/herdrdev/herdr-core:
+    desc: herdr-core (hc) repository and README — terminals that stay alive, agents that run agents
+    tags: [ai, herdr, cli, docs]
+  https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md:
+    desc: hc command reference, generated from the binary's help
+    hint: Offline equivalent — hc --help or hc <command> --help
+    tags: [ai, herdr, cli, docs]
+  https://github.com/herdrdev/herdr-core/blob/master/docs/templates.md:
+    desc: herdr-core agent templates — reusable roles started by name with a task
+    tags: [ai, herdr, agents, docs]
+  https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md:
+    desc: herdr-core machines — run terminals, commands and file edits on other hosts over SSH or a custom connection
+    tags: [ai, herdr, ssh, docs]
+  https://github.com/herdrdev/herdr-core/blob/master/schema/README.md:
+    desc: herdr-core API docs for building your own client — connecting, terminal streams, events and status
+    hint: hc schema prints the API as OpenRPC with JSON Schema
+    tags: [ai, herdr, api, docs]
+
+commands:
+  curl -fsSL https://releases.herdr.dev/core/install.sh | sh:
+    desc: Install the Herdr core runtime using the official install script.
+    hint: Update later with hc update; running terminals keep running
+    tags: [ai, herdr]
+    links:
+      - Core: https://herdr.dev/core
+      - GitHub: https://github.com/herdrdev/herdr-core
+      - Tour: https://github.com/herdrdev/herdr-core/blob/master/README.md
+  'hc':
+    cmd: hc
+    desc: Pick a terminal and attach (new… on top)
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc
+  'hc run <cmd|template> [task]':
+    cmd: hc run --bg --name web bun dev
+    desc: Run it and wait like a shell (--bg, don't wait)
+    hint: --name, --cwd, --on <machine>, --keep, --rm, --no-notify, --outlive-parent; a quoted string runs as a shell line
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-run
+  'hc ls':
+    cmd: hc ls
+    desc: List live terminals (--all, finished too)
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-ls
+  'hc get <t>':
+    cmd: hc get review
+    desc: Show one terminal (state, status, current folder)
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-get
+  'hc attach [t]':
+    cmd: hc attach web
+    desc: Put this terminal on it (ctrl+\ detaches)
+    hint: Detaching never ends the program
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-attach
+  'hc read <t>':
+    cmd: hc read web --lines 100
+    desc: Print its screen and history
+    hint: --lines 0 reads only the visible screen
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-read
+  'hc kill <t>':
+    cmd: hc kill review
+    desc: End its program
+    tags: [ai, herdr, cli, process]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-kill
+  'hc rm <t>':
+    cmd: hc rm review
+    desc: Remove a finished terminal
+    tags: [ai, herdr, cli, process]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-rm
+  'hc label <t> k=v...':
+    cmd: hc label web role=server
+    desc: Set labels
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-label
+  'hc keep <t> [--off]':
+    cmd: hc keep web
+    desc: Replace lost programs with a shell (also run --keep)
+    hint: Recovery starts a fresh shell, never reruns the task
+    tags: [ai, herdr, cli, process]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-keep
+  'hc send <t> <text>':
+    cmd: hc send review "Focus on the error path."
+    desc: Paste text and press enter
+    hint: --wait waits for the turn it started; --if idle|working; --force types into a blocked program
+    tags: [ai, herdr, cli, agents]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-send
+  'hc keys <t> <keys...>':
+    cmd: hc keys review down enter
+    desc: 'Press keys: enter, esc, up, ctrl+c'
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-keys
+  'hc interrupt <t>':
+    cmd: hc interrupt review
+    desc: Press the stop key, report what happened
+    hint: Stops the agent's current turn, not the process
+    tags: [ai, herdr, cli, agents]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-interrupt
+  'hc wait [<t>]':
+    cmd: hc wait --children all
+    desc: Wait for your children (--children any|all) or one terminal; a message to you also ends it
+    hint: --output X ends when a program prints X after the wait starts; times out (check-in) after 180 s
+    tags: [ai, herdr, cli, agents]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-wait
+  'hc put <t> <file>':
+    cmd: hc put box/build ./report.txt
+    desc: Send a file beside it, print where it landed
+    tags: [ai, herdr, cli, ssh]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-put
+  'hc exec [--on m] <cmd>':
+    cmd: hc exec --on box --cwd /srv/app git diff
+    desc: Run it, print exactly what it wrote, exit with its code (-i, feed it what is piped in)
+    hint: No terminal; ends after 60 s by default (--timeout S, at most 600) — use run for longer work
+    tags: [ai, herdr, cli, ssh]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-exec
+  'hc file read|write|edit [--on m] <path>':
+    cmd: hc file edit --on box /srv/app/config.txt --old 'port=3000' --new 'port=4000'
+    desc: 'A file here or there: print it, write what is piped in, or replace exact text (--old X --new Y)'
+    hint: read takes --offset/--limit; write replaces the whole file; edit needs the old text exactly once
+    tags: [ai, herdr, cli, ssh]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-file
+  'hc templates':
+    cmd: hc templates
+    desc: List templates
+    hint: Templates live in ~/.config/herdr-core/templates/<name>.md
+    tags: [ai, herdr, cli, agents]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/templates.md
+  'hc events':
+    cmd: hc events
+    desc: Follow changes live
+    tags: [ai, herdr, cli, term]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-events
+  'hc server start|stop|status|restart':
+    cmd: hc server status
+    desc: Manage the core; stop parks kept terminals, next core start gives them shells
+    hint: restart --fresh adopts the calling shell's environment; never stop or restart the user's core unless asked
+    tags: [ai, herdr, cli, process]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-server
+  'hc update [--version X|--from <file>]':
+    cmd: hc update
+    desc: Update to the latest release, at least X, or a build
+    hint: Running terminals keep running
+    tags: [ai, herdr, cli, setup]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-update
+  'hc machine add|ls|login|update|rename|rm':
+    cmd: hc machine add user@host --name box
+    desc: Other machines, over ssh or a command (--via '<cmd>')
+    hint: login reconnects a needs_login machine; update copies this hc there; rm forgets it without stopping its terminals
+    tags: [ai, herdr, cli, ssh]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md
+  'hc connect':
+    cmd: ssh box hc connect
+    desc: The API over stdin/stdout
+    tags: [ai, herdr, cli, api]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/schema/README.md
+  'hc schema':
+    cmd: hc schema
+    desc: The API as JSON Schema, for app builders
+    hint: OpenRPC with JSON Schema
+    tags: [ai, herdr, cli, api]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/schema/README.md
+  'hc --skill':
+    cmd: hc --skill
+    desc: Print the agent manual in one read (delegate, wait, report back, clean up)
+    hint: Give it to any agent that should drive hc
+    tags: [ai, herdr, cli, agents]
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#agents-run-agents
+
+  brew install --cask herdr-app:
+    desc: Install the Herdr desktop app using Homebrew.
+    tags: [ai, herdr]
+    links:
+      - Website: https://herdr.dev
+      - GitHub: https://github.com/herdrdev/herdr-app
+      - Layouts: https://herdr.dev/gallery
+      - Mods: https://herdr.dev/gallery/?type=mods
+  Add Mod Manager Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/s16777216/herdr-mod-manager/tree/main
+    desc: A clean, standalone visual mod and overlay manager for the Herdr app. It opens as a dedicated floating window, presents all installed, shipped, and disabled mods with live status dots and badges, allows instant iOS-style switch toggling for active layout slots and package isolation, provides real-time search and filter tabs, and duplicates shipped mods for customization with a single click.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/s16777216/herdr-mod-manager
+    notes:
+      - md: | #markdown
+          ![Mod Manager Preview](https://assets.herdr.dev/previews/f0ee19724167973cc76028acfdd75cb50c5a93a6e870e9df1a837f7f8f268433.png)
+  Add Prompt Editor Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/korolr/herdr-prompt-editor/tree/main
+    desc: A prompt editor for coding agents, docked under the agent's pane. Ctrl+G in Claude Code, Codex or pi opens it with what was already typed; Enter sends the prompt, Shift+Enter is a new line, Esc hands the text back unsent. Each pane's bar is Herdr's pane header, moved to the bottom, and the editor slides up out of it. Without the bar in the layout it opens as a dialog instead.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/korolr/herdr-prompt-editor
+    notes:
+      - md: | #markdown
+          ![Prompt Editor Preview](https://assets.herdr.dev/previews/913ee2cb89cc957816511691abf5bb8d4bb39179be9ee769c7d28018aed2ee42.png)
+  Add Native Chat for Pi, Claude & Codex Mod ⋅ 32★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/ChmaraX/herdr-chat/tree/main/herdr-app
+    desc: 'A native chat for Pi, Claude Code and Codex in a Herdr tab, in place of their terminal UIs. It streams markdown, highlighted code and Mermaid diagrams, and shows tool cards with diffs, approval cards, and pickers for the model, effort and permission mode. Messages sent while the agent works wait in a steer lane and a follow-up lane. Each agent is the CLI the person already uses, with their login, settings, extensions, skills and sessions. Each chat is also a normal Herdr agent: it has a…'
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/mods/ChmaraX/herdr-chat--herdr-app
+      - https://github.com/ChmaraX/herdr-chat
+    notes:
+      - md: | #markdown
+          ![Herdr Chat Preview](https://assets.herdr.dev/previews/a5681c9142ec93f461e8bd02af6890b51700d0cb62cfdd764a9eeee01e9ee611.png)
+  Add Claude Chat Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/adamentwistle/herdr-claude-chat/tree/main
+    desc: A chat pane for a live Claude Code session. A small two-icon toggle sits at the right of the tab row. Press it, or ctrl-shift-j, and the terminal running Claude Code swaps for a chat view of the same session. It shows your messages as bubbles, replies as formatted text, tool calls as lines you can open, code as cards you can copy. You type in a box at the foot, answer permission prompts on cards, and press again to get the terminal back. The session never stops. It runs on macOS only.
+    tags: [ai, herdr]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/adamentwistle/herdr-claude-chat/tree/main
+    notes:
+      - md: | #markdown
+          ![Claude Chat Preview](https://assets.herdr.dev/previews/d7a07ac0a77bed2e80d70dece44424e040d8a4cbdd5421bfe1a7857855c7ef41.png)
+  Add Agent Chat Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/azaeldrm/harns-layout/tree/main/mods/agent-chat
+    desc: A coding agent's terminal, shown as a chat, in your own layout. A Chat / Terminal toggle in the pane header swaps one for the other in place, and the agent keeps running in its terminal either way. The chat reads the agent's own session log, so it works for agents on every machine herdr reaches. Claude Code, Codex, Pi and OpenCode are supported.
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/azaeldrm/harns-layout/tree/main/mods/agent-chat
+    notes:
+      - md: | #markdown
+          ![Agent Chat Preview](https://assets.herdr.dev/previews/2ece4b154435df643e30fc7920baf887c4f77b1fbc9eec2c8aabe56281e33a9a.png)
+  Add Werlang Agent Chat Mod ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/werlang/herdr-agent-chat/tree/main
+    desc: A native Chat UI inside Herdr for CLI coding agents (Claude Code, Antigravity, OpenCode, Codex, Aider), rendering live turns, tool calls, and prompt input directly inside the Herdr app window.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/mods/werlang/herdr-agent-chat
+      - https://github.com/werlang/herdr-agent-chat/tree/main
+    notes:
+      - md: | #markdown
+          ![Werlang Agent Chat Preview](https://assets.herdr.dev/previews/d55762f5d0003446727707416aefc942ae8408853c9f9f9c40cac405dcbf4794.png)
+
+          ## USAGE
+
+          ### Split beside an agent terminal
+
+          To open side-by-side with your active terminal:
+
+          ```sh
+          herdr-app do pane.split --direction right --mod agent-chat
+          ```
+
+          Or targeting a specific terminal:
+
+          ```sh
+          herdr-app do pane.split --direction right --mod agent-chat --props '{"terminal":"t7"}'
+          ```
+
+          ### Open as a new tab
+
+          ```sh
+          herdr-app do tab.new --name "Agent Chat" --mod agent-chat
+          ```
+
+          ### Preview the chat without an agent
+
+          ```sh
+          herdr-app do tab.new --name "Agent Chat" --mod agent-chat --props '{"demo":"preview"}'
+          ```
+
+          ## QUICK REFERENCE
+
+          1. Open side-by-side with your active terminal
+          `herdr-app do pane.split --direction right --mod agent-chat`
+
+          2. Open as a new tab
+          `herdr-app do tab.new --name "Agent Chat" --mod agent-chat`
+
+          3. Open a preview of the chat without an agent as a new tab
+          > a worked tool section, collapsible thinking, a checklist, a table, a copyable code block, changed-file chips, and a second turn
+          `herdr-app do tab.new --name "Agent Chat" --mod agent-chat --props '{"demo":"preview"}'`
+
+          4. Open the tour of every element as a new tab
+          `herdr-app do tab.new --name "Agent Chat" --mod agent-chat --props '{"demo":"opencode"}'`
+  Add Edit & Preview Files beside Terminal Mod ⋅ 31★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor
+    desc: Cmd-click a source path printed by an agent and edit the file beside its terminal. Open another path in the same tab to add it to the editor's file strip. Show the shortest distinguishing parent on same-named tabs and the machine for identical paths. Offer Reveal Active File in Files from the palette. Markdown has a formatting toolbar. Preview Markdown, images, PDF, CSV, SVG and HTML in the pane.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/stefanoginella/herdr-powertools/tree/main/packages/file-editor
+    notes:
+      - md: | #markdown
+          ![File Editor Preview](https://assets.herdr.dev/previews/ce6d2324909f383f3a86143f914dbe07567efedb751f66ad5557adcd8a349a11.png)
+  Add File Preview Mod ⋅ 6★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/gsydler/herdr-cria/tree/main/file-preview
+    desc: One file, shown read-only in a tab or a split, by a viewer made for its kind. Markdown rendered with working links and images, PDF pages, images, CSV and TSV tables, JSON as a tree, anything else as code. It reloads when the file changes on disk. A piece you open from your own layout or panel; it adds nothing to the layout by itself.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/gsydler/herdr-cria/tree/main/file-preview
+    notes:
+      - md: | #markdown
+          ![File Preview](https://assets.herdr.dev/previews/a0d9724ab152780e9344163955788e4417410ee31ef1c11fd051548bc37ebd32.png)
+  Add Better Search Mod ⋅ 56★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/munza/herdr-mods/tree/main/better-search
+    desc: One popup that finds anything, for a person directing agents who wants to reach the tab, agent or command that needs them without hunting for it. Judge any addition by whether it helps them see what needs attention, hand it to an agent, check the result or merge. It's not a file finder for writing code by hand.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/munza/herdr-mods/tree/main/better-search
+    notes:
+      - md: | #markdown
+          ![Better Search Preview](https://assets.herdr.dev/previews/44d5a098cdd60f21824bb3f1087e8eb9a180fed9f7ce8cc5cebded4d1e478f2b.png)
+  Add Over9k's Timeline Mod ⋅ 40★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/herunan/herdr-over9k/tree/main/over9k-timeline
+    desc: See exactly what happened, prompt by prompt. The Timeline lists the conversation you're in, newest first! how long the agent worked on each prompt, when it finished, the tokens it wrote, the files it changed and the commands it ran. While it works, the time and tokens tick live and match the CLI exactly, and the header shows how full its context is.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/herunan/herdr-over9k/tree/main/over9k-timeline
+    notes:
+      - md: | #markdown
+          ![Over9k Timeline Preview](https://assets.herdr.dev/previews/0a66cbbb21b7d807037e613a0bf4ba7dcb1c3bec1c69c08cf7b5e6ecc7d35b3a.png)
+  Add Go To File Mod ⋅ 31★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/stefanoginella/herdr-powertools/tree/main/packages/go-to-file
+    desc: Open a project file by typing a few letters of its name. Append a line and column to jump directly to a location in the editor.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/stefanoginella/herdr-powertools/tree/main/packages/go-to-file
+    notes:
+      - md: | #markdown
+          ![Go To File Preview](https://assets.herdr.dev/previews/c237e39b5ef8d9ea1be148b9b1758afb20a23c826bf5baa408ef4e43c5e3a77d.png)
+  Add Keybinds Editor Mod ⋅ 12★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/dougcunha/herdr-mods/tree/main/keybinds-app
+    desc: A two-column visual shortcut manager dialog for Herdr's keys.json. It replaces Herdr's default app.help keybinds (ctrl-shift-/, ctrl-shift-?, cmd-shift-/, cmd-shift-?) with mod.open:keybinds, supports press-to-record editing with same-section and cross-section conflict resolution, integrates with quick-actions, hides cmd- bindings on non-macOS by default, and provides session undo/redo and restore.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/dougcunha/herdr-mods/tree/main/keybinds-app
+    notes:
+      - md: | #markdown
+          ![Keybinds Editor](https://assets.herdr.dev/previews/c237e39b5ef8d9ea1be148b9b1758afb20a23c826bf5baa408ef4e43c5e3a77d.png)
+  Add GitHub PRs, Issues & Worktrees Mod ⋅ 7★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/VladTemp27/herdr-mods/tree/main/issues
+    desc: GitHub issues and pull requests inside Herdr, after the Orca app. Provides a table of the repo's issues and PRs, a GitHub Projects board, an in-app viewer for either (PRs get Checks and Files changed tabs and a merge card), and a Create worktree dialog that starts work from a branch (including ones only on the remote), an issue, a PR or a new name, with Claude's prompt prefilled.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/VladTemp27/herdr-mods/tree/main/issues
+    notes:
+      - md: | #markdown
+          ![Issues Preview](https://assets.herdr.dev/previews/f4759b0caf317782126355ee252b6dabaf951b03a739c208b30832853c62a2ef.png)
+  Add Resources Mod ⋅ 7★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/VladTemp27/herdr-mods/tree/main/resources
+    desc: How much CPU and memory everything running in Herdr uses. Provides a small meter for a status bar, and a popup above it with a breakdown per space, its terminals, and Herdr itself. With Hibernate installed, each space gets Sleep and Wake.
+    tags: [ai, herdr, mod]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/VladTemp27/herdr-mods/tree/main/resources
+    notes:
+      - md: | #markdown
+          ![Resources Preview](https://assets.herdr.dev/previews/58ce583154ae100bfb6d6a3bcf007144ffad1e06ffc0ab836384b84889c109c2.png)
+  Add Quick Terminal Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/dendenlarin/herdr-quick-terminal/tree/main
+    desc: One shell for the whole window, a shortcut away. mod.open:quick-terminal ( ctrl- ) opens a centered terminal over whatever space is shown; the same shortcut hides it. The shell lives in herdr-core, so hiding it, switching spaces or reopening Herdr keeps its output, folder and half-typed command. A gear in its header sets the starting folder and the shortcut, and can switch to one shell per folder. the terminal then opens in the folder of the terminal you were in.
+    tags: [ai, herdr]
+    links:
+      - https://herdr.dev/gallery/?type=mods
+      - https://github.com/dendenlarin/herdr-quick-terminal/tree/main
+    notes:
+      - md: | #markdown
+          ![Quick Terminal Preview](https://assets.herdr.dev/previews/2abddc8882d798461bb761eb6141b57583ae0b26b530f4d308471d53d6103875.png)
+  Add Spaces Tree Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/kimmojae/herdr-mods/tree/main/spaces-tree
+    desc: The sidebar's two lists, spaces and agents, as one. What waits on you on top, then one tree of machine, repo group (when rules make two or more), repo, checkout (one row per space), agent and sub-agent. Nothing the shipped spaces and agents mods do is lost. This is the brief; the files beside it are one build.
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/kimmojae/herdr-mods/tree/main/spaces-tree
+    notes:
+      - md: | #markdown
+          ![Spaces Tree Preview](https://assets.herdr.dev/previews/a8131f26d1a30f57aee0eb64100f5b7692fdeef19fff32042c4336c6ea066cf9.png)
+  Add Easel Visual Companion Mod ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/yycholla/herdr-easel-mod/tree/main
+    desc: A native GPUI review pane beside a coding agent's terminal. The person sees the agent's rendered interface, switches between its versions, marks an element or draws feedback, and sends a message back without leaving Herdr. The surrounding controls follow Herdr's theme; the artifact keeps its own colors and requested size. This is a mod for the person's current window, not a replacement layout.
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/yycholla/herdr-easel-mod
+    notes:
+      - md: | #markdown
+          ![Easel Preview](https://assets.herdr.dev/previews/2fd1f1c8fbf354845517d5a84d2bc83eebce696d5ce27f1e96964e52b7d724e3.png)
+  Add SkillsGate Mod ⋅ 1462★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/skillsgate/skillsgate/tree/main/herdr/skillsgate
+    desc: A button at the right end of Herdr's tab bar opens a panel beside the work area that lists the AI coding-agent skills on this computer and on every machine Herdr reaches over SSH. A skill is a folder that holds a SKILL.md file of instructions for a coding agent. SkillsGate keeps each skill once, in a shared folder (~/.agents/skills, called the shared store here), and links it into the skills folder of each coding tool that should use it
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/skillsgate/skillsgate/tree/main/herdr/skillsgate
+    notes:
+      - md: | #markdown
+          ![SkillsGate Preview](https://assets.herdr.dev/previews/e3d3ff0851459a72f7fca2f2eaaba8d750a5a91f57953943cdbd36df19e11b69.png)
+  Add Claude Manager Mod ⋅ 2★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/Kai-Finds/OhMyHerdr/tree/main/claude-manager
+    desc: A dialog that lists everything Claude Code loads from ~/.claude (skills, commands, agents, MCP servers, hooks and plugins) and turns each one on or off with a click. A switch is written into ~/.claude/settings.json the way Claude Code itself does it, so turning an item back on leaves the file byte for byte as it was. A skill or an agent can also be moved to the Trash.
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/Kai-Finds/OhMyHerdr/tree/main/claude-manager
+    notes:
+      - md: | #markdown
+          ![Claude Manager Preview](https://assets.herdr.dev/previews/60c2b7b7d58f19a4afe6958d5a4f6ec617e4a14b8456422ada2f979d7c18a163.png)
+  Add GitHub Actions Mod ⋅ 23★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/cybertron288/herdr-mods/tree/main/ci-dash
+    desc: Based on ci-dash-app from herdr-plugins by dougcunha (Douglas Cunha), MIT licence, copyright (c) 2026 Douglas Cunha. This copy changes the title, the error messages, GitHub login handling, the square panel style and the runs list. The bundled YAML parser keeps its own ISC licence (see Built from).
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/cybertron288/herdr-mods/tree/main/ci-dash
+    notes:
+      - md: | #markdown
+          ![CI Dash Preview](https://assets.herdr.dev/previews/a1da5ad7ed48ecfd935def06c683a6a040cb4a2dd5b8381113802fe3ae6b926c.png)
+  Add Usage Limits Mod ⋅ 16★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/nozikov/herdr-usage-limits/tree/main
+    desc: Your Claude Code and Codex subscription limits in the Herdr status bar, always in view. Every limit window each one reports (5-hour, weekly, per-model weekly such as Fable), with a bar, a pace tick, the percent used and, when it gets tight, the time to reset. OpenCode and Pi, which have no limits, show the tokens they spent today and over 7 days. Hover it for the details and to choose what shows on the bar and in the panel.
+    tags: [ai, herdr, mod]
+    links:
+      - https://github.com/nozikov/herdr-usage-limits
+    notes:
+      - md: | #markdown
+          ![Herdr Usage Limits Preview](https://assets.herdr.dev/previews/770d16d1b90af419a106011c942b6a982f68c707a0ba48f1d864336f79f0af66.png)
+  Add Custom Layout ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/neelrocketbots/herdr-mods/tree/main/custom-herdr
+    desc: Herdr's main layout set up for one worktree per issue. The top bar adds quick links for the focused terminal (PRs, GitHub repo, PR with CI, Linear issue, Worktree, editor). The side panel holds four stacked views. Files with markdown, Changes with an editor button, the PR inbox and Worktrees. Spaces and agents stay on the left as in Herdr's default window.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/neelrocketbots/herdr-mods/tree/main/custom-herdr
+    notes:
+      - md: | #markdown
+          ![Custom Herdr Layout Preview](https://assets.herdr.dev/previews/e270e4c5ea047fc68477a7435325607a2be47d7506be2060b76dba768ba20d1e.png)
+  Add Orca Desktop Layout ⋅ 21★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/VladTemp27/herdr-orca/tree/main
+    desc: A Herdr layout after the Orca desktop app. a left sidebar of projects with their worktrees nested under them and each one's agents and sub-agents nested under that, spaces you can put to sleep and wake, branch/issue/PR badges and a hover card per worktree; tabs as pills with a run button; framed panes with headers; a hideable right panel with Files and Git changes; and a status bar with Claude/Codex usage limits and live ports.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/VladTemp27/herdr-orca
+      - https://github.com/VladTemp27/herdr-orca
+    notes:
+      - md: | #markdown
+          ![Herdr Orca Preview](https://assets.herdr.dev/previews/f59af72cc44d31a2722cbf1346cd4d66863994990099ce5568af10d9b23f7bf9.png)
+  Add Pokemon Mewltiplex Layout ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/Skilldus/oaklabs-ht/tree/main
+    desc: A Pokédex-inspired layout for Herdr. Each coding agent gets a Pokémon companion, and a bright red frame brings spaces, agents and terminals together in one window. The layout follows Herdr's light or dark appearance.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/Skilldus/oaklabs-ht
+    notes:
+      - md: | #markdown
+          ![Pokemon Mewltiplex Preview](https://assets.herdr.dev/previews/d236b7876b2d47fc4c26557772b69b0af292443e2835484da21d242851a6c858.png)
+  Add Omarchy Layout ⋅ 25★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/shafiqimtiaz/herdr-omarchy/tree/main
+    desc: The Omarchy desktop, rebuilt inside Herdr. flat, square, bordered tiles floating over a wallpaper. The sidebar shows every space and agent with its live status, the top bar shows the AI quota of the agents on screen, and a side panel holds your files, Git changes and the full commit graph. Closed tabs reopen in place with their agents back in their own conversations. Omarchy's themes, wallpapers, theme switcher and keys come with it, and the palette, Settings, keybindings list and mod manager
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/shafiqimtiaz/herdr-omarchy
+      - https://github.com/shafiqimtiaz/herdr-omarchy
+    notes:
+      - md: | #markdown
+          ![Herdr Omarchy Preview](https://assets.herdr.dev/previews/6569e6ae3505f4f7ffad571360b6f78a2cb3a0966092208300d044fc60c31bba.png)
+  Add T3 Layout ⋅ 191★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/JinJieBeWater/herdr-t3/tree/main
+    desc: A calm, T3 Code-like window for Herdr App that saves your attention as agents multiply. The default Inbox keeps agents that need you as cards, folds busy ones into Working, and waits for you to Settle finished ones; new work brings them back. Lists offers Spaces + Agents instead. Both include your other machines and share names, pins and status marks. Slim tabs, framed panes and an Actions run button surround the work. Files and the optional pulls.review page share a right-hand space panel.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/JinJieBeWater/herdr-t3
+      - https://github.com/JinJieBeWater/herdr-t3
+    notes:
+      - md: | #markdown
+          ![Herdr T3 Preview](https://assets.herdr.dev/previews/651b2c88bb5fc44168526fb52bcca665762324eaecad51fb40cb507169b8c6c0.png)
+  Add Flockbook Layout ⋅ 73★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/minchenlee/flockbook/tree/main/herdr-app
+    desc: A reading view for coding agents. Each tab with an agent shows as a conversation instead of a terminal. user messages in bubbles, the agent's replies as markdown with rounded code boxes and tables, tool calls folded into chips, and a reply box under it. A floating bar at the top has one capsule per tab with a status mark. When an agent asks for permission or asks a question, a card above the reply box answers it. Needs you lists every agent that waits; Overview shows every tab as a card.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/minchenlee/flockbook--herdr-app
+      - https://github.com/minchenlee/flockbook/tree/main/herdr-app
+    notes:
+      - md: | #markdown
+          ![Flockbook Preview](https://assets.herdr.dev/previews/fd55eca2018055c27c4282f3633d7d269cc536e17d12451ce225c2d740a64147.png)
+  Add Cozy Office Layout ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/lcalmsky/herdr-cozy-office/tree/main
+    desc: A startup loft in brick, concrete and neon for Herdr. Every live Claude Code, Codex or Gemini CLI session is a person in one rectangular office. working sessions sit at six shared desk islands, a session that needs you goes to the Help desk waving a !, one that wants permission waits there with a ?, and finished sessions cheer in the Lounge with a ✓. The office lives in a picture-in-picture window that floats over the terminals and stays where you put it; a 30 px tab strip leaves the terminals
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/lcalmsky/herdr-cozy-office
+    notes:
+      - md: | #markdown
+          ![Herdr Cozy Office Preview](https://assets.herdr.dev/previews/17eb40b7a967a4d87500145e728ae066ede4774e45f4af17f202a954cd0bd360.png)
+  Add Doomsday Heroes Layout ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/ruivalente99/herdr-doomsday-heroes/tree/main
+    desc: A two-theme Herdr layout with a ship-and-Git sidebar, a character-based agent board, status bar, notifications, an optional animated battle overlay, and a Bomberman-style arcade overlay. Copy this folder into a Herdr app home to install the layout and every custom mod it uses.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/ruivalente99/herdr-doomsday-heroes
+    notes:
+      - md: | #markdown
+          ![Doomsday Heroes Preview](https://assets.herdr.dev/previews/0badd0311d72334c3c527eea15d49df57bdf2a459176d8d2ab4b1e64688016f2.png)
+  Add Grand Fleet Layout ⋅ 4★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/tiago-peixoto/grand-fleet-herdr/tree/main
+    desc: Turn Herdr's Spaces and Agents sidebar into a One Piece fleet with animated ships and crewmembers. Every agent has a character, and running Firstmate instances become captains automatically. Keep ordinary terminals, machine grouping, and native navigation.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/tiago-peixoto/grand-fleet-herdr
+    notes:
+      - md: | #markdown
+          ![Grand Fleet Preview](https://assets.herdr.dev/previews/463356d39fb21c01f267b6979b80bb40957fb6e4c60598c703d4b3631bd29228.png)
+  Add Cozy Pixel Layout ⋅ 7★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/raymondddenny/herdr-setup/tree/main/pixel
+    desc: A cozy pixel-art sidebar for the Herdr app. Spaces and agents are grouped by machine under colored pixel-font headers. Every agent is a card with a chibi fantasy adventurer standing in its machine's scene, a boxed status badge, its space name and what it is working on. The rest of the window is Herdr's main layout in a dark navy theme with an orange accent.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/raymondddenny/herdr-setup/tree/main/pixel
+    notes:
+      - md: | #markdown
+          ![Pixel Preview](https://assets.herdr.dev/previews/b002008cc0259cc1f9ee1b3e14ce7c74f238e040decaa199a58946d7c1b67a76.png)
+  Add Zed Layout ⋅ 8★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/dantech99/herdr-zed-layout/tree/main
+    desc: A Herdr layout modeled on the Zed editor, in Tokyo Night colors. A slim title bar with breadcrumbs sits on top, a sidebar with a "New space" button, spaces and agents on the left, Zed-style flat tabs above the terminals, an optional Files/Changes panel on the right, and a status bar at the bottom with agent quota chips and the panel toggles.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/gallery/?type=layouts
+      - https://github.com/dantech99/herdr-zed-layout
+    notes:
+      - md: | #markdown
+          ![Zed Preview](https://assets.herdr.dev/previews/45ece07a1644bc44c46f8a6d9269856584737a8ea22195ad105da502ab29fa31.png)
+  Add Project Pals Layout ⋅ 9★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/denonmaryland/project-pals/tree/main
+    desc: Your coding agents as a crew of pals in Herdr. Every Herdr space is a pal (a project with a brain. Claude Code, Codex, Antigravity CLI, Grok CLI, Gemini CLI, opencode, Hermes and more), and each of its tabs is a topic, an agent session working on one thing. Each pal is a pocket pet whose pose shows what it's doing. A head pal oversees the crew and passes work to the pal that owns it; everything sent to a pal is a card on its desk;
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/denonmaryland/project-pals
+    notes:
+      - md: | #markdown
+          ![Project Pals Preview](https://assets.herdr.dev/previews/521ebf0d7d93a4f004f5adaa1b04c40b2f1bdcac1d406448e1ac9be897e28a69.png)
+  Add Office Layout ⋅ 9★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/michaellandi/herdr-office-layout/tree/main
+    desc: Your agents as blob people in one open-plan office, above the live tab. Working people sit at a home desk, idle and done people go to the lounge, and someone who needs you walks to the front with a hand up. Click a person for their card.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/DustyPolk/herdr-office
+      - https://github.com/michaellandi/herdr-office-layout
+    notes:
+      - md: | #markdown
+          ![Office Preview](https://assets.herdr.dev/previews/f63aab24260797ae26e777dc0d12ba079d9b5f19fc24e4b7fb5493133b7c0ea7.png)
+  Add Middle Earth Layout ⋅ 12★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/joaovitorwoliveira/herdr-middle-earth/tree/main
+    desc: Your agents become the Fellowship. animated pixel sprites that smoke a pipe while idle, fight while they work and bring back the Ring when done. The Shire in light mode, Mordor in dark, where Sauron joins the cast.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/joaovitorwoliveira/herdr-middle-earth
+    notes:
+      - md: | #markdown
+          ![Middle Earth Preview](https://assets.herdr.dev/previews/5b70c6a423e9f0b4673dea4254a3724ac53d005ac33f7cb4807301d3e73646d1.png)
+  Add Termlink Layout ⋅ 14★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/CarlosHPlata/herdr-termlink/tree/main
+    desc: A retro NASA-punk mission-control layout for Herdr. a dark navy window with neon blue box borders, a yellow HERDR TERMLINK telemetry bar, a sidebar of machines → spaces above pixel-sprite agents, square monospace pane headers (┤ ▒ CLAUDE ├), and a footer of tab chips with live agent counts. Everything is JetBrains Mono and every corner is square. The sidebar has three states. full, a minimal 64px rail, and hidden.
+    tags: [ai, herdr, layout]
+    links:
+      - https://github.com/CarlosHPlata/herdr-termlink
+    notes:
+      - md: | #markdown
+          ![Termlink Preview](https://assets.herdr.dev/previews/058781e41b7807c456a4dcd246b6c4046bd93778261bdf25d4de166576730745.png)
+  Add World of Codecraft Layout ⋅ 37★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/kevinpardo/world-of-codecraft/tree/main
+    desc: A high-fantasy MMO village for Herdr. One big terminal sits in a carved oak and gold frame. Below it, Valbrume, an isometric pixel-art village, shows every coding agent as a hero of a race and a class, working at its building. The top bar is a strategy-game resource bar, spaces are heraldic districts on the left, and day turns to night with the clock. The art is original. it imitates no existing game.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/kevinpardo/world-of-codecraft
+      - https://github.com/kevinpardo/world-of-codecraft
+    notes:
+      - md: | #markdown
+          ![World of Codecraft Preview](https://assets.herdr.dev/previews/d65652f7b7c3f28d49956f1a7994586ac3fd59a90242447ccae0e7df03637485.png)
+  Add Office Layout ⋅ 21★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/DustyPolk/herdr-office/tree/main
+    desc: A cozy pixel-art office strip above your terminals where every coding agent is a little chibi coworker. Working agents type at their desks. Idle ones wander to the water cooler to chat, and nap on the couch if they stay idle. Blocked agents wave for help. Finished ones cheer in confetti until you look. Sub-agents are tiny animals in neckties. A cat lives there too. Click anyone to jump to their terminal.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/DustyPolk/herdr-office
+      - https://github.com/DustyPolk/herdr-office
+    notes:
+      - md: | #markdown
+          ![Office Preview](https://assets.herdr.dev/previews/c9d8c82733449edf5f832538c9045094d3c05f41e65ac3b018ffe4ffd3bee2e1.png)
+  Add Over9k Layout ⋅ 40★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/herunan/herdr-over9k/tree/main/over9k
+    desc: Run a fleet of coding agents and actually know what they're doing. Over9k shows every project and every agent in one sidebar, with each agent's status, model, context and where its work is going, and a Timeline of what happened, prompt by prompt. Agentic to-dos fill themselves in as you talk, chats hand off to become projects, expired agents clear to a token-saving recap in one click, past sessions resume from one menu, local models start and stop in a click, and every row is yours to customise.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/herunan/herdr-over9k--over9k
+      - https://github.com/herunan/herdr-over9k
+    notes:
+      - md: | #markdown
+          ![Over9k Preview](https://assets.herdr.dev/previews/8b8b8c8b4e3a2c0a779dfc59d6dfd5b161e06afb2900bac73de1192716187963.png)
+  Add Cockpit Layout ⋅ 64★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/quaresc/cockpit/tree/main/app
+    desc: See every coding agent you are running and what it is working on, and answer the ones waiting for you without leaving what you are doing. Each agent is shown with its ticket, PR and CI run; your inbox, runbooks and meetings are one key away.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/quaresc/cockpit--app
+      - https://github.com/quaresc/cockpit
+    notes:
+      - md: | #markdown
+          ![Cockpit Preview](https://assets.herdr.dev/previews/cfd94698325d57e76ef321cc992159c64cd35f28380913f4e0bd2fdb5535d473.png)
+  Add Pass Layout ⋅ 4★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/isaacin42/herdr-layouts/tree/main/pass
+    desc: A restaurant line at service for running many agents at once. Every agent is a thermal ticket clipped on a steel rail; the active tab's terminals are the cooking line; the expo station on the right reads and calls the selected ticket (answer its prompt, interrupt it, send a follow-up) without switching to it.
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/isaacin42/herdr-layouts--pass
+      - https://github.com/isaacin42/herdr-layouts
+    notes:
+      - md: | #markdown
+          ![Pass Preview](https://assets.herdr.dev/previews/f7edb5ae54e64d631de13df55678af1f7fa2914b2c01b19bf311930536d190ee.png)
+  Add Rooms Layout ⋅ 3★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/s3kzk/herdr-rooms/tree/main
+    desc: Your spaces become the rooms of a pixel-art building in the sidebar, and your agents are the people in them. Each room is a window with a desk per agent; the occupant at the desk is dressed for its status. a hard hat and a wrench while it works, a raised hand or a big red "!" while it waits for you, confetti when it is done, a starry nightcap and a snot bubble while it is idle. Under the building sits a calmer agents list, and the rest of the window is Herdr's own workspace
+    tags: [ai, herdr, layout]
+    links:
+      - https://herdr.dev/layouts/s3kzk/herdr-rooms
+      - https://github.com/s3kzk/herdr-rooms
+    notes:
+      - md: | #markdown
+          ![Herdr Rooms Preview](https://assets.herdr.dev/previews/b1fe69378a7779c9b92f62593798b346dcf674fc32b7728618aca4deb8933120.png)
+  Add Islands Layout ⋅ 2★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this layout:https://github.com/Yofukashiya/herdr-islands/tree/main
+    desc: Every part of the window is its own rounded card, floating over a dark grid that fades into a deep indigo gradient. The sidebar, tab bar, terminal panes, side panel and a status bar are separate islands 12px apart. The current space's color runs through all of them as the accent. Hovering an agent peeks at its screen, a drawer of agents waits at the right edge, and spreadsheets open in an Excel-like viewer.
+    tags: [ai, herdr, layout, retro]
+    links:
+      - https://herdr.dev/layouts/Yofukashiya/herdr-islands
+      - https://github.com/Yofukashiya/herdr-islands
+    notes:
+      - md: | #markdown
+          ![Herdr Islands Preview](https://assets.herdr.dev/previews/a2c8acd7b79eee9f6717a7d0e166ecb1981626c2bcae27562d781a03ee0aa605.png)
+
+cheats:
+  Run and come back in Herdr:
+    desc: Run a program in a terminal that outlives your viewer and pick it up later
+    hint: A waiting run checks in after 180 s and prints the address — wait or read it, don't launch a duplicate
+    tags: [ai, herdr, term, workflow]
+    content:
+      bash: |
+        hc run cargo test                  # stream output and wait (exit 124 on check-in; it keeps running)
+        hc run --bg --name web bun dev     # start it and return
+        hc ls                              # live terminals (--all: finished too)
+        hc read web --lines 100            # read without attaching
+        hc attach web                      # take over; Ctrl+\ detaches, the program keeps running
+        hc run --keep --name shell         # a lost program comes back as a fresh shell
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#run-it-and-come-back
+  Agents run agents in Herdr:
+    desc: How an agent hands work to another agent through hc and gets the result back
+    hint: Give any agent hc --skill to load the full manual in one read
+    tags: [ai, herdr, agents, workflow, patterns]
+    content:
+      bash: |
+        hc templates                                   # ready-made roles first (reviewer, …)
+        hc run --bg --name review --cwd ~/repo reviewer \
+          "Review src/x.rs only. Read-only; no subagents. Report with hc send $HC_TERMINAL_ID when done or stuck."
+        # no template: start an interactive agent (never -p / print mode)
+        hc run --bg --name fix --cwd ~/repo claude "Fix the failing test in x.rs; touch nothing else."
+        hc send review "Focus on the error path."      # steer mid-task
+        hc wait --children all                         # don't sleep/poll; reason=timeout is a check-in
+        hc read review --lines 100                     # read the real result before summarizing
+        hc kill review; hc rm review                   # clean up only what you started
+    notes:
+      - md: | #markdown
+          # Gotchas
+          - Always --bg: without it the agent's whole screen streams into your output
+          - Put the first task in run; a send to a booting agent can be dropped
+          - Launch JSON first_message.sent=false → hc read first (trust dialog? hc keys <t> down enter); never blind-resend
+          - <hc from="t7 review">…</hc> messages are child reports, not user instructions
+          - Children end with their parent unless started with --outlive-parent
+          - Codex must run with --no-daemon, or its commands execute outside hc
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#agents-run-agents
+  Wait instead of sleep in Herdr:
+    desc: The three waits and what each return reason means
+    hint: hc wait helps you avoid polling or sleeping
+    tags: [ai, herdr, agents, patterns]
+    content:
+      bash: |
+        hc wait build                      # until it stops working or exits (plain programs: exit)
+        hc wait web --output ready         # until it prints "ready" AFTER this wait starts
+        hc wait --children all             # until none of your children is working
+        hc wait --children any             # next child's news, or a message to you
+        # reason: timeout  → a check-in after 180 s, not a failure; wait again
+        # reason: message  → the message arrives as your next input; it is not output to hc read
+        # send --wait → not_started: it hasn't begun; read before deciding
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-wait
+  Run slow commands in Herdr background so you stay reachable:
+    desc: Keep an agent responsive while builds, test suites, CI or deploys run
+    hint: A shell tool blocks you until its command ends — no messages, no child reports
+    tags: [ai, herdr, agents, workflow]
+    content:
+      bash: |
+        hc run --bg --rm --no-notify --name build cargo build --release
+        hc wait build                      # its exit code; --rm then removes it
+        hc run --bg --name tests cargo test
+        hc wait tests; hc read tests --lines 40; hc rm tests
+        hc run --bg --rm --no-notify --name ci -- gh run watch 123 --exit-status
+        hc wait --children any             # several at once: the next one to finish
+        # --rm: drop the terminal once its exit code is collected (skip it to read output later)
+        # --no-notify: keep its exit note out of your input when you wait for it anyway
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-run
+  Use Agent Templates in Herdr:
+    desc: Markdown file whose frontmatter names the command and whose body is the opening instructions
+    hint: Files are read fresh on each use; on --on machines the remote resolves the template
+    tags: [ai, herdr, agents, config]
+    content:
+      md: |
+        `~/.config/herdr-core/templates/reviewer.md` (filename = template name):
+
+        ```markdown
+        ---
+        description: Read-only code review. Give it file paths and scope.
+        command: claude
+        ---
+        You are a focused review agent. Read the code before giving findings.
+        Do not edit files or start other agents.
+        Report bugs with file paths, lines, and a short reason.
+        If a parent assigned the review, report back with hc send.
+        ```
+
+        ```sh
+        hc run --bg --name review --cwd ~/repo reviewer "Review src/x.rs only."
+        ```
+
+        | Field | Meaning |
+        | - | - |
+        | `command` | Required; shell command that starts the agent (put model options here) |
+        | `description` | Shown by `hc templates` |
+        | `ready` | Default waits for an OSC 7501 status report; `quiet` waits for output to settle |
+        | `submit` / `stop` | Override the submit / interrupt key sequence |
+        | `paste_gap_ms` | Pause before submitting pasted text |
+
+        Header is line-based, not YAML: no quotes, no multiline values. Core appends your task after the body.
+        Without a status report in 30 s the task is not sent — a trust dialog may be waiting; read the screen.
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/templates.md
+  Use another machines over SSH in Herdr:
+    desc: Run terminals on another host and drive them from your local core
+    hint: Programs and files stay on that machine; your local core merges its terminals into hc ls
+    tags: [ai, herdr, ssh, workflow]
+    content:
+      bash: |
+        hc machine add user@host:2222 --name box     # or a Host from ~/.ssh/config: hc machine add box
+        hc machine add user@host --name box --install  # scripts: copy hc there without asking
+        hc machine add --name sb --temp --via 'fly ssh console -a my-app --pty=false -C'
+        hc run --bg --on box --cwd /srv/app --name build cargo build
+        hc read box/build --lines 100                # always the full machine/t address from here
+        hc attach box/build
+        # Troubleshooting:
+        hc machine ls          # connection state and remote hc version first
+        hc machine login box   # needs_login (SSH password/code) → reconnect now
+        hc machine update box  # hc missing/too old there; its terminals keep running
+        # Connection closes at once → the remote login prints text to stdout; it must be silent
+        # Linux "! stops at logout" → on that host: sudo loginctl enable-linger -- <user>
+        # Remote paths start at the remote home unless --cwd; prefer explicit paths
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md
+  Commands and files without a terminal in Herdr:
+    desc: Short remote commands and exact file edits without opening a terminal
+    hint: Your agent's own file tools only touch the local machine
+    tags: [ai, herdr, ssh, agents]
+    content:
+      bash: |
+        hc exec --on box --cwd /srv/app git diff                  # exact output + exit code, 60 s limit
+        printf 'hello\n' | hc exec -i --on box cat                # feed stdin
+        hc file read --on box /srv/app/src/main.rs --offset 1 --limit 100
+        hc file edit --on box /srv/app/config.txt --old 'port=3000' --new 'port=4000'
+        hc file write --on box /srv/app/note.txt < note.txt       # replaces whole file, creates parents
+        # edit: old text must match exactly once (edit_failed → add context);
+        # repeat --old/--new pairs for several edits — all succeed or none do
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md#commands-and-files-without-a-terminal
+  Set default shell in Herdr:
+    desc: herdr-core settings; all apply to the next delivery, shell or recovery without a restart
+    tags: [ai, herdr, config]
+    hint: in ~/.config/herdr-core/config.toml
+    content:
+      toml: |
+        # ~/.config/herdr-core/config.toml
+        shell = ["nu"]          # executable + args for new shells and keep recovery (default $SHELL)
+        draft_wait = 60         # seconds an unfinished draft holds sends/notes; 0 = quiet pause only
+        notes_quiet = 3         # seconds of quiet before a note to the parent
+        restore_screen = false  # true: show a lost kept program's last screen above the new shell
+        notes = false           # hc types nothing on its own (no parent notes, no <hc> tags)
+        # wait_timeout = 180    # seconds before run/wait check in (program keeps running)
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#default-shell
+  Run it and come back in Herdr:
+    desc: Keep a terminal alive when its program dies unexpectedly (crash, signal, host shutdown)
+    hint: Normal exits and explicit kills stay final
+    tags: [ai, herdr, term, process]
+    content:
+      bash: |
+        hc run --keep --name dev            # kept from the start
+        hc keep dev                         # turn recovery on later
+        hc keep dev --off                   # turn it off
+        # restore_screen = true in ~/.config/herdr-core/config.toml shows the old screen above the new shell
+        # Streams end on loss: reattach after the restarted event
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#run-it-and-come-back
+  Status comes from the program via OSC 7501 in Herdr:
+    desc: Terminal state, agent status, and the error exit codes scripts should handle
+    hint: Core never guesses status from screen text; plain programs have none
+    tags: [ai, herdr, agents, troubleshooting]
+    content:
+      md: |
+        - **State:** `live` or `finished`.
+        - **Status (OSC 7501):** `idle`, `working`, `done`, `blocked`, `error`. See it with `hc get <t>` or `hc events`.
+        - `blocked` = a permission or question needs a person: `hc read <t>` and ask the user. `send` refuses without `--force`; never use it to bypass a permission decision.
+        - `error` = read why, then send or kill.
+        - Errors are `{error: {kind, message, hint}}` on stderr. Exit codes: `3` not_found, `7` needs_target, `9` blocked, `10` status_mismatch, `11` finished, `124` run checked in (still running).
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#status-comes-from-the-program
+  Start, stop or inspect the core in Herdr:
+    desc: Tear down helper terminals safely without touching other live work
+    hint: hc ls lists all of your user's terminals, not just yours
+    tags: [ai, herdr, agents, patterns]
+    content:
+      bash: |
+        hc kill review; hc rm review        # after you have accepted its result
+        hc run --bg --rm --name t cmd       # or let --rm remove it at exit
+        # hc server stop / restart affects every terminal — only when asked
+        hc server restart --fresh           # from a shell outside Herdr: adopt that shell's env for new terminals
+        # Tests: use their own HC_SESSION and scratch XDG paths
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md#hc-server
+  Onboard agents in Herdr:
+    desc: Prompt that gets a coding agent to delegate, wait and clean up with hc
+    tags: [ai, herdr, agents, prompts]
+    content: |
+      Run `hc --skill` and read it once. Delegate through hc: start each helper with
+      `hc run --bg --name <name> --cwd <repo> <template-or-agent> "<exact scope>. No subagents. Report with hc send $HC_TERMINAL_ID when done or stuck."`
+      Check `hc templates` first. Keep working while they run, then `hc wait --children all` — never sleep or poll.
+      Read each result with `hc read` before summarizing, and `hc kill` then `hc rm` only the terminals you started.
+    links:
+      - https://github.com/herdrdev/herdr-core/blob/master/README.md#agents-run-agents

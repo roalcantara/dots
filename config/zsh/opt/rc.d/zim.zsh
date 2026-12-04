@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # ZIM lifecycle: what it needs beforehand, and what must outrank it afterwards.
 # Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES zim::dumpfile  zim::mise_cache  zim::load  zim::overrides
+#DECLARES zim::dumpfile  zim::foreign  zim::mise_cache  zim::load  zim::overrides
 
 #ABOUT Tell ZIM where to write the completion dump.
 #ORDER Before ZIM sources init.zsh.
@@ -9,6 +9,15 @@ zim::dumpfile() {
   # Read at runtime by ZIM's completion module, so it must be set here and
   # not in .zimrc (which only executes when ZIM rebuilds init.zsh).
   zstyle ':zim:completion' dumpfile "${zdumpfile:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compcache/.zcompdump}"
+}
+
+#ABOUT True when ZIM_HOME belongs to another HOME: a shell started with a temporary HOME but the owner's environment.
+#ORDER Before zim::mise_cache and zim::load, which both skip such a shell.
+zim::foreign() {
+  # ZIM_HOME comes from ~/.profile, so a shell started with HOME=$(mktemp -d) inherits the owner's. Its caches would
+  # bake this shell's PATH (the temp HOME's shims, /npm, /cargo/bin) into every later terminal, and zim-mise rewrites
+  # its cache on its own whenever mise is newer: the only safe move is to leave ZIM alone. The shell starts plain.
+  [[ -n $ZIM_HOME && ${ZIM_HOME:A}/ != ${HOME:A}/* ]]
 }
 
 #ABOUT Refresh zim-mise's cached activate script and completions atomically.
@@ -23,6 +32,7 @@ zim::mise_cache() {
   # console, which would otherwise trip p10k's instant-prompt warning.
   # Steady-state cost: two stat comparisons, no fork.
   [[ -z "$MSYSTEM" ]] || return 0  # zim-mise patches the script itself there
+  zim::foreign && return 0
   local mise=${commands[mise]} dir=$ZIM_HOME/modules/zim-mise
   [[ -n $mise && -d $dir ]] || return 0
 
@@ -75,9 +85,10 @@ zim::overrides() {
   # Set once here; .zshenv previously set the same option three times.
   setopt no_mail_warning
 
-  # Completion styles per fzf-tab's README (zsh's menu would compete with fzf-tab;
-  # escape sequences in the descriptions format disable its groups) and ZIM overrides.
-  zstyle ':completion:*' menu no
+  # Completion styles and ZIM overrides: zsh's navigable menu is the fallback
+  # when Lig's popup is closed or Lig is not running, and the descriptions
+  # format names its groups.
+  zstyle ':completion:*' menu yes select
   zstyle ':completion:*:descriptions' format '[%d]'
   # Here, not in env.zsh: theme.zsh exports LS_COLORS after env::options runs.
   zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
@@ -103,6 +114,7 @@ zim::overrides() {
 zim::load() {
   local zdot=${ZDOTDIR:-$HOME/.config/zsh}
   [[ -e $zdot/.zimrc ]] || return 0
+  zim::foreign && return 0
 
   # This function runs after .zshrc's instant-prompt preamble, so anything it
   # writes to the console makes p10k warn about "console output during zsh

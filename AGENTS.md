@@ -26,7 +26,7 @@ and builds reproducible development Docker images under `distros/`.
 2. **Plan:** Draft an implementation plan with step-by-step checkboxes under `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
 3. **Implement:** Work in an isolated worktree. Old specs and plans live in git history only.
 
-The repo's next tasks live in the root [`TODO.yaml`](TODO.yaml), managed with `lida` (roalcantara/lida, Brewfile
+The repo's next tasks live in the root [`TODO.yaml`](TODO.yaml), managed with `xc` (roalcantara/xcheck, Brewfile
 dev profile) run from the repo root; the blog's are separate in [`docs/blog/TODO.yaml`](docs/blog/TODO.yaml)
 (`mise run blog:todo`).
 
@@ -74,6 +74,6 @@ Keep every gate green before declaring work complete:
 - [`docs/REINSTALL.md`](docs/REINSTALL.md) — backup runbook and clean-machine reinstall procedure.
 - [`docs/MACOS.md`](docs/MACOS.md) — macOS preferences (`config/mise/conf.d/macos.toml`), drift checks, and undo.
 - [`docs/TILING.md`](docs/TILING.md) — yabai tiling, the fn layer (`config/karabiner`, `config/bin/yb`), and their setup.
-- [`docs/THEME.md`](docs/THEME.md) — The switchable shell theme (`config/dots/config.toml`), tab menus, risky-command highlighting, and the gomi `rm`.
+- [`docs/THEME.md`](docs/THEME.md) — The shell theme (`config/dots/theme/`), tab menus, risky-command highlighting, and the gomi `rm`.
 - [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — repository-wide definitions and domain terminology.
 - [`docs/blog/PLAYBOOK.md`](docs/blog/PLAYBOOK.md) — the blog series: goals, how a post moves, metadata in `TODO.yaml`, and [`STYLE.md`](docs/blog/STYLE.md).

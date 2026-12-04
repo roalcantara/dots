@@ -5,6 +5,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
+  # Versions float: meet a breaking mise, Homebrew or base image release here, before a new machine does.
+  schedule:
+    - cron: '17 6 * * 1' # Mondays, 06:17 UTC
+  workflow_dispatch:
 
 concurrency:
   cancel-in-progress: true
@@ -22,7 +26,7 @@ jobs:
   brewfile:
     name: Brewfile parses (container, desktop, dev)
     runs-on: ubuntu-24.04
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft != true
     timeout-minutes: 10
     steps:
       - name: Checkout code
@@ -44,7 +48,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-24.04
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft != true
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -56,7 +60,7 @@ jobs:
 
   changes:
     runs-on: ubuntu-24.04
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft != true
     outputs:
       bootstrap: ${{ steps.filter.outputs.bootstrap }}
     steps:
@@ -68,6 +72,10 @@ jobs:
         id: filter
         # Diff first: piped, a git error or a SIGPIPE (the filter exits on the first match) would read as "skip".
         run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then # weekly or by hand: nothing to compare with
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           changed="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")"
           if .github/needs-bootstrap.sh <<< "$changed"; then
             echo "bootstrap=true" >> "$GITHUB_OUTPUT"

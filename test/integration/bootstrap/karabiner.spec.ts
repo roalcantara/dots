@@ -2,12 +2,13 @@
 // The Karabiner fn layer (config/karabiner): rules generated from src/bindings.ts into the "dots" profile
 // of karabiner.json, plus hotkeys.json for the kb Hotkeys command.
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "bun:test";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const REPO = join(import.meta.dir, "../../..");
 const DIR = join(REPO, "config/karabiner");
+const HOTKEYS = join(REPO, "config/dots/hotkeys.json");
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 
 type Manipulator = { from: { key_code: string; modifiers: { mandatory: string[] } }; to: Array<{ shell_command?: string; key_code?: string }> };
@@ -18,9 +19,12 @@ const find = (key: string, ...mods: string[]) =>
   manipulators.find((m) => combo(m) === [key, ...["fn", ...mods].sort()].join("+"));
 const command = (key: string, ...mods: string[]) => find(key, ...mods)?.to[0]?.shell_command ?? "";
 
-function check(dir: string) {
-  const r = Bun.spawnSync(["bun", join(DIR, "src/build.ts"), "--check"], {
-    env: { ...Bun.env, DOTS_KARABINER_DIR: dir },
+function check(dir?: string) {
+  const env = dir
+    ? { ...Bun.env, DOTS_KARABINER_DIR: dir, DOTS_HOTKEYS_JSON: join(dir, "hotkeys.json") }
+    : { ...Bun.env };
+  const r = Bun.spawnSync([process.execPath, join(DIR, "src/build.ts"), "--check"], {
+    env,
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -29,7 +33,7 @@ function check(dir: string) {
 
 // build.ts imports karabiner.ts; a fresh clone has no node_modules yet.
 beforeAll(() => {
-  Bun.spawnSync(["bun", "install", "--frozen-lockfile", "--cwd", DIR], { stdout: "ignore", stderr: "ignore" });
+  Bun.spawnSync([process.execPath, "install", "--frozen-lockfile", "--cwd", DIR], { stdout: "ignore", stderr: "ignore" });
 });
 
 describe("karabiner fn layer", () => {
@@ -101,7 +105,7 @@ describe("karabiner fn layer", () => {
   });
 
   it("writes one hotkey entry per binding", () => {
-    const hotkeys = json(join(DIR, "hotkeys.json"));
+    const hotkeys = json(HOTKEYS);
     expect(hotkeys).toHaveLength(manipulators.length);
     expect(hotkeys).toContainEqual(expect.objectContaining({ keys: "fn ⇧ 1", label: "Move window to space 1", group: "Spaces" }));
   });
@@ -110,12 +114,13 @@ describe("karabiner fn layer", () => {
     let t: string;
     beforeEach(() => {
       t = mkdtempSync(join(tmpdir(), "karabiner-check-"));
-      for (const f of ["karabiner.json", "hotkeys.json"]) cpSync(join(DIR, f), join(t, f));
+      cpSync(join(DIR, "karabiner.json"), join(t, "karabiner.json"));
+      cpSync(HOTKEYS, join(t, "hotkeys.json"));
     });
     afterEach(() => rmSync(t, { recursive: true, force: true }));
 
     it("passes on the committed files", () => {
-      expect(check(DIR).code).toBe(0);
+      expect(check().code).toBe(0);
     });
 
     it("fails when a committed rule differs from the bindings", () => {
@@ -181,10 +186,16 @@ const validPicture = ({ kind, ...params }: { kind: string } & Record<string, unk
   const names = Object.keys(params).sort();
   return names.join() === Object.keys(rules).sort().join() && names.every((n) => rules[n]!(params[n]));
 };
-type Entry = { keys: string; label: string; description?: string; picture?: { kind: string } & Record<string, unknown> };
+type Entry = {
+  keys: string;
+  label: string;
+  description?: string;
+  picture?: { kind: string } & Record<string, unknown>;
+  run?: { yb?: string[]; sends?: string };
+};
 
 describe("hotkeys.json for the kb Hotkeys command", () => {
-  const hotkeys: Entry[] = json(join(DIR, "hotkeys.json"));
+  const hotkeys: Entry[] = json(HOTKEYS);
   const entry = (keys: string) => hotkeys.find((h) => h.keys === keys);
 
   it("every hotkey has a description", () => {
@@ -225,6 +236,16 @@ describe("hotkeys.json for the kb Hotkeys command", () => {
     expect(entry("fn K")?.picture).toBeUndefined();
     expect(entry("fn Esc")?.picture).toBeUndefined();
   });
+
+  it("carries each binding's action", () => {
+    expect(entry("fn ⇧ 7")?.run).toEqual({ yb: ["move", "7"] });
+    expect(entry("fn ⌥ ⇧ 7")?.run).toEqual({ yb: ["move", "7", "--stay"] });
+    for (const h of hotkeys) expect(h.run, h.keys).toBeDefined();
+  });
+
+  it("is no longer written under config/karabiner", () => {
+    expect(existsSync(join(DIR, "hotkeys.json"))).toBe(false);
+  });
 });
 
 describe("the QUICK REFERENCE in docs/TILING.md", () => {
@@ -236,7 +257,7 @@ describe("the QUICK REFERENCE in docs/TILING.md", () => {
   const shortcuts = cells.slice(1).map((c) => keysOf(c[3] ?? ""));
 
   it("has one row for every binding in hotkeys.json", () => {
-    const hotkeys: Array<{ keys: string }> = json(join(DIR, "hotkeys.json"));
+    const hotkeys: Array<{ keys: string }> = json(HOTKEYS);
     for (const { keys } of hotkeys) expect(shortcuts.filter((s) => s === keys)).toEqual([keys]);
   });
 

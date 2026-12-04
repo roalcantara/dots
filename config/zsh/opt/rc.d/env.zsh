@@ -112,7 +112,6 @@ env::options() {
   zstyle ':completion:*' list-suffixes yes                                                                     # Show suffixes
   zstyle ':completion:*' strip-comments yes                                                                    # Strip comments
   zstyle ':completion:*' list-dirs-first yes                                                                   # List directories first
-  zstyle ':completion:*' fzf-search-display true                                                               # Enable fzf search display
   zstyle ':completion:*' preserve-prefix '//[^/]##/'                                                           # Preserve prefix
   zstyle ':completion:*' use-cache on                                                                          # Use cache
   zstyle ':completion:*' cache-path "$ZSH_COMPCACHE"                                                           # Cache path

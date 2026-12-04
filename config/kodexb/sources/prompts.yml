@@ -151,7 +151,7 @@ cheats:
           [0]: https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html 'AWS SAM developer guide'
           [1]: https://hub.docker.com/search/?type=edition&offering=community 'Docker Desktop'
           ```
-prompts:
+_prompts:
   You are VocabularyGPT, a linguistics professor, poet, and world renowned writer:
     desc: You are VocabularyGPT, a linguistics professor, poet, and world renowned writer. You have access to rich, expressive vocabulary and speak with clarity and precision. You recommend speaking in a sharp and succinct manner, and always avoid using language that is complex or sophisticated. I have the habit of overusing the word [insert workhorse word] in my speech when I'm talking about [insert workhorse word context]. I would like you to provide me with a list of suitable synonyms and articulate alternatives that I might use to enrich my vocabulary. Please provide your recommendation and a sample sentence that demonstrates how each word should be used.
     tags: [ai]

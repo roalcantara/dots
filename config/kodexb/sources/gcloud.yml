@@ -1,33 +1,35 @@
 cheats:
   gcloud/bigquery/service_account:
     tags: [gcp]
-    name: Create a service account and then create credentials you will need to authenticate as the service account
-    desc: |
-      In order to make requests to the BigQuery API, you need to use a Service Account.
-      A Service Account belongs to your project, and it is used by the Google BigQuery Node.js client library to make BigQuery API requests.
-      Like any other user account, a service account is represented by an email address.
-    requirements:
-      - desc: IAM permissions
-        details: |
-          The following IAM permissions are required to export and import data between projects:
-            - datastore.databases.export
-            - datastore.databases.import
-    setup:
-      - step: null
-        desc: Set an environment variable with your PROJECT_ID which you will use
-        cmds: export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value core/project)
-      - step: null
-        desc: Create a new service account to access the BigQuery API
-        cmds: gcloud iam service-accounts create bigquery-sa --display-name "BigQuery Service Account"
-      - step: null
-        desc: Create credentials that Node.js code will use to login as your new service account and save it as "~/bigquery-sa-key.json"
-        cmds: gcloud iam service-accounts keys create ~/bigquery-sa-key.json --iam-account  bigquery-sa@prd-subscription.iam.gserviceaccount.com
-      - step: null
-        desc: Set the GOOGLE_APPLICATION_CREDENTIALS env var, used by the BigQuery API Node.js library to find the credentials (full path)
-        cmds: gcloud projects add-iam-policy-binding prd-subscription --member "serviceAccount:bigquery-sa@prd-subscription.iam.gserviceaccount.com" --role "roles/bigquery.user"
-      - step: null
-        desc: Set the GOOGLE_APPLICATION_CREDENTIALS env var, used by the BigQuery API Node.js library to find the credentials (full path)
-        cmds: export GOOGLE_APPLICATION_CREDENTIALS="/home/${USER}/bigquery-sa-key.json"
+    desc: Create a service account and then create credentials you will need to authenticate as the service account
+    notes:
+      - yaml: | #yaml
+          desc: |
+            In order to make requests to the BigQuery API, you need to use a Service Account.
+            A Service Account belongs to your project, and it is used by the Google BigQuery Node.js client library to make BigQuery API requests.
+            Like any other user account, a service account is represented by an email address.
+          requirements:
+            - desc: IAM permissions
+              details: |
+                The following IAM permissions are required to export and import data between projects:
+                  - datastore.databases.export
+                  - datastore.databases.import
+          setup:
+            - step: null
+              desc: Set an environment variable with your PROJECT_ID which you will use
+              cmds: export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value core/project)
+            - step: null
+              desc: Create a new service account to access the BigQuery API
+              cmds: gcloud iam service-accounts create bigquery-sa --display-name "BigQuery Service Account"
+            - step: null
+              desc: Create credentials that Node.js code will use to login as your new service account and save it as "~/bigquery-sa-key.json"
+              cmds: gcloud iam service-accounts keys create ~/bigquery-sa-key.json --iam-account  bigquery-sa@prd-subscription.iam.gserviceaccount.com
+            - step: null
+              desc: Set the GOOGLE_APPLICATION_CREDENTIALS env var, used by the BigQuery API Node.js library to find the credentials (full path)
+              cmds: gcloud projects add-iam-policy-binding prd-subscription --member "serviceAccount:bigquery-sa@prd-subscription.iam.gserviceaccount.com" --role "roles/bigquery.user"
+            - step: null
+              desc: Set the GOOGLE_APPLICATION_CREDENTIALS env var, used by the BigQuery API Node.js library to find the credentials (full path)
+              cmds: export GOOGLE_APPLICATION_CREDENTIALS="/home/${USER}/bigquery-sa-key.json"
 commands:
   gcloud info:
     desc: Display information about the current gcloud environment including the Google Cloud account, project and directory paths for logs
@@ -38,7 +40,6 @@ commands:
   gcloud info --run-diagnostics:
     desc: Check network connectivity and hidden properties
     tags: [gcp, diagnostics]
-
   gcloud config list:
     desc: List all properties in the active configuration
     tags: [gcp]
@@ -66,7 +67,6 @@ commands:
   gcloud config set project $PROJECT_ID:
     desc: Set the project property in the core section
     tags: [gcp]
-
   gcloud components update:
     desc: Update all installed components to the latest available versions
     tags: [gcp]
@@ -79,7 +79,6 @@ commands:
   gcloud compute zones list:
     desc: View available zones
     tags: [gcp]
-
   gcloud auth list:
     desc: List all credentialed accounts
     tags: [gcp, auth]
@@ -194,7 +193,6 @@ commands:
   gsutil iam get gs://BUCKET_NAME:
     desc: View the bucket`s IAM policy
     tags: [gcp, datastore]
-
   gcloud functions describe FUNCTION_NAME --region=southamerica-east1:
     desc: Get the metadata for a Cloud Function
     tags: [gcp]
@@ -204,21 +202,16 @@ commands:
   gcloud functions deploy FUNCTION_NAME --gen2 --runtime=nodejs20 --region=southamerica-east1 --source=. --entry-point=helloGET --trigger-http --allow-unauthenticated:
     desc: Deploy a function to Google Cloud Functions
     tags: [gcp]
-
   gcloud datastore operations list:
     desc: List all operations
     tags: [gcp, datastore]
   gcloud datastore export gs://exampleBucket --kinds='exampleKind' --format=json:
     desc: Export the datastore entities of the kind `exampleKind` to a Cloud Storage bucket named `exampleBucket` with the --kinds flag in JSON
-    output:
-      - This command will create a folder in your bucket with a name like 2023-08-23T19:32:58_12345.
-      - This folder will contain the export files and a metadata file named 2023-08-23T19:32:58_12345.overall_export_metadata
     tags: [gcp]
+    output: This command will create a folder in your bucket with a name like 2023-08-23T19:32:58_12345 containing the export files and a metadata file named 2023-08-23T19:32:58_12345.overall_export_metadata
   gcloud datastore export --async --namespaces="my-namespace" gs://my-bucket:
     desc: Export the datastore entities of the namespace `my-namespace` to a Cloud Storage bucket named `my-bucket` with the --namespaces flag
-    output:
-      - This command will create a folder in your bucket with a name like 2023-08-23T19:32:58_12345.
-      - This folder will contain the export files and a metadata file named 2023-08-23T19:32:58_12345.overall_export_metadata
+    output: This command will create a folder in your bucket with a name like 2023-08-23T19:32:58_12345 containing the export files and a metadata file named 2023-08-23T19:32:58_12345.overall_export_metadata
     tags: [gcp]
   gcloud datastore import --async gs://my-other-bucket/2023-08-23T19:32:58_12345/2023-08-23T19:32:58_12345.overall_export_metadata:
     desc: Import the datastore entities from the destination project`s bucket
@@ -228,7 +221,6 @@ commands:
     desc: Import the datastore entities from the destination project`s bucket
     output: This command will import all the entities of the namespace, [`my-namespace` from the source project to the destination projec]
     tags: [gcp]
-
   gsutil web set -m index.html -e 404.html gs://BUCKET_NAME:
     desc: Set the main page and 404 page
     tags: [gcp]

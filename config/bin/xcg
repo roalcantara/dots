@@ -62,7 +62,7 @@ __copy_to_clipboard() {
 
 # Must be captured at top level: zsh sets FUNCTION_ARGZERO by default, so inside
 # a function $0 is the function's own name, not this file. %x is the file being
-# executed and is correct anywhere. Same idiom as config/bin/xc.
+# executed and is correct anywhere.
 XCG_SELF="${${(%):-%x}:a}"
 
 xcg::help() {

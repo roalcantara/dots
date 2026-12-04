@@ -63,7 +63,7 @@ describe("brew:install", () => {
     writeFileSync(join(t, "bin", "id"), "#!/bin/sh\necho 501\n");
     writeFileSync(join(t, "bin", "sudo"), "#!/bin/sh\nexit 1\n");
     for (const n of ["id", "sudo"]) chmodSync(join(t, "bin", n), 0o755);
-    const r = runStep(INSTALL, base(), { stdin: "ignore" });
+    const r = runStep(INSTALL, base(), { stdin: "ignore", noTty: true });
     expect(r.code).toBe(1);
     expect(r.err).toContain("run 'sudo -v', then mise bootstrap");
   });

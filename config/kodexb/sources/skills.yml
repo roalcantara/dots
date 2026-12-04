@@ -1,7 +1,146 @@
 bookmarks:
+  https://agentskills.io:
+    desc: A standardized way to give AI agents new capabilities and expertise
+    tags: [ai, agents]
+    links:
+      - https://agentskills.io/clients
+      - https://agentskills.io/skill-creation/best-practices
+      - https://agentskills.io/skill-creation/evaluating-skills
+      - https://aaif.io/projects/agent-skills
+      - https://github.com/anthropics/skills
+      - https://github.com/agentskills/agentskills
   https://skills.sh:
     desc: Official skills repository
     tags: [ai, skills]
+  https://impeccable.style:
+    desc: Turn AI slop into interfaces you're proud to ship. Impeccable gives your agent the design expertise to build from scratch, improve what you have, and stay true to your design system.
+    tags: [ai, agents]
+    links:
+      - https://impeccable.style/docs
+      - https://github.com/pbakaus/impeccable
+      - https://chromewebstore.google.com/detail/impeccable/bdkgmiklpdmaojlpflclinlofgjfpabf
+    notes:
+      - md: | #markdown
+          # impeccable
+
+          > The missing design vocabulary for agents.
+
+          ## 1. Install the skill
+
+          > switch on automatic design checks
+
+          ```sh
+          npx impeccable install
+          ```
+
+          ## 2. Reload your coding tool
+
+          ## 3. Initialize a project
+
+          > Give Impeccable the context for your project
+
+          ```sh
+          /impeccable init
+          ```
+
+          ## 4. Turn on automatic checks
+
+          > In the agent chat, run:
+
+          ```sh
+          /impeccable hooks on
+          ```
+
+          ## 5. Usage
+
+          ```sh
+          #### STARTING
+
+          # Give Impeccable the context to design for your project.
+          /impeccable init
+
+          #### CREATING
+
+          # Describe what you want to make or improve.
+          /impeccable design a signup page for our monthly book club. Help visitors understand the next event and reserve a seat.
+
+          # Turn an idea into a design brief you can build from.
+          /impeccable shape shape an email preferences page. Subscribers should be able to get fewer emails without having to unsubscribe from everything.
+
+          #### EVALUATING
+
+          # Find implementation problems and prioritize the fixes.
+          /impeccable audit the checkout flow
+
+          # Find what is holding the design back and what to improve first.
+          /impeccable critique the checkout page
+
+          #### REFINING
+
+          # Use motion to make changes, relationships, and feedback clear.
+          /impeccable animate moving a task from In progress to Done. Make it easy to follow the change.
+
+          # Give an existing section more presence while keeping it true to the design.
+          /impeccable bolder the selected work section. Make the lead project stand out; keep the rest of the page unchanged.
+
+          # Use color to clarify actions, states, and the design is character.
+          /impeccable colorize the publishing dashboard. Make published items easier to spot and keep our existing brand colors.
+
+          # Make meaningful moments surprising, satisfying, and unmistakably yours.
+          /impeccable delight creating a first playlist. Make it feel like getting a record of your own: tactile, personal, and a little surprising.
+
+          # Arrange the page so people know where to look and what belongs together.
+          /impeccable layout the notification settings. Make it easier to see which frequency belongs to each notification type.
+
+          # Push past the expected. Make an interface feel extraordinary.
+          /impeccable overdrive this sculpture portfolio. Turn a flat study into a living material visitors can rotate and reshape. Make the transformation feel extraordinary.
+
+          # Reduce visual noise while keeping the design is personality.
+          /impeccable quieter the pricing cards. Keep the brand color and make the plan choices easier to compare.
+
+          # Make text easier to read, scan, and recognize across the product.
+          /impeccable typeset the help articles. Keep our current fonts and make the sections easier to scan.
+
+          #### SIMPLIFYING
+
+          # Make an existing design work on a different screen, device, or platform.
+          /impeccable adapt the orders page for mobile. Keep order status and tracking easy to reach.
+
+          # Help people understand what happened and what to do next.
+          /impeccable clarify the profile form, including its validation and save errors.
+
+          # Reduce clutter so the important things are easier to find.
+          /impeccable distill the checkout page. Make reviewing and paying for the order the main focus. Keep gift options available.
+
+          #### HARDENING
+
+          # Keep the interface usable when data, connections, or actions go wrong.
+          /impeccable harden the delivery-note form. Preserve the draft if saving fails and prevent duplicate submissions.
+
+          # Help new users reach their first useful result.
+          /impeccable onboard the reports screen. New users should be able to make sense of a chart before connecting their own data. Let them try a clearly labeled sample.
+
+          # Find what makes the interface slow, fix it, and measure the result.
+          /impeccable optimize the reports page. It feels slow to open on a phone, especially on a poor connection.
+
+          # Make an existing page feel finished and work better.
+          /impeccable polish the checkout page. Keep the current layout and brand colors.
+
+          #### SYSTEM
+
+          # Record your visual system so future work can follow it.
+          # Impeccable reads the existing interface and records its colors, typography, layout, and component rules in DESIGN.md.
+          /impeccable document
+
+          # Turn repeated UI patterns into shared components and styles.
+          /impeccable extract the primary buttons used in ordering, account settings, and supplier management. Keep their current behavior and follow our existing component conventions.
+
+          # Name an element, compare variations, and keep your favorite.
+          /impeccable generate 3 bold variants of the pricing cards
+
+          # Point at your page, explore variations, and keep the one you like.
+          /impeccable live
+          ```
 
 commands:
   skills list:
@@ -76,8 +215,8 @@ commands:
   skills rm --global frontend-design:
     desc: Remove a global skill by name
     tags: [ai, skills]
-  skills experimental_install:
-    desc: Restore from skills-lock.json
+  skills experimental_install --yes --project:
+    desc: Restore project skills from skills-lock.json
     tags: [ai, skills]
   skills experimental_sync:
     desc: Sync from node_modules (experimental)
@@ -91,7 +230,7 @@ commands:
 
   /find-skills:
     desc: Discover and install specialized agent skills from the open ecosystem when users need extended capabilities.
-    tags: [ai, skills, discovery]
+    tags: [ai, skills, discovery, star]
     links:
       - https://skills.sh/vercel-labs/skills/find-skills
     notes:
@@ -166,13 +305,6 @@ commands:
       - https://skills.sh/github/awesome-copilot/generate-custom-instructions-from-codebase
     notes:
       - sh: skills add -yg https://github.com/github/awesome-copilot --skill generate-custom-instructions-from-codebase
-  /readme-blueprint-generator:
-    desc: Generate README blueprint files by analyzing the structure and content of the codebase
-    tags: [ai, skills, copilot]
-    links:
-      - https://skills.sh/github/awesome-copilot/readme-blueprint-generator
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill readme-blueprint-generator
   /tldr-prompt:
     desc: Create concise tldr summaries for GitHub Copilot files, MCP servers, and documentation
     tags: [ai, skills, copilot]
@@ -188,37 +320,1263 @@ commands:
     notes:
       - sh: skills add -yg https://github.com/github/awesome-copilot --skill memory-merger
   /create-readme:
-    desc: Generate README files for GitHub repositories based on the codebase structure and content
-    tags: [ai, skills, copilot]
+    desc: Generate README files for GitHub repositories based on the codebase structure and content ⋅ 19.9K↯ ⋅ 41.6K★
+    tags: [ai, skills, docs, readme]
     links:
       - https://skills.sh/github/awesome-copilot/create-readme
     notes:
       - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-readme
-  /readme-creator:
-    desc: Generate README files for GitHub repositories based on the codebase structure and content
-    tags: [ai, skills, readme]
+  /readme-blueprint-generator:
+    desc: Generate README blueprint files by analyzing the structure and content of the codebase ⋅ 9.8K↯ ⋅ 41.6K★
+    tags: [ai, skills, docs, readme, star]
     links:
-      - https://skills.sh/mblode/agent-skills/readme-creator
+      - https://skills.sh/github/awesome-copilot/readme-blueprint-generator
     notes:
-      - sh: skills add -yg https://github.com/mblode/agent-skills --skill readme-creator
+      - sh: skills add -yg https://github.com/github/awesome-copilot --skill readme-blueprint-generator
   /documentation:
-    desc: Write clear, maintainable technical documentation for different audiences and purposes
-    tags: [ai, skills, docs]
+    desc: Write clear, maintainable technical documentation for different audiences and purposes ⋅ 11.0K↯ ⋅ 37.2K★
+    tags: [ai, skills, docs, readme]
     links:
       - https://skills.sh/anthropics/knowledge-work-plugins/documentation
     notes:
       - sh: skills add -yg https://github.com/anthropics/knowledge-work-plugins --skill documentation
   /crafting-effective-readmes:
-    desc: Provides guidance and templates for creating effective README files for GitHub repositories
-    tags: [ai, skills, readme]
+    desc: Provides guidance and templates for creating effective README files for GitHub repositories ⋅ 4.3K↯ ⋅ 2.7K★
+    tags: [ai, skills, docs, readme]
     links:
       - https://skills.sh/softaworks/agent-toolkit/crafting-effective-readmes
     notes:
       - sh: skills add -yg https://github.com/softaworks/agent-toolkit --skill crafting-effective-readmes
   /doc-coauthoring:
-    desc: Collaboratively author and edit documentation with AI assistance
+    desc: Collaboratively author and edit documentation with AI assistance ⋅ 107.4K↯ ⋅ 201.5K★
     tags: [ai, skills, docs]
     links:
       - https://skills.sh/anthropics/skills/doc-coauthoring
     notes:
       - sh: skills add -yg https://github.com/anthropics/skills --skill doc-coauthoring
+  /documentation-and-adrs:
+    desc: ADRs capture the reasoning behind significant technical decisions. They're the highest-value documentation you can write ⋅ 84.9K↯ ⋅ 120.8K★
+    tags: [ai, skills, docs, star]
+    links:
+      - https://skills.sh/addyosmani/agent-skills/documentation-and-adrs
+    notes:
+      - sh: skills add -yg https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
+      - sh: skills add -y https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
+  /create-agentsmd:
+    desc: Generates standardized AGENTS.md files to help AI coding agents understand and work with your repository ⋅ 13.4K↯ ⋅ 41.6K★
+    tags: [ai, skills, agents, star]
+    links:
+      - https://skills.sh/github/awesome-copilot/create-agentsmd
+      - https://agents.md
+      - https://aaif.io/projects/agents-md
+    notes:
+      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-agentsmd
+      - md: | #markdown
+          # Sample AGENTS.md file
+
+          ## Dev environment tips
+          - Use `pnpm dlx turbo run where <project_name>` to jump to a package instead of scanning with `ls`.
+          - Run `pnpm install --filter <project_name>` to add the package to your workspace so Vite, ESLint, and TypeScript can see it.
+          - Use `pnpm create vite@latest <project_name> -- --template react-ts` to spin up a new React + Vite package with TypeScript checks ready.
+          - Check the name field inside each package's package.json to confirm the right name—skip the top-level one.
+
+          ## Testing instructions
+          - Find the CI plan in the .github/workflows folder.
+          - Run `pnpm turbo run test --filter <project_name>` to run every check defined for that package.
+          - From the package root you can just call `pnpm test`. The commit should pass all tests before you merge.
+          - To focus on one step, add the Vitest pattern: `pnpm vitest run -t "<test name>"`.
+          - Fix any test or type errors until the whole suite is green.
+          - After moving files or changing imports, run `pnpm lint --filter <project_name>` to be sure ESLint and TypeScript rules still pass.
+          - Add or update tests for the code you change, even if nobody asked.
+
+          ## PR instructions
+          - Title format: [<project_name>] <Title>
+          - Always run `pnpm lint` and `pnpm test` before committing.
+  /stitch::extract-design-md:
+    desc: Extract a DESIGN.md from an existing project — with a prompt, a skill, or both ⋅ 13.7KK★
+    tags: [ai, skills, design, star]
+    links:
+      - https://skills.sh/google-labs-code/stitch-skills/stitchextract-design-md
+      - https://stitch.google.com/docs/design-md/get-instructions
+      - https://github.com/google-labs-code/stitch-skills
+    notes:
+      - sh: skills add -yg https://github.com/google-labs-code/stitch-skills --skill stitch::extract-design-md
+  /design-taste-frontend:
+    desc: Give design references, imagery and rules for avoiding generic layouts. It checks the result in a browser, down to the spacing on a phone ⋅ 838.9K↯ ⋅ 122.3K★
+    tags: [ai, skills, design, star]
+    links:
+      - https://skills.sh/leonxlnx/taste-skill/design-taste-frontend
+      - https://stitch.google.com/docs/skills/taste
+      - https://tasteskill.dev
+    notes:
+      - sh: skills add -yg https://github.com/leonxlnx/taste-skill --skill design-taste-frontend
+      - md: | #markdown
+          # Redesigning a page
+
+          The skill keeps your stack, your content and what works, and proves the change with before and after measurements.
+          Tell it what must survive and how far to go: a restyle keeps the layout, a redesign rebuilds the sections.
+
+          ```sh
+          Use the /design-taste-frontend skill to redesign [the page or route] in this project.
+
+          It runs at: [http://localhost:3000/pricing, or the built index.html]
+          Scope: [restyle: keep the layout, change type, colour and components] or [redesign: deal a new direction and rebuild the sections]
+          Must stay: the stack and styling method, the routes, the forms and what they send, [logo, brand colours, legal copy, anything else]
+          What is wrong today: [in your own words: hard to read, looks like a template, weak on a phone]
+          Our own pictures: [folder path, or "none"]
+
+          Record the before first: inspect the running page into .taste-skill/before and lint the source. Then work in the skill's order (type, colour, the frame, states, stock components), inspect again into .taste-skill/after, click through every link, form and menu that worked before, and report the before and after measurements side by side.
+          ```
+
+          ## For a review without any changes, it stops after the before:
+
+          ```sh
+          Use the /design-taste-frontend skill to review [the page] at [URL]. Do not change any code.
+
+          Inspect it into .taste-skill/before, critique the screenshots with references/critique.md, list the findings with the inspector's measurements, and name the three changes that would move the page most.
+          ```
+      - md: | #markdown
+          # Redesigning a page
+
+          The skill keeps your stack, your content and what works, and proves the change with before and after measurements.
+          Tell it what must survive and how far to go: a restyle keeps the layout, a redesign rebuilds the sections.
+
+          ```sh
+          Use the /design-taste-frontend skill to redesign [the page or route] in this project.
+
+          It runs at: [http://localhost:3000/pricing, or the built index.html]
+          Scope: [restyle: keep the layout, change type, colour and components] or [redesign: deal a new direction and rebuild the sections]
+          Must stay: the stack and styling method, the routes, the forms and what they send, [logo, brand colours, legal copy, anything else]
+          What is wrong today: [in your own words: hard to read, looks like a template, weak on a phone]
+          Our own pictures: [folder path, or "none"]
+
+          Record the before first: inspect the running page into .taste-skill/before and lint the source. Then work in the skill's order (type, colour, the frame, states, stock components), inspect again into .taste-skill/after, click through every link, form and menu that worked before, and report the before and after measurements side by side.
+          ```
+
+          ## For a review without any changes, it stops after the before:
+
+          ```sh
+          Use the /design-taste-frontend skill to review [the page] at [URL]. Do not change any code.
+
+          Inspect it into .taste-skill/before, critique the screenshots with references/critique.md, list the findings with the inspector's measurements, and name the three changes that would move the page most.
+          ```
+  Building landing pages:
+    cmd: /design-taste-frontend to build a landing page
+    desc: | #markdown
+      Use the /design-taste-frontend skill to build a landing page.
+
+      Client: [name, and what the name means]
+      What it is: [what it makes, sells or does, and for whom]
+      Place: [street and number, neighbourhood, city, or "online only"]
+      The one action: [book a table, order beans, start a trial], which goes to [URL, email address or checkout]
+      Facts: [prices, opening hours, dates, seats or sizes, the year it started]
+      The constraint it lives with: [one batch a week, closed in winter, by appointment only]
+      Content the page must carry: [the full menu with prices, the rooms, the line-up, the plans, real questions]
+      Our own pictures: [folder path, or "none"]
+      Brand: [colours, fonts, logo file, or "none yet"]
+      Stack: [plain HTML, or the framework and folder of an existing project]
+
+      Run the whole skill: the inventory, three dealt directions and which one you chose and why, the idea sentence, real pictures with their credits, lint.mjs and inspect.mjs until there is no FAIL at 1440, 768 and 390, and up to three look-and-fix rounds. Then give me the report.
+    tags: [ai, skills, design]
+    links:
+      - https://tasteskill.dev/guide
+      - https://stitch.google.com/docs/skills/taste
+      - https://skills.sh/leonxlnx/taste-skill/design-taste-frontend
+    notes:
+      - md: | #markdown
+          # A new landing page
+
+          - Give the facts, not the look.
+          - The skill deals the direction itself, so words like modern or premium add nothing.
+          - What it needs is what only this client has.
+
+          > 💡 **HEADS UP!**
+          > - Replace the brackets and drop any line you cannot fill.
+          > - The agent fills gaps such as dish names or room rates with sample details and lists them for you to confirm.
+          > - It never invents customers, quotes, reviews or business figures.
+      - sh: skills add -yg https://github.com/leonxlnx/taste-skill --skill design-taste-frontend
+  /mise:
+    desc: Manage mise-en-place for projects, ensuring all necessary setup and context is in place ⋅ 138↯ ⋅ 31★
+    tags: [ai, skills, setup]
+    links:
+      - https://skills.sh/oakoss/agent-skills/mise
+      - https://github.com/oakoss/agent-skills
+    notes:
+      - sh: skills add -yg https://github.com/oakoss/agent-skills --skill mise
+  /mise-expert:
+    desc: Unified dev env manager with tool versioning, environment variable management, and task running ⋅ 81↯ ⋅ 12★
+    tags: [ai, skills, star]
+    links:
+      - https://skills.sh/samhvw8/dot-claude/mise-expert
+      - https://github.com/samhvw8/dot-claude
+    notes:
+      - sh: skills add -yg https://github.com/samhvw8/dot-claude --skill mise-expert
+  /rust-best-practices:
+    desc: Idiomatic Rust coding standards based on Apollo GraphQL's best practices handbook ⋅ 24.7↯ ⋅ 138★
+    tags: [ai, skills, rust, star]
+    links:
+      - https://skills.sh/apollographql/skills/rust-best-practices
+      - https://github.com/apollographql/skills
+    notes:
+      - sh: skills add -yg https://github.com/apollographql/skills --skill rust-best-practices
+  /usage:
+    desc: Build command-line interfaces and generate their documentation in RUST ⋅ 7↯ ⋅ 1.1★
+    tags: [ai, skills, star]
+    links:
+      - https://skills.sh/jdx/usage/usage
+      - https://github.com/jdx/usage
+      - https://usage.jdx.dev
+    notes:
+      - sh: skills add -yg https://github.com/jdx/usage --skill usage
+  /hk-configure:
+    desc: Git hooks, checks, linters and fixes in parallel ⋅ 6↯ ⋅ 1.3★
+    tags: [ai, skills, star]
+    links:
+      - https://skills.sh/jdx/hk/hk-configure
+      - https://github.com/jdx/hk
+      - https://hk.jdx.dev
+    notes:
+      - sh: skills add -yg https://github.com/jdx/hk --skill hk-configure
+  /create-technical-spike:
+    desc: Create time-boxed technical spike documents for researching critical questions that must be answered before development can proceed. Each spike focuses on a specific technical decision with clear deliverables and timelines ⋅ 9.0K↯ ⋅ 41.6K★
+    tags: [ai, skills, star]
+    links:
+      - https://skills.sh/github/awesome-copilot/create-technical-spike
+      - https://github.com/github/awesome-copilot
+    notes:
+      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-technical-spike
+      - md: | #markdown
+          # Create Technical Spike
+
+          Use this skill to create a time-boxed technical spike document that explores critical questions before development.
+
+          ```sh
+          /create-technical-spike
+          ```
+
+          ### Run ONLY when a blocking unknown prevents writing acceptance criteria
+          Ask: *can I state, right now, how we would verify this work is done?* If yes, **skip it**.
+
+          Run it when:
+          - feasibility is genuinely unproven (not merely unfamiliar), **or**
+          - a technical decision with materially different implementations is unresolved, **or**
+          - an external API/platform capability is unknown and the plan's shape depends on the answer.
+
+          **Do not run it** for ordinary "I need context".
+          A spike that does not end in a **decision** has failed;
+          note it and skip with one line ("Spike skipped: no blocking unknown").
+
+          ### Procedure
+          1. `create-technical-spike` writes a time-boxed spike document to `docs/spikes/<category>-<short-description>-spike.md`.
+          2. `research-technical-spike` investigates and fills in **Investigation Results** and **Decision**.
+          3. **Resolve into a plan.**
+            - The spike's `## Decision` → `### Recommendation` is the input to a `/brainstorming` session;
+            - The plan records `spike: <spike-filename-stem>` in its frontmatter for decision provenance.
+          4. Spike never implements the decision it reaches.
+
+  # IMPECCABLE
+  /impeccable:
+    desc: Frontend design and iteration for production-grade interfaces, from concept to ship ⋅ 442.5↯ ⋅ 118.0K★
+    tags: [ai, skills, design, star]
+    links:
+      - https://skills.sh/pbakaus/impeccable/impeccable
+      - https://github.com/pbakaus/impeccable
+      - https://product.md
+    notes:
+      - extract-design-md skill
+      - sh: skills add -yg https://github.com/pbakaus/impeccable --skill impeccable
+      - md: | #markdown
+          # EXAMPLES
+
+          Run it without a request to get project-aware next steps:
+
+          ```sh
+          /impeccable
+          ```
+
+          Build something new in ordinary language:
+
+          ```sh
+          /impeccable design a signup page for our monthly book club. Help someone understand the next event and reserve a seat.
+          ```
+
+          Give Impeccable an outcome and a target. Mention what must stay.
+
+          ```sh
+          /impeccable this dashboard looks generic and the important numbers are hard to find. Give it a clearer hierarchy and more character, while keeping our existing brand colors.
+          ```
+
+          Improve what is already there. If the page looks sloppy or obviously AI-generated, say so. You can also name a specific problem to address.
+
+          ```sh
+          /impeccable this pricing page feels generic, and it is hard to compare plans. Give it a clearer hierarchy while keeping our brand and pricing accurate.
+          ```
+  /impeccable init:
+    desc: Capture durable product context in PRODUCT.md
+    tags: [ai, skills, design, product]
+    links:
+      - https://impeccable.style/docs/init
+    notes:
+      - md: | #markdown
+          # /impeccable init
+
+          > Give Impeccable the context to design for your project.
+
+          `/impeccable init`
+
+          Run init when you first set up Impeccable in a project, or when important product context has changed. It saves who the product serves, what they need to do, and what future work must preserve in PRODUCT.md.
+      - md: | #markdown
+          # EXAMPLES
+
+          Run `init` when you first set up Impeccable in a project, or when important product context has changed.
+
+          ```sh
+          /impeccable init
+          ```
+  /impeccable shape:
+    desc: Turn an idea into a design brief before implementation
+    tags: [ai, skills, design, planning]
+    links:
+      - https://impeccable.style/docs/shape
+    notes:
+      - md: | #markdown
+          # /impeccable shape
+
+          > Turn an idea into a confirmed design brief without writing code.
+
+          - Shape a complete new surface:
+
+          `/impeccable shape {{surface_description}}`
+
+          - Plan a focused product flow:
+
+          `/impeccable shape {{flow_name}} for {{audience}}`
+
+          - Define the brief while preserving existing constraints:
+
+          `/impeccable shape {{idea}}. Keep {{constraints}}`
+
+          - Explore a complex feature's states and boundaries:
+
+          `/impeccable shape {{feature}}. Cover {{states_or_ranges}}`
+
+          - Confirm a narrow brief for another implementation workflow:
+
+          `/impeccable shape {{idea}}. Stop before implementation`
+      - md: | #markdown
+          # EXAMPLES
+
+          Include the problem, who encounters it, and anything that must stay. Impeccable reuses context already available in the project and conversation.
+
+          ```sh
+          /impeccable shape an email preferences page. Subscribers should be able to get fewer emails without having to unsubscribe from everything.
+          ```
+  /impeccable audit:
+    desc: Find implementation problems and prioritize their fixes
+    tags: [ai, skills, design, audit]
+    links:
+      - https://impeccable.style/docs/audit
+    notes:
+      - md: | #markdown
+          # /impeccable audit
+
+          > Check accessibility, performance, theming, responsiveness, and implementation integrity without changing code.
+
+          - Audit a page or component:
+
+          `/impeccable audit {{target}}`
+
+          - Check an entire user flow before release:
+
+          `/impeccable audit {{flow_name}}`
+
+          - Investigate a suspected quality problem:
+
+          `/impeccable audit {{symptom_or_area}}`
+
+          - Re-run checks after fixes:
+
+          `/impeccable audit {{target}}`
+
+          - Focus the audit on a specific technical concern:
+
+          `/impeccable audit {{target}} for {{accessibility_or_performance}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name a page, component, or flow. Run it before release, after a substantial change, or when you suspect a quality problem.
+
+          ```sh
+          /impeccable audit the checkout flow
+          ```
+  /impeccable critique:
+    desc: Find what is holding a design back and what to improve first
+    tags: [ai, skills, design, review]
+    links:
+      - https://impeccable.style/docs/critique
+    notes:
+      - md: | #markdown
+          # /impeccable critique
+
+          > Review hierarchy, usability, clarity, and design quality without changing the interface.
+
+          - Critique a page or component:
+
+          `/impeccable critique {{target}}`
+
+          - Review a flow with an explicit user goal:
+
+          `/impeccable critique {{flow_name}}. Users need to {{primary_task}}`
+
+          - Review work in progress with the right expectations:
+
+          `/impeccable critique {{target}}. This is {{unfinished_context}}`
+
+          - Ask what to improve before visual refinement:
+
+          `/impeccable critique {{target}}`
+
+          - Re-check a substantially changed design:
+
+          `/impeccable critique {{target}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Be specific about the page or flow. Include the main task if it is not obvious.
+
+          ```sh
+          /impeccable critique the checkout page
+          ```
+
+          After reading the findings, ask for the fixes you want:
+
+          ```sh
+          Move the total above the payment button and include the amount in its label. Keep the rest of the checkout as it is.
+          ```
+  /impeccable animate:
+    desc: Use motion to clarify changes, relationships, and feedback
+    tags: [ai, skills, design, motion]
+    links:
+      - https://impeccable.style/docs/animate
+    notes:
+      - md: | #markdown
+          # /impeccable animate
+
+          > Add purposeful motion that explains change, continuity, and feedback.
+
+          - Animate a state transition:
+
+          `/impeccable animate {{interaction_description}}`
+
+          - Make action feedback easier to notice:
+
+          `/impeccable animate {{target}}. Clarify {{loading_or_success_or_error}} feedback`
+
+          - Help users follow an item as it moves:
+
+          `/impeccable animate {{item}} moving from {{state}} to {{state}}`
+
+          - Add motion while preserving the existing style:
+
+          `/impeccable animate {{target}}. Keep {{motion_constraints}}`
+
+          - Animate a moment with reduced-motion support:
+
+          `/impeccable animate {{moment}}. Preserve useful feedback without motion`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the interaction and what the motion should explain. Mention performance constraints or an existing animation style to preserve.
+
+          ```sh
+          /impeccable animate moving a task from In progress to Done. Make it easy to follow the change.
+          ```
+  /impeccable bolder:
+    desc: Give an existing section more presence without changing its identity
+    tags: [ai, skills, design, emphasis]
+    links:
+      - https://impeccable.style/docs/bolder
+    notes:
+      - md: | #markdown
+          # /impeccable bolder
+
+          > Strengthen hierarchy and composition within the existing visual language.
+
+          - Make one section more prominent:
+
+          `/impeccable bolder {{target}}`
+
+          - Emphasize a primary item while keeping nearby content available:
+
+          `/impeccable bolder {{target}}. Make {{lead_item}} stand out`
+
+          - Strengthen a section without changing the rest:
+
+          `/impeccable bolder {{target}}. Keep {{out_of_scope_content}} unchanged`
+
+          - Increase visual presence with existing brand elements:
+
+          `/impeccable bolder {{target}}. Use our current {{type_or_colors}}`
+
+          - Improve emphasis at small and large sizes:
+
+          `/impeccable bolder {{target}}. Keep it responsive`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the target and what must stay untouched. Ask for a redesign when you want a different identity for the whole page.
+
+          ```sh
+          /impeccable bolder the selected work section. Make the lead project stand out; keep the rest of the page unchanged.
+          ```
+  /impeccable colorize:
+    desc: Use color to clarify actions, states, and design character
+    tags: [ai, skills, design, color]
+    links:
+      - https://impeccable.style/docs/colorize
+    notes:
+      - md: | #markdown
+          # /impeccable colorize
+
+          > Give color a clear role in hierarchy, state, and expression.
+
+          - Add strategic color to a target:
+
+          `/impeccable colorize {{target}}`
+
+          - Make a state easier to distinguish:
+
+          `/impeccable colorize {{target}}. Highlight {{state}}`
+
+          - Strengthen hierarchy with the existing palette:
+
+          `/impeccable colorize {{target}}. Keep our brand colors`
+
+          - Assign consistent semantic colors:
+
+          `/impeccable colorize {{target}}. Clarify {{success_warning_error}} states`
+
+          - Improve color use without sacrificing accessibility:
+
+          `/impeccable colorize {{target}}. Keep text and state labels accessible`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the target and any colors or meanings that must stay. Impeccable reads the project context, tokens, and existing screens first.
+
+          ```sh
+          /impeccable colorize the publishing dashboard. Make published items easier to spot and keep our existing brand colors.
+          ```
+  /impeccable delight:
+    desc: Make meaningful moments personal, satisfying, and memorable
+    tags: [ai, skills, design, delight]
+    links:
+      - https://impeccable.style/docs/delight
+    notes:
+      - md: | #markdown
+          # /impeccable delight
+
+          > Add product-specific personality to a meaningful interaction or milestone.
+
+          - Add delight to a meaningful moment:
+
+          `/impeccable delight {{moment}}`
+
+          - Give first use a more inviting response:
+
+          `/impeccable delight {{first_use_experience}}`
+
+          - Celebrate a milestone without blocking the task:
+
+          `/impeccable delight {{achievement}}. Keep the next action clear`
+
+          - Match a moment to the product's voice:
+
+          `/impeccable delight {{target}}. It should feel {{quality}}`
+
+          - Add a considerate detail to waiting or recovery:
+
+          `/impeccable delight {{loading_or_recovery_state}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Describe the moment and the feeling you want. Product voice, audience, and frequency help set the right level of expression.
+
+          ```sh
+          /impeccable delight creating a first playlist. Make it feel like getting a record of your own: tactile, personal, and a little surprising.
+          ```
+  /impeccable layout:
+    desc: Arrange pages so hierarchy and grouping are easy to scan
+    tags: [ai, skills, design, layout]
+    links:
+      - https://impeccable.style/docs/layout
+    notes:
+      - md: | #markdown
+          # /impeccable layout
+
+          > Improve reading order, grouping, spacing, density, and responsive flow.
+
+          - Rework a crowded or scattered target:
+
+          `/impeccable layout {{target}}`
+
+          - Make the main task and supporting content distinct:
+
+          `/impeccable layout {{target}}. Make {{primary_task}} easier to find`
+
+          - Clarify which fields belong together:
+
+          `/impeccable layout {{form_or_settings}}`
+
+          - Reflow a layout for narrow screens:
+
+          `/impeccable layout {{target}}. Preserve visual and keyboard order`
+
+          - Adjust spacing and grouping with the existing system:
+
+          `/impeccable layout {{target}}. Use our current spacing system`
+      - md: | #markdown
+          # EXAMPLES
+
+          Describe what feels wrong or what someone needs to find. You do not need to specify a grid or spacing scale.
+
+          ```sh
+          /impeccable layout the notification settings. Make it easier to see which frequency belongs to each notification type.
+          ```
+  /impeccable overdrive:
+    desc: Push an existing interface beyond conventional design and engineering limits
+    tags: [ai, skills, design, interaction]
+    links:
+      - https://impeccable.style/docs/overdrive
+    notes:
+      - md: | #markdown
+          # /impeccable overdrive
+
+          > Explore and implement an unusually ambitious interaction with explicit fallbacks.
+
+          - Push one experience beyond the expected:
+
+          `/impeccable overdrive {{target}}`
+
+          - Define the extraordinary behavior and its value:
+
+          `/impeccable overdrive {{target}}. Make {{desired_experience}}`
+
+          - Explore technically ambitious directions before implementation:
+
+          `/impeccable overdrive {{target}}. Compare approaches and trade-offs`
+
+          - Set support and performance boundaries:
+
+          `/impeccable overdrive {{target}}. Support {{devices_or_browsers}}`
+
+          - Preserve a useful fallback:
+
+          `/impeccable overdrive {{target}}. Include reduced-motion and unsupported-browser fallbacks`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name one target and what would make it better to use. Include constraints such as browser support, devices, or dependency limits.
+
+          ```sh
+          /impeccable overdrive this sculpture portfolio. Turn a flat study into a living material visitors can rotate and reshape. Make the transformation feel extraordinary.
+          ```
+  /impeccable quieter:
+    desc: Reduce visual noise while preserving contrast and personality
+    tags: [ai, skills, design, focus]
+    links:
+      - https://impeccable.style/docs/quieter
+    notes:
+      - md: | #markdown
+          # /impeccable quieter
+
+          > Reduce competing color, weight, decoration, and motion without flattening the design.
+
+          - Calm an overstimulating target:
+
+          `/impeccable quieter {{target}}`
+
+          - Make the primary action easier to find:
+
+          `/impeccable quieter {{target}}. Keep {{primary_action}} clear`
+
+          - Preserve the brand while reducing accents:
+
+          `/impeccable quieter {{target}}. Keep {{brand_color_or_element}}`
+
+          - Soften distracting decoration or motion:
+
+          `/impeccable quieter {{target}}. Reduce {{effects_or_motion}}`
+
+          - Keep focus, error, and hover states legible:
+
+          `/impeccable quieter {{target}}. Preserve state contrast`
+      - md: | #markdown
+          # EXAMPLES
+
+          Say what feels excessive and what gives the design its character. The goal can be calmer, not necessarily minimal.
+
+          ```sh
+          /impeccable quieter the pricing cards. Keep the brand color and make the plan choices easier to compare.
+          ```
+  /impeccable typeset:
+    desc: Make typography readable, scannable, and consistent
+    tags: [ai, skills, design, typography]
+    links:
+      - https://impeccable.style/docs/typeset
+    notes:
+      - md: | #markdown
+          # /impeccable typeset
+
+          > Improve font roles, hierarchy, sizing, spacing, readability, and consistency.
+
+          - Improve typography for a page or system:
+
+          `/impeccable typeset {{target}}`
+
+          - Distinguish headings from body text:
+
+          `/impeccable typeset {{target}}. Make sections easier to scan`
+
+          - Improve long-form readability:
+
+          `/impeccable typeset {{target}}. Tune line length and spacing`
+
+          - Keep existing fonts while improving hierarchy:
+
+          `/impeccable typeset {{target}}. Keep our current fonts`
+
+          - Check typography at zoom and narrow widths:
+
+          `/impeccable typeset {{target}}. Support text scaling and long titles`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the page or group of pages and any typography you want to preserve.
+
+          ```sh
+          /impeccable typeset the help articles. Keep our current fonts and make the sections easier to scan.
+          ```
+  /impeccable adapt:
+    desc: Make an existing interface work on another device or platform
+    tags: [ai, skills, design, responsive]
+    links:
+      - https://impeccable.style/docs/adapt
+    notes:
+      - md: | #markdown
+          # /impeccable adapt
+
+          > Refit layout, controls, navigation, and priorities for a different screen or context.
+
+          - Adapt a page for a device:
+
+          `/impeccable adapt {{target}} for {{device_or_context}}`
+
+          - Preserve the essential task on a narrow screen:
+
+          `/impeccable adapt {{target}} for mobile. Keep {{primary_task}} easy to reach`
+
+          - Replace interactions that do not fit the new input mode:
+
+          `/impeccable adapt {{target}} for touch`
+
+          - Preserve platform conventions:
+
+          `/impeccable adapt {{target}} for {{ios_or_android}}`
+
+          - Handle intermediate sizes and orientation changes:
+
+          `/impeccable adapt {{target}} across {{contexts}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the target device or context and what people need to do there. Mention touch input, slow connections, or other relevant constraints.
+
+          ```sh
+          /impeccable adapt the orders page for mobile. Keep order status and tracking easy to reach.
+          ```
+  /impeccable clarify:
+    desc: Help people understand states, actions, and next steps
+    tags: [ai, skills, design, copy]
+    links:
+      - https://impeccable.style/docs/clarify
+    notes:
+      - md: | #markdown
+          # /impeccable clarify
+
+          > Rewrite UX copy so labels, states, errors, and instructions explain what to do next.
+
+          - Clarify copy across a target:
+
+          `/impeccable clarify {{target}}`
+
+          - Rewrite a vague action or label:
+
+          `/impeccable clarify {{target}}. Make {{control_name}} describe its action`
+
+          - Improve validation and recovery messages:
+
+          `/impeccable clarify {{form}} including errors`
+
+          - Explain an empty, loading, or success state:
+
+          `/impeccable clarify {{state}}. Show the next useful step`
+
+          - Preserve factual meaning and product terminology:
+
+          `/impeccable clarify {{target}}. Keep {{product_terms}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Include who uses the flow and anything they tend to misunderstand. Product context helps Impeccable choose the right terms and level of detail.
+
+          ```sh
+          /impeccable clarify the profile form, including its validation and save errors.
+          ```
+  /impeccable distill:
+    desc: Reduce clutter while keeping essential actions and information
+    tags: [ai, skills, design, simplify]
+    links:
+      - https://impeccable.style/docs/distill
+    notes:
+      - md: | #markdown
+          # /impeccable distill
+
+          > Simplify an interface around its main task without removing necessary options.
+
+          - Simplify a busy page:
+
+          `/impeccable distill {{target}}`
+
+          - Focus the target on its primary task:
+
+          `/impeccable distill {{target}}. Make {{primary_task}} the focus`
+
+          - Keep occasional options available without showing them constantly:
+
+          `/impeccable distill {{target}}. Keep {{optional_feature}} available`
+
+          - Remove repeated information or decoration:
+
+          `/impeccable distill {{target}}. Remove repetition, not necessary states`
+
+          - Consolidate related controls and content:
+
+          `/impeccable distill {{target}}. Group related {{items}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Say what people need to do and what must remain. If the main task is unclear, Impeccable asks before making cuts.
+
+          ```sh
+          /impeccable distill the checkout page. Make reviewing and paying for the order the main focus. Keep gift options available.
+          ```
+  /impeccable harden:
+    desc: Keep interfaces usable through data, connection, and action failures
+    tags: [ai, skills, design, resilience]
+    links:
+      - https://impeccable.style/docs/harden
+    notes:
+      - md: | #markdown
+          # /impeccable harden
+
+          > Add resilience for extreme content, failures, languages, repeated actions, and fallbacks.
+
+          - Harden a page or flow:
+
+          `/impeccable harden {{target}}`
+
+          - Preserve user input after a failure:
+
+          `/impeccable harden {{form}}. Preserve {{input}} if {{action}} fails`
+
+          - Prevent duplicate or overlapping actions:
+
+          `/impeccable harden {{target}}. Prevent duplicate submissions`
+
+          - Support long, missing, or unexpected data:
+
+          `/impeccable harden {{target}}. Cover {{data_extremes}}`
+
+          - Improve localization and directional resilience:
+
+          `/impeccable harden {{target}}. Handle {{languages}} and text expansion`
+      - md: | #markdown
+          # EXAMPLES
+
+          Start with a page or flow and the failures you are concerned about. You can also name needs such as long translations or read-only access.
+
+          ```sh
+          /impeccable harden the delivery-note form. Preserve the draft if saving fails and prevent duplicate submissions.
+          ```
+  /impeccable onboard:
+    desc: Help new users reach their first useful result
+    tags: [ai, skills, design, onboarding]
+    links:
+      - https://impeccable.style/docs/onboard
+    notes:
+      - md: | #markdown
+          # /impeccable onboard
+
+          > Improve the route from arrival to a first useful result.
+
+          - Improve a first-use experience:
+
+          `/impeccable onboard {{target}}`
+
+          - Define and support the first useful result:
+
+          `/impeccable onboard {{target}}. Help users {{first_success}}`
+
+          - Replace a dead-end empty state with a useful start:
+
+          `/impeccable onboard {{empty_state}}`
+
+          - Let users learn with sample content or templates:
+
+          `/impeccable onboard {{target}}. Include a {{sample_or_template}}`
+
+          - Respect skipped or interrupted setup:
+
+          `/impeccable onboard {{flow}}. Make setup skippable and resumable`
+      - md: | #markdown
+          # EXAMPLES
+
+          Describe the first useful result and where people currently get stuck. Include user observations or drop-off data when available.
+
+          ```sh
+          /impeccable onboard the reports screen. New users should be able to make sense of a chart before connecting their own data. Let them try a clearly labeled sample.
+          ```
+  /impeccable optimize:
+    desc: Find UI bottlenecks, fix them, and measure the improvement
+    tags: [ai, skills, design, performance]
+    links:
+      - https://impeccable.style/docs/optimize
+    notes:
+      - md: | #markdown
+          # /impeccable optimize
+
+          > Measure slow loading or interaction, remove the bottleneck, and compare results.
+
+          - Investigate a slow page or interaction:
+
+          `/impeccable optimize {{target}}`
+
+          - Describe the symptom and affected environment:
+
+          `/impeccable optimize {{target}}. It feels slow on {{device_or_connection}}`
+
+          - Improve initial loading:
+
+          `/impeccable optimize {{target}}. Defer {{optional_work}}`
+
+          - Improve scrolling, rendering, or animation:
+
+          `/impeccable optimize {{target}}. Fix {{interaction_symptom}}`
+
+          - Compare metrics before and after:
+
+          `/impeccable optimize {{target}}. Measure {{metric_or_task}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Describe the delay and who encounters it. Include measurements if you have them; you do not need to diagnose the cause first.
+
+          ```sh
+          /impeccable optimize the reports page. It feels slow to open on a phone, especially on a poor connection.
+          ```
+  /impeccable polish:
+    desc: Finish an existing interface while preserving its design direction
+    tags: [ai, skills, design, polish]
+    links:
+      - https://impeccable.style/docs/polish
+    notes:
+      - md: | #markdown
+          # /impeccable polish
+
+          > Refine function, states, interactions, details, and consistency in an existing design.
+
+          - Polish a page or component:
+
+          `/impeccable polish {{target}}`
+
+          - Preserve the current visual direction:
+
+          `/impeccable polish {{target}}. Keep {{layout_brand_or_palette}}`
+
+          - Finish missing loading, empty, or error states:
+
+          `/impeccable polish {{flow}}. Complete its {{states}}`
+
+          - Refine details and system consistency:
+
+          `/impeccable polish {{target}}. Align spacing, type, and copy`
+
+          - Apply current critique findings:
+
+          `/impeccable polish {{target}} using the latest critique`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the page or component and anything you want to preserve. You do not need to diagnose every problem.
+
+          ```sh
+          /impeccable polish the checkout page. Keep the current layout and brand colors.
+          ```
+
+          Ask for a focused adjustment if a choice misses the mark:
+
+          ```sh
+          The error message is clearer, but the form jumps when it appears. Keep the button in place.
+          ```
+  /impeccable document:
+    desc: Record an existing visual system in DESIGN.md
+    tags: [ai, skills, design, system]
+    links:
+      - https://impeccable.style/docs/document
+    notes:
+      - md: | #markdown
+          # /impeccable document
+
+          > Capture colors, typography, layout, components, and usage rules in `DESIGN.md`.
+
+          - Document the existing visual system:
+
+          `/impeccable document`
+
+          - Capture the system before a redesign:
+
+          `/impeccable document`
+
+          - Refresh a stale visual record with confirmation:
+
+          `/impeccable document`
+
+          - Create a starting record before implementation:
+
+          `/impeccable document --seed`
+
+          - Record the current system before extracting shared components:
+
+          `/impeccable document`
+      - md: | #markdown
+          # EXAMPLES
+
+          Use scan mode to record an existing visual system:
+
+          ```sh
+          /impeccable document
+          ```
+
+          Use seed mode to choose a starting visual direction before implementation:
+
+          ```sh
+          /impeccable document --seed
+          ```
+  /impeccable extract:
+    desc: Turn repeated UI patterns into shared tokens and components
+    tags: [ai, skills, design, reuse]
+    links:
+      - https://impeccable.style/docs/extract
+    notes:
+      - md: | #markdown
+          # /impeccable extract
+
+          > Consolidate genuinely repeated UI patterns and migrate existing uses to shared code.
+
+          - Extract a repeated component:
+
+          `/impeccable extract {{target}}`
+
+          - Name the locations that establish the shared pattern:
+
+          `/impeccable extract {{component}} used in {{locations}}`
+
+          - Follow an existing component library:
+
+          `/impeccable extract {{target}}. Use {{library_name}}`
+
+          - Consolidate repeated tokens or styles:
+
+          `/impeccable extract {{tokens_or_styles}}`
+
+          - Preserve behavior while replacing duplicated implementations:
+
+          `/impeccable extract {{target}}. Keep current behavior and states`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the area to consolidate and the library to use when it is not obvious from the project.
+
+          ```sh
+          /impeccable extract the primary buttons used in ordering, account settings, and supplier management. Keep their current behavior and follow our existing component conventions.
+          ```
+  /impeccable generate:
+    desc: Generate and compare alternatives for a named page element
+    tags: [ai, skills, design, variants]
+    links:
+      - https://impeccable.style/docs/generate
+    notes:
+      - md: | #markdown
+          # /impeccable generate
+
+          > Find a named element and prepare Live Mode variations for comparison.
+
+          - Generate the default number of variants:
+
+          `/impeccable generate {{direction}} variants of {{element}}`
+
+          - Generate a specific number of alternatives:
+
+          `/impeccable generate {{count}} {{direction}} variants of {{element}}`
+
+          - Explore a concrete layout outcome:
+
+          `/impeccable generate layout variants of {{element}}. {{goal}}`
+
+          - Preserve the current identity:
+
+          `/impeccable generate {{count}} {{direction}} variants of {{element}}. Keep {{constraints}}`
+
+          - Compare variants within a specific page:
+
+          `/impeccable generate {{count}} {{direction}} variants of {{element}} on {{page}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Name the element and direction. Ask for 1 to 8 alternatives, or omit the count to get three.
+
+          ```sh
+          /impeccable generate 3 bold variants of the pricing cards
+          ```
+
+          ```sh
+          /impeccable generate 2 quieter variants of the hero heading. Keep our font and colors.
+          ```
+
+          You can describe the outcome instead of naming a preset direction:
+
+          ```sh
+          /impeccable generate layout variants of the checkout summary. Make the total and delivery date easier to find.
+          ```
+  /impeccable live:
+    desc: Pick page elements, compare visual variations, and keep one
+    tags: [ai, skills, design, live]
+    links:
+      - https://impeccable.style/docs/live
+    notes:
+      - md: | #markdown
+          # /impeccable live
+
+          > Open a running website in Live Mode to select, annotate, steer, compare, and accept changes.
+
+          - Open Live Mode for a running web project
+          - Pick and refine one element visually
+          - Compare alternatives directly in the page
+          - Give page-wide direction through Steer
+
+          `/impeccable live`
+
+          - Use the keyboard-free written entry point for a known target:
+
+          `/impeccable generate {{count}} {{direction}} variants of {{element}}`
+      - md: | #markdown
+          # EXAMPLES
+
+          Open Live Mode in your agent chat:
+
+          ```sh
+          /impeccable live
+          ```
+
+          Use the written entry point when you already know the element and direction:
+
+          ```sh
+          /impeccable generate 3 bold variants of the pricing cards
+          ```
+
+cheats:
+  agentic superpowers routine:
+    desc: Define a multi-agentic superpowers routine
+    tags: [ai, skills, automation]
+    links:
+      - https://impeccable.style/docs/agentic-superpowers
+      - https://github.com/abuxton/agentic-renovations/blob/main/README.md
+      - https://github.com/Fission-AI/OpenSpec
+    notes:
+      - md: | #markdown
+          # Agentic Superpowers Routine
+
+          > Automate complex workflows inspired by agentic-renovations repository
+          > It uses [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven changes (`openspec/`) and Conventional Commits.
+
+          1. README.md defines a multi-agentic AI team, purpose and constraints
+
+            ```md
+            A team of AI agents (project manager, architect, renovation specialist and interior designer)
+            that turns a UK house floor plan and room photos into a first-pass renovation design package:
+            a measured plan, 2D and 3D models, a condition survey, layout options, an interior concept, finish schedule, indicative cost estimate and phased build plan.
+            ```
+
+          2. README.md defines how the multi-agentic process
+
+            ```mermaid
+              flowchart LR
+                A[Floor plan + photos] --> I[Intake<br/>project-manager]
+                I --> D[Digitise plan<br/>architect]
+                D --> M[(plan.yaml<br/>SVG + 3D model)]
+                I --> S[Site survey<br/>renovation-specialist]
+                M --> L[Layout options<br/>architect]
+                S --> L
+                L -->|user picks option| C[Interior concept<br/>interior-designer]
+                C --> E[Cost estimate<br/>renovation-specialist]
+                E --> P[Phasing<br/>renovation-specialist]
+                P --> K[Design package<br/>project-manager]
+            ```
+
+          3. README.md describe how the multi-agentic AI team operates and interacts with the project artifacts.
+
+              ```md
+              ### How it works
+
+              - **Agents** live in [`.agents/agents/`](.agents/agents/). Each owns specific deliverables.
+              - **Stage procedures** are skills in [`.agents/skills`](.agents/skills/).
+              - **`plan.yaml`** is the shared source of truth for geometry, validated by [`schemas/plan.schema.json`](schemas/plan.schema.json). All areas and quantities come from code, not LLM arithmetic.
+              - **Projects** live in `projects/<name>/`. Real client projects are git-ignored wholesale; only `projects/example/` is tracked.
+
+              ### Artifacts
+
+              - [docs/inputs.md](docs/inputs.md) for accepted files and marked-up plans
+              - [docs/workflow.md](docs/workflow.md) for stages and hand-offs
+              - [docs/tooling.md](docs/tooling.md) for the selected skills, tools and external projects.
+              ```
+
+      - md: | #markdown
+          # Project inputs `docs/inputs.md`
+
+          All projects are UK-based and metric. Put files under `projects/<name>/inputs/`, then run `uv run reno inputs projects/<name>`.
+
+          | Folder | What | Formats | Role in manifest |
+          |---|---|---|---|
+          | `plans/` | Floor plans. One image may show several floors | JPG, PNG, GIF, SVG | `plan` |
+          | `plans/` | Plans with hand-drawn changes (`*markup*`, `*annotated*` in the name) | JPG, PNG, GIF, SVG | `plan-markup` |
+          | `photos/` | Room photos, mapped in `photos/index.yaml` | JPG, PNG, GIF, HEIC | `photo` |
+          | `notes/` | Descriptions of the house | TXT, MD, DOCX | `description` |
+          | `changes/` | Requested changes and wish lists | TXT, MD, DOCX | `change-request` |
+          | `notes/listing.md` | Property listing URL (estate agent/portal), fetched at intake | MD | `description` |
+
+          `reno inputs` writes `inputs/manifest.yaml` (edit roles freely; re-runs keep your edits; set `role: superseded` to keep a file but have agents and `reno review` ignore it) and agent-readable derivatives in `inputs/derived/`:
+
+          - DOCX → Markdown (standard library)
+          - SVG → PNG (`rsvg-convert` from librsvg, or macOS `qlmanage`) plus `*.labels.txt` with the SVG's text
+          - HEIC → JPEG (macOS `sips`)
+
+          Missing converters produce warnings, not failures. Unsupported formats are listed with a hint. For PDF plans, export the page as PNG or use the `document-conversion` skill.
+
+          ## Marked-up plans
+
+          Colour strokes on a plan are change requests, but their meaning is ambiguous. The project manager lists every mark by location, proposes a meaning and asks you to confirm a legend before anything is designed or costed. The legend and resulting `CR-nnn` entries live in `changes.md`.
+
+          ## Privacy
+
+          Everything under `projects/` except `projects/example/` is git-ignored. Briefs record the UK nation and local authority, never a street address.

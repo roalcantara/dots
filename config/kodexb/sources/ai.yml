@@ -1,4 +1,89 @@
 bookmarks:
+  https://aaif.io:
+    desc: AI-first design and development platform
+    tags: [ai, coding]
+  https://agents.md:
+    desc: A simple, open format for guiding coding agents
+    tags: [ai, agents]
+  https://stitch.google.com/docs/design-md/specification:
+    desc: The formal specification for the DESIGN.md format — token schema, section structure, and type system
+    tags: [ai, agents]
+    notes:
+      - sh: | #shell
+          #!/bin/bash
+
+          # The @google/design.md CLI validates your design system against the spec,
+          # catches broken token references, checks WCAG contrast ratios, and exports
+          # tokens to other formats — all as structured JSON that agents can act on.
+          npm install @google/design.md
+
+          # Validate a DESIGN.md file for structural correctness.
+          # The linter parses the YAML front matter, resolves all token references,
+          # runs 8 lint rules, and reports findings.
+          npx @google/design.md lint DESIGN.md
+
+          # Detect token-level changes between two DESIGN.md files.
+          # The diff command reports which tokens were added, removed, or modified,
+          # and flags regressions (more errors or warnings in the “after” file).
+          npx @google/design.md diff DESIGN.md DESIGN-v2.md
+
+          # Generate a theme.extend configuration object:
+          npx @google/design.md export --format tailwind DESIGN.md
+
+          # Generate a W3C Design Tokens Format Module compliant tokens.json:
+          npx @google/design.md export --format dtcg DESIGN.md
+
+          # Output the DESIGN.md format specification.
+          # This is useful for injecting spec context into agent prompts so
+          # the agent knows exactly what structure to produce.
+          npx @google/design.md spec
+          npx @google/design.md spec --rules
+          npx @google/design.md spec --rules-only --format json
+  https://product.md:
+    desc: One Markdown file that says who your product is for, how it speaks, and what it costs. Read by humans, coding agents, and buying agents.
+    tags: [ai, agents]
+    links:
+      - https://github.com/dot-org-ai/product.md
+      - https://impeccable.style
+      - https://chromewebstore.google.com/detail/impeccable/bdkgmiklpdmaojlpflclinlofgjfpabf
+    notes:
+      - sh: | #shell
+          #!/bin/bash
+          # Interview-driven bootstrap
+          npx productmd init
+
+          # Verify Level 2
+          npx productmd check
+      - md: | #markdown
+          # impeccable
+
+          > The missing design vocabulary for agents.
+
+          ## 1. Install the skill
+
+          > switch on automatic design checks
+
+          ```sh
+          npx impeccable install
+          ```
+
+          ## 2. Reload your coding tool
+
+          ## 3. Initialize a project
+
+          > In the agent chat, run:
+
+          ```sh
+          /impeccable init
+          ```
+
+          ## 4. Turn on automatic checks
+
+          > In the agent chat, run:
+
+          ```sh
+          /impeccable hooks on
+          ```
   https://xirp.spotify.com:
     desc: Xirp connects to your services, ownership, docs, and architectural decisions — so every AI coding session starts with real context, not guesswork.
     tags: [ai, coding, harness]
@@ -1344,6 +1429,7 @@ bookmarks:
           ### **Reference & Methodology**
           *   **Game Design Influence:** The game is a "reverse" *Vampire Survivors* style concept where the player assumes the role of a librarian cleaning up after NPCs rather than combatting them.
           *   **AI Methodology:** The author highlights the efficacy of using AI to generate project roadmaps, maintain state management, and troubleshoot code in real-time, effectively demonstrating how non-technical users can build functional web-based games by serving as a "product manager" for AI agents.
+
 cheats:
   Brief, high-level explanation of the main LLM/AI concepts:
     desc: good for interviews or quick intros
@@ -1364,6 +1450,7 @@ cheats:
           - **Tokens:** The chunks of text (words or subwords) an LLM reads and generates.
           - **Prompting:** Giving instructions or context to an LLM to guide its output.
           - **Fine-tuning / RAG:** Ways to specialize LLMs: fine-tuning = retrain with specific data, RAG (Retrieval-Augmented Generation) = combine LLMs with external knowledge sources.
+
 commands:
   'curl https://api.openai.com/v1/responses -H "Content-Type: application/json" -H "Authorization: Bearer $OPENAI_API_KEY" -d ''{ "model": "gpt-4.1", "input": "Tell me a three sentence bedtime story about a unicorn." }''':
     tags: [ai, openai]
@@ -1432,3 +1519,42 @@ commands:
   omp --model github-copilot/mai-code-1.1-flash "This macos has just been rebooted and Active Monitor reports almost 10GB of memory in use. Can you list all mon-essential process that could be turned off so free memory usage?" --skills 'maintaining-macos-health,mac-optimize':
     desc: 'Identify non-essential macOS processes to free memory'
     tags: [ai, agents]
+
+  ### DESIGN.md
+  npx @google/design.md lint DESIGN.md:
+    desc: Lint, diff, and export DESIGN.md files using the @google/design.md command-line tool.
+    tags: [ai, agents]
+    links:
+      - https://stitch.google.com/docs/design-md/cli
+      - https://stitch.google.com/docs/design-md/linting-rules
+    notes:
+      - sh: | #shell
+          #!/bin/bash
+
+          # The @google/design.md CLI validates your design system against the spec,
+          # catches broken token references, checks WCAG contrast ratios, and exports
+          # tokens to other formats — all as structured JSON that agents can act on.
+          npm install @google/design.md
+
+          # Validate a DESIGN.md file for structural correctness.
+          # The linter parses the YAML front matter, resolves all token references,
+          # runs 8 lint rules, and reports findings.
+          npx @google/design.md lint DESIGN.md
+
+          # Detect token-level changes between two DESIGN.md files.
+          # The diff command reports which tokens were added, removed, or modified,
+          # and flags regressions (more errors or warnings in the “after” file).
+          npx @google/design.md diff DESIGN.md DESIGN-v2.md
+
+          # Generate a theme.extend configuration object:
+          npx @google/design.md export --format tailwind DESIGN.md
+
+          # Generate a W3C Design Tokens Format Module compliant tokens.json:
+          npx @google/design.md export --format dtcg DESIGN.md
+
+          # Output the DESIGN.md format specification.
+          # This is useful for injecting spec context into agent prompts so
+          # the agent knows exactly what structure to produce.
+          npx @google/design.md spec
+          npx @google/design.md spec --rules
+          npx @google/design.md spec --rules-only --format json
