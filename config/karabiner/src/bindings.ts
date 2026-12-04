@@ -168,8 +168,8 @@ export const bindings: readonly Binding[] = [
   b('Layout', 'left_arrow', ['shift', 'option'], 'Rotate the layout counter-clockwise', ['rotate', 'ccw'],
     'Turns the whole layout of this space a quarter counter-clockwise.', { kind: 'rotate', dir: 'ccw' }),
 
-  b('Apps', 'return_or_enter', [], 'New Ghostty window', ['term'],
-    'Opens a new Ghostty window on the focused screen, also when Ghostty is already in front.', { kind: 'new-window' }),
+  b('Apps', 'return_or_enter', [], 'New terminal window', ['term'],
+    'Opens a new Rex window on the focused screen, also when Rex is already in front.', { kind: 'new-window' }),
   b('Apps', 'return_or_enter', ['shift'], 'New tab in the default browser', ['browser'],
     "Opens a new tab in the default browser's front window, or a first window when it has none.", { kind: 'new-window' }),
   b('Apps', 'return_or_enter', ['shift', 'option'], 'New default browser window', ['browser', '--window'],
@@ -177,9 +177,9 @@ export const bindings: readonly Binding[] = [
   ...APPS.map(([key, mods, app]) =>
     b('Apps', key, mods, app, ['app', app], `Opens ${app}, or brings it to the front when it is already running.`, { kind: 'new-window' })
   ),
-  b('Apps', 'n', ['shift'], 'Neovim', ['nvim'], 'Opens Neovim in a new Ghostty window.', { kind: 'new-window' }),
-  b('Apps', 't', ['shift'], 'Ghostty Quick Terminal', ['quick'],
-    'Toggles the Ghostty Quick Terminal overlay on the active screen.', { kind: 'new-window' }),
+  b('Apps', 'n', ['shift'], 'Neovim', ['nvim'], 'Opens Neovim in a new Rex window.', { kind: 'new-window' }),
+  b('Apps', 't', ['shift'], 'Quick Terminal', ['quick'],
+    'Toggles the Rex Quick Terminal.', { kind: 'new-window' }),
   b('Apps', 'q', [], 'Raycast Notes (instead of Quick Note)', ['notes'],
     "Opens Raycast Notes; this key no longer opens macOS's Quick Note.", { kind: 'new-window' }),
 

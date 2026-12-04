@@ -156,6 +156,10 @@ export HOMEBREW_BUNDLE_FILE="$HOME/.local/share/dots/config/homebrew/Brewfile"
 # }
 
 # TERM {
+  # Rex puts its CLI in $REX_BIN_DIR, outside the login PATH: reach `rex` from its own panes.
+  if [ "$TERM_PROGRAM" = "rex" ] && [ -n "$REX_BIN_DIR" ]; then
+    PATH="$REX_BIN_DIR:$PATH"
+  fi
   if [ "$TERM_PROGRAM" = "ghostty" ]; then
     if [[ -n $GHOSTTY_RESOURCES_DIR ]]; then
       builtin source "$GHOSTTY_RESOURCES_DIR"/shell-integration/bash/ghostty.bash

@@ -1402,7 +1402,7 @@
             "manipulators": [
               {
                 "type": "basic",
-                "description": "New Ghostty window",
+                "description": "New terminal window",
                 "from": {
                   "key_code": "return_or_enter",
                   "modifiers": {
@@ -1570,7 +1570,7 @@
               },
               {
                 "type": "basic",
-                "description": "Ghostty Quick Terminal",
+                "description": "Quick Terminal",
                 "from": {
                   "key_code": "t",
                   "modifiers": {

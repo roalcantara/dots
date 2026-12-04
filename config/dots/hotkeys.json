@@ -1076,9 +1076,9 @@
   },
   {
     "keys": "fn Return",
-    "label": "New Ghostty window",
+    "label": "New terminal window",
     "group": "Apps",
-    "description": "Opens a new Ghostty window on the focused screen, also when Ghostty is already in front.",
+    "description": "Opens a new Rex window on the focused screen, also when Rex is already in front.",
     "picture": {
       "kind": "new-window"
     },
@@ -1181,7 +1181,7 @@
     "keys": "fn ⇧ N",
     "label": "Neovim",
     "group": "Apps",
-    "description": "Opens Neovim in a new Ghostty window.",
+    "description": "Opens Neovim in a new Rex window.",
     "picture": {
       "kind": "new-window"
     },
@@ -1193,9 +1193,9 @@
   },
   {
     "keys": "fn ⇧ T",
-    "label": "Ghostty Quick Terminal",
+    "label": "Quick Terminal",
     "group": "Apps",
-    "description": "Toggles the Ghostty Quick Terminal overlay on the active screen.",
+    "description": "Toggles the Rex Quick Terminal.",
     "picture": {
       "kind": "new-window"
     },

@@ -23,6 +23,11 @@ term::profile() {
   fi
 
   case "$_zsh_term" in
+    rex)
+      if [ -n "$REX_BIN_DIR" ]; then
+          export PATH="$REX_BIN_DIR:$PATH"
+      fi
+      ;;
     ghostty)
       for _zsh_ghostty in \
         "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" \
