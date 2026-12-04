@@ -287,14 +287,16 @@ rex_follow() {
     before="$("$yabai" -m query --windows 2>/dev/null | jq -c '[.[] | select(.app == "Rex") | .id]' 2>/dev/null)"
   fi
   rex_window "$@" || return
-  [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window Rex "$before" "$display"
+  # A named session's window is told apart by its title: Rex may open another window with it (it reopens the last
+  # workspace window when it has none).
+  [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window Rex "$before" "$display" "${1:-}"
 }
 
 # macOS opens an app's new window where the app last was, not on the screen with the keyboard: wait for the new
 # window and bring it to the focused screen.
 follow_new_window() {
   local found
-  found="$(new_window "$1" "$2")"
+  found="$(new_window "$1" "$2" "${4:-}")"
   [[ -n $found ]] || return 0
   found="${found% *}"
   if [[ ${found#* } != "$3" ]]; then
@@ -416,14 +418,15 @@ tui_open() {
 # in the TUI's own shell, not in yb, and only needs an app it can find on PATH.
 TUI_CLOSE='w=$(yabai -m query --windows | jq -r --arg t " - $YB_TUI" ".[] | select(.app == \"Rex\" and (.title | endswith(\$t))) | .id" | head -n 1); [ -n "$w" ] && yabai -m window "$w" --close; r="${REX_BIN_DIR:+$REX_BIN_DIR/rex}"; "${r:-rex}" kill "$YB_TUI"'
 
-# Wait for a window of app (any app when empty) whose id is not in before (a JSON array); prints
-# "<id> <display> <is-floating>", or nothing when none shows up.
+# Wait for a window of app (any app when empty) whose id is not in before (a JSON array) and, when given, whose
+# title ends with " - <session>"; prints "<id> <display> <is-floating>", or nothing when none shows up.
 new_window() {
-  local app="$1" before="$2" step found
+  local app="$1" before="$2" session="${3:-}" step found
   for step in {1..${YB_WAIT_STEPS:-20}}; do
     found="$("$yabai" -m query --windows 2>/dev/null |
-      jq -r --arg app "$app" --argjson before "$before" \
-        '[.[] | select(($app == "" or .app == $app) and ([.id] | inside($before) | not))] | first | select(. != null) | "\(.id) \(.display) \(."is-floating" // false)"' 2>/dev/null)"
+      jq -r --arg app "$app" --arg t " - $session" --argjson before "$before" \
+        '[.[] | select(($app == "" or .app == $app) and ([.id] | inside($before) | not)
+          and ($t == " - " or ((.title // "") | endswith($t))))] | first | select(. != null) | "\(.id) \(.display) \(."is-floating" // false)"' 2>/dev/null)"
     [[ -n $found ]] && break
     sleep 0.1
   done

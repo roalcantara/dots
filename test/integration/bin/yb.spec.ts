@@ -1134,6 +1134,20 @@ describe("yb term on the focused screen", () => {
     expect(r.calls).toContain("-m window --focus 42");
   });
 
+  it("follows the Neovim window, not another Rex window that opens with it", () => {
+    const r = yb(["nvim"], {
+      YB_STUB_DISPLAY: '{"index":1}',
+      YB_STUB_WINDOWS_1: "[]",
+      YB_STUB_WINDOWS_2:
+        '[{"id":43,"app":"Rex","title":"Window 1 - Onboarding","display":2},{"id":42,"app":"Rex","title":"Window 2 - nvim","display":2}]',
+      REX_STUB_LS_1: '{"sessions":[]}',
+      REX_STUB_LS_2: '{"sessions":[{"session_id":"session:n","label":"nvim"}]}',
+    });
+    expect(r.calls).toContain("-m window 42 --display 1");
+    expect(r.calls).toContain("-m window --focus 42");
+    expect(r.calls.some((c) => c.startsWith("-m window 43"))).toBe(false);
+  });
+
   it("leaves it alone when it opened on the focused screen", () => {
     const r = yb(["term"], {
       YB_STUB_DISPLAY: '{"index":1}',
