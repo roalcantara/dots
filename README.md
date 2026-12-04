@@ -84,7 +84,7 @@ line.
 
 ### Theme, completion and deleting
 
-Every shell-side tool takes its colours from the active theme. Completions pop up under the cursor as you type
+Every shell-side tool takes its colours from the fixed theme in `config/dots/theme`. Completions pop up under the cursor as you type
 ([Lig](https://github.com/KevenGoncalves/lig)); Tab accepts, Ctrl-Space reopens a closed popup. `rm` in an
 interactive shell moves files to gomi's trash instead of deleting them; `\rm` and `command rm` still delete. See the
 [theme guide](docs/THEME.md).
@@ -199,7 +199,7 @@ The bootstrap restores missing skills in parallel in the background, logging to
 - [`docs/REINSTALL.md`](docs/REINSTALL.md) — Backup runbook and clean-machine reinstall procedure.
 - [`docs/MACOS.md`](docs/MACOS.md) — macOS preferences applied by the bootstrap, drift checks, undo, and the manual checklist.
 - [`docs/TILING.md`](docs/TILING.md) — yabai tiling, the ten spaces, the fn keys (Karabiner), setup and troubleshooting.
-- [`docs/THEME.md`](docs/THEME.md) — The switchable shell theme: folders, `config/dots/config.toml`, tab menus, risky-command highlighting, and the gomi `rm`.
+- [`docs/THEME.md`](docs/THEME.md) — The shell theme (`config/dots/theme/`), tab menus, risky-command highlighting, and the gomi `rm`.
 - [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — Common terms and domain glossary.
 - [`docs/blog/PLAYBOOK.md`](docs/blog/PLAYBOOK.md) — The blog series: goals, how a post moves from draft to dev.to and LinkedIn, and its metadata.
 
@@ -255,10 +255,7 @@ mise run dots backup restore --include Work --dry-run   # restore folders from a
 mise run dots backup forget                   # apply the retention policy and prune
 mise run dots backup audit [--stdout]         # before a wipe: what a reinstall would lose
 
-# ── Shell: theme and completion ───────────────────────────────────────────────────────────────────
-$EDITOR ~/.config/dots/config.toml            # [theme] name and eza; then open a new shell
-mise run theme:build [name]                   # regenerate a theme's ls_colors (vivid)
-mise run theme:icons [name]                   # colour a theme's eza icons
+# ── Shell: completion ─────────────────────────────────────────────────────────────────────────────
 mise run zsh:completions:usage [script]       # regenerate config/bin completions from their #USAGE specs
 mise run zsh:lig                              # after `brew upgrade lig`: refresh Lig's cached integration
 

@@ -14,7 +14,7 @@ run = ["./script/zsh-verify.sh syntax", "./script/zsh-verify.sh parity"]
 description = "Benchmark zsh startup across terminal contexts"
 run = "./script/zsh-verify.sh bench"
 
-# Tab completion for every config/bin script with a #USAGE spec (dots theme <Tab> offers the theme names). The spec is
+# Tab completion for every config/bin script with a #USAGE spec. The spec is
 # embedded in each file, so completing never runs the script; rerun after editing a #USAGE block.
 ["zsh:completions:usage"]
 description = "Regenerate config/zsh/opt/completions/_<script> for each config/bin script with a #USAGE spec"
