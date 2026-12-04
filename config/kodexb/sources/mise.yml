@@ -3,6 +3,32 @@ bookmarks:
     desc: Like asdf (or nvm or pyenv but for any language) it manages dev tools like node, python, cmake, terraform, and hundreds more.
     tags: [devops, package-manager, mise]
     links: [https://mise.jdx.dev/dev-tools]
+
+  # BOOTSTRAP | https://mise.jdx.dev/bootstrap.html
+  https://mise.jdx.dev/bootstrap.html:
+    desc: mise bootstrap overview, run order, part names, hooks and the bootstrap task
+    tags: [mise, bootstrap]
+  https://mise.jdx.dev/bootstrap/setup.html:
+    desc: 'mise bootstrap tutorial: track files, declare a machine, adopt it on a second one'
+    tags: [mise, bootstrap]
+  https://mise.jdx.dev/bootstrap/from-repository.html:
+    desc: 'Bootstrap from a Git repository: --from a project vs --adopt as this machine''s config'
+    tags: [mise, bootstrap, git]
+  https://mise.jdx.dev/bootstrap/packages/:
+    desc: '[bootstrap.packages]: managers, entry options, pins, use, upgrade, import and prune'
+    tags: [mise, bootstrap, package-manager]
+  https://mise.jdx.dev/bootstrap/packages/brew.html:
+    desc: Homebrew formulae installed by mise without Homebrew, taps, keg-only and prune
+    tags: [mise, bootstrap, brew]
+  https://mise.jdx.dev/bootstrap/command-line-tools.html:
+    desc: Install the Xcode Command Line Tools headlessly with mise bootstrap
+    tags: [mise, bootstrap, macos]
+  https://mise.jdx.dev/bootstrap/macos-defaults.html:
+    desc: 'macOS preferences from mise.toml: Dock, Finder, keyboard, trackpad, login items, raw defaults'
+    tags: [mise, bootstrap, macos]
+  https://mise.jdx.dev/bootstrap/macos-host.html:
+    desc: macOS pmset power settings, system-wide preferences and FileVault/auto-login/screen-lock checks
+    tags: [mise, bootstrap, macos]
 commands:
   # TOOLS | https://mise.jdx.dev/dev-tools
   # Installs development tools and selects their versions for each project
@@ -171,42 +197,586 @@ commands:
     desc: Save and sync the dotfiles for the desktop environment
     tags: [mise]
 
+  # BOOTSTRAP: RUN | https://mise.jdx.dev/bootstrap.html
+  mise bootstrap --dry-run:
+    desc: Preview what each part would change; prints hooks and the bootstrap task instead of running them
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#previewing-changes]
+  mise bootstrap status, ls:
+    desc: Show the state of every configured bootstrap part
+    cmd: mise bootstrap status
+    hint: --json for machine output; each part also has its own status subcommand
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#inspecting-state]
+  mise bootstrap status --missing:
+    desc: List every part and exit 1 if anything differs from the config
+    hint: Suits CI drift checks
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#inspecting-state]
+  mise bootstrap status --last-applied:
+    desc: Show only the record of the last successful apply (when, who, mise version, counts)
+    hint: Stored in /var/db/mise/bootstrap/last-applied.json on macOS, else ~/.local/state/mise/bootstrap/
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#last-applied]
+  mise bootstrap plan --detailed-exitcode:
+    desc: List declarative changes; exit 0 nothing, 2 changes, 1 failed or unknown
+    hint: Covers packages, files, services, repos; not dotfiles, defaults, launchd or tools (use --dry-run)
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#plan-declarative-resources]
   mise bootstrap --only dotfiles,tools:
-    desc: Apply everything except tools and the bootstrap task
-    tags: [mise]
-  mise bootstrap --force-dotfiles:
-    desc: Replace files that conflict with whole-file dotfile entries
-    tags: [mise]
-  mise bootstrap --from git@github.com:example/workstation.git:
-    desc: Clone a bootstrap project and apply it
-    tags: [mise]
-  mise -E work bootstrap --from git@github.com:example/workstation.git:
-    desc: Clone a bootstrap work project (mise.work.toml) and apply it
-    tags: [mise]
-  mise bootstrap --from https://github.com/example/dotfiles.git --from-dir ~/.dotfiles --config-dir .config/mise:
-    desc: Clone a dotfiles repository and link ~/.config/mise to its .config/mise
-    tags: [mise]
-  mise bootstrap packages import --manager brew:
-    desc: Import packages using the Homebrew package manager
-    tags: [mise]
-  mise bootstrap --adopt example/mise-config:
-    desc: Clone global config into ~/.config/mise, then apply it
-    tags: [mise]
-  mise bootstrap --adopt example/setup --replace-history --yes:
-    desc: Use a setup repository's dotfile history instead of this machine's
-    tags: [mise]
+    desc: Run only the dotfiles and tools parts
+    hint: --skip runs every part except those; --only and --skip cannot be combined
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap --skip tools,task:
+    desc: Run every part except tools and the bootstrap task
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap --only packages,tools --yes:
+    desc: Install bootstrap packages, then tools, without prompts (CI)
+    hint: Containers running as root need no sudo
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/#ci-usage]
   mise bootstrap --update:
-    desc: Refresh package metadata and fast-forward repositories first
-    tags: [mise]
+    desc: Fast-forward the global config checkout, refresh package metadata and update declared repos first
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap --upgrade:
+    desc: Also upgrade installed packages and tools, within pins and version ranges
+    hint: Does not update mise itself, repos or container images, nor restart services
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap --self-update:
+    desc: Run mise self-update first, then bootstrap with the new version
+    hint: If the update fails nothing is applied; skipped by --dry-run
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap --prompt-secrets:
+    desc: Prompt for [bootstrap.secrets] inputs missing from the environment
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap/secrets.html]
+  mise bootstrap --force-dotfiles:
+    desc: Replace existing files that conflict with whole-file [dotfiles] entries instead of stopping
+    hint: Destructive on a host with its own files (such as ~/.ssh); check mise dot status first
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
   mise bootstrap -E desktop:
-    desc: Bootstrap the desktop environment with the specified profile
-    tags: [mise]
-  mise bootstrap --adopt:
-    desc: Adopt the current environment into the mise bootstrap process
-    tags: [mise]
-  mise bootstrap --adopt dots-history:
-    desc: Adopt the current environment into the mise bootstrap process for the dots-history profile
-    tags: [mise]
+    desc: Bootstrap with the desktop config environment (mise.desktop.toml) loaded
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/configuration/environments.html]
+  mise -E work bootstrap --save-env:
+    desc: Bootstrap with the work environment and save it to miserc.local.toml for later runs without -E
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#choose-what-runs]
+  mise bootstrap unapply ssh --dry-run:
+    desc: Preview removing what the ssh config environment's bootstrap sections created
+    hint: Drop --dry-run to remove; several modules can be named
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap/modules.html]
+
+  # BOOTSTRAP: FROM A REPOSITORY | https://mise.jdx.dev/bootstrap/from-repository.html
+  mise bootstrap --from git@github.com:example/workstation.git:
+    desc: Clone a bootstrap project (a repo with a mise.toml) and apply it, leaving your global config alone
+    hint: Checkout goes to $MISE_DATA_DIR/bootstrap-repo; append ?ref=<branch|tag|commit> to pin
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html#a-bootstrap-project]
+  mise -E work bootstrap --from git@github.com:example/workstation.git:
+    desc: Clone a bootstrap project and apply it with its mise.work.toml loaded
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html#a-bootstrap-project]
+  mise bootstrap --from https://github.com/example/dotfiles.git --from-dir ~/.dotfiles --config-dir .config/mise:
+    desc: Clone a dotfiles repository to ~/.dotfiles and link ~/.config/mise to its .config/mise
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html#global-config-elsewhere]
+  mise bootstrap --adopt example/mise-config:
+    desc: Clone global mise config as a Git checkout into ~/.config/mise, then apply it
+    hint: Later runs pull it with mise bootstrap --update
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html#global-mise-configuration]
+  mise bootstrap --adopt example/setup --replace-history --yes:
+    desc: Adopt a setup repository, discarding this machine's unrelated dotfile history
+    hint: Files that differ still pause the adopt; add --take-remote-all to take the repository's version
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html#shared-dotfile-history]
+
+  # BOOTSTRAP: PACKAGES | https://mise.jdx.dev/bootstrap/packages/
   mise bootstrap packages status:
-    desc: Show the status of the bootstrap packages
-    tags: [mise]
+    desc: Compare declared [bootstrap.packages] with what is installed
+    hint: Never installs or uses sudo; states are installed, missing, version mismatch, needs repair, skipped, error
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/#check-status]
+  mise bootstrap packages status --missing:
+    desc: Exit 1 when a package is not in its desired state
+    hint: skipped entries do not count; check status --json for "available":false managers
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/#ci-usage]
+  mise bootstrap packages apply --dry-run:
+    desc: Print the install and remove commands without running them
+    hint: --manager <name> limits the run to one manager; --update refreshes metadata first
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/#apply-or-record-packages]
+  mise bootstrap packages use -g brew-cask:firefox:
+    desc: Add a package to the global config and install it
+    hint: -e <env> writes mise.<env>.toml, -p <path> a given file; @<version> writes a pin (brew keeps @ in the name)
+    tags: [mise, bootstrap, package-manager, brew]
+    links: [https://mise.jdx.dev/bootstrap/packages/#add-packages-with-use]
+  mise bootstrap packages import --manager brew:
+    desc: Record formulae installed on request as "brew:<formula>" = "latest"
+    hint: Preview with --dry-run; --all includes dependencies
+    tags: [mise, bootstrap, package-manager, brew]
+    links: [https://mise.jdx.dev/bootstrap/packages/#import-and-prune]
+  mise bootstrap packages prune --manager brew-cask --zap --dry-run:
+    desc: Preview uninstalling undeclared casks mise installed, with their zap cleanup
+    hint: Casks Homebrew installed are never pruned by mise
+    tags: [mise, bootstrap, package-manager, brew]
+    links: [https://mise.jdx.dev/bootstrap/packages/brew-cask.html#prune]
+  mise bootstrap plugins status:
+    desc: Show the state of package manager plugins from [bootstrap.plugins]
+    hint: Plugins add managers such as VS Code extensions, krew or gh extensions
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
+  mise bootstrap plugins apply:
+    desc: Install the package manager plugins declared in [bootstrap.plugins]
+    hint: Then run mise bootstrap packages apply for their packages
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
+
+  # BOOTSTRAP: SHELL AND USER | https://mise.jdx.dev/bootstrap/shell.html
+  mise bootstrap mise-shell-activate status:
+    desc: Show the state of each mise activation block in your shell startup files
+    hint: Alias shell; --missing exits 1 if a block is missing or differs
+    tags: [mise, bootstrap, shell]
+    links: [https://mise.jdx.dev/bootstrap/shell.html#preview-and-apply]
+  mise bootstrap mise-shell-activate apply:
+    desc: Write the [bootstrap.mise_shell_activate] blocks into your shell startup files
+    hint: --dry-run prints the edits; open a new shell afterwards
+    tags: [mise, bootstrap, shell]
+    links: [https://mise.jdx.dev/bootstrap/shell.html#preview-and-apply]
+  mise bootstrap user status:
+    desc: Show whether the login shell matches [bootstrap.user] login_shell
+    hint: apply --dry-run prints the commands; a change needs a new login session
+    tags: [mise, bootstrap, shell]
+    links: [https://mise.jdx.dev/bootstrap/shell.html#set-your-login-shell]
+
+  # BOOTSTRAP: REPOS AND GIT | https://mise.jdx.dev/bootstrap/repos.html
+  mise bootstrap repos status:
+    desc: Show the state of each Git checkout in [bootstrap.repos]
+    hint: --missing exits 1 if any repository is not current
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/repos.html#preview-and-apply]
+  mise bootstrap repos update --skip-dirty:
+    desc: Fast-forward unpinned checkouts, skipping ones with local changes
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/repos.html#preview-and-apply]
+  mise bootstrap repos exec -- git status --short:
+    desc: Run a command in every declared repository
+    hint: --continue-on-error keeps going; pass a path to target one repository
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/repos.html#run-a-command-in-every-repository]
+  mise bootstrap settings apply git --dry-run:
+    desc: Preview the global Git config keys [bootstrap.settings.git] would set
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/git-config.html]
+
+  # BOOTSTRAP: MACOS | https://mise.jdx.dev/bootstrap/macos-defaults.html
+  mise bootstrap macos command-line-tools status:
+    desc: Show whether the Xcode Command Line Tools are installed
+    hint: --missing exits 1 when they are not; works without command_line_tools in the config
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/command-line-tools.html#preview-and-apply]
+  mise bootstrap macos command-line-tools apply:
+    desc: Install the Xcode Command Line Tools with softwareupdate, without the GUI dialog
+    hint: Uses sudo and can take minutes; --dry-run to preview
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/command-line-tools.html#preview-and-apply]
+  mise bootstrap macos defaults status:
+    desc: Show each declared preference as set, differs or unset
+    hint: Also covers power settings, login items, Spotlight and host checks
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#preview-and-apply]
+  mise bootstrap macos defaults status --missing:
+    desc: Exit 1 if any declared preference is unset or differs
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#preview-and-apply]
+  mise bootstrap macos defaults apply --dry-run:
+    desc: Print the planned defaults, pmset and mdutil writes
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#preview-and-apply]
+  mise bootstrap macos defaults apply --yes:
+    desc: Write the declared macOS preferences and login items without prompting
+    hint: mise never restarts Dock or Finder; run killall Dock Finder SystemUIServer
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#app-restarts]
+  mise bootstrap macos launchd-agents status:
+    desc: Show the state of each LaunchAgent in [bootstrap.macos.launchd.agents]
+    hint: --json for machine output
+    tags: [mise, bootstrap, macos, launchd]
+    links: [https://mise.jdx.dev/bootstrap/launchd.html#preview-and-apply]
+  mise bootstrap macos launchd-agents status --missing:
+    desc: Exit 1 if any declared LaunchAgent is not loaded
+    tags: [mise, bootstrap, macos, launchd]
+    links: [https://mise.jdx.dev/bootstrap/launchd.html#preview-and-apply]
+  mise bootstrap macos launchd-agents apply --dry-run:
+    desc: Print the launchctl commands that applying the LaunchAgents would run
+    tags: [mise, bootstrap, macos, launchd]
+    links: [https://mise.jdx.dev/bootstrap/launchd.html#preview-and-apply]
+  mise bootstrap macos launchd-daemons status:
+    desc: Show the state of each LaunchDaemon in [bootstrap.macos.launchd.daemons]
+    hint: Daemons run at boot without a login; --missing exits 1 on drift
+    tags: [mise, bootstrap, macos, launchd]
+    links: [https://mise.jdx.dev/bootstrap/launchd.html#launchdaemons]
+
+cheats:
+  'mise bootstrap run order: parts apply in a fixed sequence that --only and --skip name':
+    desc: The steps mise bootstrap runs, their part names and the hooks around them
+    hint: Declarative parts skip what matches; hooks and the bootstrap task run every time
+    tags: [mise, bootstrap]
+    links: [https://mise.jdx.dev/bootstrap.html#how-it-runs]
+    content:
+      md: |
+        | # | Part (`--only`/`--skip`) | Applies | Hooks |
+        | - | - | - | - |
+        | 1 | `accounts` | `[bootstrap.users]`, `[bootstrap.groups]` | |
+        | 2 | `plugins` | `[bootstrap.plugins]` | |
+        | 3 | `files` | files with `phase = "pre-packages"` | |
+        | 4 | `packages` | `[bootstrap.apt.sources]`, built-in `[bootstrap.packages]` | `pre-packages`, `post-packages` |
+        | 5 | `files` | remaining `[bootstrap.files]`, `[bootstrap.directories]` | |
+        | 6–8 | `services`, `firewall`, `compose` | services, Linux firewall, Compose | |
+        | 9 | `repos` | `[bootstrap.repos]` | `pre-repos`, `post-repos` |
+        | 10 | `dotfiles` | `[dotfiles]` | `pre-dotfiles`, `post-dotfiles` |
+        | 11 | `mise-shell-activate` | `[bootstrap.mise_shell_activate]` | |
+        | 12 | `macos-defaults` | `[bootstrap.settings.macos]` | `pre-defaults`, `post-defaults` |
+        | 13–15 | `macos-launchd-agents`, `macos-launchd-daemons`, `linux-systemd-units` | agents, daemons, systemd units | |
+        | 16 | `user` | `[bootstrap.user]` login shell | `pre-user`, `post-user` |
+        | 17 | `tools` | `[tools]`, then `[bootstrap.tools]` | `pre-tools`, `post-tools` |
+        | 18 | `packages` | packages from plugins | |
+        | 19 | `settings` | `[bootstrap.settings]` plugins, `[bootstrap.settings.git]` | |
+        | 20 | `services` | user services with `requires_tools = true` | |
+        | 21 | `task` | the `bootstrap` task | |
+        | 22 | `final-hook` | | `final` |
+
+        - Old names (`shell`, `defaults`, `launchd`, `systemd`) still work with a warning until 2027.10.4.
+        - A run is not a transaction: a later failure keeps earlier changes; fix it and rerun.
+        - Select every part a change depends on: `--only services` does not install their packages.
+        - Flags: `--update`, `--upgrade`, `--self-update`, `--force-dotfiles`, `--prune-dotfiles`, `--skip-dirty`,
+          `--prompt-secrets`, `--prompt-vars`, `--save-env`, `-y`.
+  'mise bootstrap hooks: run commands at named phases of every bootstrap':
+    desc: Declare [bootstrap.hooks] commands that run before or after packages, repos, dotfiles, defaults, user and tools
+    hint: Hooks run on every bootstrap, so make them idempotent; --no-hooks or MISE_NO_HOOKS=1 skips them
+    tags: [mise, bootstrap, hooks]
+    links: [https://mise.jdx.dev/bootstrap.html#hooks]
+    content:
+      toml: |
+        # ~/.config/mise/config.toml
+        # phases: pre-/post- packages, repos, dotfiles, defaults, user, tools; and final
+        [bootstrap.hooks]
+        post-defaults = "killall Dock || true"   # string, array, or table with run
+
+        [bootstrap.hooks.post-tools]
+        description = "Check tool versions"      # printed instead of the command
+        run = [
+          "mise exec -- node --version",         # hooks run in mise's env: use mise exec for [tools]
+          "mise exec -- python --version",
+        ]
+        run_windows = "mise exec -- node.exe --version"
+
+        [bootstrap.hooks.final]
+        run = "mise exec -- gh auth status"
+
+        # setup the declarative sections cannot cover; runs after them with [tools] on PATH
+        [tasks.bootstrap]
+        run = ["install -d -m 700 ~/.ssh", "gh auth status"]
+  'mise bootstrap packages: declare "manager:package" keys, filter by os and env':
+    desc: Declare machine-wide packages for apt, brew, brew-cask, mas, winget and more in one config
+    hint: '"latest" never upgrades; deleting an entry never uninstalls (use prune); use [tools] for per-project versions'
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.packages]
+          "apt:libssl-dev" = "latest"
+          "apt:curl" = "8.5.0-2ubuntu10"                 # pin in the manager's own format
+          "brew:postgresql@17" = "latest"                # @17 is part of the formula name, not a pin
+          "brew-cask:1password" = { os = "macos" }
+          "brew:jq" = { os = ["macos/arm64", "linux"] }
+          "brew-cask:slack" = { env = "work" }           # only with -E work / MISE_ENV=work
+          "mas:497799835" = "latest"                     # Xcode; numeric App Store ID
+          "pacman:libreoffice-fresh" = { state = "absent" }  # removes it (pacman, snap, scoop, zypper, macports)
+          # unprefixed: first available manager (apt, dnf, pacman, zypper, apk, brew, winget, scoop, choco)
+          git = "latest"
+          openssl = { names = { apt = "libssl-dev", dnf = "openssl-devel" } }
+
+          [settings]
+          system_packages.managers = ["apt", "brew"]   # limit which managers run here
+      - sh: |
+          mise bootstrap packages status --missing        # exit 1 on drift
+          mise bootstrap packages apply --dry-run         # print commands
+          mise bootstrap packages apply --manager brew    # one manager only
+          mise bootstrap packages use -g brew:tmux        # write and install
+          mise bootstrap packages upgrade --dry-run       # update installed ones
+          mise bootstrap packages prune --manager brew --dry-run  # undeclared packages
+  'mise brew and brew-cask: Homebrew packages without Homebrew, compatible with it':
+    desc: How mise installs formulae and casks itself, coexists with brew, taps, keg-only and cleanup
+    hint: brew list/upgrade/uninstall work on formulae mise installed; casks Homebrew installed are left to Homebrew
+    tags: [mise, bootstrap, brew]
+    links:
+      - https://mise.jdx.dev/bootstrap/packages/brew.html
+      - https://mise.jdx.dev/bootstrap/packages/brew-cask.html
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.brew.taps]
+          "acme/tools" = "https://github.com/acme/tools.git"
+
+          [bootstrap.brew]
+          adopt = true               # take over identical apps already in /Applications
+          homebrew_metadata = true   # let Homebrew upgrade casks mise installed
+
+          [bootstrap.packages]
+          "brew:acme/tools/widget" = "latest"
+          "brew-cask:firefox" = { adopt = true }
+          "brew-cask:1password" = { appdir = "/Applications" }
+          "brew-cask:font-jetbrains-mono" = { os = ["linux", "macos"] }  # font casks work on Linux
+      - sh: |
+          mise bootstrap packages brew tap railwaycat/emacsmacport   # writes [bootstrap.brew.taps]
+          mise bootstrap packages brew untap acme/tools
+          mise bootstrap packages where brew:unzip                    # opt dir of a keg-only formula
+          mise bootstrap packages upgrade --manager brew              # like brew upgrade, removes old kegs
+          HOMEBREW_NO_INSTALL_CLEANUP=1 mise bootstrap packages upgrade   # keep old versions
+          mise bootstrap packages prune --manager brew-cask --zap --dry-run
+          export PATH="/opt/homebrew/bin:$PATH"                       # macOS prefix; Linux: /home/linuxbrew/.linuxbrew/bin
+  'Xcode Command Line Tools: command_line_tools = true installs them headlessly':
+    desc: Install the CLT from mise bootstrap without the GUI dialog, so it works over SSH
+    hint: Runs before plugins and packages; ignored on Linux and Windows; mise never upgrades or removes them
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/command-line-tools.html]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.macos]
+          command_line_tools = true
+      - sh: |
+          mise bootstrap macos command-line-tools status --missing  # exit 1 if missing
+          mise bootstrap macos command-line-tools apply --dry-run
+          mise bootstrap macos command-line-tools apply             # sudo softwareupdate --install "<CLT label>"
+          xcode-select -p   # installed = names a dir AND /Library/Developer/CommandLineTools/usr/bin/git exists
+  'macOS defaults: named Dock, Finder, keyboard and trackpad keys under [bootstrap.settings.macos]':
+    desc: Set macOS user preferences from mise.toml as the defaults command would
+    hint: The old [bootstrap.macos.dock|finder|keyboard|trackpad|defaults] spelling is deprecated (warns from 2027.5.0)
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#friendly-sections]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.settings.macos.dock]       # com.apple.dock
+          autohide = true
+          autohide_delay = 0
+          orientation = "left"                  # bottom | left | right
+          tilesize = 48
+          show_recents = false
+          mru_spaces = false
+
+          [bootstrap.settings.macos.finder]     # com.apple.finder
+          show_all_files = true
+          show_pathbar = true
+          show_status_bar = true
+          sort_folders_first = true
+          preferred_view_style = "list"         # icon | list | column | gallery
+          save_new_documents_to_cloud = false   # NSGlobalDomain
+
+          [bootstrap.settings.macos.keyboard]   # NSGlobalDomain
+          key_repeat = 2                        # lower is faster
+          initial_key_repeat = 15
+          press_and_hold = false                # repeat keys instead of accents
+          automatic_capitalization = false
+          automatic_spelling_correction = false
+          fn_state = true                       # F1–F12 as function keys
+
+          [bootstrap.settings.macos.trackpad]   # built-in and Bluetooth
+          tap_to_click = true
+          three_finger_drag = true
+
+          [bootstrap.settings.macos.defaults]   # any domain: TOML → plist types
+          "com.apple.screencapture" = { type = "png", "disable-shadow" = true }
+
+          [bootstrap.settings.macos.spotlight]  # sudo mdutil -a -i off
+          indexing = false
+
+          [bootstrap.hooks]
+          post-defaults = "killall Dock || true"
+      - sh: |
+          defaults read com.apple.dock                  # find a domain's keys
+          defaults read-type com.apple.dock tilesize    # and a value's type
+          mise bootstrap macos defaults apply --dry-run
+          killall Dock Finder SystemUIServer            # mise does not restart them
+          defaults delete com.apple.dock autohide       # undo: mise never deletes a preference
+  'macOS Dock and login items: declare apps lists in [bootstrap.settings.macos]':
+    desc: Pin Dock applications in order and declare the apps that open at login
+    hint: Login items are additive unless exclusive = true; paths must be absolute or ~/, end in .app
+    tags: [mise, bootstrap, macos]
+    links:
+      - https://mise.jdx.dev/bootstrap/macos-defaults.html#dock-applications
+      - https://mise.jdx.dev/bootstrap/macos-defaults.html#login-items
+    content:
+      toml: |
+        # ~/.config/mise/config.toml
+        [bootstrap.settings.macos.dock]
+        apps = [                                  # order matters; omit to leave the Dock alone; [] removes all
+          "/System/Applications/Utilities/Terminal.app",
+          "/Applications/Firefox.app",
+          "~/Applications/Example.app",
+        ]
+
+        [bootstrap.settings.macos.login_items]   # System Settings > General > Login Items
+        apps = ["/Applications/Ghostty.app"]
+        exclusive = true                          # also remove undeclared login items
+  'macOS defaults_entries: currentHost, dictionary paths and system scope':
+    desc: Write preferences that need -currentHost, one key inside a dictionary, or /Library/Preferences
+    hint: Entries win over named settings and raw defaults in the same file; sandboxed apps must be launched once first
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-defaults.html#explicit-entries]
+    content:
+      toml: |
+        # ~/.config/mise/config.toml
+        [[bootstrap.settings.macos.defaults_entries]]   # defaults -currentHost write
+        domain = "NSGlobalDomain"
+        key = "com.apple.mouse.tapBehavior"
+        host = "current"
+        value = 1
+
+        [[bootstrap.settings.macos.defaults_entries]]   # one value inside a dictionary
+        domain = "com.apple.symbolichotkeys"
+        key = "AppleSymbolicHotKeys"
+        path = ["64", "enabled"]                         # disable Spotlight's Cmd+Space
+        value = false
+
+        [[bootstrap.settings.macos.defaults_entries]]   # sudo defaults write /Library/Preferences/...
+        domain = "com.apple.loginwindow"
+        key = "PowerOffDisabled"
+        scope = "system"
+        value = true
+  'macOS host: pmset power settings and expect checks keep an unattended Mac up':
+    desc: Never sleep, restart after power loss, and check FileVault, auto-login and screen lock
+    hint: Applied in the macos-defaults step with sudo; expect checks only report, and mise fails after the rest of the run
+    tags: [mise, bootstrap, macos]
+    links: [https://mise.jdx.dev/bootstrap/macos-host.html]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.settings.macos.power]   # any `pmset -a` key; true/false → 1/0
+          sleep = 0
+          disksleep = 0
+          displaysleep = 0
+          autorestart = true
+          womp = true
+          powernap = false
+          standby = 0
+
+          [[bootstrap.settings.macos.defaults_entries]]   # /Library/Preferences (sudo)
+          domain = "com.apple.loginwindow"
+          key = "DisableScreenLock"
+          scope = "system"
+          value = true
+
+          [bootstrap.settings.macos.expect]  # reported, never set
+          filevault = false
+          auto_login = true                  # or a user name
+          screen_lock = false
+      - sh: |
+          mise bootstrap macos defaults apply --dry-run   # sudo pmset -a sleep 0 autorestart 1
+          pmset -g custom                                 # what mise compares against
+  'macOS LaunchAgents: declare them in [bootstrap.macos.launchd.agents]':
+    desc: Run user programs at login, on a schedule or kept alive, written and loaded with launchctl
+    hint: Each becomes ~/Library/LaunchAgents/dev.mise.<name>.plist; string values are Tera templates
+    tags: [mise, bootstrap, macos, launchd]
+    links: [https://mise.jdx.dev/bootstrap/launchd.html]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.macos.launchd.agents.my-sync]
+          program = "~/.local/bin/my-sync"
+          args = ["--watch"]
+          run_at_load = true
+          keep_alive_on_failure = true
+          environment = { PATH = "/opt/homebrew/bin:/usr/bin:/bin" }
+          working_directory = "~"
+          stdout_path = "~/Library/Logs/my-sync.log"
+          stderr_path = "~/Library/Logs/my-sync.err.log"
+
+          [bootstrap.macos.launchd.agents.daily-sync]   # 03:00 daily and 12:00 on Mondays
+          program = "~/.local/bin/my-sync"
+          start_calendar_interval = [{ hour = 3, minute = 0 }, { hour = 12, minute = 0, weekday = 1 }]
+
+          [bootstrap.macos.launchd.agents.indexer]      # every hour, low priority
+          program = "~/.local/bin/indexer"
+          start_interval = 3600
+          process_type = "Background"
+          nice = 10
+      - sh: |
+          mise bootstrap macos launchd-agents status --missing   # exit 1 if any agent is not loaded
+          mise bootstrap macos launchd-agents apply --dry-run
+          mise bootstrap services remove my-sync                 # remove an agent
+          launchctl print gui/$(id -u)/dev.mise.my-sync          # troubleshoot
+  'mise bootstrap --from vs --adopt: apply a project vs make a repo this machine''s config':
+    desc: Choose how mise bootstrap clones and applies a repository
+    hint: --from and --adopt cannot be combined; both trust the repo's config for the run, so review it first
+    tags: [mise, bootstrap, git]
+    links: [https://mise.jdx.dev/bootstrap/from-repository.html]
+    content:
+      md: |
+        | Repository holds | Command | Goes to | Afterwards |
+        | - | - | - | - |
+        | Bootstrap project (`mise.toml` + files) | `mise bootstrap --from <url>` | `$MISE_DATA_DIR/bootstrap-repo` or `--from-dir` | Rerun with `--update` |
+        | Global mise config (`config.toml`, `conf.d/`) | `mise bootstrap --adopt <owner/repo>` | Git checkout at `~/.config/mise` | `mise bootstrap --update` pulls |
+        | Setup repo from `mise dot origin set` | `mise bootstrap --adopt <owner/repo>` | mise's history store; files to their paths | `mise dot pull` or the history watcher |
+
+        - Pin a ref: `--from 'https://github.com/you/workstation.git?ref=v1'`.
+        - `-E work` loads `mise.work.toml` (project) or `config.work.toml` (global config).
+        - On a fresh machine mise offers to install missing `git`/`ssh` first; `--dry-run` only reports.
+        - A setup repo is detected by `.mise-history/format.toml`; differing files pause the adopt:
+          `--take-remote-all` takes the repo's versions, `--replace-history` drops unrelated local history.
+  'mise shell activation and login shell: [bootstrap.mise_shell_activate] and [bootstrap.user]':
+    desc: Write mise activation into shell startup files and set the login shell declaratively
+    hint: Blocks sit between '# >>> mise:activate >>>' markers; open a new shell afterwards
+    tags: [mise, bootstrap, shell]
+    links: [https://mise.jdx.dev/bootstrap/shell.html]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.mise_shell_activate]
+          zsh = true          # activate in .zshrc, shims in .zprofile; "shims" for shims only
+          # bash = true
+          # fish = "auto"     # activate interactively, shims in scripts
+
+          [bootstrap.packages]
+          "brew:fish" = "latest"
+
+          [bootstrap.user]
+          login_shell = "fish"   # a name or full path; added to /etc/shells
+
+          [dotfiles]             # mise itself must be on PATH first
+          "~/.zshenv/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"' }
+      - sh: |
+          mise bootstrap mise-shell-activate status --missing
+          mise bootstrap mise-shell-activate apply --dry-run
+          mise bootstrap user apply --dry-run
+  'mise package manager plugins: VS Code extensions, krew and gh extensions as packages':
+    desc: Add [bootstrap.plugins] managers so [bootstrap.packages] can declare state another program owns
+    hint: Plugin packages install after tools (step 18); prune removes only what mise installed
+    tags: [mise, bootstrap, package-manager]
+    links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
+    content:
+      - toml: |
+          # ~/.config/mise/config.toml
+          [bootstrap.plugins]
+          vscode = "https://github.com/example/mise-vscode-extensions"
+          krew = "https://github.com/example/mise-krew"
+
+          [bootstrap.packages]
+          "vscode:ms-python.python" = "latest"
+          "krew:ctx" = "latest"
+      - sh: |
+          mise bootstrap --only plugins,packages,tools --dry-run
+          mise bootstrap plugins status --missing
+          mise bootstrap packages prune --manager vscode --dry-run
