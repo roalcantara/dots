@@ -53,10 +53,24 @@ the GUI binary and launches a second app instance.
 | Ghostty today | Rex | Observed |
 | --- | --- | --- |
 | `tell app "Ghostty" to new window` | `tell app "Rex" to perform "client.window.new"` | New window with a fresh, randomly named session; yabai reports `app == "Rex"` |
-| Quick Terminal keystroke | `perform "client.quick_terminal.toggle"` | Toggles; opened on display 2, not necessarily the focused one |
-| new window with initial input `nvim` | `perform "client.window.new"`, then `new session named N running "…"`, then `show` it | `new session` alone swaps the session of the last-used window, it never opens one; `show` right after `window.new` puts it in the new window. The window's own blank session stays alive and must be killed |
+| Quick Terminal keystroke | `perform "client.quick_terminal.toggle"` | Toggles a floating window. It reopens on the display of its remembered frame (the `QuickTerminal.frames.v1` default, keyed by display UUID), not on the focused one; no `client.setting.*` controls that |
+| new window with initial input `nvim` | `perform "client.window.new"`, then `new session named N running "…"` in a second osascript call | `new session` alone swaps the session of the last-used window, it never opens one. In a second call it lands in the window `window.new` just made; `show` in the *same* call as `window.new` silently does nothing, so the sequence drops it. The window's own blank session stays alive and must be killed |
 | window titled `tui:<name>` | session named `tui:<name>` | Window title is `Window <8 hex> - tui:<name>` |
-| close the terminal whose name is `tui:<name>` | `rex kill tui:<name>` and close the window | A session survives its program's exit (even with `exec`), and killing it does not close the window: the window switches to another session. Both steps are needed |
+| close the terminal whose name is `tui:<name>` | close its macOS window, then `rex kill tui:<name>` | A session survives its program's exit (even with `exec`), and killing it does not close the window: the window switches to another session. Both steps are needed. `perform "client.window.close"` closes the *last-used* window, not necessarily this one, so the close names the window by its yabai title suffix (`yabai -m window <id> --close`) |
+
+### Pinned by the builder (2026-12-04, Rex 1.0.1)
+
+- `rex ls --json` is `{"sessions": [{"session_id": "session:<uuid>", "label": "<name>"}]}`; full IDs are
+  `.sessions[].session_id`. `rex kill` takes a label, an ID or an ID suffix.
+- `new session … running "<line>"` runs the line in the owner's login shell (Homebrew zsh, their `PATH`) with
+  `REX_BIN_DIR` and `REX_SERVER` set; the session outlives the line's exit.
+- The CLI outside Rex resolves its server from `$XDG_RUNTIME_DIR` (`/tmp/runtime-$UID` in this repo), the app from
+  `~/Library/Application Support/rex/server.sock`: two servers, and sessions made on one are invisible to the other.
+  `yb` must unset `XDG_RUNTIME_DIR` for `rex` when `REX_SERVER` is unset (inside Rex the app sets `REX_SERVER`, which
+  wins). `TERM_PROGRAM` inside Rex is `rex`.
+- `client.setting.interface.launch.show_window` exists, but Rex's Remote Control is off by default (`rex do` refuses
+  client settings) and the value is not a `com.superlogical.rex` default. Whether Rex opens a window at launch is
+  checked again in Task 3.
 
 ## Design
 

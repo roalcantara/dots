@@ -78,9 +78,9 @@
 #USAGE cmd "browser" help="Open a new tab in the default browser's front window, or a new window of it" {
 #USAGE   flag "--window" help="Open a new browser window on the focused screen"
 #USAGE }
-#USAGE cmd "term" help="Open a new Ghostty window (launches Ghostty when it is not running)"
-#USAGE cmd "quick" help="Toggle the Ghostty Quick Terminal overlay"
-#USAGE cmd "nvim" help="Open Neovim in a new Ghostty window"
+#USAGE cmd "term" help="Open a new Rex window (starts Rex when it is not running)"
+#USAGE cmd "quick" help="Toggle the Rex Quick Terminal overlay"
+#USAGE cmd "nvim" help="Open Neovim in a new Rex window"
 #USAGE cmd "system" help="Open the kb System command (lock, sleep, restart)"
 #USAGE cmd "hotkeys" help="Open the kb Hotkeys command"
 #USAGE cmd "notes" help="Open Raycast Notes"
@@ -178,16 +178,63 @@ trace_event() {
   trace "[yabai] [$name] ${detail:-?}"
 }
 
-# A new Ghostty window through its AppleScript dictionary (`open -a` only brings the app forward, and
-# `ghostty +new-window` is Linux-only). Neovim starts through the user's shell, so it gets their PATH.
-ghostty_window() {
+# A new Rex window through its AppleScript dictionary (`open -a` only brings the app forward). When the window
+# runs something, a session of that name holds the command through the user's login shell, and the blank session
+# the new window starts with is killed: a Rex session outlives its window. The session command comes through
+# argv, so quotes in it need no escaping.
+rex_window() {
+  local name="${1:-}" command="${2:-}" before id label
+  rex_ready || return 1
+  before="$(rex_session_ids)"
+  osascript -e 'tell application "Rex" to perform "client.window.new"' >/dev/null || return 1
+  [[ -n $name ]] || return 0
+  osascript -e 'on run argv' \
+    -e 'tell application "Rex" to new session named (item 1 of argv) running (item 2 of argv)' \
+    -e 'end run' "$name" "$command" >/dev/null || return 1
+  # The new window now shows the named session; everything else the call added is its blank session.
+  while IFS=$'\t' read -r id label; do
+    [[ -z $id || $label == "$name" ]] && continue
+    print -r -- "$before" | grep -qxF -- "$id" && continue
+    rex_cli kill "$id" >/dev/null 2>&1
+  done <<<"$(rex_sessions)"
+}
+
+# The Rex CLI: `$REX_BIN_DIR/rex` inside Rex, else the copy in the app bundle (DOTS_REX overrides it in tests).
+# The app resolves its server from its own launch environment, but a CLI started from a shell honours
+# $XDG_RUNTIME_DIR, which this repo sets: that is another, throwaway server, so drop it unless Rex named the
+# server itself. See the spec: sessions made on one server are invisible to the other.
+rex_cli() {
+  local rex="${REX_BIN_DIR:+$REX_BIN_DIR/rex}"
+  [[ -n $rex ]] || rex="${DOTS_REX:-/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex}"
+  if [[ -n ${REX_SERVER:-} ]]; then "$rex" "$@"; else env -u XDG_RUNTIME_DIR "$rex" "$@"; fi
+}
+
+# Every session as "<full id><tab><label>", and just the ids.
+rex_sessions() { rex_cli ls --json 2>/dev/null | jq -r '.sessions[]? | "\(.session_id)\t\(.label)"'; }
+rex_session_ids() { rex_sessions | cut -f1; }
+
+# Rex answers AppleScript only when it runs and Automation is allowed; launch it hidden otherwise.
+rex_ready() {
+  if [[ "$(osascript -e 'application "Rex" is running' 2>/dev/null)" != true ]]; then
+    open -g -a Rex
+    sleep "${YB_TUI_LAUNCH_WAIT:-1}"
+  fi
+  if ! osascript -e 'tell application "Rex" to get version' >/dev/null 2>&1; then
+    print -u2 "yb: Rex AppleScript is unavailable; allow Automation access"
+    trace "yb: Rex AppleScript is unavailable"
+    return 1
+  fi
+}
+
+# A new Rex window, moved to the screen with the keyboard (macOS opens it where Rex last was).
+rex_follow() {
   local display before
   if [[ -x $yabai ]]; then
     display="$("$yabai" -m query --displays --display 2>/dev/null | jq -r '.index' 2>/dev/null)"
-    before="$("$yabai" -m query --windows 2>/dev/null | jq -c '[.[] | select(.app == "Ghostty") | .id]' 2>/dev/null)"
+    before="$("$yabai" -m query --windows 2>/dev/null | jq -c '[.[] | select(.app == "Rex") | .id]' 2>/dev/null)"
   fi
-  ghostty_open "$@"
-  [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window Ghostty "$before" "$display"
+  rex_window "$@" || return
+  [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window Rex "$before" "$display"
 }
 
 # macOS opens an app's new window where the app last was, not on the screen with the keyboard: wait for the new
@@ -377,20 +424,6 @@ browser_window() {
     open -nb "$id" --args --new-window
   fi
   [[ -n ${display:-} && -n ${before:-} ]] && follow_new_window "" "$before" "$display"
-}
-
-ghostty_open() {
-  if [[ "$(osascript -e 'application "Ghostty" is running' 2>/dev/null)" != true ]]; then
-    open -a Ghostty
-    [[ -z ${1:-} ]] && return
-    sleep 1
-  fi
-  if [[ -n ${1:-} ]]; then
-    osascript -e 'tell application "Ghostty"' -e 'set cfg to new surface configuration' \
-      -e "set initial input of cfg to \"$1\" & return" -e 'new window with configuration cfg' -e 'end tell' >/dev/null
-  else
-    osascript -e 'tell application "Ghostty" to new window' >/dev/null
-  fi
 }
 
 # The next yabai command (one argument per line) that brings the spaces closer to the plan, or nothing
@@ -757,12 +790,11 @@ main() {
     browser)
       if [[ ${usage_window:-false} == true ]]; then browser_window "$(browser_id)"; else browser_tab "$(browser_id)"; fi
       ;;
-    term) ghostty_window ;;
+    term) rex_follow ;;
     quick)
-      osascript -e 'tell application "Ghostty" to activate' \
-        -e 'tell application "System Events" to keystroke "t" using {control down, option down}'
+      rex_ready && osascript -e 'tell application "Rex" to perform "client.quick_terminal.toggle"' >/dev/null
       ;;
-    nvim) ghostty_window nvim ;;
+    nvim) rex_follow nvim nvim ;;
     system) kb system.screen ;;
     hotkeys) kb hotkeys.screen ;;
     notes) open "raycast://extensions/raycast/raycast-notes/raycast-notes" ;;

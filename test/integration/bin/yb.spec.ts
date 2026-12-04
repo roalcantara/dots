@@ -33,39 +33,54 @@ esac
 exit 0
 `;
 const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n`;
-// osascript stand-in: answers "is running" from GHOSTTY_RUNNING and records new-window requests.
+// osascript stand-in for Rex's dictionary: answers "is running" from REX_RUNNING, the version check
+// (run before every window it opens from REX_PREFLIGHT_FAIL), and records what it is asked to do.
+// Arguments after the last -e (the session name, then its command) are what the script runs, so the
+// stub reads them the way osascript passes them.
 const OSASCRIPT = `#!/bin/sh
-case "$*" in
-  *tui-preflight*|*Ghostty*count*)
-    printf 'osascript tui-preflight %s\\n' "$*" >> "$YB_STUB_LOG"
-    if [ "\${GHOSTTY_PREFLIGHT_FAIL:-0}" = "1" ]; then
-      printf '%s\\n' "Ghostty AppleScript is not available" >&2
+all="$*"
+first=""; second=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -e) shift 2 ;;
+    *) if [ -z "$first" ]; then first="$1"; elif [ -z "$second" ]; then second="$1"; fi; shift ;;
+  esac
+done
+case "$all" in
+  *"is running"*) printf '%s\\n' "\${REX_RUNNING:-true}" ;;
+  *"get version"*)
+    if [ "\${REX_PREFLIGHT_FAIL:-0}" = "1" ]; then
+      printf '%s\\n' "Rex got an error: Remote Automation is refused" >&2
       exit 1
     fi
-    echo 0
-    ;;
-  *tui-prepare*|*starts*tui:*|*exists*tui:*)
-    printf 'osascript tui-prepare %s\\n' "$*" >> "$YB_STUB_LOG"
-    echo "\${GHOSTTY_TUI_OPEN:-false}"
-    ;;
-  *"is running"*)
-    echo "\${GHOSTTY_RUNNING:-true}"
-    ;;
-  *"focus ("*tui:*)
-    printf 'osascript tui-focus %s\\n' "$*" >> "$YB_STUB_LOG"
-    ;;
-  *nvim*"new window"*) echo "osascript Ghostty new window nvim" >> "$YB_STUB_LOG" ;;
-  *keystroke*) echo "osascript Ghostty quick terminal" >> "$YB_STUB_LOG" ;;
+    printf '1.0.0\\n' ;;
+  *client.quick_terminal.toggle*) printf 'osascript Rex quick terminal\\n' >> "$YB_STUB_LOG" ;;
+  *client.window.close*) printf 'osascript Rex close window\\n' >> "$YB_STUB_LOG" ;;
+  *client.window.new*"new session"*) printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG" ;;
+  *"new session"*) printf 'osascript Rex window %s\\n' "$first" >> "$YB_STUB_LOG" ;;
+  *client.window.new*)
+    printf 'osascript Rex new window\\n' >> "$YB_STUB_LOG" ;;
+  *show*) printf 'osascript Rex show %s\\n' "$second" >> "$YB_STUB_LOG" ;;
   *"make new tab"*) echo "osascript new tab" >> "$YB_STUB_LOG" ;;
   *"make new document"*) echo "osascript Safari new document" >> "$YB_STUB_LOG" ;;
-  *tui-new*|*new*surface*configuration*|*tui:*)
-    printf 'osascript tui-new %s\\n' "$*" >> "$YB_STUB_LOG"
-    if [ "\${GHOSTTY_CREATE_FAIL:-0}" = "1" ] || [ "\${OSA_FAIL:-0}" = "1" ]; then
-      exit 1
-    fi
-    ;;
-  *"new window"*) echo "osascript Ghostty new window" >> "$YB_STUB_LOG" ;;
 esac
+`;
+// rex CLI stand-in: logs its arguments; `ls --json` answers from REX_STUB_LS_1, then REX_STUB_LS_2 (and
+// on, like the yabai stub), so a call can see sessions appear between two listings.
+const REX = `#!/bin/sh
+printf 'rex %s\\n' "$*" >> "$YB_STUB_LOG"
+case "$*" in
+  ls\\ --json|ls*--json*)
+    n=$(cat "$YB_STUB_LOG.rexls.n" 2>/dev/null || echo 0)
+    n=$((n + 1))
+    echo "$n" > "$YB_STUB_LOG.rexls.n"
+    if [ "$n" -eq 1 ]; then
+      printf '%s\\n' "\${REX_STUB_LS_1:-{\\"sessions\\":[]}}"
+    else
+      printf '%s\\n' "$(printenv "REX_STUB_LS_$n" || printenv REX_STUB_LS_2 || printf '%s' '{\\"sessions\\":[]}')"
+    fi ;;
+esac
+exit 0
 `;
 
 let dir = "";
@@ -73,7 +88,7 @@ let log = "";
 let home = "";
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "yb-stub-"));
-  for (const [name, body] of [["yabai", STUB], ["open", OPEN], ["osascript", OSASCRIPT]] as const) {
+  for (const [name, body] of [["yabai", STUB], ["open", OPEN], ["osascript", OSASCRIPT], ["rex", REX]] as const) {
     writeFileSync(join(dir, name), body);
     chmodSync(join(dir, name), 0o755);
   }
@@ -85,6 +100,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 function yb(args: string[], env: Record<string, string> = {}) {
   writeFileSync(log, "");
   rmSync(`${log}.n`, { force: true });
+  rmSync(`${log}.rexls.n`, { force: true });
   const r = Bun.spawnSync([script, ...args], {
     stdout: "pipe",
     stderr: "pipe",
@@ -264,17 +280,55 @@ describe("yb", () => {
 
 
   describe("apps and Raycast", () => {
-    it("opens apps, Neovim in Ghostty, and the kb commands", () => {
+    const ls = (...sessions: Array<[string, string]>) =>
+      JSON.stringify({ sessions: sessions.map(([session_id, label]) => ({ session_id, label })) });
+    // term and nvim also ask yabai where the keyboard is (see "yb term on the focused screen")
+    const opened = (args: string[], env: Record<string, string> = {}) => yb(args, env).calls.filter((c) => !c.startsWith("-m query"));
+
+    it("opens apps, Neovim in Rex, and the kb commands", () => {
       expect(yb(["app", "Google Chrome"]).calls).toEqual(["open -a Google Chrome"]);
-      // term and nvim also ask yabai where the keyboard is (see "yb term on the focused screen")
-      const opened = (args: string[], env: Record<string, string> = {}) => yb(args, env).calls.filter((c) => !c.startsWith("-m query"));
-      expect(opened(["term"])).toEqual(["osascript Ghostty new window"]);
-      expect(opened(["nvim"])).toEqual(["osascript Ghostty new window nvim"]);
-      expect(opened(["term"], { GHOSTTY_RUNNING: "false" })).toEqual(["open -a Ghostty"]);
+      expect(opened(["term"])).toEqual(["osascript Rex new window"]);
       expect(yb(["system"]).calls).toEqual(["open raycast://extensions/roalcantara/kb/system.screen"]);
       expect(yb(["hotkeys"]).calls).toEqual(["open raycast://extensions/roalcantara/kb/hotkeys.screen"]);
       expect(yb(["notes"]).calls).toEqual(["open raycast://extensions/raycast/raycast-notes/raycast-notes"]);
-      expect(yb(["quick"]).calls).toEqual(["osascript Ghostty quick terminal"]);
+      expect(yb(["quick"]).calls).toEqual(["osascript Rex quick terminal"]);
+    });
+
+    it("launches Rex when it is not running, and still opens one window", () => {
+      expect(opened(["term"], { REX_RUNNING: "false", YB_TUI_LAUNCH_WAIT: "0" })).toEqual([
+        "open -g -a Rex",
+        "osascript Rex new window",
+      ]);
+    });
+
+    it("opens Neovim in its own Rex window and kills the window's blank session", () => {
+      const nv = opened(["nvim"], {
+        REX_BIN_DIR: dir,
+        REX_STUB_LS_1: ls(["session:a", "someone-else"]),
+        REX_STUB_LS_2: ls(["session:a", "someone-else"], ["session:b", "blank"], ["session:n", "nvim"]),
+      });
+      expect(nv).toContain("osascript Rex new window");
+      expect(nv).toContain("osascript Rex window nvim");
+      expect(nv.filter((c) => c.startsWith("rex kill"))).toEqual(["rex kill session:b"]);
+    });
+
+    it("runs the rex in REX_BIN_DIR", () => {
+      const r = yb(["nvim"], { REX_BIN_DIR: dir });
+      expect(r.calls.filter((c) => c.startsWith("rex ls --json"))).toHaveLength(2);
+    });
+
+    it("falls back to the bundled CLI when REX_BIN_DIR is unset", () => {
+      const fallback = join(dir, "Rex Server.rex");
+      writeFileSync(fallback, `#!/bin/sh\nprintf '%s %s\\n' "$0" "$*" >> "$YB_STUB_LOG"\n`);
+      chmodSync(fallback, 0o755);
+      const r = yb(["nvim"], { DOTS_REX: fallback });
+      expect(r.calls.some((c) => c.includes("Rex Server.rex") && c.endsWith("ls --json"))).toBe(true);
+    });
+
+    it("says so when Rex refuses AppleScript", () => {
+      const r = yb(["term"], { REX_PREFLIGHT_FAIL: "1" });
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("yb: Rex AppleScript is unavailable; allow Automation access");
     });
   });
 
@@ -1009,11 +1063,11 @@ describe("yb tracing", () => {
 });
 
 describe("yb term on the focused screen", () => {
-  it("moves a new Ghostty window that macOS opened on another screen to the focused one", () => {
+  it("moves a new Rex window that macOS opened on another screen to the focused one", () => {
     const r = yb(["term"], {
       YB_STUB_DISPLAY: '{"index":2}',
-      YB_STUB_WINDOWS_1: '[{"id":7,"app":"Ghostty","display":2}]',
-      YB_STUB_WINDOWS_2: '[{"id":7,"app":"Ghostty","display":2},{"id":42,"app":"Ghostty","display":1}]',
+      YB_STUB_WINDOWS_1: '[{"id":7,"app":"Rex","display":2}]',
+      YB_STUB_WINDOWS_2: '[{"id":7,"app":"Rex","display":2},{"id":42,"app":"Rex","display":1}]',
     });
     expect(r.calls).toContain("-m window 42 --display 2");
     expect(r.calls).toContain("-m window --focus 42");
@@ -1022,7 +1076,7 @@ describe("yb term on the focused screen", () => {
   it("leaves it alone when it opened on the focused screen", () => {
     const r = yb(["term"], {
       YB_STUB_DISPLAY: '{"index":1}',
-      YB_STUB_WINDOWS_2: '[{"id":42,"app":"Ghostty","display":1}]',
+      YB_STUB_WINDOWS_2: '[{"id":42,"app":"Rex","display":1}]',
     });
     expect(r.calls.some((c) => c.includes("--display 1") && c.includes("window 42"))).toBe(false);
   });
