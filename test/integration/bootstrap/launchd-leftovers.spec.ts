@@ -112,3 +112,51 @@ describe.skipIf(!MISE)("doctor:launchd-leftovers", () => {
     expect(r.out).toContain("does not apply");
   });
 });
+
+describe.skipIf(!MISE)("launchd:prune", () => {
+  const prune = (args: string[] = [], env: Record<string, string> = {}) =>
+    run(["launchd:prune", ...args], { STATUS_OUT: status("ghostty"), ...env });
+  const uid = String(process.getuid?.() ?? "");
+
+  beforeEach(() => plists("dev.mise.ghostty.plist", "dev.mise.rex.plist"));
+
+  it("boots out and trashes each leftover", () => {
+    const r = prune();
+    expect(r.code).toBe(0);
+    expect(calls()).toEqual([`launchctl bootout gui/${uid}/dev.mise.rex`, `gomi ${join(agents, "dev.mise.rex.plist")}`]);
+    expect(r.out).toContain("removed dev.mise.rex");
+  });
+
+  it("trashes an agent launchd no longer has loaded", () => {
+    const r = prune([], { BOOTOUT_RC: "3" });
+    expect(r.code).toBe(0);
+    expect(calls()).toContain(`gomi ${join(agents, "dev.mise.rex.plist")}`);
+  });
+
+  it("--dry-run changes nothing", () => {
+    const r = prune(["--dry-run"]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("dev.mise.rex");
+    expect(calls()).toEqual([]);
+  });
+
+  it("nothing to do", () => {
+    const r = prune([], { STATUS_OUT: status("ghostty", "rex") });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("no leftover LaunchAgents");
+    expect(calls()).toEqual([]);
+  });
+
+  it("removes nothing when status fails", () => {
+    const r = prune([], { STATUS_RC: "1" });
+    expect(r.code).not.toBe(0);
+    expect(calls()).toEqual([]);
+  });
+
+  it("does not apply off macOS", () => {
+    const r = prune([], { DOTS_UNAME: "Linux" });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("does not apply");
+    expect(calls()).toEqual([]);
+  });
+});
