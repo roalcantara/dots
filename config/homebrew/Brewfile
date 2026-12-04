@@ -90,6 +90,7 @@ cask "discord" if OS.mac?  # Chat and voice app
 cask "google-chrome" if OS.mac?  # Chrome browser
 cask "google-drive" if OS.mac?  # Google Drive client
 cask "ghostty" if OS.mac?  # GPU-accelerated terminal emulator
+cask "rex-app" if OS.mac?  # Terminal multiplexer with persistent sessions
 cask "github" if OS.mac?  # GitHub desktop app
 cask "notunes" if OS.mac?  # Stops Apple Music opening when headphones connect (login item: config/mise/conf.d/macos.toml)
 cask "raycast" if OS.mac?  # Command launcher and automation hub
