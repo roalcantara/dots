@@ -212,3 +212,10 @@ hint = "remove the unexpected artifact or check the step's profile gate"
 description = "SOPS-filtered files in the checkout remain encrypted"
 run = "mise run -C {{ vars.dots }} doctor:sops-encrypted"
 hint = "re-export the checkout with filter.sops.smudge=cat so secrets are never decrypted in a container"
+
+# Bootstrap installs LaunchAgents but never removes one dropped from the config (an aborted branch's, say).
+[doctor.checks.launchd-leftovers]
+description = "No dev.mise LaunchAgent is installed that the config no longer declares"
+run = "mise run -C {{ vars.dots }} doctor:launchd-leftovers"
+hint = "mise run launchd:prune (docs/BOOTSTRAP.md#gotchas)"
+os = "macos"

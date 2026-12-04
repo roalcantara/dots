@@ -241,6 +241,10 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `install` gives its bootstrap run the gh helper through `GIT_CONFIG_*` variables instead, and `bootstrap:git:home-config`
   and `mise doctor project` (`home-gitconfig`) report a stray file. Merge what you need into `config/git/config`, then
   move it aside.
+- **A LaunchAgent dropped from the config stays installed.** `mise bootstrap macos launchd-agents apply` installs and
+  loads `[bootstrap.macos.launchd.agents.*]` but never removes a `dev.mise.*` agent no longer declared, so it keeps
+  starting at login. `mise doctor project` (`launchd-leftovers`) names each one; `mise run launchd:prune --dry-run`
+  lists them and `mise run launchd:prune` stops them and moves their plists to the Trash.
 
 ## Troubleshooting
 
