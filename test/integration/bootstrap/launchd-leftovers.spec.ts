@@ -153,6 +153,12 @@ describe.skipIf(!MISE)("launchd:prune", () => {
     expect(calls()).toEqual([]);
   });
 
+  it("removes nothing when status lists no agents", () => {
+    const r = prune([], { STATUS_OUT: "" });
+    expect(r.code).not.toBe(0);
+    expect(calls()).toEqual([]);
+  });
+
   it("does not apply off macOS", () => {
     const r = prune([], { DOTS_UNAME: "Linux" });
     expect(r.code).toBe(0);

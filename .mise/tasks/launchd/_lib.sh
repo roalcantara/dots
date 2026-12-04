@@ -14,8 +14,14 @@ launchd_is_macos()
 launchd_leftovers()
                     {
   local status dir="$HOME/Library/LaunchAgents" plist label
-  if ! status="$("${DOTS_MISE:-mise}" bootstrap macos launchd-agents status)"; then
+  # From the repo, so mise reads the same config whatever folder the caller started in.
+  if ! status="$("${DOTS_MISE:-mise}" -C "${BASH_SOURCE[0]%/*}/../../.." bootstrap macos launchd-agents status)"; then
     echo "launchd: cannot list the configured LaunchAgents (mise bootstrap macos launchd-agents status failed)" >&2
+    return 1
+  fi
+  # mise exits 0 when it found no agents at all (a config it did not load): that is not "none configured".
+  if [ -z "$status" ]; then
+    echo "launchd: mise listed no configured LaunchAgents; refusing to treat every agent as a leftover" >&2
     return 1
   fi
   [ -d "$dir" ] || return 0
