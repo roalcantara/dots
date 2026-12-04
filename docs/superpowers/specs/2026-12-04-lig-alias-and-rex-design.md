@@ -42,7 +42,16 @@ through `ZDOTDIR`, as Ghostty does. Lig's popup works in Ghostty; in Rex none ap
    Rex's `ZDOTDIR` integration runs `.zshrc` so that `lig::pre` never runs or its `exec` is lost.
 3. If it is running, find whether its output reaches the screen (Rex's own block rendering, cursor position replies).
 
-**Fix shape.** Decided with the owner after diagnosis; expected to be a small change in
+**Cause (found by the owner).** Not Rex: Rex's server keeps its sessions across `Cmd-Q`, so new windows returned
+shells started before a Lig upgrade. Fresh shells then hit the stale cache and started without the popup
+(``lig: upgraded; run `mise run zsh:lig` ``); after the task, the popup showed in Rex too.
+
+**Fix (owner's choice).** `lig.zsh` rebuilds a stale cache itself (`lig::_rebuild`: `lig init zsh pre|post` from the
+binary it found, each file written then renamed) and sources it; the warning stays only for a failed rebuild. This
+covers every upgrade path. Rejected: a Brewfile `postinstall:` (runs only under `brew bundle`, never `brew upgrade`;
+Homebrew has no post-upgrade hook). Shells already open keep the old blocks; `rex server stop` ends Rex's sessions.
+
+**Fix shape (original).** Decided with the owner after diagnosis; expected to be a small change in
 `config/zsh/opt/rc.d/lig.zsh`, like the existing Ghostty handling (`LIG_GHOSTTY`).
 
 ## Constraints

@@ -254,7 +254,7 @@ mise run dots backup audit [--stdout]         # before a wipe: what a reinstall 
 
 # ── Shell: completion ─────────────────────────────────────────────────────────────────────────────
 mise run zsh:completions:usage [script]       # regenerate config/bin completions from their #USAGE specs
-mise run zsh:lig                              # after `brew upgrade lig`: refresh Lig's cached integration
+mise run zsh:lig                              # refresh Lig's cached integration (the shell also does it after `brew upgrade lig`)
 
 # ── Repo setup and generated files ────────────────────────────────────────────────────────────────
 mise run setup:git:filters                    # SOPS git filters: decrypt config/ssh/keys and friends

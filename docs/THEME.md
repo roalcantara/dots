@@ -65,7 +65,9 @@ built-in one: `brew.json` adds `brew bundle`, which Fig's brew spec lacks ([`con
 - `Tab` and `Enter` accept the highlighted candidate; `Down`/`Ctrl-N` and `Shift-Tab`/`Up`/`Ctrl-P` move through
   the list; `Esc` closes the popup; `Ctrl-Space` opens and closes it (including on command names).
 - `config/zsh/opt/rc.d/lig.zsh` sources Lig's integration from a cache (`mise run zsh:lig`, run by bootstrap): no
-  `lig` process at startup. After `brew upgrade lig` the shell starts without the popup and says to rerun the task.
+  `lig` process at startup. After `brew upgrade lig` the first shell rebuilds the cache from the new binary; only if
+  that fails does it start without the popup and say to rerun the task. Shells already open keep the old blocks
+  until closed (Rex keeps its sessions across `Cmd-Q`: `rex server stop` ends them).
 - Dot files show without typing the dot first, and on `cd` one `Enter` picks a folder and goes into it.
 - Lig's history (`Ctrl-R`) and its online package search are off. Lig keeps every command but those typed with a
   leading space, past `HISTORY_FILTER_EXCLUDE`, so fzf keeps `Ctrl-R`, and also `Ctrl-T` and `Alt-C`: Lig has no
