@@ -34,7 +34,9 @@ lig::_fresh() {
 lig::_rebuild() {
   local cache=$1 lig=$2 block
   for block in pre post; do
-    $lig init zsh $block > $cache/$block.zsh.$$ 2>/dev/null || { command rm -f $cache/{pre,post}.zsh.$$; return 1 }
+    # Empty output counts as a failure: empty blocks would mean no popup, and no message.
+    $lig init zsh $block > $cache/$block.zsh.$$ 2>/dev/null && [[ -s $cache/$block.zsh.$$ ]] \
+      || { command rm -f $cache/{pre,post}.zsh.$$; return 1 }
   done
   print -r -- ${lig:A} > $cache/bin.$$ || { command rm -f $cache/{pre,post}.zsh.$$ $cache/bin.$$; return 1 }
   command mv -f $cache/pre.zsh.$$ $cache/pre.zsh && command mv -f $cache/post.zsh.$$ $cache/post.zsh && command mv -f $cache/bin.$$ $cache/bin

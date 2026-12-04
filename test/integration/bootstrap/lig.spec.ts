@@ -150,6 +150,17 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
     expect(readFileSync(join(t, "cache/post.zsh"), "utf8")).toBe("LIG_POST_RAN=2\n");
   });
 
+  // A lig whose `init zsh` prints nothing would leave empty blocks: no popup, no message, and no retry until the next
+  // upgrade. Treat it as a failed rebuild.
+  it("treats an empty rebuild as failed", () => {
+    fake("lig", "exit 0\n");
+    cache("/opt/homebrew/Cellar/lig/0.0.1/bin/lig");
+    const r = shell();
+    expect(r.out).toBe("pre=0 post=0");
+    expect(r.err).toContain("mise run zsh:lig");
+    expect(readFileSync(join(t, "cache/pre.zsh"), "utf8")).toBe("LIG_PRE_RAN=1\n");
+  });
+
   it("keeps the stale cache and says how to fix it, once, when the rebuild fails", () => {
     fake("lig", "exit 3\n");
     cache("/opt/homebrew/Cellar/lig/0.0.1/bin/lig");
