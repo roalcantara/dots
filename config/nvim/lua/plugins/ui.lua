@@ -238,7 +238,6 @@ return {
         'make',
         'markdown_inline',
         'markdown',
-        'norg',
         'printf',
         'python',
         'query',
@@ -745,7 +744,7 @@ return {
         },
         styles = {
           {
-            position = "float",
+            position = 'float',
             titlte = 'Neovim Help!',
             backdrop = 60,
             height = 0.9,
@@ -758,8 +757,8 @@ return {
           },
           notification_history = {
             keys = { q = 'close', esc = 'close' },
-          }
-        }
+          },
+        },
       })
     end,
   },
@@ -1068,5 +1067,5 @@ return {
         },
       })
     end,
-  }
+  },
 }
