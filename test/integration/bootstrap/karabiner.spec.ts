@@ -55,11 +55,22 @@ describe("karabiner Option hold", () => {
     expect(hold!.manipulators.map((m) => m.from.key_code).sort()).toEqual(["left_option", "right_option"]);
     for (const m of hold!.manipulators) {
       expect(m.to[0]?.key_code).toBe(m.from.key_code); // Option still works as Option
-      expect(m.to_if_held_down?.[0]?.key_code).toBe("f19");
+      const f19 = m.to_if_held_down?.find((e) => e.key_code === "f19") as { repeat?: boolean } | undefined;
+      expect(f19).toBeDefined();
       // Sent once per hold: a repeating F19 would re-show the hint and restart its watcher many times a second.
-      expect((m.to_if_held_down?.[0] as { repeat?: boolean } | undefined)?.repeat).toBe(false);
+      expect(f19?.repeat).toBe(false);
       const apps = (m.conditions ?? []).find((c) => c.type === "frontmost_application_if")?.bundle_identifiers ?? [];
       for (const id of ["ghostty", "superlogical", "VSCode"]) expect(apps.join(" ")).toContain(id);
+    }
+  });
+
+  // Karabiner lets go of the `to` keys when the held-down events fire. Option must be pressed again before F19, or the
+  // shell's watcher sees Option up at once and the hint only blinks (and F19 arrives without Option).
+  it("Option stays held while the hint is up", () => {
+    for (const m of hold!.manipulators) {
+      const keys = (m.to_if_held_down ?? []).map((e) => e.key_code);
+      expect(keys.indexOf(m.from.key_code)).toBeGreaterThanOrEqual(0);
+      expect(keys.indexOf(m.from.key_code)).toBeLessThan(keys.indexOf("f19"));
     }
   });
 });

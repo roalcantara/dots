@@ -55,6 +55,9 @@ const optionHoldRule = () =>
     (['left_option', 'right_option'] as const).map(key =>
       map(key, null, 'caps_lock')
         .to(key)
+        // Karabiner lets go of `to` when these fire: Option is pressed again first, so it stays down (with F19 seen as
+        // Option+F19) until it is released, which the shell watches for.
+        .toIfHeldDown(key)
         .toIfHeldDown('f19', undefined, { repeat: false }) // once per hold: a repeat would re-show the hint
         .parameters({ 'basic.to_if_held_down_threshold_milliseconds': 1000 })
     )

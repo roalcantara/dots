@@ -71,10 +71,10 @@ _dots_keys_hint_unwatch() {
   _dots_keys_hint_fd= _dots_keys_hint_pid=
 }
 
-# Option let go: the watcher's descriptor became readable (or closed).
+# Option let go: the watcher's descriptor became readable (or closed). zsh puts back the hint's keymap after a
+# descriptor handler, whatever it selects, so the next key leaves it: _dots_keys_hint_dismiss replays that key.
 _dots_keys_hint_released() {
   _dots_keys_hint_off
-  zle -K main
   zle -R
 }
 
