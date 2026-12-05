@@ -30,7 +30,7 @@ Each file under `opt/rc.d/` defines isolated functions that `.zshrc` invokes in 
 | Script | Purpose | Declares |
 | --- | --- | --- |
 | `env.zsh` | Shell options, PATH search order, Homebrew shell environment, editor configuration, and gum's log styling | `env::core`, `env::options`, `env::paths`, `env::homebrew`, `env::editor`, `env::gum`, `_has_command` |
-| `term.zsh` | Terminal detection (Ghostty, Warp, etc.), minimal terminal mode gates, and shell integration | `term::profile`, `term::prompt` |
+| `term.zsh` | Terminal detection (Ghostty, Warp, etc.), minimal terminal mode gates, and shell integration (Rex: the working directory over OSC 7) | `term::profile`, `term::prompt`, `_term_osc7` |
 | `theme.zsh` | Sources `config/dots/theme/env.zsh` and `eza.sh` (see [`docs/THEME.md`](../../docs/THEME.md)) | `theme::palette` |
 | `lig.zsh` | Sources Lig's cached integration (`mise run zsh:lig`): `lig::pre` first in `.zshrc`, `lig::post` last; no `lig` process at startup, except to rebuild the cache once after a Lig upgrade | `lig::pre`, `lig::post` |
 | `zim.zsh` | Zim completion dump location and atomic caching for `zim-mise` | `zim::dumpfile`, `zim::mise_cache`, `zim::load`, `zim::overrides` |

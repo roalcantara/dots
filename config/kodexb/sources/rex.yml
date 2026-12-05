@@ -1,0 +1,727 @@
+bookmarks:
+  https://superlogical.com/rex/docs/what-is-rex:
+    desc: Rex docs — native libghostty terminal + persistent client-server multiplexer for macOS, iOS, Linux, FreeBSD, and Windows
+    hint: Append .md to any docs page, or fetch /llms.txt, /llms-full.txt, or /search.json?q=...
+    tags: [term, rex, ghostty, doc]
+    links:
+      - Installation: https://superlogical.com/rex/docs/installation
+      - Session Restore: https://superlogical.com/rex/docs/features/session-restore
+      - Privacy & Telemetry: https://superlogical.com/rex/docs/reference/privacy
+      - llms.txt: https://superlogical.com/rex/docs/llms.txt
+      - llms-full.txt: https://superlogical.com/rex/docs/llms-full.txt
+      - Search JSON: https://superlogical.com/rex/docs/search.json
+      - Discord: https://superlogical.com/rex/docs/community/discord
+  https://getmoshi.app/articles/rex-cheatsheet:
+    desc: Moshi Rex cheatsheet — Mac shortcuts, CLI commands, init.lua recipes, tmux equivalents, and troubleshooting
+    hint: Cross-check CLI flags against `rex --help`; never set REX_SERVER (use -S HOST)
+    tags: [term, rex, cheat, doc]
+  https://superlogical.com/rex/docs/customize/config:
+    desc: Rex configuration guide — Lua 5.1 init.lua for keybindings, sequences, modes, resume rules, custom actions, and UI prompts
+    hint: Lives at ~/.config/rex/init.lua; validate with rex config check and apply with rex config reload
+    tags: [term, rex, config, lua, doc]
+    links:
+      - Keyboard Shortcuts: https://superlogical.com/rex/docs/customize/keyboard-shortcuts
+      - Key Sequences: https://superlogical.com/rex/docs/customize/key-sequences
+      - Key Modes: https://superlogical.com/rex/docs/customize/key-modes
+      - Resume Rules: https://superlogical.com/rex/docs/customize/resume-rules
+      - Custom Actions: https://superlogical.com/rex/docs/customize/actions
+      - Custom UI: https://superlogical.com/rex/docs/customize/custom-ui
+  https://superlogical.com/rex/docs/automate/cli:
+    desc: Rex CLI and automation guide — sessions, panes, Lua scripts, events, shell scripting, agents, and control API
+    tags: [term, rex, cli, automation, doc]
+    links:
+      - Agents: https://superlogical.com/rex/docs/automate/agent-skill
+      - Lua Scripts: https://superlogical.com/rex/docs/automate/lua-scripts
+      - Lua Events: https://superlogical.com/rex/docs/automate/lua-events
+      - Shell Scripting: https://superlogical.com/rex/docs/automate/shell-scripting
+      - Server API: https://superlogical.com/rex/docs/automate/server-api
+  https://superlogical.com/rex/docs/reference/cli:
+    desc: Complete Rex CLI commands and flags reference
+    hint: Offline equivalent — rex --help or rex <command> --help
+    tags: [term, rex, cli, doc]
+  https://superlogical.com/rex/docs/reference/lua:
+    desc: Complete Rex Lua 5.1 API reference (rex.bind, rex.mode, rex.action, rex.ui, rex.session, rex.block, rex.exec, rex.on)
+    hint: Full Lua 5.1 stdlib except io.popen and os.execute (use rex.exec instead)
+    tags: [term, rex, lua, api, doc]
+    links:
+      - Events Reference: https://superlogical.com/rex/docs/reference/events
+      - Server API Methods: https://superlogical.com/rex/docs/reference/api
+  https://superlogical.com/rex/docs/reference/mac-actions:
+    desc: Complete list of Rex for Mac command-palette actions and default keyboard shortcuts
+    hint: Bind action names in init.lua or invoke remotely with rex -C <client> do <action>
+    tags: [term, rex, macos, actions, shortcuts, doc]
+    links:
+      - Mac Settings: https://superlogical.com/rex/docs/reference/mac-settings
+      - iOS Actions: https://superlogical.com/rex/docs/reference/ios-actions
+      - iOS Settings: https://superlogical.com/rex/docs/reference/ios-settings
+  https://superlogical.com/rex/docs/build/program-status:
+    desc: Program Status Protocol (OSC 7501) spec — report idle, working, done, blocked, or error state from terminal programs
+    tags: [term, rex, api, doc]
+  https://superlogical.com/rex/docs/build/program-resume:
+    desc: Program Resume Protocol (OSC 7577) spec — let programs declare how a terminal should resume them after restart
+    tags: [term, rex, restore, api, doc]
+  https://superlogical.com/rex/docs/linux/remote-access:
+    desc: Rex remote access and server modes — SSH, built-in Tailscale, Tailscale Serve, VPN, and Linux/FreeBSD/Windows servers
+    tags: [term, rex, linux, ssh, doc]
+    links:
+      - Linux Install: https://superlogical.com/rex/docs/linux/installation
+      - FreeBSD Install: https://superlogical.com/rex/docs/freebsd/installation
+      - Windows Install: https://superlogical.com/rex/docs/windows/installation
+      - Windows Running: https://superlogical.com/rex/docs/windows/running
+      - Server Modes: https://superlogical.com/rex/docs/linux/server-modes
+      - Shared Server: https://superlogical.com/rex/docs/linux/shared-server
+      - Login Server: https://superlogical.com/rex/docs/linux/login-server
+      - Upgrading: https://superlogical.com/rex/docs/linux/upgrading
+  https://superlogical.com/rex/community-mcp:
+    desc: Read-only Rex Community MCP server covering official docs, changelog, and Rex Beta Discord discussions
+    hint: Uses OAuth 2.1 via Discord (requires Rex Beta Discord membership); name the MCP server "superlogical" to avoid colliding with Rex skills
+    tags: [term, rex, ai, mcp, doc]
+    links:
+      - Setup Guide: https://superlogical.com/rex/docs/community/community-mcp
+commands:
+  curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh:
+    cmd: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+    desc: Install or upgrade Rex server and CLI on Linux/FreeBSD via the official install script
+    hint: Supports --channel stable|preview|snapshot, --tarball (/usr/local/bin only), and --dry-run
+    tags: [term, rex, linux, setup]
+    links:
+      - https://superlogical.com/rex/docs/linux/installation
+  rex whoami:
+    cmd: rex whoami --json
+    desc: Show current server connection, verified live session_id, and current Rex location
+    hint: Always prefer over trusting inherited $REX_BLOCK when a target is missing or stale
+    tags: [term, rex, cli]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex ls, list:
+    cmd: rex ls --json
+    desc: List sessions on the local or targeted (-S) Rex server
+    tags: [term, rex, cli]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex new [name] [-- cmd...]':
+    cmd: rex new api -c ~/src/api -- nvim
+    desc: Create a session with an initial terminal tab (does not switch the app UI)
+    hint: Use --json to capture .session_id and .initial_windows[0].block_ids; --window names the initial tab
+    tags: [term, rex, cli]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex session inspect|rename:
+    cmd: rex session inspect --json
+    desc: Inspect session windows/active_window_id/focused_block_id or rename a session
+    hint: Match active_window_id in windows[] to find the user's focused_block_id
+    tags: [term, rex, cli]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex kill <session...>':
+    cmd: rex kill api
+    desc: Close one or more sessions and all their tabs and panes
+    tags: [term, rex, cli, process]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex window ls|new|rename|close:
+    cmd: rex window new logs -c ~/src/api --focus=false --json
+    desc: List, open, rename, or close windows (tabs) in a session
+    hint: Supports --keep-open and -- CMD...; pass -s "$REX_BLOCK" to pin your current session
+    tags: [term, rex, cli, window, tab]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex run -- <cmd...>':
+    cmd: rex run -c ~/src/api --label tests --focus=false --keep-open --json -- sh -c 'make test'
+    desc: Run a command in a new tab (or split with --split=right|left|above|below)
+    hint: Add --wait to block for exit code, --shell=none to exec directly; never pass secrets via --env (it is persisted)
+    tags: [term, rex, cli, process]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex split [--split=dir] [-- cmd...]':
+    cmd: rex split -b "$REX_BLOCK" --split=below --ratio 30 --focus=false --json -- sh -c 'make test'
+    desc: Split a pane (right|left|above|below; default right) and run a shell or command
+    hint: Use --keep-open for one-shot output; for restartable dev servers open a shell and send the command instead
+    tags: [term, rex, cli, layout, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex block ls|inspect|call|close|types:
+    cmd: rex block call -b "$REX_BLOCK" process
+    desc: List, inspect, call methods on, close, or list creators/flavors for blocks (panes)
+    hint: Useful block methods — process (running + last_exit), modes (screen=alternate), format, pwd, program_resume_records
+    tags: [term, rex, cli, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex focus <target>':
+    cmd: rex focus 2
+    desc: Focus a window by ID or 1-based tab index (or focus a block)
+    tags: [term, rex, cli, window, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex zoom [block] [--on|--off]':
+    cmd: rex zoom -b "$REX_BLOCK" --on
+    desc: Maximize (--on), restore (--off), or toggle pane zoom to fill its window
+    tags: [term, rex, cli, layout, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex move <block> <dir> <target>':
+    cmd: rex move "$src_block" right "$dst_block" --ratio 40
+    desc: Move a pane next to another block (works across tabs in the same session, preserving its process)
+    tags: [term, rex, cli, layout, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex swap <block> <other>':
+    cmd: rex swap "$block_a" "$block_b"
+    desc: Swap two panes in place (works across tabs in the same session)
+    tags: [term, rex, cli, layout, pane]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex send [-b <block>] <text>':
+    cmd: rex send -b "$block" 'npm run dev'
+    desc: Type literal text into a terminal without pressing Return
+    hint: Pair with `rex send-key -b "$block" enter` to submit; never send input to your own $REX_BLOCK
+    tags: [term, rex, cli, automation]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex send-key [-b <block>] <key>':
+    cmd: rex send-key -b "$block" enter
+    desc: Send a key press to a terminal (enter, ctrl+c, shift+g, shift+left, escape)
+    hint: Letter names are case-insensitive — send shift+g for uppercase G (or use rex send)
+    tags: [term, rex, cli, key, automation]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex capture [-b <block>]':
+    cmd: rex capture -b "$block" --trim --unwrap
+    desc: Print a terminal's screen and scrollback (~64 MiB / ~100k lines at 80 cols)
+    hint: 'Formats: text (default), html (colors/styles), vt (escapes); pipe to `tail -n 100` for recent output'
+    tags: [term, rex, cli, automation]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex open <url|file...>':
+    cmd: rex open http://localhost:3000/callback
+    desc: Open URLs (auto-forwarding localhost) or files on the user's Rex client machine
+    hint: Requires Remote Control enabled in the client app; Rex sets BROWSER=rex-open automatically (disable with REX_BROWSER=off)
+    tags: [term, rex, cli, tunnel]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex cp [-r] <src...> <dst>':
+    cmd: rex cp -r --progress ./dist build:/var/www/
+    desc: Copy files, directories, and symlinks between local and one remote Rex host
+    hint: For unlabeled ssh:// hosts use `rex -S ssh://host cp :remote/path .`; quote remote globs (*, ?, [...])
+    tags: [term, rex, cli, ssh, file, copy]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex forward, fwd open|share|new|ls|close|ssh-agent:
+    cmd: rex -S build forward open logs
+    desc: Forward TCP ports, Unix sockets, detected block ports, or local SSH agent across a Rex host
+    hint: Use --url-only to print without opening browser; `forward new -L l:r -R r:l` supports absolute or quoted ~/... socket paths
+    tags: [term, rex, cli, ssh, tunnel, port, sockets]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex wait <target> [--for <dur>]':
+    cmd: rex wait "$block" --for 30s --json
+    desc: Wait for a block, window, or session to finish instead of polling with sleep
+    hint: On timeout check `rex block call -b "$block" process` for running state and last_exit
+    tags: [term, rex, cli, automation]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex events [-s <session>]':
+    cmd: rex events -s "$REX_BLOCK" --json
+    desc: Stream live server or session events as NDJSON
+    hint: Spans every session unless -s is passed
+    tags: [term, rex, cli, event, automation]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex actions:
+    cmd: rex -C "$client" actions --json
+    desc: List server actions (init.lua + block types) or connected client UI actions with JSON schemas
+    hint: Works even when Remote Control is off; actions ending in … open interactive pickers
+    tags: [term, rex, cli, actions]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex do <action|script.lua>':
+    cmd: rex do ./layout.lua branch=main
+    desc: Invoke a server/client action or run a Lua script (file, -e inline, or - stdin)
+    hint: Pass -C <client> before do for app UI actions (needs Remote Control); --all subscribes to server-wide events
+    tags: [term, rex, cli, lua, actions, automation]
+    links:
+      - https://superlogical.com/rex/docs/automate/lua-scripts
+  rex api list|describe|call:
+    cmd: rex api call -s "$REX_BLOCK" session.view
+    desc: List, inspect JSON schemas for, and call self-documented server control API methods
+    hint: api call does NOT default to your current session — pass -s "$REX_BLOCK"; accepts inline JSON, @file.json, or -
+    tags: [term, rex, cli, api]
+    links:
+      - https://superlogical.com/rex/docs/automate/server-api
+  rex server start|stop|status|logs|install:
+    cmd: rex server status
+    desc: Manage the Rex server or install an auto-starting Linux systemd user server (local or remote ssh://host)
+    hint: stop keeps saved sessions (stop --discard deletes them); `server run --restore=false` skips restore once; compare `rex version` vs `rex server status` after upgrades
+    tags: [term, rex, cli, linux, setup]
+    links:
+      - https://superlogical.com/rex/docs/linux/server-modes
+  rex server tailscale on|off|login|pair|rename:
+    cmd: rex server tailscale pair
+    desc: Control built-in Tailscale (tsnet) live on a running Rex server or show a pairing QR code
+    hint: 'Or start with `rex server start --tailscale` (flags: --tailscale-hostname, --tailscale-auth-key-file, --tailscale-control-url)'
+    tags: [term, rex, cli, tunnel]
+    links:
+      - https://superlogical.com/rex/docs/linux/remote-access
+  'rex hosts [add|edit|remove|check]':
+    cmd: rex hosts check --json
+    desc: List, add, edit, remove, and probe reachability of remote Rex hosts
+    hint: 'Add with `rex hosts add build ssh://alice@build.example.com`; check details starting with ssh: indicate SSH auth/config errors'
+    tags: [term, rex, cli, ssh]
+    links:
+      - https://superlogical.com/rex/docs/linux/remote-access
+  rex client ls:
+    cmd: rex client ls --json
+    desc: List connected Rex client apps (labels and IDs for -C targeting)
+    hint: Spans all sessions unless -s is passed; client IDs change on reconnect and are per-host
+    tags: [term, rex, cli]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  rex config check|reload:
+    cmd: rex config check && rex config reload
+    desc: Validate init.lua without applying, then reload it on the local server and push to clients
+    hint: Rex has no config file watcher; reload runs only on the server machine (or via client.config.reload)
+    tags: [term, rex, cli, config, lua]
+    links:
+      - https://superlogical.com/rex/docs/customize/config
+  rex keymap:
+    cmd: rex keymap
+    desc: Show the merged active keybindings and key modes loaded by the server with file:line origins
+    tags: [term, rex, cli, shortcuts, key]
+    links:
+      - https://superlogical.com/rex/docs/customize/keyboard-shortcuts
+  rex skill setup|status|remove|show:
+    cmd: rex skill setup
+    desc: Install, inspect, remove, or print Rex's coding-agent skill and session-start hook
+    hint: Supports --agent claude|codex|opencode|pi, --project, --session-naming, --dry-run; also installs Claude Code resume hook
+    tags: [term, rex, cli, ai, agents, hooks]
+    links:
+      - https://superlogical.com/rex/docs/automate/agent-skill
+  rex terminfo setup|host:
+    cmd: rex terminfo setup && rex terminfo host install user@host
+    desc: Set up Rex terminfo locally or install it onto a remote SSH host
+    tags: [term, rex, cli, ssh, setup]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+  'rex completion <shell>':
+    cmd: rex completion zsh > "${fpath[1]}/_rex"
+    desc: Generate shell completions for zsh, bash, fish, nu, or powershell
+    tags: [term, rex, cli, shell, setup]
+    links:
+      - https://superlogical.com/rex/docs/reference/cli
+cheats:
+  'Rex Mac shortcuts: essential default keybindings without a prefix key':
+    desc: Default Rex for Mac keyboard chords (native macOS bindings, no tmux prefix by default)
+    hint: cmd+w closes pane -> tab -> window; undo any close up to 600s with shift+cmd+t
+    tags: [term, rex, macos, shortcuts, cheat]
+    content:
+      md: |
+        | Area | Shortcut | Action |
+        | --- | --- | --- |
+        | Palette / Nav | `shift+cmd+p` / `cmd+p` / `cmd+k` | Command palette / Go to anything / Change session |
+        | Nav / Paths | `shift+cmd+g` / `ctrl+cmd+i` / `alt+cmd+[` `]` | Go to directory / Insert path / Navigate pane history |
+        | Sessions | `cmd+n` / `alt+cmd+n` / `shift+cmd+t` | New session / New on host / Undo close |
+        | Tabs | `cmd+t` / `alt+cmd+w` / `cmd+1..9` | New tab / Close tab / Go to tab 1-9 |
+        | Tab Switch/Move | `ctrl+tab` (`shift+cmd+]`) / `ctrl+shift+up/down` | Next tab / Move tab backward or forward |
+        | Panes Split | `cmd+d` / `shift+cmd+d` / `cmd+enter` | Split right / Split down / Split best fit |
+        | Panes Dir Split | `shift+cmd+arrows` | Split left / right / up / down |
+        | Panes Focus/Move | `alt+cmd+arrows` / `cmd+[` `]` / `alt+shift+cmd+arrows` | Focus direction / Prev-next / Move pane |
+        | Zoom / Float | `shift+cmd+enter` / `alt+cmd+enter` / `alt+cmd+m` | Zoom pane / Float pane / Minimize floating |
+        | Prompts / Find | `cmd+up` `down` / `cmd+f` `cmd+g` / `cmd+y` | Jump prev-next prompt (OSC 133) / Find / Quick Look |
+        | Copy Mode | `shift+cmd+c` | Vi scrollback (`hjkl`, `wbe`, `g`/`G`, `v`/`V`/`Ctrl-v`, `y`/`Enter`, `/`, `q`/`Esc`) |
+        | View / Font | `cmd+/` / `cmd+.` / `shift+cmd+s` / `cmd+=` `-` `0` | Toggle sidebar / Activity / Tab style / Font size |
+    notes:
+      - 'Unbound actions worth binding in `init.lua`: `client.quick_terminal.toggle`, `client.visibility.toggle`, `pane.balance`, `pane.move_to_new_tab`, `client.config.reload`.'
+    links:
+      - https://superlogical.com/rex/docs/reference/mac-actions
+      - https://getmoshi.app/articles/rex-cheatsheet
+  'Rex init.lua config: paths, reload cycle, and keybind syntax':
+    desc: Configure Rex on the server in Lua 5.1 with rex.bind, rex.unbind, and explicit reload
+    hint: 'Precedence (low -> high): client defaults < init.lua < client scripts < in-app Change Shortcut overrides'
+    tags: [term, rex, config, lua, shortcuts]
+    content:
+      - md: |
+          **Config paths** (read by the server on its machine; override via server env `REX_CONFIG` or `--config PATH`):
+          - macOS / Linux: `$XDG_CONFIG_HOME/rex/init.lua` or `~/.config/rex/init.lua`
+          - Windows: `%AppData%\rex\init.lua` | Shared server: `/var/lib/rex/.config/rex/init.lua`
+
+          **Key syntax:** modifiers `cmd` (`super`/`meta`/`win`), `ctrl`, `alt` (`opt`), `shift`; always **unshifted** (`cmd+shift+=`, not `cmd++`); layout-independent physical keys in brackets (`ctrl+[KeyA]`, `cmd+[Digit1]`). Supports `require("keys")` for sibling files.
+      - lua: |
+          -- ~/.config/rex/init.lua
+          rex.bind("cmd+e", "pane.zoom")
+          rex.bind("shift+cmd+d", "pane.split", { direction = "down" })
+          rex.bind("ctrl+alt+left", "pane.resize", { direction = "left" })
+          rex.bind("cmd+k", "pane.send_key", { key = "ctrl+l" }) -- overrides without unbinding
+          rex.unbind("cmd+t", "client.tab.new")                  -- unbind only if bound to this action
+      - bash: |
+          # No file watcher — always validate then reload on the server machine
+          rex config check && rex config reload
+          rex keymap   # inspect merged active bindings with file:line origins
+    links:
+      - https://superlogical.com/rex/docs/customize/config
+      - https://superlogical.com/rex/docs/customize/keyboard-shortcuts
+  'Rex tmux-style prefix: key sequences with > in init.lua':
+    desc: Chain multi-key prefix shortcuts in init.lua using > inside a single string
+    hint: Never pass a Lua table for sequences; Escape cancels mid-sequence; newer binding wins if a key conflicts with a sequence start
+    tags: [term, rex, config, lua, shortcuts, key]
+    content:
+      - lua: |
+          -- ~/.config/rex/init.lua — tmux-style Ctrl+B prefix sequences
+          -- Unbinding a prefix key does not remove its sequences; unbind each full sequence string.
+          rex.bind("ctrl+b>c", "client.tab.new")
+          rex.bind("ctrl+b>n", "client.tab.next")
+          rex.bind("ctrl+b>p", "client.tab.previous")
+          rex.bind("ctrl+b>shift+5", "pane.split", { direction = "right" }) -- % on US layout
+          rex.bind("ctrl+b>shift+'", "pane.split", { direction = "down" })  -- " on US layout
+          rex.bind("ctrl+b>z", "pane.zoom")
+          rex.bind("ctrl+b>x", "pane.close")
+          rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })    -- pass-through Ctrl+B
+      - 'Enable built-in which-key popup in Mac app: Settings > Terminal > Keyboard > Show key sequence hints.'
+    links:
+      - https://superlogical.com/rex/docs/customize/key-sequences
+  'Rex key modes: modal resize mode in init.lua':
+    desc: Define an exclusive modal keymap in init.lua so arrow keys resize panes until Enter or Escape
+    hint: Modes only accept action names (not raw Lua functions); pass once = true to client.mode.enter to auto-exit after one key
+    tags: [term, rex, config, lua, shortcuts, layout]
+    content:
+      - lua: |
+          -- ~/.config/rex/init.lua (apply with `rex config check && rex config reload`)
+          -- Escape exits any mode unless explicitly bound; `rex.unbind{ mode = "resize" }` deletes the mode.
+          rex.mode("resize", { exclusive = true }) -- swallow unbound keys instead of typing into terminal
+          rex.bind("cmd+r", "client.mode.enter", { name = "resize" })
+          rex.bind("resize/left", "pane.resize", { direction = "left" })
+          rex.bind("resize/right", "pane.resize", { direction = "right" })
+          rex.bind("resize/up", "pane.resize", { direction = "up" })
+          rex.bind("resize/down", "pane.resize", { direction = "down" })
+          rex.bind("resize/shift+left", "pane.resize", { direction = "left", amount = 15 })
+          rex.bind("resize/=", "pane.balance")
+          rex.bind("resize/enter", "client.mode.exit")
+      - lua: |
+          -- One-shot mode example (auto-exits after a single shortcut; modes can also stack)
+          rex.bind("cmd+g", "client.mode.enter", { name = "resize", once = true })
+          -- Note: rex.unbind("resize/left") blocks `left` in mode; rex.unbind("resize/left", "pane.resize") removes without blocking.
+    links:
+      - https://superlogical.com/rex/docs/customize/key-modes
+  'Rex custom actions and UI: rex.action with rex.ui.input and rex.ui.pick':
+    desc: Define command-palette Lua actions with interactive text/picker prompts and custom split layouts
+    hint: Action names match [a-z0-9_]+ (no dots); rex.ui works only inside rex.action run (never in rex.bind fn, rex.on, pcall, or rex.invoke)
+    tags: [term, rex, config, lua, actions, ui]
+    content:
+      - lua: |
+          -- ~/.config/rex/init.lua — split layout action
+          rex.action{
+            name  = "dev_layout",
+            title = "Open Dev Layout",
+            args  = { file = "string", ratio = "number?" }, -- trailing ? = optional
+            run   = function(ctx, args)
+              local shell = "com.superlogical.terminal.shell"
+              local w, err = rex.session.new_window{
+                layout = rex.layout.horizontal(args.ratio or 0.5,
+                  rex.layout.block{ flavor = shell },
+                  rex.layout.block{ flavor = shell, options = { command = { "tail", "-f", args.file } } }),
+              }
+              if err ~= nil then error(err, 0) end
+              return { window_id = w.window_id }
+            end,
+          }
+          rex.bind("shift+cmd+l", "dev_layout", { file = "app.log" })
+      - lua: |
+          -- ~/.config/rex/init.lua — interactive prompt action (supports headless CLI override via args.name)
+          rex.action{
+            name  = "new_branch",
+            title = "Git: New Branch…",
+            args  = { name = "string?" },
+            run   = function(ctx, args)
+              local name, why = args.name or rex.ui.input{
+                title = "New branch", placeholder = "feature/…", value = "feature/", confirm = "Create",
+              }
+              if name == nil then return end -- why: cancelled|timeout|no_client|unsupported|busy|failed
+              rex.block.call("com.superlogical.terminal", "write", { data = "git switch -c " .. name .. "\r" })
+            end,
+          }
+          -- Also available: rex.ui.pick{ title = "...", items = { { id = "a", title = "A", icon = "branch" } }, multiple = false, allow_other = false }
+      - bash: |
+          # Iterate on an action without reloading the server config
+          rex do ~/.config/rex/init.lua --action dev_layout file=app.log
+    links:
+      - https://superlogical.com/rex/docs/customize/actions
+      - https://superlogical.com/rex/docs/customize/custom-ui
+  'Rex Lua automation: rex do scripts and rex.on event watchers':
+    desc: Run Lua 5.1 automation scripts against a Rex server and react to terminal/session events
+    hint: io.popen and os.execute are disabled (use rex.exec); rex.on only works in scripts (not init.lua) and must register at top level
+    tags: [term, rex, lua, automation, event]
+    content:
+      - bash: |
+          # Invoke Lua scripts via file, inline -e, stdin -, or server-wide --all
+          rex do ./layout.lua branch=main
+          rex do -e 'return rex.call("session.list")' --json
+          rex do watch.lua --all --for 10m --fail-fast
+      - lua: |
+          -- watch.lua — react to terminal bells across all sessions (`rex do watch.lua --all`)
+          -- Inside rex.on, rex.session.* defaults to ctx.session_id; timers default to script's session (pass session_id explicitly when debouncing).
+          rex.on("terminal.bell", function(ctx, ev)
+            local view = rex.session.view{}
+            rex.exec{
+              "osascript", "-e",
+              string.format("display notification %q with title %q", "Bell in " .. view.label, "Rex"),
+            }
+          end)
+      - md: |
+          **Key script globals & APIs:** `rex.args`, `rex.session_id`, `rex.block_id`; `rex.session.<method>{}` (auto-fills `session_id`), `rex.call(method, args)`, `rex.block.call("com.superlogical.terminal", method, args)`, `rex.exec(argv, opts)`, `rex.exec.start(...)`, `rex.wait(event, filter, timeout)`, `rex.after(s, fn)`, `rex.every(s, fn)`, `rex.stop(code)`, `rex.json.encode`/`decode`.
+          **Common events:** `window_created`/`closed`, `block_created`/`closed`, `terminal.child_exited`, `terminal.pwd_changed`, `terminal.title_changed`, `terminal.bell`, `terminal.program_status_changed`, `session_created`/`destroyed` (`--all`).
+    links:
+      - https://superlogical.com/rex/docs/automate/lua-scripts
+      - https://superlogical.com/rex/docs/automate/lua-events
+      - https://superlogical.com/rex/docs/reference/events
+  'Rex shell scripting: build layouts, capture IDs, send, wait, and events':
+    desc: End-to-end shell patterns for creating sessions, splitting panes, running dev servers, capturing output, and waiting
+    hint: Always save full IDs from --json instead of relying on labels; use exec on the final command in sh -c so tabs take its name
+    tags: [term, rex, cli, shell, workflow, automation]
+    content:
+      bash: |
+        # 1. Create a session + split and save full block ID
+        rex new api -c ~/src/api -- nvim
+        block=$(rex split -s api --split=below --ratio 30 --keep-open --focus=false --json \
+          -- sh -c 'make && exec ./run-tests' | jq -r '.block_ids[0]')
+
+        # 2. Wait instead of sleep; zoom on failure and inspect output
+        if ! rex wait --for 10m "$block"; then
+          rex zoom -b "$block" --on
+          rex capture -b "$block" --trim --unwrap | tail -n 80
+        fi
+
+        # 3. Restartable dev server: open a plain shell (NOT --keep-open), then send + enter
+        dev=$(rex window new dev -s api -c ~/src/api --focus=false --json | jq -r '.block_ids[0]')
+        rex send -b "$dev" 'npm run dev' && rex send-key -b "$dev" enter
+
+        # 4. Watch terminal events as NDJSON
+        rex events -s api --json | jq -r 'select(.payload.event.payload.name == "bell") | .payload.event.payload.block_id'
+    links:
+      - https://superlogical.com/rex/docs/automate/shell-scripting
+  'Rex targeting and env vars: global flags, IDs, and critical gotchas':
+    desc: Targeting precedence, environment variables, and traps to avoid in scripts and agent automation
+    hint: Global flags -S HOST and -C CLIENT must precede the subcommand; -S requires the exact full host label
+    tags: [term, rex, cli, patterns, troubleshooting]
+    content:
+      - md: |
+          **Critical gotchas:**
+          - **Never set `REX_SERVER`:** if that address does not answer, Rex silently falls back to the local server without an error. Always pass `-S HOST` before the subcommand.
+          - **`$REX_BLOCK` over `$REX_SESSION`:** a block keeps its ID when moved across sessions, so `-s "$REX_BLOCK"` always resolves your current session (`$REX_SESSION` stays stuck on the original session; there is no `$REX_WINDOW`).
+          - **Default targeting exceptions:** most commands default to your session (`$REX_BLOCK`), NOT your pane (pass `-b "$REX_BLOCK"` for `split`). `rex events` and `rex client ls` span **all** sessions unless `-s` is given; `rex api call` targets **no** session unless `-s` is passed.
+          - **Remote `-c` silent fallback:** with `-S`, terminals start in `$HOME` and `-c` to a missing path silently falls back to `$HOME` — use `cd` inside `sh -c` on remotes.
+          - **`send-key` case:** letter names are case-insensitive (`G` sends `g`) — use `shift+g` or `rex send`.
+          - **Secrets & `--env`:** `--env NAME=VALUE` is persisted with the terminal — never pass secrets through `--env`.
+          - **Direction vocabulary:** CLI `--split=` uses `right|left|above|below`; `init.lua` `pane.split` uses `direction = "down"`.
+          - **PATH reset in shell rc:** if `rex` disappears inside Rex terminals, prepend `$REX_BIN_DIR` at the end of `~/.zshrc` / `~/.bashrc`.
+          - **Wrong `rex` on Linux:** Debian/Ubuntu/Fedora ship an unrelated Perl `(R)?ex` (`rex -v` prints `(R)?ex`).
+      - bash: |
+          # ~/.zshrc or ~/.bashrc — preserve Rex's matched binary when shell startup resets PATH
+          [ -n "${REX_BIN_DIR:-}" ] && PATH="$REX_BIN_DIR:$PATH"
+    links:
+      - https://superlogical.com/rex/docs/automate/cli
+      - https://superlogical.com/rex/docs/reference/cli
+  'Rex session restore and resume rules: built-in agents and init.lua trust':
+    desc: How Rex restores sessions across client/server restarts and how to configure opt-in resume rules
+    hint: Client restart restores scrollback as-is; server restart replays OSC 7577 or detect=true rules (plain-text snapshot at ~/Library/Application Support/rex)
+    tags: [term, rex, config, lua, restore, agents]
+    content:
+      - md: |
+          **Built-in resume support:** Claude Code (via hook from `rex skill setup`, `claude --resume <uuid>`) and Pi (native) resume today; Codex, OpenCode, Gemini CLI, Copilot CLI, and Crush have built-in trust rules ready for when they emit OSC 7577.
+          **Never resumes when:** `init.lua` failed to load, `cwd` is gone, already attempted once, running as `root`/`SYSTEM`, or wrapped under `sudo`/sandbox.
+      - lua: |
+          -- ~/.config/rex/init.lua — tune built-in rules or add custom OSC 7577 / process-detection rules
+          rex.set("resume.trust.claude.dir", { "~/code", "/srv/work" })
+          rex.set("resume.trust.claude.flags.--dangerously-skip-permissions", "drop") -- or false (refuse)
+          rex.set("resume.trust.codex", false)                                      -- disable one built-in rule
+
+          -- Custom OSC 7577 reporting rule (matchers: uuid, id, name, under(dir); any only with detect = true)
+          rex.set("resume.trust.nvim", {
+            command = { "nvim", "-S", rex.match.under("~/.local/state/nvim/sessions") },
+          })
+
+          -- Process-detection rule for programs that do not emit OSC 7577
+          rex.set("resume.trust.ssh", {
+            command = { "ssh", rex.match.any },
+            flags   = { ["-A"] = "keep", ["-p"] = { "keep", values = 1 } },
+            detect  = true,
+          })
+      - bash: |
+          # Skip restore once, discard saved snapshot, or inspect resume records
+          rex server run --restore=false
+          rex server stop --discard
+          rex block call -b "$REX_BLOCK" program_resume_records
+    links:
+      - https://superlogical.com/rex/docs/features/session-restore
+      - https://superlogical.com/rex/docs/customize/resume-rules
+  'Rex remote access and servers: SSH, Tailscale, hosts, and server modes':
+    desc: Connect to remote Rex servers over SSH or Tailscale and choose personal, shared, or login server mode
+    hint: Never wrap `ssh host rex ...` or manual `ssh -L` tunnels — use `rex -S` and `rex forward`; shared server needs `usermod --shell /bin/bash rex`
+    tags: [term, rex, linux, ssh, tunnel, config]
+    content:
+      - bash: |
+          # 1. SSH (recommended default — uses local ssh config/keys; non-interactive, no TTY prompts)
+          rex hosts add build ssh://alice@build.example.com
+          rex hosts check --json
+          rex server install ssh://alice@build.example.com   # Linux systemd user unit + loginctl enable-linger
+          rex -S build ls --json
+
+          # 2. Built-in Tailscale (tsnet) or Tailscale Serve
+          rex server start --tailscale                       # exposes https://<host>.<tailnet>.ts.net
+          rex server tailscale pair                          # QR code for Rex for iOS
+          # Shared/login server + Tailscale Serve: ALWAYS use tailnet-serve:// (NEVER unix://, which maps all callers to root!)
+          #   --extra-listen tailnet-serve:///run/rex/serve.sock
+          #   sudo tailscale serve --bg --https=443 unix:/run/rex/serve.sock
+      - lua: |
+          -- ~/.config/rex/init.lua — declare remote hosts in config (multiple fallback endpoints supported)
+          rex.host{
+            label     = "build",
+            endpoints = { "https://build.example.ts.net", "ssh://alice@build.example.com" },
+            id        = "build-box",
+            icon      = "server",
+          }
+      - md: |
+          **Server modes (Linux/FreeBSD):**
+          - **Personal** (`rex server install` / Mac app / Windows): runs as your user; survives pkg upgrades until restart.
+          - **Shared** (`rex.service`, `/run/rex/server.sock`): one `rex` system user; run `sudo usermod --shell /bin/bash rex` first; restarts on Linux pkg upgrade.
+          - **Login Server** (`rex-login-server.service`): spawns per-user servers via PAM using `/etc/rex/accounts.jsonc` (connect as `https://ACCOUNT@host`); per-account sessions survive upgrades.
+    links:
+      - https://superlogical.com/rex/docs/linux/remote-access
+      - https://superlogical.com/rex/docs/linux/server-modes
+  'Rex Program Status Protocol (OSC 7501): report task status from scripts':
+    desc: Emit OSC 7501 escape sequences so Rex displays tab indicators, Dock badges, and notifications for long tasks
+    hint: Each report replaces its record completely — repeat app and title every time; working/blocked auto-clear on exit or OSC 133 prompt
+    tags: [term, rex, shell, automation, api]
+    content:
+      - bash: |
+          # OSC 7501 ; key=value:key=value ST   (title and msg are standard base64 UTF-8, single line)
+          # states: idle | working | done | blocked | error | clear
+          # optional keys: id=seg/sub (<=8 levels), kind=permission|question|auth (blocked only), progress=0..100, app=<id>, title=<b64>, msg=<b64>
+          rex_status() {
+            printf '\e]7501;state=%s:msg=%s\e\\' "$1" "$(printf '%s' "$2" | base64 | tr -d '\n')"
+          }
+
+          rex_status working "Syncing build artifacts"
+          rsync -a ./dist backup:/srv/dist && rex_status done "Sync complete" || rex_status error "rsync failed"
+      - md: |
+          - **Feature detection:** emit `\e]7501;?\e\\` -> terminal replies with supported `states=...` and `kinds=...`.
+          - **Clear:** `state=clear` removes the addressed `id` and all descendants (or all records if `id` is omitted). `done`/`error` persist across prompts until cleared.
+    links:
+      - https://superlogical.com/rex/docs/build/program-status
+  'Rex Program Resume Protocol (OSC 7577): let programs declare resume commands':
+    desc: Emit authenticated OSC 7577 reports so terminals can safely restore a running program after server restart
+    hint: Detect support via $OSC7577_TOKEN; unset OSC7577_TOKEN before spawning ssh, containers, or untrusted children
+    tags: [term, rex, restore, api]
+    content:
+      - bash: |
+          # Format: OSC 7577 ; pair(:pair)*:mac=<64-hex> ST
+          # Required: pid, time (unix epoch, +/-60s, non-decreasing), argv (comma-sep base64; arg0 = bare name or abs path) OR clear=1, mac (MUST be last)
+          # mac = plain SHA-256(body_before_colon_mac + ":" + OSC7577_TOKEN) — plain SHA-256, NOT HMAC
+          rex_report_resume() {
+            [ -n "${OSC7577_TOKEN:-}" ] || return 0
+            local body mac
+            body="pid=$$:time=$(date +%s):cwd=$(printf '%s' "$PWD" | base64 | tr -d '\n'):argv=$1"
+            mac=$(printf '%s:%s' "$body" "$OSC7577_TOKEN" | shasum -a 256 | awk '{print $1}')
+            printf '\e]7577;%s:mac=%s\e\\' "$body" "$mac"
+          }
+      - md: |
+          - **Ignored vs rejected:** bad `mac`/stale `time`/truncated sequence is ignored (previous record kept); valid `mac`+`time` with invalid `argv`/`cwd`/unknown `need` clears all records for that `pid`.
+          - **Never send `clear=1` on `SIGHUP`/`SIGTERM`:** only clear on clean voluntary exit so server restarts still resume the program.
+    links:
+      - https://superlogical.com/rex/docs/build/program-resume
+  'Rex coding agents setup: rex skill, Remote Control, and Community MCP':
+    desc: Wire coding agents (Claude Code, Codex, OpenCode, Pi) to drive Rex terminals, app UI, and docs MCP
+    hint: App-level actions (`rex -C ... do` and `rex open`) require Remote Control turned on in Rex app Settings > General > Client Info
+    tags: [term, rex, ai, agents, mcp, setup]
+    content:
+      - bash: |
+          # Install live skill + session-start hook (Claude Code & Codex get hooks; Claude Code also gets session resume)
+          rex skill setup                      # auto-detects installed agents; or --agent claude|codex|opencode|pi
+          rex skill status --json
+      - md: |
+          | Agent | Skill Path | Hook Path |
+          | --- | --- | --- |
+          | Claude Code (`claude`) | `~/.claude/skills/rex` | `~/.claude/settings.json` (needs trusted folder) |
+          | Codex (`codex`) | `~/.agents/skills/rex` | `~/.codex/hooks.json` (approve via `/hooks`) |
+          | OpenCode (`opencode`) | `~/.agents/skills/rex` | — |
+          | Pi (`pi`) | `~/.agents/skills/rex` | — |
+
+          - **Community MCP:** add `https://superlogical.com/rex/community-mcp` (OAuth 2.1 via Rex Beta Discord); name the server `superlogical` (not `rex`) so it does not collide with Rex CLI/skills.
+          - **Mac GUI shortcut:** Command Palette -> **Install Rex for Agents** (`client.agents.setup`) or `Settings > Integrations > Coding Agents`.
+    links:
+      - https://superlogical.com/rex/docs/automate/agent-skill
+      - https://superlogical.com/rex/docs/community/community-mcp
+  'Rex agent onboarding prompt: drive Rex sessions, splits, and panes cleanly':
+    desc: Prompt instructing a coding agent to manage Rex sessions, tabs, splits, and remote hosts safely
+    tags: [term, rex, ai, agents, prompts]
+    content: |
+      Run `rex __internal skill --feature-session-naming=false` (or `rex whoami --json` and `rex --help`) once before driving Rex.
+      Save full IDs from `--json` output instead of relying on labels; never set `REX_SERVER` (pass `-S HOST` before the subcommand).
+      For background work pass `--focus=false`; for dev servers open a shell tab/split and `rex send` + `rex send-key enter` instead of `--keep-open`.
+      Use `rex wait` rather than sleep loops, `rex capture --trim --unwrap` to inspect output, and `rex session inspect --json` before retrying timed-out creates.
+    links:
+      - https://superlogical.com/rex/docs/automate/agent-skill
+  'Keyboard Shortcuts in Rex':
+    desc: Define and manage keyboard shortcuts within the Rex app
+    tags: [term, rex]
+    content: |
+      Use the Command Palette (`shift+cmd+p`) and search for **Keyboard Shortcuts** to view and customize key bindings.
+      You can also define shortcuts in the settings JSON under `keybindings`.
+    links:
+      - https://superlogical.com/rex/docs/customize/keyboard-shortcuts
+    notes:
+      - md: |
+          ## Keyboard Shortcuts
+
+          Keyboard shortcuts are defined in ~/.config/rex/shortcuts.lua
+
+          > 💡 **NOTE:**
+          >
+          > - `rex config reload` after changing the file for the shortcuts to take effect.
+          > - `rex config check` reports mistakes in the file itself, such as a key that can't be parsed
+          > - `rex keymap` asks the running server what it loaded and lists each binding with the line that made it
+
+          ```lua
+          -- Bind Command+E to zoom the current pane
+          rex.bind("cmd+e", "pane.zoom")
+
+          -- Bind Shift+Command+D to split the pane down
+          rex.bind("shift+cmd+d", "pane.split", { direction = "down" })
+
+          -- Bind Ctrl+Alt+Left to resize the pane left
+          rex.bind("ctrl+alt+left", "pane.resize", { direction = "left" })
+
+          -- Bind Ctrl+Alt+Shift+Left to resize the pane left by 15 units
+          rex.bind("ctrl+alt+shift+left", "pane.resize", {
+            direction = "left",
+            amount = 15,
+          })
+
+          -- Binding a Lua function - returns true to say the key was handled
+          rex.bind("ctrl+shift+n", function(ctx, ev)
+            rex.session.new_window{
+              layout = rex.layout.block{
+                flavor = "com.superlogical.terminal.shell",
+              },
+            }
+            return true
+          end)
+
+          -- Unbind Command+D
+          rex.unbind("cmd+d")
+
+          -- remove the key only when it is bound to that action
+          rex.unbind("cmd+t", "client.tab.new")
+
+          -- Remove every sequence keys.lua bound behind ctrl+b
+          for _, b in ipairs(rex.bindings()) do
+            if b.key:find("ctrl+b>", 1, true) == 1 then
+              rex.unbind(b)
+            end
+          end
+
+          -- Remove every sequence keys.lua bound behind ctrl+b for the "pane.split" action
+          for _, b in ipairs(rex.bindings{ action = "pane.split" }) do
+            if b.key:find("ctrl+b>", 1, true) == 1 then
+              rex.unbind(b)
+            end
+          end
+          ```
