@@ -207,7 +207,6 @@ process.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J");
 draw();
 
 setInterval(draw, 3000);
-setInterval(draw, 30_000);
 if (block !== undefined) setInterval(draw, 2000);
 process.stdout.on("resize", draw);
 process.on("SIGWINCH", draw);

@@ -87,12 +87,13 @@ function expandIds(spec: string): string[] {
   for (const part of spec.split(/\s*,\s*/)) {
     const range = /^([A-Za-z]{0,3}\d+)\s*[-–—]\s*([A-Za-z]{0,3}\d+)$/.exec(part);
     if (range) {
-      const from = numeric(range[1] as string);
-      const to = numeric(range[2] as string);
-      if (from !== undefined && to !== undefined && to >= from && to - from < 100) {
-        for (let n = from; n <= to; n++) ids.push(String(n));
-        continue;
+      // a range shares its letter prefix (A1-A3); suffixed ids (4a-4c) are not unfolded
+      const from = prefixed(range[1] as string);
+      const to = prefixed(range[2] as string);
+      if (from && to && from.prefix === to.prefix && to.n >= from.n && to.n - from.n < 100) {
+        for (let n = from.n; n <= to.n; n++) ids.push(`${from.prefix}${n}`);
       }
+      continue;
     }
     for (const single of part.split(/\s*\+\s*/)) {
       if (ID_RE.test(single)) ids.push(single);
@@ -101,8 +102,9 @@ function expandIds(spec: string): string[] {
   return ids;
 }
 
-function numeric(id: string): number | undefined {
-  return /^\d+$/.test(id) ? Number(id) : undefined;
+function prefixed(id: string): { prefix: string; n: number } | undefined {
+  const m = /^([A-Za-z]{0,3})(\d+)$/.exec(id);
+  return m ? { prefix: m[1] as string, n: Number(m[2]) } : undefined;
 }
 
 type Classification =
@@ -144,8 +146,8 @@ export function parseLedger(text: string): LedgerFacts {
   const facts: LedgerFacts = { tasks: {}, rulings: 0, minors: 0, fixes: 0, unknown: 0 };
 
   for (const raw of text.split(/\r?\n/)) {
-    const header = /^#+\s*.*\bplan:\s*(.+?)\s*$/i.exec(raw);
-    if (header) {
+    const header = /^#\s*SDD ledger\s*[-–—]\s*plan:\s*(.+?)\s*$/i.exec(raw.trim());
+    if (header && facts.plan === undefined) {
       facts.plan = baseName(header[1] as string);
       continue;
     }
@@ -159,13 +161,17 @@ export function parseLedger(text: string): LedgerFacts {
     const task = /^Tasks?\s+(.+?)\s*:\s*(.*)$/i.exec(line);
     if (task) {
       const ids = expandIds(task[1] as string);
+      if (ids.length === 0) {
+        facts.unknown++;
+        continue;
+      }
       const ev = classifyTaskLine(task[2] ?? "");
       if (ev.kind === "status") {
         if (ev.state === "fixing") facts.fixes++;
         for (const id of ids) {
           // done is final: nothing later undoes it
           if (facts.tasks[id]?.state === "done") continue;
-          facts.tasks[id] = ev.round === undefined ? { state: ev.state, line: raw } : { state: ev.state, round: ev.round, line: raw };
+          facts.tasks[id] = ev.round === undefined ? { state: ev.state, line } : { state: ev.state, round: ev.round, line };
         }
       } else if (ev.kind === "unknown") {
         facts.unknown++;
@@ -173,9 +179,7 @@ export function parseLedger(text: string): LedgerFacts {
       continue;
     }
 
-    if (/^\s*Ruling\b/i.test(line)) continue;
-    if (/minor\s*\(deferred\)/i.test(line)) continue;
-    facts.unknown++;
+    // other prose (Pre-flight:, Base:, Final:, Ruling:) is journal: only task lines can be not understood
   }
 
   return facts;

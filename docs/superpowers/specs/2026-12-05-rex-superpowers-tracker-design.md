@@ -131,8 +131,8 @@ In order, first match wins:
 
 The agent's state (and "needs you" from it) is shown only for the plan on top, and only when that plan's worktree is
 the pane's own. Other work never shows an agent state; it would need every Rex pane matched to a worktree.
-**Other work** lists the repo's other plans that have a ledger, or reached Done in the last 7 days, one line each:
-plan name and stage.
+**Other work** lists the repo's other plans whose ledger changed, or that reached Done, in the last 7 days, one
+line each: plan name and stage. Only `Task N:` lines count as "not understood"; other prose in a ledger is journal.
 
 ## The column
 

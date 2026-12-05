@@ -74,7 +74,11 @@ function modifiedAt(path: string): number {
 
 function entries(dir: string): { name: string; isFile: boolean; isDirectory: boolean }[] {
   try {
-    return readdirSync(dir, { withFileTypes: true });
+    return readdirSync(dir, { withFileTypes: true }).map((e) => ({
+      name: e.name,
+      isFile: e.isFile(),
+      isDirectory: e.isDirectory(),
+    }));
   } catch {
     return [];
   }
@@ -186,7 +190,7 @@ function blockedTask(
   return undefined;
 }
 
-/** `YYYY-MM-DD` at the front of a file name, as a local-noon instant. */
+/** `YYYY-MM-DD` at the front of a file name, as noon UTC that day. */
 function nameDate(name: string): number | undefined {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(name);
   if (!m) return undefined;
@@ -297,6 +301,8 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
   const carried: Record<string, SeenEntry> = {};
   for (const [name, entry] of Object.entries(mine)) {
     if (nextSeen[name] !== undefined) continue;
+    // past the display window a finished plan is forgotten, so seen.json doesn't grow forever
+    if (entry.goneAt !== undefined && !withinWeek(entry.goneAt, now)) continue;
     carried[name] = entry.goneAt === undefined ? { ...entry, goneAt: now } : entry;
   }
   seen[toplevel] = { ...carried, ...nextSeen };
@@ -377,7 +383,8 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
 
   const other = [...ledgerWorks, ...doneWorks]
     .filter((work) => work !== top)
-    .filter((work) => work.stage !== "done" || withinWeek(work.changedAt ?? now, now))
+    // live work only: a ledger (or a finish) that moved in the last 7 days
+    .filter((work) => withinWeek(work.changedAt ?? now, now))
     .sort((a, b) => (b.changedAt ?? 0) - (a.changedAt ?? 0));
 
   return top === undefined ? { repo: basename(toplevel), other } : { repo: basename(toplevel), top, other };

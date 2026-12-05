@@ -49,6 +49,21 @@ describe("parse", () => {
   it("does not read the older '## Task 1 — <sha>' format", () => {
     expect(Object.keys(parseLedger(read("ledgers/shell-ux-theme.md")).tasks)).toEqual([]);
   });
+  it("expands lettered ranges that share a prefix, and counts an unreadable id list as not understood", () => {
+    const l = parseLedger("Tasks A1-A3: complete\nTasks 4a-4c: complete\n");
+    expect(["A1", "A2", "A3"].map((n) => l.tasks[n]?.state)).toEqual(["done", "done", "done"]);
+    expect(l.unknown).toBe(1);
+  });
+  it("names the plan from the SDD ledger header only, not a later heading", () => {
+    const l = parseLedger("# SDD ledger - plan: docs/superpowers/plans/2026-01-01-demo.md\n## Changes to the plan: drop Task 4\n");
+    expect(l.plan).toBe("2026-01-01-demo");
+  });
+  it("counts only unreadable task lines as not understood, not other prose", () => {
+    expect(parseLedger("Pre-flight: all consistent\nBase: abc123\nFinal: fixed X\nTask 1: wibble\n").unknown).toBe(1);
+  });
+  it("keeps the ledger line without its bullet or indent", () => {
+    expect(parseLedger("  - Task 5: implementer BLOCKED: key\n").tasks["5"]?.line).toBe("Task 5: implementer BLOCKED: key");
+  });
 });
 
 describe("text", () => {
@@ -243,6 +258,38 @@ describe("repo", () => {
     expect(v.top?.blocked?.text).toContain("needs the API key");
     expect(v.top?.blocked?.text).not.toContain("\x1b");
   });
+
+  it("ignores a folder named like a spec and stray files in .superpowers/sdd", () => {
+    const root = initRepo();
+    mkdirSync(join(root, "docs/superpowers/specs/2026-12-05-folder-design.md"), { recursive: true });
+    mkdirSync(join(root, ".superpowers/sdd"), { recursive: true });
+    writeFileSync(join(root, ".superpowers/sdd/notes.txt"), "x");
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top).toBeUndefined();
+  });
+
+  it("leaves ledgers untouched for more than 7 days out of other work", () => {
+    const root = initRepo();
+    addPlan(root, "2026-12-04-live", "## Task 1: One\n");
+    addLedger(root, "2026-12-04-live", ledgerFor("2026-12-04-live", "Task 1: dispatched\n"), now - DAY);
+    addPlan(root, "2026-11-01-stale", "## Task 1: One\n");
+    addLedger(root, "2026-11-01-stale", ledgerFor("2026-11-01-stale", "Task 1: dispatched\n"), now - 30 * DAY);
+    addPlan(root, "2026-12-05-top", "## Task 1: One\n");
+    addLedger(root, "2026-12-05-top", ledgerFor("2026-12-05-top", "Task 1: dispatched\n"), now - 60_000);
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top?.name).toBe("2026-12-05-top");
+    expect(v.other.map((w) => w.name)).toEqual(["2026-12-04-live"]);
+  });
+
+  it("forgets finished plans once they are past the 7-day window", () => {
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    loadView({ cwd: root, now, stateDir });
+    rmSync(join(root, ".superpowers/sdd/2026-12-04-rex-leftovers"), { recursive: true });
+    loadView({ cwd: root, now, stateDir });
+    loadView({ cwd: root, now: now + 8 * DAY, stateDir });
+    const seen = JSON.parse(require("node:fs").readFileSync(join(stateDir, "seen.json"), "utf8"));
+    expect(Object.keys(Object.values(seen)[0] as object)).toEqual([]);
+  });
 });
 
 function fakeRex(out: string, code = 0): string {
@@ -404,6 +451,21 @@ describe("render", () => {
   it("keeps every state's symbol without color", () => {
     const out = plain(sampleView()).join("\n");
     for (const s of ["✓", "●", "·"]) expect(out).toContain(s);
+  });
+
+  it("never hides the current task behind a '… more' marker, however short the pane", () => {
+    for (let h = 8; h <= 30; h++) {
+      const out = plain(viewWithTasks(10, 5), 40, h).join("\n");
+      if (out.includes(" more")) expect(out).toContain("Task 5 of the plan");
+    }
+  });
+
+  it("does not repeat the task prefix in NEEDS YOU", () => {
+    const v = sampleView();
+    (v.top as Work).blocked = { task: "2", text: "Tasks 2+3: BLOCKED" };
+    const out = plain(v).join("\n");
+    expect(out).toContain("Tasks 2+3: BLOCKED");
+    expect(out).not.toContain("Task 2: Tasks");
   });
 });
 

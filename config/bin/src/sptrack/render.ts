@@ -141,9 +141,12 @@ function markerRow(cells: number, text: string): Row {
 
 function taskWindow(cells: number, tasks: Task[], slots: number, current: string | undefined): Row[] {
   const count = tasks.length;
+  if (slots <= 0) return [];
   if (slots >= count) return tasks.map((task) => taskRow(cells, task, current));
 
   const at = Math.max(0, current === undefined ? 0 : tasks.findIndex((task) => task.id === current));
+  // too short for markers around the current task: show tasks from the current one, no markers
+  if (slots < 3) return tasks.slice(at, at + slots).map((task) => taskRow(cells, task, current));
   let usable = Math.max(1, slots - 2);
   let start = Math.min(Math.max(0, at - Math.floor(usable / 2)), Math.max(0, count - usable));
   let end = start + usable;
@@ -182,7 +185,7 @@ function needsFor(view: View, opts: RenderOptions): { show: boolean; text?: stri
   }
   if (top.blocked !== undefined) {
     const { task, text } = top.blocked;
-    return { show: true, text: text.startsWith(`Task ${task}:`) ? text : `Task ${task}: ${text}` };
+    return { show: true, text: /^Tasks?\s+[^:]+:/i.test(text) ? text : `Task ${task}: ${text}` };
   }
   return { show: false };
 }
@@ -190,8 +193,9 @@ function needsFor(view: View, opts: RenderOptions): { show: boolean; text?: stri
 function ledgerRows(cells: number, top: Work): Row[] {
   const rows = [new Row(cells).push("LEDGER", "heading", true)];
   const line = new Row(cells).push(`rulings ${top.rulings}   minors ${top.minors}   fixes ${top.fixes}`, "muted");
-  if (top.unknown > 0) line.push(`   ? ${top.unknown} not understood`, "waiting");
   rows.push(line);
+  // on its own line: it doesn't fit beside the counts at 40 columns
+  if (top.unknown > 0) rows.push(new Row(cells).push(`? ${top.unknown} task lines not understood`, "waiting"));
   return rows;
 }
 
@@ -298,6 +302,7 @@ export function render(view: View, opts: RenderOptions): string[] {
   const after: Row[] = [];
   if (special === undefined && top !== undefined && top.stage !== "spec") {
     const needs = needsFor(view, opts);
+    after.push(blank(cells)); // a gap between the task list and what follows it, as in the mockup
     if (needs.show) {
       after.push(...needsRows(cells, needs.text));
       after.push(blank(cells));
