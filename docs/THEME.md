@@ -87,25 +87,34 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 | Keys | What they do |
 | --- | --- |
 | `..` + `Enter` | Up one level (zsh's `AUTO_CD`); a third dot makes it `../..` |
-| `Alt-↑` / `Alt-←` / `Alt-→` | Parent; back and forward through the folders visited ([dirhistory](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dirhistory)) |
-| `Alt-↓` | Into a subfolder: straight in when there is one, otherwise an fzf picker |
-| `Alt-z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
-| `Alt-/`, or hold `Option` 1 s | A dim `⌥←↑↓→ z` reminder under an empty prompt, gone on the next key |
+| `⌥↑` | Up to the parent folder |
+| `⌥←` / `⌥→` | Back and forward through the folders visited ([dirhistory](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dirhistory)) |
+| `⌥↓` | Into one of the folders directly here: straight in when there is one, otherwise an `eza` list in fzf |
+| `⌥z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
+| Hold `⌥` 1 s, or `Alt-/` | The keys as dim chips under an empty prompt: `⌥← Back ⌥↑ Up ⌥↓ Into ⌥→ Forward ⌥z Jump` |
 
 - Every `.` is typed by `_dots_dot_expand` (`dir-navigation.zsh`). Lig hides its popup after a widget named
   `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…) and run by `Enter`. The `../..`
   expansion only happens to a `..` that starts the line or follows a space, so `go test ./...` and `git diff a...b`
   stay as typed. Backspace on `../..` gives `..` back (Zim's `double-dot-contract`, from `zim::input` in
   `config/zsh/opt/rc.d/zim.zsh`).
-- `config/zsh/opt/keybindings/dir-navigation.zsh` holds the key table, binds `Alt-↓`/`Alt-z`, and gives `Alt-b`/`Alt-f`
-  back to the word jumps (dirhistory takes them in Ghostty). `keys-hint.zsh` builds the reminder from the same table.
-- A terminal tells zsh nothing about `Option` on its own, so Karabiner sends `Alt-F19` when `Option` is held alone
-  for a second in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`). The rule only knows
-  the app, not what runs in it: anything other than this zsh at a prompt (bash, a REPL, an ssh session) gets that
-  `Alt-F19` too, and may type it as text.
-- Checking a terminal: `command cat -v`, then the keys. `Alt-↑` should print `^[[1;3A`, `Alt-b` `^[b`, and a held
-  `Option` `^[[33;3~`. In VS Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty
-  `macos-option-as-alt`; both are set.
+- Ghostty and Rex send `⌥←`/`⌥→` as `^[b`/`^[f`, the same bytes as `Alt-b`/`Alt-f`, and VS Code as `^[[1;3D`/`^[[1;3C`.
+  `config/zsh/opt/keybindings/dir-navigation.zsh` binds both to the folder history, so `Alt-b`/`Alt-f` move through
+  folders too; the word jumps are `Ctrl-←`/`Ctrl-→` and `Shift-←`/`Shift-→`. The same file holds the key table that
+  the hint is drawn from.
+- The hint (`keys-hint.zsh`) is ghost text: while it is up, every key first takes it away and is then replayed, so no
+  key (`→`, `End`) can paste it into the line. Its colours are the theme's `DOTS_HINT_KEY_STYLE`,
+  `DOTS_HINT_CAP_STYLE` and `DOTS_HINT_LABEL_STYLE` (`config/dots/theme/env.zsh`). The chips' rounded ends are Nerd Font
+  glyphs.
+- A terminal tells zsh nothing about `⌥` on its own, so Karabiner sends `Alt-F19` when `⌥` is held alone for a second
+  in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`). zsh then starts one `osascript`
+  that asks macOS whether `⌥` is still down, every 50 ms. When you let go, the hint goes, and nothing is sent on
+  release. `Alt-/` shows the hint without a watcher, and it goes on the next key. Karabiner's rule only knows the app,
+  not what runs in it: anything other than this zsh at a prompt (bash, a REPL, an ssh session) gets that `Alt-F19`
+  too, and may type it as text.
+- Checking a terminal: `command cat -v`, then the keys. `⌥↑` should print `^[[1;3A`, `⌥←` `^[b` or `^[[1;3D`, and a held
+  `⌥` `^[[33;3~`. In VS Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty `macos-option-as-alt`;
+  both are set.
 
 ## Risky commands
 
