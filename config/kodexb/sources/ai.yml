@@ -1429,7 +1429,20 @@ bookmarks:
           ### **Reference & Methodology**
           *   **Game Design Influence:** The game is a "reverse" *Vampire Survivors* style concept where the player assumes the role of a librarian cleaning up after NPCs rather than combatting them.
           *   **AI Methodology:** The author highlights the efficacy of using AI to generate project roadmaps, maintain state management, and troubleshoot code in real-time, effectively demonstrating how non-technical users can build functional web-based games by serving as a "product manager" for AI agents.
-
+  https://github.com/insprd/ghst:
+    desc: AI-powered shell plugin — ghost-text autocomplete, natural language commands, and semantic history search for zsh
+    tags: [ai, zsh]
+    links:
+      - https://mattlegrand.ai/work/ghst
+  https://github.com/kylesnowschwartz/zsh-ai-cmd:
+    desc: Zsh plugin - natural language to shell commands with AI
+    tags: [ai, zsh]
+  https://github.com/eRom/orca-plugin-agent-progress-sp:
+    desc: Orca plugin for tracking agent progress
+    tags: [ai, orca, superpowers]
+    notes:
+      - md: | #markdown
+          ([Preview](https://github.com/eRom/orca-plugin-agent-progress-sp/blob/main/cover.png?raw=true))
 cheats:
   Brief, high-level explanation of the main LLM/AI concepts:
     desc: good for interviews or quick intros

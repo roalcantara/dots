@@ -702,6 +702,24 @@ commands:
     notes:
       - md: | #markdown
           ![Herdr Islands Preview](https://assets.herdr.dev/previews/a2c8acd7b79eee9f6717a7d0e166ecb1981626c2bcae27562d781a03ee0aa605.png)
+  Add Powertrack Mod ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/koscoder/herdr-powertrack/tree/main
+    desc: A side panel that follows the Superpowers workflow in Claude Code across several sessions at once - for every spec it shows the Linear issue, the plans with their task progress and pull requests, the stage, and the sessions working on it, with a click to each session's terminal. It only watches; a small collector fed by Claude Code hooks does the bookkeeping.
+    tags: [ai, herdr, superpowers]
+    links:
+      - https://github.com/koscoder/herdr-powertrack
+    notes:
+      - md: | #markdown
+          ([Preview](https://github.com/koscoder/herdr-powertrack/blob/main/preview.png?raw=true))
+  Add Plan progress Mod ⋅ 1★:
+    cmd: Read ~/.config/herdr-app/AGENTS.md, then add this mod:https://github.com/shaiu/herdr-plan-progress/tree/main
+    desc: A column on the right of the Herdr window that shows where the focused agent's implementation plan is. It follows the agent you focus - for an agent running a "subagent-driven development" plan (a .superpowers/sdd/<plan>/progress.md ledger in its git worktree) it lists every task with its status, what each task is for, and the decisions ("rulings") the agent made on its own, summarized in plain English with a risk level.
+    tags: [ai, herdr, superpowers]
+    links:
+      - https://github.com/shaiu/herdr-plan-progress
+    notes:
+      - md: | #markdown
+          ([Preview](https://github.com/shaiu/herdr-plan-progress/blob/main/preview.png?raw=true))
 
 cheats:
   Run and come back in Herdr:
