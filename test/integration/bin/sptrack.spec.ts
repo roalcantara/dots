@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { afterEach, describe, expect, it } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
@@ -9,7 +9,7 @@ import { loadView, type View, type Work } from "../../../config/bin/src/sptrack/
 import { render } from "../../../config/bin/src/sptrack/render";
 import { colorEnabled } from "../../../config/bin/src/sptrack/theme";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
-import { read } from "./support/paths";
+import { read, scriptPath } from "./support/paths";
 
 describe("parse", () => {
   it("reads task headings at levels 2-4 with ids like 12, 3a, A1", () => {
@@ -411,5 +411,71 @@ describe("theme", () => {
   it("turns color off for a non-empty NO_COLOR only", () => {
     expect(colorEnabled({ NO_COLOR: "1" })).toBe(false);
     expect(colorEnabled({ NO_COLOR: "" })).toBe(true);
+  });
+});
+
+function run(args: string[], env: Record<string, string> = {}, bin = scriptPath("sptrack")) {
+  const r = Bun.spawnSync([bin, ...args], {
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...Bun.env, ...env },
+  });
+  return {
+    exitCode: r.exitCode,
+    stdout: new TextDecoder().decode(r.stdout),
+    stderr: new TextDecoder().decode(r.stderr),
+  };
+}
+
+describe("cli", () => {
+  it("prints help", () => {
+    const r = run(["--help"]);
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("sptrack");
+  });
+
+  it("draws one frame with --once through a symlink, like ~/.local/bin", () => {
+    const link = join(temp("sptrack-link-"), "sptrack");
+    symlinkSync(scriptPath("sptrack"), link);
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const r = run(["--once", "--repo", root, "--width", "40"], { NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir }, link);
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("4 of 5");
+    expect(r.stdout).not.toContain("\x1b[");
+  });
+
+  it("prints an error line and exits 0 outside a git repo", () => {
+    const dir = temp("sptrack-nogit-");
+    const r = run(["--once", "--repo", dir], { NO_COLOR: "1", SPTRACK_STATE_DIR: temp("sptrack-state-") });
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("not a git repository");
+  });
+
+  it("records seen ledgers only under SPTRACK_STATE_DIR", () => {
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    run(["--once", "--repo", root], { NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir });
+    expect(existsSync(join(stateDir, "seen.json"))).toBe(true);
+  });
+
+  it("restores the terminal when killed with SIGTERM", async () => {
+    const link = join(temp("sptrack-link-"), "sptrack");
+    symlinkSync(scriptPath("sptrack"), link);
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const proc = Bun.spawn(["script", "-q", "/dev/null", link, "--repo", root], {
+      stdin: "ignore",
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir },
+    });
+    await Bun.sleep(700);
+    // `script` runs the tracker as a child; signal it (not `script`) so it restores before the PTY closes.
+    const pgrep = Bun.spawnSync(["pgrep", "-P", String(proc.pid)], { stdout: "pipe" });
+    const children = new TextDecoder().decode(pgrep.stdout).trim().split(/\s+/).filter(Boolean);
+    for (const pid of children) process.kill(Number(pid), "SIGTERM");
+    const out = await new Response(proc.stdout).text();
+    await proc.exited;
+    const text = out.trimEnd();
+    expect(text.endsWith("\x1b[?1049l")).toBe(true);
+    expect(text).toContain("\x1b[?25h");
   });
 });

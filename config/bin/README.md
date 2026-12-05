@@ -26,8 +26,12 @@ During `mise bootstrap`, all executable scripts in `config/bin/` are symlinked i
 | [`psc`](psc) / [`pss`](pss) | Gopass secret copier (`psc`) and revealer (`pss`) | `psc github/token` |
 | [`zsys`](zsys) | Path, environment, and system diagnostics | `zsys --help` |
 | [`yb`](yb) | macOS Yabai tiling manager helper | `yb --help` |
+| [`sptrack`](sptrack) | Superpowers plan tracker column for Rex (⌥⌘S) | `sptrack --once` |
 
 ## Authoring conventions
+
+`sptrack` is the one Bun exception: it is `#!/usr/bin/env bun` with no `#USAGE` block (it parses
+arguments with `node:util` `parseArgs`) and keeps its modules in `src/sptrack/`.
 
 Scripts in this directory use the [Usage CLI](https://usage.jdx.dev) specification with inline `#USAGE` annotations and native shebang:
 
