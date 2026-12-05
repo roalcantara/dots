@@ -2,20 +2,28 @@
 // Moving between directories at the zsh prompt (docs/superpowers/specs/2026-12-05-zsh-dir-navigation-design.md):
 // `..` with Lig's popup kept off dots, Alt+arrows through the directory history, Alt+z for zoxide.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { interactiveZsh } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 
-// A directory with exactly one subdirectory, for Alt+↓.
+// For Alt+↓: `one` holds a single folder (with a nested one) and a file; `many` holds a hidden folder, one with a
+// space, a plain one, and a file.
+let root = "";
 let fixture = "";
+let many = "";
 beforeAll(() => {
-  fixture = mkdtempSync(join(tmpdir(), "dots-nav-"));
-  mkdirSync(join(fixture, "only"));
+  root = mkdtempSync(join(tmpdir(), "dots-nav-"));
+  fixture = join(root, "one");
+  mkdirSync(join(fixture, "only", "deep"), { recursive: true });
+  writeFileSync(join(fixture, "file.txt"), "");
+  many = join(root, "many");
+  for (const d of [".hidden", "with space", "plain"]) mkdirSync(join(many, d), { recursive: true });
+  writeFileSync(join(many, "file.txt"), "");
 });
-afterAll(() => rmSync(fixture, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory navigation", () => {
   // Lig hides its popup after a widget named *expand*, so `..` is never fuzzy-matched against command names
@@ -65,9 +73,40 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
 
   it("Alt+↓ goes straight into the only subdirectory", () => {
     // fzf stubbed to take the first entry it is given (--select-1 does the same with one entry); zle stubbed.
-    expect(interactiveZsh(`cd ${fixture}; fzf() { head -1 }; zle() { : }; _dots_dir_down; print -r -- $PWD:t`).trim()).toBe(
+    expect(interactiveZsh(`cd '${fixture}'; fzf() { head -1 }; zle() { : }; _dots_dir_down; print -r -- $PWD:t`).trim()).toBe(
       "only",
     );
+  });
+
+  it("Alt+↓ offers only the folders directly here, hidden ones too, no files and nothing nested", () => {
+    const offered = interactiveZsh(
+      `cd '${many}'; fzf() { command cat >| '${root}/offered' }; zle() { : }; _dots_dir_down; sed 's/\x1b\[[0-9;]*m//g' '${root}/offered'`,
+    );
+    for (const d of [".hidden", "with space", "plain"]) expect(offered).toContain(d);
+    expect(offered).not.toContain("file.txt");
+    const one = interactiveZsh(
+      `cd '${fixture}'; fzf() { command cat >| '${root}/offered1' }; zle() { : }; _dots_dir_down; sed 's/\x1b\[[0-9;]*m//g' '${root}/offered1'`,
+    );
+    expect(one).toContain("only");
+    expect(one).not.toContain("deep");
+    expect(one).not.toContain("file.txt");
+  });
+
+  // The nested contents seen before came from a preview pane listing the highlighted folder.
+  it("Alt+↓ shows the folders as an eza list (colours), with no preview pane", () => {
+    const out = interactiveZsh(
+      `cd '${many}'; fzf() { print -r -- "args: $*" >| '${root}/args'; command cat >| '${root}/raw' }; zle() { : }; _dots_dir_down; command cat '${root}/args'; grep -c $'\\x1b' '${root}/raw'`,
+    );
+    expect(out).toContain("--ansi");
+    expect(out).toContain("--no-preview");
+    expect(out).not.toMatch(/--preview[ =]/);
+    expect(Number(out.trim().split("\n").pop())).toBeGreaterThanOrEqual(3); // every entry is coloured
+  });
+
+  it("Alt+↓ goes into the picked folder even with a space in its name", () => {
+    expect(
+      interactiveZsh(`cd '${many}'; fzf() { grep 'with space' }; zle() { : }; _dots_dir_down; print -r -- $PWD:t`).trim(),
+    ).toBe("with space");
   });
 
   it("Alt+z runs zoxide's cdi", () => {

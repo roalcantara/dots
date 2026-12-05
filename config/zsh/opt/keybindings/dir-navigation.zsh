@@ -25,14 +25,21 @@ _dots_dir_redraw() {
   zle reset-prompt
 }
 
-# ⌥↓ Into a subdirectory (hidden ones too): straight in when there is only one, otherwise picked with fzf.
+# ⌥↓ Into one of the folders directly here (hidden ones too), listed by eza with its icons and colours, no preview:
+# straight in when there is only one, otherwise picked with fzf. Plain names when eza is missing.
 _dots_dir_down() {
   local -a dirs=(*(N/D))
   (( $#dirs )) || return 0
-  local dir
-  dir=$(print -rl -- $dirs | fzf --select-1 --exit-0 --height=40% --prompt='↓ ' \
-    --preview 'eza --color=always --classify --group-directories-first --icons -a {}' --preview-window='right:45%')
-  [[ -n $dir ]] && cd -- $dir
+  local line
+  if (( $+commands[eza] )); then
+    line=$(command eza --only-dirs -1 -a --no-quotes --icons=always --color=always |
+      fzf --ansi --select-1 --exit-0 --no-preview --height=40% --prompt='↓ ')
+    line=${line//$'\e'\[[0-9;]#m/} # drop the colours
+    line=${line#* }                # and the icon before the name
+  else
+    line=$(print -rl -- $dirs | fzf --select-1 --exit-0 --no-preview --height=40% --prompt='↓ ')
+  fi
+  [[ -n $line && -d $line ]] && cd -- $line
   _dots_dir_redraw
 }
 
