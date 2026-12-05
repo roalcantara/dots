@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # ZIM lifecycle: what it needs beforehand, and what must outrank it afterwards.
 # Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES zim::dumpfile  zim::foreign  zim::mise_cache  zim::load  zim::overrides
+#DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides
 
 #ABOUT Tell ZIM where to write the completion dump.
 #ORDER Before ZIM sources init.zsh.
@@ -9,6 +9,15 @@ zim::dumpfile() {
   # Read at runtime by ZIM's completion module, so it must be set here and
   # not in .zimrc (which only executes when ZIM rebuilds init.zsh).
   zstyle ':zim:completion' dumpfile "${zdumpfile:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh/compcache/.zcompdump}"
+}
+
+#ABOUT Type every `.` through ZIM's double-dot-expand widget, so `..` + Enter changes directory.
+#ORDER Before zim::load: ZIM's input module reads the style when init.zsh is sourced.
+zim::input() {
+  # Lig hides its popup after a widget named *expand*. With plain self-insert, Lig fuzzy-matched `..` against
+  # command names (binhex5.34.pl, …) and Enter ran the first one; now Enter reaches zsh and AUTO_CD.
+  # The widget also turns a leading `...` into `../..`, and only at the start of a word, so `a...b` is left alone.
+  zstyle ':zim:input' double-dot-expand yes
 }
 
 #ABOUT True when ZIM_HOME belongs to another HOME: a shell started with a temporary HOME but the owner's environment.
@@ -198,6 +207,7 @@ plug::android() {
 }
 
 zim::dumpfile                # where ZIM writes .zcompdump
+zim::input                   # Lig-safe `..` (double-dot-expand)
 zim::mise_cache              # refresh zim-mise caches atomically (concurrent-start safe)
 zim::load                    # bootstrap zimfw and source its generated init.zsh
 zim::overrides               # settings that must outrank ZIM's modules
