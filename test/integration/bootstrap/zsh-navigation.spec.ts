@@ -126,7 +126,7 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(names).toContain("_dots_dir_down");
     expect(names).not.toMatch(/complete|expand|history/);
   });
-  // The hint (Alt+/, or Option held 1 s through Karabiner): dim text under an empty prompt, built from the key table.
+  // The hint (Alt+/): dim text under an empty prompt, built from the key table.
   const HINT = 'zle() { print -r -- "zle $*" }; BUFFER=""; POSTDISPLAY=""; region_highlight=();';
 
   it("the hint shows each key once as a chip with its label", () => {
@@ -160,44 +160,6 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(interactiveZsh("bindkey -M _dots_hint 'x'")).toContain("_dots_keys_hint_dismiss");
   });
 
-  // Held Option: a watcher asks macOS for Option's state and clears the hint on release (osascript stubbed here: its
-  // output stands in for "Option released").
-  it("holding Option starts a watcher and its end clears the hint", () => {
-    const out = interactiveZsh(
-      `${HINT} osascript() { print up }; KEYS=$'\\e[33;3~'; _dots_keys_hint >/dev/null;` +
-        ` print -r -- "fd=$_dots_keys_hint_fd"; _dots_keys_hint_released $_dots_keys_hint_fd >/dev/null;` +
-        ` print -r -- "[$POSTDISPLAY][fd=$_dots_keys_hint_fd]"`,
-    );
-    expect(out).toMatch(/fd=\d+/);
-    expect(out).toContain("[][fd=]");
-  });
-
-  it("Alt+/ starts no watcher: the next key clears it", () => {
-    expect(
-      interactiveZsh(`${HINT} KEYS=$'\\e/'; _dots_keys_hint >/dev/null; print -r -- "[fd=$_dots_keys_hint_fd]"`),
-    ).toContain("[fd=]");
-  });
-
-  it("without osascript the held-Option hint still shows, with no watcher", () => {
-    const out = interactiveZsh(
-      `${HINT} path=(\${path:#/usr/bin}); hash -r; KEYS=$'\\e[33;3~'; _dots_keys_hint >/dev/null;` +
-        ` print -r -- "[fd=$_dots_keys_hint_fd]"; print -r -- "$POSTDISPLAY"`,
-    );
-    expect(out).toContain("[fd=]");
-    expect(out).toContain("Back");
-  });
-
-  it("clearing the hint another way stops the watcher", () => {
-    const out = interactiveZsh(
-      `${HINT} osascript() { sleep 30 }; KEYS=$'\\e[33;3~'; _dots_keys_hint >/dev/null;` +
-        ` pid=$_dots_keys_hint_pid; print -r -- "pid=$pid"; _dots_keys_hint_off; sleep 0.3;` +
-        ` print -r -- "[fd=$_dots_keys_hint_fd]"; kill -0 $pid 2>/dev/null && print alive || print gone`,
-    );
-    expect(out).toMatch(/pid=\d+/);
-    expect(out).toContain("[fd=]");
-    expect(out).toContain("gone");
-  });
-
   it("the hint never replaces an autosuggestion", () => {
     expect(
       interactiveZsh(`zle() { : }; BUFFER='ls'; POSTDISPLAY=' -la'; _dots_keys_hint; print -r -- "[$POSTDISPLAY]"`).trim(),
@@ -208,12 +170,15 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
   it("a redraw after another widget clears the hint", () => {
     expect(
       interactiveZsh(
-        `${HINT} KEYS=$'\\e/'; _dots_keys_hint >/dev/null; LASTWIDGET=send-break; _dots_keys_hint_clear; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
+        `${HINT} _dots_keys_hint >/dev/null; LASTWIDGET=send-break; _dots_keys_hint_clear; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
       ).trim(),
     ).toBe("[][]");
   });
 
-  it("Alt+/ and the key Karabiner sends both show the hint", () => {
-    expect(interactiveZsh("bindkey '^[/'; bindkey '^[[33;3~'").match(/_dots_keys_hint/g)?.length).toBe(2);
+  // Alt+/ is the hint's one key: holding Option could not keep the hint up (Karabiner lets go of Option when its
+  // held-down events fire), so neither that rule nor its F19 key remains.
+  it("Alt+/ is the only key that shows the hint", () => {
+    const keys = interactiveZsh("bindkey -M emacs").split("\n").filter((l) => l.endsWith(" _dots_keys_hint"));
+    expect(keys).toEqual(['"^[/" _dots_keys_hint']);
   });
 });

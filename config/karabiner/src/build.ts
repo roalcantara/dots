@@ -3,7 +3,7 @@
 // committed file differs from src/bindings.ts. DOTS_KARABINER_DIR and DOTS_HOTKEYS_JSON redirect outputs (tests).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { complexModifications, ifApp, map, rule, writeToProfile } from 'karabiner.ts'
+import { complexModifications, rule, writeToProfile } from 'karabiner.ts'
 import { type Binding, bindings, type Group } from './bindings'
 
 const PROFILE = 'dots'
@@ -46,30 +46,10 @@ const manipulator = (binding: Binding) => ({
     : [{ shell_command: `PATH=/opt/homebrew/bin:/usr/bin:/bin YB_KEY='${keysOf(binding)}' "$HOME/.local/bin/yb" ${(binding.yb ?? []).map(quote).join(' ')}` }],
 })
 
-// Option held alone for a second, in a terminal, sends F19 (with Option still down, so zsh reads Alt+F19), which
-// config/zsh/opt/keybindings/keys-hint.zsh binds to its key hint: a terminal tells the shell nothing about Option
-// on its own. Option keeps working as Option; only Caps Lock may also be on, as in the fn layer.
-const TERMINALS = ['^com\\.mitchellh\\.ghostty$', '^com\\.superlogical\\.rex$', '^com\\.microsoft\\.VSCode$']
-const optionHoldRule = () =>
-  rule('Option held: shell key hint', ifApp(TERMINALS)).manipulators(
-    (['left_option', 'right_option'] as const).map(key =>
-      map(key, null, 'caps_lock')
-        .to(key)
-        // Karabiner lets go of `to` when these fire, and a second press of the same key is undone with it: the other
-        // Option goes down first, so Option stays held (F19 arrives as Option+F19) until it is released, which the
-        // shell watches for. Both Options are Alt in the three terminals.
-        .toIfHeldDown(key === 'left_option' ? 'right_option' : 'left_option')
-        .toIfHeldDown('f19', undefined, { repeat: false }) // once per hold: a repeat would re-show the hint
-        .parameters({ 'basic.to_if_held_down_threshold_milliseconds': 1000 })
-    )
-  )
-
-const rules = () => [
-  ...GROUPS.map(group =>
+const rules = () =>
+  GROUPS.map(group =>
     rule(`fn layer: ${group}`).manipulators(bindings.filter(x => x.group === group).map(manipulator) as never)
-  ),
-  optionHoldRule(),
-]
+  )
 
 const hotkeys = () =>
   bindings.map(x => ({

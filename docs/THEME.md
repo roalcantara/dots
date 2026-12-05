@@ -91,7 +91,7 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 | `⌥←` / `⌥→` | Back and forward through the folders visited ([dirhistory](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dirhistory)) |
 | `⌥↓` | Into one of the folders directly here: straight in when there is one, otherwise an `eza` list in fzf |
 | `⌥z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
-| Hold `⌥` 1 s, or `Alt-/` | The keys as dim chips under an empty prompt: `⌥← Back ⌥↑ Up ⌥↓ Into ⌥→ Forward ⌥z Jump` |
+| `Alt-/` | The keys as dim chips under an empty prompt, until the next key: `⌥← Back ⌥↑ Up ⌥↓ Into ⌥→ Forward ⌥z Jump` |
 
 - Every `.` is typed by `_dots_dot_expand` (`dir-navigation.zsh`). Lig hides its popup after a widget named
   `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…) and run by `Enter`. The `../..`
@@ -106,15 +106,10 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
   key (`→`, `End`) can paste it into the line. Its colours are the theme's `DOTS_HINT_KEY_STYLE`,
   `DOTS_HINT_CAP_STYLE` and `DOTS_HINT_LABEL_STYLE` (`config/dots/theme/env.zsh`). The chips' rounded ends are Nerd Font
   glyphs.
-- A terminal tells zsh nothing about `⌥` on its own, so Karabiner sends `Alt-F19` when `⌥` is held alone for a second
-  in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`). zsh then starts one `osascript`
-  that asks macOS whether `⌥` is still down, every 50 ms. When you let go, the hint goes, and nothing is sent on
-  release. `Alt-/` shows the hint without a watcher, and it goes on the next key. Karabiner's rule only knows the app,
-  not what runs in it: anything other than this zsh at a prompt (bash, a REPL, an ssh session) gets that `Alt-F19`
-  too, and may type it as text.
-- Checking a terminal: `command cat -v`, then the keys. `⌥↑` should print `^[[1;3A`, `⌥←` `^[b` or `^[[1;3D`, and a held
-  `⌥` `^[[33;3~`. In VS Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty `macos-option-as-alt`;
-  both are set.
+- There is no hint on holding `⌥`: a terminal tells zsh nothing about `⌥` on its own, and Karabiner lets go of `⌥`
+  when a held-down rule fires, so a hint shown that way could not tell when `⌥` was let go and only blinked.
+- Checking a terminal: `command cat -v`, then the keys. `⌥↑` should print `^[[1;3A`, and `⌥←` `^[b` or `^[[1;3D`. In VS
+  Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty `macos-option-as-alt`; both are set.
 
 ## Risky commands
 

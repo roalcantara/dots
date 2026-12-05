@@ -13,10 +13,7 @@ const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 
 type Manipulator = { from: { key_code: string; modifiers: { mandatory: string[] } }; to: Array<{ shell_command?: string; key_code?: string }> };
 const profile = json(join(DIR, "karabiner.json")).profiles.find((p: { name: string }) => p.name === "dots");
-type Rule = { description: string; manipulators: Manipulator[] };
-const allRules: Rule[] = profile.complex_modifications.rules;
-// The fn layer only: the Option-hold rule below is the one rule that needs no fn.
-const manipulators: Manipulator[] = allRules.filter((r) => r.description.startsWith("fn layer:")).flatMap((r) => r.manipulators);
+const manipulators: Manipulator[] = profile.complex_modifications.rules.flatMap((r: { manipulators: Manipulator[] }) => r.manipulators);
 const combo = (m: Manipulator) => [m.from.key_code, ...[...m.from.modifiers.mandatory].sort()].join("+");
 const find = (key: string, ...mods: string[]) =>
   manipulators.find((m) => combo(m) === [key, ...["fn", ...mods].sort()].join("+"));
@@ -37,44 +34,6 @@ function check(dir?: string) {
 // build.ts imports karabiner.ts; a fresh clone has no node_modules yet.
 beforeAll(() => {
   Bun.spawnSync([process.execPath, "install", "--frozen-lockfile", "--cwd", DIR], { stdout: "ignore", stderr: "ignore" });
-});
-
-describe("karabiner Option hold", () => {
-  type Hold = {
-    from: { key_code: string };
-    to: Array<{ key_code?: string }>;
-    to_if_held_down?: Array<{ key_code?: string }>;
-    conditions?: Array<{ type: string; bundle_identifiers?: string[] }>;
-  };
-  const hold = allRules.find((r) => r.description === "Option held: shell key hint") as unknown as { manipulators: Hold[] } | undefined;
-
-  // A terminal tells zsh nothing about Option on its own; the held Option becomes F19, which zsh binds to its key hint
-  // (config/zsh/opt/keybindings/keys-hint.zsh).
-  it("holding Option alone shows the shell's key hint, only in the three terminals", () => {
-    expect(hold).toBeDefined();
-    expect(hold!.manipulators.map((m) => m.from.key_code).sort()).toEqual(["left_option", "right_option"]);
-    for (const m of hold!.manipulators) {
-      expect(m.to[0]?.key_code).toBe(m.from.key_code); // Option still works as Option
-      const f19 = m.to_if_held_down?.find((e) => e.key_code === "f19") as { repeat?: boolean } | undefined;
-      expect(f19).toBeDefined();
-      // Sent once per hold: a repeating F19 would re-show the hint and restart its watcher many times a second.
-      expect(f19?.repeat).toBe(false);
-      const apps = (m.conditions ?? []).find((c) => c.type === "frontmost_application_if")?.bundle_identifiers ?? [];
-      for (const id of ["ghostty", "superlogical", "VSCode"]) expect(apps.join(" ")).toContain(id);
-    }
-  });
-
-  // Karabiner lets go of the `to` key when the held-down events fire, and pressing that same key again is undone too
-  // (live trace: F19 still arrived without Option and the watcher saw it up at once, so the hint only blinked). The
-  // other Option key goes down instead, before F19, and stays down until the hold ends.
-  it("Option stays held while the hint is up", () => {
-    const other: Record<string, string> = { left_option: "right_option", right_option: "left_option" };
-    for (const m of hold!.manipulators) {
-      const keys = (m.to_if_held_down ?? []).map((e) => e.key_code);
-      expect(keys.indexOf(other[m.from.key_code])).toBeGreaterThanOrEqual(0);
-      expect(keys.indexOf(other[m.from.key_code])).toBeLessThan(keys.indexOf("f19"));
-    }
-  });
 });
 
 describe("karabiner fn layer", () => {
