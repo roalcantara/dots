@@ -70,4 +70,36 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(names).toContain("_dots_dir_down");
     expect(names).not.toMatch(/complete|expand|history/);
   });
+  // The hint (Alt+/, or Option held 1 s through Karabiner): dim text under an empty prompt, built from the key table.
+  const HINT = "zle() { : }; BUFFER=''; POSTDISPLAY=''; region_highlight=();";
+
+  it("Alt+/ shows every navigation key, dimmed, under an empty prompt", () => {
+    const out = interactiveZsh(`${HINT} _dots_keys_hint; print -r -- "$POSTDISPLAY"; print -rl -- $region_highlight`);
+    for (const g of ["⌥", "←", "↑", "↓", "→", "z"]) expect(out).toContain(g);
+    expect(out).toMatch(/^P\d+ \d+ /m);
+  });
+
+  it("the hint lists a key added to the table", () => {
+    expect(interactiveZsh(`${HINT} _dots_dir_keys+=('^[q' 'q' self-insert); _dots_keys_hint; print -r -- "$POSTDISPLAY"`)).toContain(
+      "q",
+    );
+  });
+
+  it("the hint never replaces an autosuggestion", () => {
+    expect(
+      interactiveZsh(`zle() { : }; BUFFER='ls'; POSTDISPLAY=' -la'; _dots_keys_hint; print -r -- "[$POSTDISPLAY]"`).trim(),
+    ).toBe("[ -la]");
+  });
+
+  it("the next key clears the hint", () => {
+    expect(
+      interactiveZsh(
+        `${HINT} _dots_keys_hint; LASTWIDGET=self-insert; _dots_keys_hint_clear; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
+      ).trim(),
+    ).toBe("[][]");
+  });
+
+  it("Alt+/ and the key Karabiner sends both show the hint", () => {
+    expect(interactiveZsh("bindkey '^[/'; bindkey '^[[33;3~'").match(/_dots_keys_hint/g)?.length).toBe(2);
+  });
 });
