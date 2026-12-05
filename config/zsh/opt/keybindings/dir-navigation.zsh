@@ -1,15 +1,19 @@
 #!/usr/bin/env zsh
-# Directory keys (docs/THEME.md, "Directory keys"). Alt+←/→/↑ come from Oh My Zsh's dirhistory (.zimrc); this file
-# binds Alt+↓ and Alt+z, and gives Alt+b/Alt+f back to the word jumps, which dirhistory takes in Ghostty.
+# Directory keys (docs/THEME.md, "Directory keys"). Alt+←/→/↑ run Oh My Zsh's dirhistory widgets (.zimrc); this file
+# binds every key in the table below, including Alt+↓ and Alt+z.
 # No widget here is named *complete*, *expand* or *history*: Lig reads those names to hide its popup.
 
-# One row per key: sequence, the glyph keys-hint.zsh shows, widget. The hint reads this table in this order.
+# One row per key sequence: sequence, the chip and label keys-hint.zsh shows, widget. The hint shows each chip once,
+# in this order. Ghostty and Rex send Option+←/→ as ^[b/^[f (the bytes of Alt+b/Alt+f), VS Code as ^[[1;3D/C, so
+# both forms are bound: Alt+b/Alt+f walk the folder history too, and the word jumps stay on Ctrl/Shift+←/→.
 typeset -ga _dots_dir_keys=(
-  '^[[1;3D' '←' dirhistory_zle_dirhistory_back
-  '^[[1;3A' '↑' dirhistory_zle_dirhistory_up
-  '^[[1;3B' '↓' _dots_dir_down
-  '^[[1;3C' '→' dirhistory_zle_dirhistory_future
-  '^[z'     'z' _dots_dir_jump
+  '^[[1;3D' '⌥←' Back    dirhistory_zle_dirhistory_back
+  '^[b'     '⌥←' Back    dirhistory_zle_dirhistory_back
+  '^[[1;3A' '⌥↑' Up      dirhistory_zle_dirhistory_up
+  '^[[1;3B' '⌥↓' Into    _dots_dir_down
+  '^[[1;3C' '⌥→' Forward dirhistory_zle_dirhistory_future
+  '^[f'     '⌥→' Forward dirhistory_zle_dirhistory_future
+  '^[z'     '⌥z' Jump    _dots_dir_jump
 )
 
 # Redraw the prompt for the new directory without running the line: precmd hooks (p10k, Lig) refresh what they show.
@@ -54,17 +58,12 @@ zle -N _dots_dir_down
 zle -N _dots_dir_jump
 
 () {
-  local seq glyph widget
-  for seq glyph widget in $_dots_dir_keys; do
-    (( $+widgets[$widget] )) || continue # dirhistory is absent in a minimal shell
+  local seq chip label widget
+  for seq chip label widget in $_dots_dir_keys; do
+    (( $+widgets[$widget] )) || continue # dirhistory missing (zimfw not yet installed)
     bindkey -M emacs $seq $widget
     bindkey -M viins $seq $widget
   done
   bindkey -M emacs . _dots_dot_expand
   bindkey -M viins . _dots_dot_expand
-  # dirhistory binds these to back/forward when TERM_PROGRAM is ghostty or Apple_Terminal.
-  bindkey -M emacs '^[b' backward-word
-  bindkey -M emacs '^[f' forward-word
-  bindkey -M viins '^[b' backward-word
-  bindkey -M viins '^[f' forward-word
 }

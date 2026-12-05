@@ -9,8 +9,12 @@ typeset -g _dots_keys_hint_text=
 
 _dots_keys_hint() {
   [[ -z $BUFFER ]] || return 0 # zsh-autosuggestions owns POSTDISPLAY on a non-empty line
-  local text='⌥' seq glyph widget prev=
-  for seq glyph widget in $_dots_dir_keys; do
+  local text='⌥' seq chip label widget glyph prev=
+  local -a seen
+  for seq chip label widget in $_dots_dir_keys; do
+    (( ${seen[(Ie)$chip]} )) && continue
+    seen+=($chip)
+    glyph=${chip#⌥}
     if [[ $glyph == [←↑↓→] && $prev == [←↑↓→] ]]; then
       text+=$glyph
     elif [[ -z $prev ]]; then

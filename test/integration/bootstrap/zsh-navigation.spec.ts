@@ -54,11 +54,13 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
       expect(keys).toContain(w);
   });
 
-  // dirhistory binds ^[b/^[f to back/forward when TERM_PROGRAM is ghostty.
-  it("Alt+b and Alt+f still jump words in Ghostty", () => {
-    const keys = interactiveZsh("bindkey '^[b'; bindkey '^[f'", { env: { TERM_PROGRAM: "ghostty" } });
-    expect(keys).toContain("backward-word");
-    expect(keys).toContain("forward-word");
+  // Ghostty and Rex send Option+←/→ as ^[b/^[f, the same bytes as Alt+b/Alt+f: they walk the folder history.
+  it("Option+←/→ as the terminals send them (^[b, ^[f) go back and forward", () => {
+    for (const env of [{}, { TERM_PROGRAM: "ghostty" }]) {
+      const keys = interactiveZsh("bindkey '^[b'; bindkey '^[f'", { env });
+      expect(keys).toContain("dirhistory_zle_dirhistory_back");
+      expect(keys).toContain("dirhistory_zle_dirhistory_future");
+    }
   });
 
   it("Alt+↓ goes straight into the only subdirectory", () => {
@@ -87,7 +89,7 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
   });
 
   it("the hint lists a key added to the table", () => {
-    expect(interactiveZsh(`${HINT} _dots_dir_keys+=('^[q' 'q' self-insert); _dots_keys_hint; print -r -- "$POSTDISPLAY"`)).toContain(
+    expect(interactiveZsh(`${HINT} _dots_dir_keys+=('^[q' '⌥q' Q self-insert); _dots_keys_hint; print -r -- "$POSTDISPLAY"`)).toContain(
       "q",
     );
   });
