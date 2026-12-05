@@ -103,6 +103,14 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(Number(out.trim().split("\n").pop())).toBeGreaterThanOrEqual(3); // every entry is coloured
   });
 
+  // Inside a widget stdin is not a terminal, and eza then lists the paths it reads from stdin: none.
+  it("Alt+↓ lists the folders when run as a widget (stdin not a terminal)", () => {
+    const offered = interactiveZsh(
+      `cd '${many}'; fzf() { command cat >| '${root}/offered2' }; zle() { : }; _dots_dir_down </dev/null; sed 's/\x1b\[[0-9;]*m//g' '${root}/offered2'`,
+    );
+    expect(offered).toContain("plain");
+  });
+
   it("Alt+↓ goes into the picked folder even with a space in its name", () => {
     expect(
       interactiveZsh(`cd '${many}'; fzf() { grep 'with space' }; zle() { : }; _dots_dir_down; print -r -- $PWD:t`).trim(),

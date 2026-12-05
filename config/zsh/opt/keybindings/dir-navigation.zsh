@@ -32,7 +32,8 @@ _dots_dir_down() {
   (( $#dirs )) || return 0
   local line
   if (( $+commands[eza] )); then
-    line=$(command eza --only-dirs -1 -a --no-quotes --icons=always --color=always |
+    # The `.` matters: in a widget stdin is not a terminal, and eza then lists the paths read from it (none).
+    line=$(command eza --only-dirs -1 -a --no-quotes --icons=always --color=always . |
       fzf --ansi --select-1 --exit-0 --no-preview --height=40% --prompt='↓ ')
     line=${line//$'\e'\[[0-9;]#m/} # drop the colours
     line=${line#* }                # and the icon before the name
