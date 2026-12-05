@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { readAgent } from "../../../config/bin/src/sptrack/agent";
+import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
-import { loadView } from "../../../config/bin/src/sptrack/repo";
+import { loadView, type View, type Work } from "../../../config/bin/src/sptrack/repo";
+import { render } from "../../../config/bin/src/sptrack/render";
+import { colorEnabled } from "../../../config/bin/src/sptrack/theme";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read } from "./support/paths";
 
@@ -266,5 +268,148 @@ describe("agent", () => {
     expect(readAgent("block:1", fakeRex("oops"))).toBeUndefined();
     expect(readAgent("block:1", fakeRex("{}", 1))).toBeUndefined();
     expect(readAgent("block:1", "/nonexistent/rex")).toBeUndefined();
+  });
+});
+
+function sampleView(): View {
+  return {
+    repo: "dots",
+    top: {
+      name: "2026-12-04-rex-leftovers",
+      worktree: "/repo",
+      branch: "fix/rex-leftovers",
+      stage: "tasks",
+      tasks: [
+        { id: "1", name: "Leftover lookup + doctor", state: "done" },
+        { id: "2", name: "Open yb term on the focused display", state: "done" },
+        { id: "3", name: "Manual checks", state: "done" },
+        { id: "4", name: "Clean machine, verify login", state: "blocked" },
+        { id: "5", name: "Quality gate", state: "todo" },
+      ],
+      current: "4",
+      done: 3,
+      total: 5,
+      rulings: 5,
+      minors: 3,
+      fixes: 0,
+      unknown: 2,
+      blocked: { task: "4", text: "Task 4: implementer BLOCKED: approve rm?" },
+      changedAt: now - 4 * 60_000,
+    },
+    other: [
+      {
+        name: "2026-11-20-blog-cover",
+        worktree: "/repo",
+        branch: "main",
+        stage: "review",
+        tasks: [],
+        done: 1,
+        total: 1,
+        rulings: 0,
+        minors: 0,
+        fixes: 0,
+        unknown: 0,
+      },
+    ],
+  };
+}
+
+function viewWithTitle(title: string): View {
+  const v = sampleView();
+  (v.top as Work).tasks[0] = { id: "1", name: title, state: "done" };
+  return v;
+}
+
+function viewWithTasks(count: number, current: number): View {
+  const v = sampleView();
+  v.top = {
+    ...(v.top as Work),
+    tasks: Array.from({ length: count }, (_, i) => ({
+      id: String(i + 1),
+      name: `Task ${i + 1} of the plan`,
+      state: i + 1 === current ? "active" : "done",
+    })),
+    current: String(current),
+    done: count - 1,
+    total: count,
+    blocked: undefined,
+  };
+  v.other = [];
+  return v;
+}
+
+describe("render", () => {
+  const plain = (v: View, w = 40, h = 30, extra: { agent?: AgentState; ownWorktree?: boolean } = {}) =>
+    render(v, { width: w, height: h, color: false, now, ownWorktree: true, ...extra });
+
+  it("draws the sections in order at 40 columns", () => {
+    const out = plain(sampleView()).join("\n");
+    for (const s of ["SUPERPOWERS", "TASKS", "4 of 5", "NEEDS YOU", "LEDGER", "OTHER WORK", "⌥⌘S", "hide"])
+      expect(out).toContain(s);
+    expect(out.indexOf("TASKS")).toBeLessThan(out.indexOf("LEDGER"));
+  });
+
+  it("keeps every line exactly the width, even with hostile titles", () => {
+    const out = plain(viewWithTitle("\x1b[2J日本語👩‍👩‍👧 " + "x".repeat(200)), 40);
+    expect(out.every((l) => width(l) === 40)).toBe(true);
+    expect(out.join("")).not.toContain("\x1b[2J");
+  });
+
+  it("returns exactly height lines and shrinks the task list around the current task", () => {
+    const out = plain(viewWithTasks(30, 17), 40, 20);
+    expect(out.length).toBe(20);
+    expect(out.join("\n")).toContain("… ");
+    expect(out.join("\n")).toContain("17 ");
+  });
+
+  it("prefers the agent's message for NEEDS YOU in its own worktree only", () => {
+    expect(plain(sampleView(), 40, 30, { agent: { blocked: true, text: "Approve rm?" } }).join("\n")).toContain(
+      "Approve rm?",
+    );
+    expect(
+      plain(sampleView(), 40, 30, { agent: { blocked: true, text: "Approve rm?" }, ownWorktree: false }).join("\n"),
+    ).not.toContain("Approve rm?");
+  });
+
+  it("goes compact below 28 columns", () => {
+    const out = plain(sampleView(), 26).join("\n");
+    expect(out).toContain("4 of 5");
+    expect(out).not.toContain("LEDGER");
+  });
+
+  it("draws the empty, error, spec and recorded views", () => {
+    expect(plain({ repo: "dots", other: [] }).join("\n")).toContain("No Superpowers plan in");
+    expect(plain({ repo: "dots", other: [], error: "not a git repository" }).join("\n")).toContain(
+      "✗ not a git repository",
+    );
+
+    const spec = sampleView();
+    spec.top = { ...(spec.top as Work), stage: "spec", tasks: [], current: undefined, done: 0, total: 0, blocked: undefined };
+    expect(plain(spec).join("\n")).toContain("No plan yet");
+
+    const recorded = sampleView();
+    recorded.top = {
+      ...(recorded.top as Work),
+      stage: "done",
+      tasks: [],
+      current: undefined,
+      done: 4,
+      total: 5,
+      recorded: { done: 4, total: 5 },
+      blocked: undefined,
+    };
+    expect(plain(recorded).join("\n")).toContain("4 of 5 recorded");
+  });
+
+  it("keeps every state's symbol without color", () => {
+    const out = plain(sampleView()).join("\n");
+    for (const s of ["✓", "●", "·"]) expect(out).toContain(s);
+  });
+});
+
+describe("theme", () => {
+  it("turns color off for a non-empty NO_COLOR only", () => {
+    expect(colorEnabled({ NO_COLOR: "1" })).toBe(false);
+    expect(colorEnabled({ NO_COLOR: "" })).toBe(true);
   });
 });
