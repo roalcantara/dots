@@ -85,7 +85,8 @@ line.
 ### Theme, completion and deleting
 
 Every shell-side tool takes its colours from the fixed theme in `config/dots/theme`. Completions pop up under the cursor as you type
-([Lig](https://github.com/KevenGoncalves/lig)); Tab accepts, Ctrl-Space reopens a closed popup. `rm` in an
+([Lig](https://github.com/KevenGoncalves/lig)); Tab accepts, Ctrl-Space reopens a closed popup. `..` goes up,
+Alt-arrows walk the folders visited, Alt-z jumps with zoxide, and Alt-/ shows these keys. `rm` in an
 interactive shell moves files to gomi's trash instead of deleting them; `\rm` and `command rm` still delete. See the
 [theme guide](docs/THEME.md).
 

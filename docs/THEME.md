@@ -82,6 +82,27 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 `file-list all` is gone from `config/zsh/opt/rc.d/env.zsh`, so file candidates stay one row per name instead of
 `ls -l` lines.
 
+## Directory keys
+
+| Keys | What they do |
+| --- | --- |
+| `..` + `Enter` | Up one level (zsh's `AUTO_CD`); a third dot makes it `../..` |
+| `Alt-↑` / `Alt-←` / `Alt-→` | Parent; back and forward through the folders visited ([dirhistory](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dirhistory)) |
+| `Alt-↓` | Into a subfolder: straight in when there is one, otherwise an fzf picker |
+| `Alt-z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
+| `Alt-/`, or hold `Option` 1 s | A dim `⌥←↑↓→ z` reminder under an empty prompt, gone on the next key |
+
+- Every `.` is typed by Zim's `double-dot-expand` widget (`zim::input` in `config/zsh/opt/rc.d/zim.zsh`). Lig hides
+  its popup after a widget named `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…)
+  and run by `Enter`. The `../..` expansion only happens at the start of a word, so `git diff a...b` is unchanged.
+- `config/zsh/opt/keybindings/dir-navigation.zsh` holds the key table, binds `Alt-↓`/`Alt-z`, and gives `Alt-b`/`Alt-f`
+  back to the word jumps (dirhistory takes them in Ghostty). `keys-hint.zsh` builds the reminder from the same table.
+- A terminal tells zsh nothing about `Option` on its own, so Karabiner sends `Alt-F19` when `Option` is held alone
+  for a second in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`).
+- Checking a terminal: `command cat -v`, then the keys. `Alt-↑` should print `^[[1;3A`, `Alt-b` `^[b`, and a held
+  `Option` `^[[33;3~`. In VS Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty
+  `macos-option-as-alt`; both are set.
+
 ## Risky commands
 
 While you type, `rm -rf`, `sudo rm`, `git push --force`, `git reset --hard`, `git clean -f`, `chmod -R 777`,
