@@ -1,6 +1,10 @@
 #!/usr/bin/env bun
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
+import { loadView } from "../../../config/bin/src/sptrack/repo";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read } from "./support/paths";
 
@@ -59,5 +63,181 @@ describe("text", () => {
     expect(w.length).toBe(3);
     expect(w.every((l) => width(l) <= 20)).toBe(true);
     expect(w[2]!.endsWith("…")).toBe(true);
+  });
+});
+
+const DAY = 86_400_000;
+const now = Date.parse("2026-12-05T12:00:00Z");
+const temps: string[] = [];
+
+function temp(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  temps.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (temps.length > 0) rmSync(temps.pop() as string, { recursive: true, force: true });
+});
+
+function git(cwd: string, ...args: string[]): string {
+  const r = Bun.spawnSync(["git", ...args], {
+    cwd,
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+  });
+  if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${new TextDecoder().decode(r.stderr)}`);
+  return new TextDecoder().decode(r.stdout);
+}
+
+function initRepo(branch = "main"): string {
+  const root = temp("sptrack-repo-");
+  git(root, "init", "-q", "-b", branch);
+  git(root, "config", "user.email", "test@example.com");
+  git(root, "config", "user.name", "Test User");
+  writeFileSync(join(root, "README.md"), "x\n");
+  git(root, "add", "README.md");
+  git(root, "commit", "-qm", "init");
+  return root;
+}
+
+function writeAt(path: string, text: string, mtime = now - 3_600_000): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+  utimesSync(path, mtime / 1000, mtime / 1000);
+}
+
+function addPlan(root: string, name: string, text: string, mtime?: number): void {
+  writeAt(join(root, "docs/superpowers/plans", `${name}.md`), text, mtime);
+}
+
+function addLedger(root: string, plan: string, text: string, mtime?: number): void {
+  writeAt(join(root, ".superpowers/sdd", plan, "progress.md"), text, mtime);
+}
+
+function addSpec(root: string, name: string, mtime?: number): void {
+  writeAt(join(root, "docs/superpowers/specs", `${name}.md`), "# Spec\n", mtime);
+}
+
+function ledgerFor(plan: string, body: string): string {
+  return `# SDD ledger — plan: docs/superpowers/plans/${plan}.md\n${body}`;
+}
+
+function repoWith(opts: { ledger?: string; plan?: string; mtime?: number } = {}): { root: string; stateDir: string } {
+  const root = initRepo("fix/rex-leftovers");
+  const plan = opts.plan ?? "2026-12-04-rex-leftovers";
+  addPlan(root, plan, read(`plans/${plan}.md`));
+  if (opts.ledger) addLedger(root, plan, read(`ledgers/${opts.ledger}.md`), opts.mtime);
+  return { root, stateDir: temp("sptrack-state-") };
+}
+
+describe("repo", () => {
+  it("shows the plan with the newest ledger at stage tasks", () => {
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const v = loadView({ cwd: root, now, stateDir });
+    expect(v.top).toMatchObject({ name: "2026-12-04-rex-leftovers", stage: "tasks", done: 4, total: 5 });
+  });
+
+  it("prefers the pane's own worktree over a newer ledger elsewhere", () => {
+    const a = initRepo();
+    addPlan(a, "2026-12-01-plan-a", "## Task 1: One\n");
+    addLedger(a, "2026-12-01-plan-a", ledgerFor("2026-12-01-plan-a", "Task 1: dispatched\n"), now - 2 * DAY);
+
+    const holder = temp("sptrack-wt-");
+    const b = join(holder, "wt");
+    git(a, "worktree", "add", "-q", "-b", "other", b);
+    addPlan(b, "2026-12-04-plan-b", "## Task 1: One\n");
+    addLedger(b, "2026-12-04-plan-b", ledgerFor("2026-12-04-plan-b", "Task 1: dispatched\n"), now - 1 * DAY);
+
+    const v = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
+    expect(v.top?.name).toBe("2026-12-01-plan-a");
+    expect(v.other.map((w) => w.name)).toContain("2026-12-04-plan-b");
+  });
+
+  it("merges a plan present in two worktrees into one entry", () => {
+    const plan = "2026-12-02-shared";
+    const a = initRepo();
+    addPlan(a, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(a, plan, ledgerFor(plan, "Task 1: dispatched\n"), now - 2 * 3_600_000);
+
+    const holder = temp("sptrack-wt-");
+    const b = join(holder, "wt");
+    git(a, "worktree", "add", "-q", "-b", "other", b);
+    addPlan(b, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(b, plan, ledgerFor(plan, "Task 1: complete\n"), now - 1 * 3_600_000);
+
+    const v = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
+    expect(v.top?.name).toBe(plan);
+    expect(v.other.filter((w) => w.name === plan)).toEqual([]);
+    expect([...(v.top ? [v.top] : []), ...v.other].filter((w) => w.name === plan)).toHaveLength(1);
+  });
+
+  it("moves to review when every task is done", () => {
+    const root = initRepo();
+    const plan = "2026-12-04-finished";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\n"));
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top).toMatchObject({ name: plan, stage: "review", done: 2, total: 2 });
+  });
+
+  it("remembers a seen ledger and shows done when it disappears", () => {
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    loadView({ cwd: root, now, stateDir });
+    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
+    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
+    const work = v2.top ?? v2.other[0];
+    expect(work?.stage).toBe("done");
+  });
+
+  it("reports 'recorded' when a ledger vanished before every task was done", () => {
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    loadView({ cwd: root, now, stateDir });
+    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
+    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
+    const work = v2.top ?? v2.other[0];
+    expect(work?.recorded).toEqual({ done: 4, total: 5 });
+  });
+
+  it("shows a plan without a ledger only within 7 days of its file date", () => {
+    const stale = initRepo();
+    addPlan(stale, "2026-11-01-old", "## Task 1: One\n", now - 34 * DAY);
+    expect(loadView({ cwd: stale, now, stateDir: temp("sptrack-state-") }).top).toBeUndefined();
+
+    const fresh = initRepo();
+    addPlan(fresh, "2026-12-04-fresh", "## Task 1: One\n", now - DAY);
+    expect(loadView({ cwd: fresh, now, stateDir: temp("sptrack-state-") }).top).toMatchObject({
+      name: "2026-12-04-fresh",
+      stage: "plan",
+      total: 1,
+    });
+  });
+
+  it("shows a spec no plan names at stage spec", () => {
+    const root = initRepo();
+    addSpec(root, "2026-12-04-orphan-design", now - DAY);
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top).toMatchObject({ name: "2026-12-04-orphan-design", stage: "spec" });
+  });
+
+  it("returns an error, not a throw, outside a git repo", () => {
+    const dir = temp("sptrack-nogit-");
+    expect(loadView({ cwd: dir, now, stateDir: temp("sptrack-state-") }).error).toBe("not a git repository");
+  });
+
+  it("surfaces a blocked task with its cleaned ledger line", () => {
+    const root = initRepo();
+    const plan = "2026-12-04-blocked";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(
+      root,
+      plan,
+      ledgerFor(plan, "Task 2: implementer BLOCKED: needs the \x1b[31mAPI\x1b[0m key\n"),
+    );
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top?.blocked?.task).toBe("2");
+    expect(v.top?.blocked?.text).toContain("needs the API key");
+    expect(v.top?.blocked?.text).not.toContain("\x1b");
   });
 });
