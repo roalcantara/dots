@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,11 @@ export const fixturesDir = join(here, "..", "fixtures");
 
 export function scriptPath(name: string): string {
   return Bun.env[`XC_${name.toUpperCase().replace(/-/g, "_")}`] ?? join(binRoot, name);
+}
+
+/** Reads a fixture below `fixtures/sptrack`. */
+export function read(rel: string): string {
+  return readFileSync(join(fixturesDir, "sptrack", rel), "utf8");
 }
 
 const cache = new Map<string, string>();
