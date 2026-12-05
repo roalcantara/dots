@@ -1,12 +1,21 @@
 #!/usr/bin/env bun
 // Moving between directories at the zsh prompt (docs/superpowers/specs/2026-12-05-zsh-dir-navigation-design.md):
-// `..` with Lig's popup kept off dots.
-import { describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
+// `..` with Lig's popup kept off dots, Alt+arrows through the directory history, Alt+z for zoxide.
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { interactiveZsh } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
+
+// A directory with exactly one subdirectory, for Alt+↓.
+let fixture = "";
+beforeAll(() => {
+  fixture = mkdtempSync(join(tmpdir(), "dots-nav-"));
+  mkdirSync(join(fixture, "only"));
+});
+afterAll(() => rmSync(fixture, { recursive: true, force: true }));
 
 describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory navigation", () => {
   // Lig hides its popup after a widget named *expand*, so `..` is never fuzzy-matched against command names
@@ -24,5 +33,41 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(interactiveZsh("LBUFFER='git diff a..'; RBUFFER=''; double-dot-expand; print -r -- $LBUFFER").trim()).toBe(
       "git diff a...",
     );
+  });
+
+  it("Alt+arrows walk the directory history and Alt+z opens zoxide's picker", () => {
+    const keys = interactiveZsh("for k ('^[[1;3D' '^[[1;3A' '^[[1;3B' '^[[1;3C' '^[z') bindkey $k");
+    for (const w of [
+      "dirhistory_zle_dirhistory_back",
+      "dirhistory_zle_dirhistory_up",
+      "_dots_dir_down",
+      "dirhistory_zle_dirhistory_future",
+      "_dots_dir_jump",
+    ])
+      expect(keys).toContain(w);
+  });
+
+  // dirhistory binds ^[b/^[f to back/forward when TERM_PROGRAM is ghostty.
+  it("Alt+b and Alt+f still jump words in Ghostty", () => {
+    const keys = interactiveZsh("bindkey '^[b'; bindkey '^[f'", { env: { TERM_PROGRAM: "ghostty" } });
+    expect(keys).toContain("backward-word");
+    expect(keys).toContain("forward-word");
+  });
+
+  it("Alt+↓ goes straight into the only subdirectory", () => {
+    // fzf stubbed to take the first entry it is given (--select-1 does the same with one entry); zle stubbed.
+    expect(interactiveZsh(`cd ${fixture}; fzf() { head -1 }; zle() { : }; _dots_dir_down; print -r -- $PWD:t`).trim()).toBe(
+      "only",
+    );
+  });
+
+  it("Alt+z runs zoxide's cdi", () => {
+    expect(interactiveZsh("cdi() { print -r -- picked }; zle() { : }; _dots_dir_jump")).toContain("picked");
+  });
+
+  it("no new widget is named like a completion, so Lig's popup still works around it", () => {
+    const names = interactiveZsh("print -rl -- ${(M)${(k)widgets}:#_dots_dir_*}");
+    expect(names).toContain("_dots_dir_down");
+    expect(names).not.toMatch(/complete|expand|history/);
   });
 });

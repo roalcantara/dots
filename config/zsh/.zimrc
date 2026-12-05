@@ -60,6 +60,10 @@ zmodule zsh-users/zsh-autosuggestions --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
 zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 zmodule MichaelAquilina/zsh-history-filter
+# Alt+←/→ back/forward through visited directories, Alt+↑ parent (Oh My Zsh's dirhistory; needs nothing else from OMZ).
+# It picks its key sequences by TERM_PROGRAM, and in Ghostty also takes ^[b/^[f: opt/keybindings/dir-navigation.zsh
+# gives those back to the word jumps and binds Alt+↓ and Alt+z.
+zmodule ohmyzsh/ohmyzsh --root plugins/dirhistory
 
 # ZSH PLUGIN LOADING
 for custom_plugin in aliases keybindings plugins; do

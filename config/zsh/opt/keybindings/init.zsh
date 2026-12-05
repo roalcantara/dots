@@ -1,1 +1,1 @@
-for file (fzf-pick-and-explain-cmd fzf_alt_c_command scroll-and-clear-screen word-skipping zsh-history-substring-search tab-complete) source "${ZDOTDIR:-$HOME/.config/zsh}/opt/keybindings/${file}.zsh"
+for file (fzf-pick-and-explain-cmd fzf_alt_c_command scroll-and-clear-screen word-skipping zsh-history-substring-search tab-complete dir-navigation) source "${ZDOTDIR:-$HOME/.config/zsh}/opt/keybindings/${file}.zsh"
