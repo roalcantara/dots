@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { describe, expect, it } from "bun:test";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
+import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read } from "./support/paths";
 
 describe("parse", () => {
@@ -40,5 +41,23 @@ describe("parse", () => {
   });
   it("does not read the older '## Task 1 — <sha>' format", () => {
     expect(Object.keys(parseLedger(read("ledgers/shell-ux-theme.md")).tasks)).toEqual([]);
+  });
+});
+
+describe("text", () => {
+  it("strips escape sequences and controls", () => {
+    expect(clean("a\x1b]0;pwn\x07b\x1b[2Jc\x9bd\x00e")).toBe("abcde");
+  });
+  it("fits by cells, never splitting a grapheme", () => {
+    expect(fit("Leftover lookup and the doctor check", 12)).toBe("Leftover lo…");
+    expect(width(fit("日本語のタスク名", 7))).toBeLessThanOrEqual(7);
+    expect(fit("👩‍👩‍👧 family", 3)).toBe("👩‍👩‍👧…");
+    expect(fit("short", 12)).toBe("short");
+  });
+  it("wraps to at most maxLines", () => {
+    const w = wrap("Task 4, steps 2-3: log out and back in, then report back to the agent", 20, 3);
+    expect(w.length).toBe(3);
+    expect(w.every((l) => width(l) <= 20)).toBe(true);
+    expect(w[2]!.endsWith("…")).toBe(true);
   });
 });
