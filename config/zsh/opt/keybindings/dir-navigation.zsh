@@ -38,6 +38,18 @@ _dots_dir_jump() {
   _dots_dir_redraw
 }
 
+# `.` Zim's double-dot-expand (zim::input in opt/rc.d/zim.zsh) turns `..` + `.` into `../..` after `/` and quotes too,
+# which breaks `go test ./...`. This one expands only a `..` that starts the line or follows a space. Its name must
+# stay *expand*: Lig hides its popup after such a widget, so `..` + Enter reaches AUTO_CD instead of a command name.
+_dots_dot_expand() {
+  if [[ $LBUFFER == (|*[[:space:]]).. && -z $RBUFFER ]]; then
+    LBUFFER+=/..
+  else
+    LBUFFER+=.
+  fi
+}
+
+zle -N _dots_dot_expand
 zle -N _dots_dir_down
 zle -N _dots_dir_jump
 
@@ -48,6 +60,8 @@ zle -N _dots_dir_jump
     bindkey -M emacs $seq $widget
     bindkey -M viins $seq $widget
   done
+  bindkey -M emacs . _dots_dot_expand
+  bindkey -M viins . _dots_dot_expand
   # dirhistory binds these to back/forward when TERM_PROGRAM is ghostty or Apple_Terminal.
   bindkey -M emacs '^[b' backward-word
   bindkey -M emacs '^[f' forward-word

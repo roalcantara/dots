@@ -29,6 +29,13 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(interactiveZsh("LBUFFER='..'; RBUFFER=''; double-dot-expand; print -r -- $LBUFFER").trim()).toBe("../..");
   });
 
+  it("dots after a slash or a quote are left alone (go test ./...)", () => {
+    const dot = '${${(z)"$(bindkey .)"}[-1]}'; // the widget bound to `.`
+    expect(interactiveZsh(`LBUFFER='go test ./..'; RBUFFER=''; ${dot}; print -r -- $LBUFFER`).trim()).toBe("go test ./...");
+    expect(interactiveZsh(`LBUFFER='echo "..'; RBUFFER=''; ${dot}; print -r -- $LBUFFER`).trim()).toBe('echo "...');
+    expect(interactiveZsh(`LBUFFER='cd ..'; RBUFFER=''; ${dot}; print -r -- $LBUFFER`).trim()).toBe("cd ../..");
+  });
+
   it("dots inside a word are left alone (git ranges)", () => {
     expect(interactiveZsh("LBUFFER='git diff a..'; RBUFFER=''; double-dot-expand; print -r -- $LBUFFER").trim()).toBe(
       "git diff a...",

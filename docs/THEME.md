@@ -92,13 +92,17 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 | `Alt-z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
 | `Alt-/`, or hold `Option` 1 s | A dim `⌥←↑↓→ z` reminder under an empty prompt, gone on the next key |
 
-- Every `.` is typed by Zim's `double-dot-expand` widget (`zim::input` in `config/zsh/opt/rc.d/zim.zsh`). Lig hides
-  its popup after a widget named `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…)
-  and run by `Enter`. The `../..` expansion only happens at the start of a word, so `git diff a...b` is unchanged.
+- Every `.` is typed by `_dots_dot_expand` (`dir-navigation.zsh`). Lig hides its popup after a widget named
+  `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…) and run by `Enter`. The `../..`
+  expansion only happens to a `..` that starts the line or follows a space, so `go test ./...` and `git diff a...b`
+  stay as typed. Backspace on `../..` gives `..` back (Zim's `double-dot-contract`, from `zim::input` in
+  `config/zsh/opt/rc.d/zim.zsh`).
 - `config/zsh/opt/keybindings/dir-navigation.zsh` holds the key table, binds `Alt-↓`/`Alt-z`, and gives `Alt-b`/`Alt-f`
   back to the word jumps (dirhistory takes them in Ghostty). `keys-hint.zsh` builds the reminder from the same table.
 - A terminal tells zsh nothing about `Option` on its own, so Karabiner sends `Alt-F19` when `Option` is held alone
-  for a second in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`).
+  for a second in Ghostty, Rex or VS Code (`optionHoldRule` in `config/karabiner/src/build.ts`). The rule only knows
+  the app, not what runs in it: anything other than this zsh at a prompt (bash, a REPL, an ssh session) gets that
+  `Alt-F19` too, and may type it as text.
 - Checking a terminal: `command cat -v`, then the keys. `Alt-↑` should print `^[[1;3A`, `Alt-b` `^[b`, and a held
   `Option` `^[[33;3~`. In VS Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty
   `macos-option-as-alt`; both are set.
