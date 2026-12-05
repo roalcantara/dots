@@ -55,7 +55,7 @@ const optionHoldRule = () =>
     (['left_option', 'right_option'] as const).map(key =>
       map(key, null, 'caps_lock')
         .to(key)
-        .toIfHeldDown('f19')
+        .toIfHeldDown('f19', null, { repeat: false }) // once per hold: a repeat would re-show the hint
         .parameters({ 'basic.to_if_held_down_threshold_milliseconds': 1000 })
     )
   )

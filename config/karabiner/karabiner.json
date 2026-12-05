@@ -1718,6 +1718,7 @@
                 ],
                 "to_if_held_down": [
                   {
+                    "repeat": false,
                     "key_code": "f19"
                   }
                 ],
@@ -1752,6 +1753,7 @@
                 ],
                 "to_if_held_down": [
                   {
+                    "repeat": false,
                     "key_code": "f19"
                   }
                 ],

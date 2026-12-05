@@ -56,6 +56,8 @@ describe("karabiner Option hold", () => {
     for (const m of hold!.manipulators) {
       expect(m.to[0]?.key_code).toBe(m.from.key_code); // Option still works as Option
       expect(m.to_if_held_down?.[0]?.key_code).toBe("f19");
+      // Sent once per hold: a repeating F19 would re-show the hint and restart its watcher many times a second.
+      expect((m.to_if_held_down?.[0] as { repeat?: boolean } | undefined)?.repeat).toBe(false);
       const apps = (m.conditions ?? []).find((c) => c.type === "frontmost_application_if")?.bundle_identifiers ?? [];
       for (const id of ["ghostty", "superlogical", "VSCode"]) expect(apps.join(" ")).toContain(id);
     }
