@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 import { afterEach, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { readAgent } from "../../../config/bin/src/sptrack/agent";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
 import { loadView } from "../../../config/bin/src/sptrack/repo";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
@@ -239,5 +240,31 @@ describe("repo", () => {
     expect(v.top?.blocked?.task).toBe("2");
     expect(v.top?.blocked?.text).toContain("needs the API key");
     expect(v.top?.blocked?.text).not.toContain("\x1b");
+  });
+});
+
+function fakeRex(out: string, code = 0): string {
+  const dir = temp("sptrack-rex-");
+  const file = join(dir, "rex");
+  writeFileSync(file, `#!/bin/sh\nprintf '%s' '${out.replace(/'/g, `'\\''`)}'\nexit ${code}\n`);
+  chmodSync(file, 0o755);
+  return file;
+}
+
+describe("agent", () => {
+  it("reads a blocked child record and its message", () => {
+    const rex = fakeRex(
+      `{"records":[{"state":"working","updated_at":"x"},{"id":"t","state":"blocked","msg":"Approve rm?","updated_at":"x"}]}`,
+    );
+    expect(readAgent("block:1", rex)).toEqual({ blocked: true, text: "Approve rm?" });
+  });
+  it("is not blocked when every record works", () => {
+    const rex = fakeRex(`{"records":[{"state":"working"},{"state":"done"}]}`);
+    expect(readAgent("block:1", rex)).toEqual({ blocked: false });
+  });
+  it("returns undefined on non-JSON, a non-zero exit, or a missing binary", () => {
+    expect(readAgent("block:1", fakeRex("oops"))).toBeUndefined();
+    expect(readAgent("block:1", fakeRex("{}", 1))).toBeUndefined();
+    expect(readAgent("block:1", "/nonexistent/rex")).toBeUndefined();
   });
 });
