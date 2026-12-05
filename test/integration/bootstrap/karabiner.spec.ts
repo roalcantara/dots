@@ -64,13 +64,15 @@ describe("karabiner Option hold", () => {
     }
   });
 
-  // Karabiner lets go of the `to` keys when the held-down events fire. Option must be pressed again before F19, or the
-  // shell's watcher sees Option up at once and the hint only blinks (and F19 arrives without Option).
+  // Karabiner lets go of the `to` key when the held-down events fire, and pressing that same key again is undone too
+  // (live trace: F19 still arrived without Option and the watcher saw it up at once, so the hint only blinked). The
+  // other Option key goes down instead, before F19, and stays down until the hold ends.
   it("Option stays held while the hint is up", () => {
+    const other: Record<string, string> = { left_option: "right_option", right_option: "left_option" };
     for (const m of hold!.manipulators) {
       const keys = (m.to_if_held_down ?? []).map((e) => e.key_code);
-      expect(keys.indexOf(m.from.key_code)).toBeGreaterThanOrEqual(0);
-      expect(keys.indexOf(m.from.key_code)).toBeLessThan(keys.indexOf("f19"));
+      expect(keys.indexOf(other[m.from.key_code])).toBeGreaterThanOrEqual(0);
+      expect(keys.indexOf(other[m.from.key_code])).toBeLessThan(keys.indexOf("f19"));
     }
   });
 });
