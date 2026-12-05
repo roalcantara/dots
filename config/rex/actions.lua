@@ -103,6 +103,9 @@ util.setup({
     run = "htop",
     open = "float",
   },
+
+  -- an existing action on a new key, freeing its old one
+  ["cmd+\\"] = { action = "client.sidebar.toggle", unbind = "cmd+/" },
 })
 
 -- Rex Actions Reference for macOS

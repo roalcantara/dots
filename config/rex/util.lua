@@ -6,6 +6,9 @@
 --
 -- An action runs three steps: ask -> build a command -> send it somewhere.
 --
+--   ["cmd+\\"] = { action = "client.sidebar.toggle", unbind = "cmd+/" },  -- rebind an existing action
+--                                      -- (args = {...} passes arguments; unbind = old key(s) to free)
+--
 --   ["alt+cmd+p"] = {                  -- the shortcut; use a list entry with `key = ...` (or none) instead
 --     name  = "open_project",          -- optional: derived from title ("Open Project" -> open_project)
 --     title = "Open Project",          -- required: shown in the command palette
@@ -129,7 +132,8 @@ function M.fill(template, answer, quote)
   if answer == nil or not template:find("{}", 1, true) then
     return template
   end
-  local text = quote and shell_answer(answer) or tostring(type(answer) == "table" and table.concat(answer, " ") or answer)
+  local text = quote and shell_answer(answer) or
+      tostring(type(answer) == "table" and table.concat(answer, " ") or answer)
   return (template:gsub("{}", function()
     return text
   end))
@@ -537,8 +541,37 @@ local function validate(def)
     def.title .. ": into = 'prompt' needs run, and open = background or a pane")
 end
 
+-- the key(s) of an entry as a list: key is a string, a list of strings, or nil
+local function keys(key)
+  return type(key) == "table" and key or { key }
+end
+
+-- binds key(s) to an action by name; a binding overrides the app's default for its key, no unbind needed
+-- (unbinding a key the file never bound warns "nothing is bound to …" on every reload)
+local function bind(key, action, args)
+  for _, k in ipairs(keys(key)) do
+    rex.bind(k, action, args)
+  end
+end
+
+-- rebinds an existing action: { action = "client.sidebar.toggle", unbind = "cmd+/", args = {...} }
+-- unbind frees the old key(s), only where they're bound to this action. They have to be named:
+-- rex.bindings() sees this file's bindings only, never the app's defaults
+function M.rebind(def, key)
+  key = key or def.key
+  assert(key, def.action .. ": rebinding needs a key")
+  for _, k in ipairs(keys(def.unbind)) do
+    rex.unbind(k, def.action)
+  end
+  bind(key, def.action, def.args)
+  return def.action
+end
+
 -- defines one action and binds its key(s); key is a string, a list of strings, or nil
 function M.define(def, key)
+  if def.action then
+    return M.rebind(def, key)
+  end
   validate(def)
   def.name = def.name or slug(def.title)
   rex.action({
@@ -552,11 +585,7 @@ function M.define(def, key)
       return perform(def, ctx, args)
     end,
   })
-  key = key or def.key
-  for _, k in ipairs(type(key) == "table" and key or { key }) do
-    rex.unbind(k) -- drop the app's default for the key (e.g. its menu shortcut), so the binding wins
-    rex.bind(k, def.name)
-  end
+  bind(key or def.key, def.name)
   return def.name
 end
 
