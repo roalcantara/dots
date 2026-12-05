@@ -119,18 +119,37 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     expect(names).not.toMatch(/complete|expand|history/);
   });
   // The hint (Alt+/, or Option held 1 s through Karabiner): dim text under an empty prompt, built from the key table.
-  const HINT = "zle() { : }; BUFFER=''; POSTDISPLAY=''; region_highlight=();";
+  const HINT = 'zle() { print -r -- "zle $*" }; BUFFER=""; POSTDISPLAY=""; region_highlight=();';
 
-  it("Alt+/ shows every navigation key, dimmed, under an empty prompt", () => {
-    const out = interactiveZsh(`${HINT} _dots_keys_hint; print -r -- "$POSTDISPLAY"; print -rl -- $region_highlight`);
-    for (const g of ["⌥", "←", "↑", "↓", "→", "z"]) expect(out).toContain(g);
-    expect(out).toMatch(/^P\d+ \d+ /m);
+  it("the hint shows each key once as a chip with its label", () => {
+    const out = interactiveZsh(`${HINT} _dots_keys_hint >/dev/null; print -r -- "$POSTDISPLAY"; print -rl -- $region_highlight`);
+    // A chip is the key between Nerd Font half-circles ( ), then its label.
+    for (const [k, l] of [["⌥←", "Back"], ["⌥↑", "Up"], ["⌥↓", "Into"], ["⌥→", "Forward"], ["⌥z", "Jump"]])
+      expect(out).toContain(`\ue0b6${k}\ue0b4 ${l}`);
+    expect(out.match(/⌥←/g)?.length).toBe(1); // two sequences, one chip
+    expect(out).toMatch(/^P\d+ \d+ .*bg=/m); // chips have a background
   });
 
-  it("the hint lists a key added to the table", () => {
-    expect(interactiveZsh(`${HINT} _dots_dir_keys+=('^[q' '⌥q' Q self-insert); _dots_keys_hint; print -r -- "$POSTDISPLAY"`)).toContain(
-      "q",
+  it("while the hint is up every key first clears it, then runs as usual", () => {
+    const out = interactiveZsh(
+      `${HINT} _dots_keys_hint; print -r -- "km=$(bindkey -M _dots_hint '^[')";` +
+        ` KEYS=$'\\e[1;3C'; _dots_keys_hint_dismiss; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
     );
+    expect(out).toContain("zle -K _dots_hint");
+    expect(out).toMatch(/km=.*_dots_keys_hint_dismiss/);
+    expect(out).toContain("zle -K main");
+    expect(out).toContain("zle -U -- \x1b[1;3C"); // the whole sequence is replayed
+    expect(out).toContain("[][]");
+  });
+
+  // Single bytes only: a lone ESC clears the hint at once and is pushed back, and the rest of a sequence (an arrow's
+  // "[1;3C") is still unread, so the normal keymap reads the whole key.
+  it("the hint's keymap binds every single byte and no longer sequence", () => {
+    const km = interactiveZsh("bindkey -M _dots_hint -L");
+    expect(km).toContain("_dots_keys_hint_dismiss");
+    for (const line of km.trim().split("\n")) expect(line).toMatch(/^bindkey -R -M _dots_hint "[^"]*"-"[^"]*" _dots_keys_hint_dismiss$/);
+    expect(interactiveZsh("bindkey -M _dots_hint '^['")).toContain("_dots_keys_hint_dismiss");
+    expect(interactiveZsh("bindkey -M _dots_hint 'x'")).toContain("_dots_keys_hint_dismiss");
   });
 
   it("the hint never replaces an autosuggestion", () => {
@@ -139,10 +158,11 @@ describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory na
     ).toBe("[ -la]");
   });
 
-  it("the next key clears the hint", () => {
+  // A safety net for what bypasses the hint's keymap (Ctrl-C's send-break): the next redraw clears it.
+  it("a redraw after another widget clears the hint", () => {
     expect(
       interactiveZsh(
-        `${HINT} _dots_keys_hint; LASTWIDGET=self-insert; _dots_keys_hint_clear; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
+        `${HINT} _dots_keys_hint >/dev/null; LASTWIDGET=send-break; _dots_keys_hint_clear; print -r -- "[$POSTDISPLAY][$region_highlight]"`,
       ).trim(),
     ).toBe("[][]");
   });
