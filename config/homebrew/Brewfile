@@ -191,3 +191,5 @@ npm "quick-commitlint"
 npm "react-doctor"
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
 cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)
+# Improved top (interactive process viewer)
+brew "htop"
