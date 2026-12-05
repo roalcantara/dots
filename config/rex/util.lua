@@ -31,7 +31,7 @@
 --     open  = "right",
 --     cwd   = "{}" | "~/Work" | "focused" (default) | function(answer, ctx),
 --     label = "logs: {}",              -- pane (and window) label
---     size  = 0.4,                     -- split: the new pane's share, 0..1 (default 0.5)
+--     size  = 0.4 | function(ctx) -> 0..1, -- split: the new pane's share, 0..1 (default 0.5)
 --     bounds = { x, y, w, h },         -- float: fractions of the window (default 0.1, 0.1, 0.8, 0.8)
 --     keep  = true,                    -- keep the pane open after the command exits, to read its output
 --     shell = true,                    -- type the command into a new interactive shell instead (you land at a prompt)
@@ -422,6 +422,7 @@ end
 function open.split(def, line, cwd, label, ctx)
   local s = SPLITS[def.open]
   local size = def.size or 0.5
+  if type(size) == "function" then size = size(ctx) end
   local res = check(rex.session.new_split({
     anchor_id = def.span and tab_root(ctx) or ctx.block_id,
     direction = s.direction,

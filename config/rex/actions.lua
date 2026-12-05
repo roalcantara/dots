@@ -97,6 +97,25 @@ util.setup({
     focus = false,
   },
 
+  -- toggles the Superpowers tracker: a 40-column column beside the focused pane, following its repo's plan
+  -- (docs/superpowers/specs/2026-12-05-rex-superpowers-tracker-design.md)
+  ["alt+cmd+s"] = {
+    title = "Toggle Superpowers Tracker",
+    name = "superpowers_tracker",
+    run = function(_, ctx)
+      return "sptrack" .. (ctx.block_id and (" --block " .. util.quote(ctx.block_id)) or "")
+    end,
+    open = "right",
+    size = function(ctx)
+      local s = ctx.block_id and rex.block.call(util.terminal, "size", { block_id = ctx.block_id })
+      local cols = s and s.columns or 120
+      return math.max(0.25, math.min(0.5, 40 / cols))
+    end,
+    toggle = true,
+    label = "superpowers",
+    focus = false,
+  },
+
   -- list entries have no shortcut (or set `key = "..."`): palette and `rex do htop` only
   {
     title = "htop",
