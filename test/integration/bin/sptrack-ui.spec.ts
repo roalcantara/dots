@@ -4,7 +4,9 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
+import { createChrome } from "../../../config/bin/src/sptrack/chrome";
 import { inlineSpans } from "../../../config/bin/src/sptrack/inline";
+import { deleteAll, deleteImage, place, transmit } from "../../../config/bin/src/sptrack/kitty";
 import { MIN_W, layout, type Grid, type Screen } from "../../../config/bin/src/sptrack/layout";
 import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
 import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
@@ -1535,5 +1537,116 @@ describe("layout tasks", () => {
     const tenRows = layout(runningLook(), { cols: 62, rows: 10, ...LAYOUT_CELLS[0] }, fixedMeasure);
     expect(tenRows.compact).toBe(true);
     expect(checkGrid(tenRows, { cols: 62, rows: 10, ...LAYOUT_CELLS[0] }, fixedMeasure)).toEqual([]);
+  });
+});
+
+describe("kitty", () => {
+  const parseChunks = (seq: string): Array<{ header: string; payload: string }> => {
+    const chunks: Array<{ header: string; payload: string }> = [];
+    const re = /\x1b_G([^;]*);([^\x1b]*)\x1b\\/g;
+    for (const match of seq.matchAll(re)) {
+      chunks.push({ header: match[1] ?? "", payload: match[2] ?? "" });
+    }
+    return chunks;
+  };
+
+  it("chunks 10 000 bytes into <= 4096 base64 payloads with m=1 then m=0 and round-trips", () => {
+    const bytes = new Uint8Array(10_000);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = i & 0xff;
+
+    const seq = transmit(bytes, 1, { display: true, z: -1 });
+    const chunks = parseChunks(seq);
+    expect(chunks.length).toBe(4);
+    expect(chunks[0]!.header).toContain("a=T");
+    expect(chunks[0]!.header).toContain("f=100");
+    expect(chunks[0]!.header).toContain("i=1");
+    expect(chunks[0]!.header).toContain("z=-1");
+    expect(chunks[0]!.header).toContain("C=1");
+    expect(chunks[0]!.header).toContain("q=2");
+
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i]!;
+      expect(c.payload.length).toBeLessThanOrEqual(4096);
+      if (i < chunks.length - 1) {
+        expect(c.header).toContain("m=1");
+        expect(c.header).not.toContain("m=0");
+      } else {
+        expect(c.header).toContain("m=0");
+        expect(c.header).not.toContain("m=1");
+      }
+      if (i > 0) {
+        expect(c.header).toMatch(/^m=[01]$/);
+      }
+    }
+
+    const decoded = Buffer.from(chunks.map((c) => c.payload).join(""), "base64");
+    expect(new Uint8Array(decoded)).toEqual(bytes);
+  });
+
+  it("supports transmit without display, empty buffers, place, deleteAll, and deleteImage", () => {
+    const stored = transmit(new Uint8Array([1, 2, 3]), 100, { display: false });
+    expect(stored).toContain("a=t,");
+    expect(stored).toContain("i=100,");
+    expect(stored).not.toContain("z=");
+    expect(stored).toContain("m=0;");
+
+    const empty = transmit(new Uint8Array(0), 7, { display: false });
+    expect(empty).toBe("\x1b_Ga=t,f=100,i=7,C=1,q=2,m=0;\x1b\\");
+
+    expect(place(100, 12, 5, 1)).toBe("\x1b_Ga=p,i=100,p=1,X=12,Y=5,z=1,C=1,q=2\x1b\\");
+    expect(deleteAll()).toContain("a=d");
+    expect(deleteAll()).toContain("d=A");
+    expect(deleteAll()).toBe("\x1b_Ga=d,d=A,q=2\x1b\\");
+    expect(deleteImage(100)).toBe("\x1b_Ga=d,d=i,i=100,p=1,q=2\x1b\\");
+  });
+});
+
+describe("chrome", () => {
+  const interOnlyFonts = ["Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf"].map((name) =>
+    join(binRoot, "src", "sptrack", "assets", "fonts", name),
+  );
+  const PNG_SIG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  it("renders a PNG once per SVG hash with Inter-only fontFiles and skips unchanged frames", () => {
+    const chrome = createChrome(interOnlyFonts);
+    const grid: Grid = { cols: 62, rows: 48, cw: 14, ch: 28 };
+    const now = Date.parse("2026-12-07T12:00:00Z");
+
+    const lookA = deriveLook(view(work({ changedAt: now - 1_000 })), { now, ownWorktree: true, quietAfter: 600_000 });
+    const lookB = deriveLook(view(work({ stage: "done", changedAt: now - 1_000 })), {
+      now,
+      ownWorktree: true,
+      quietAfter: 600_000,
+    });
+    const screenA = layout(lookA, grid, fixedMeasure);
+    const screenB = layout(lookB, grid, fixedMeasure);
+
+    const first = chrome.frame(screenA, grid);
+    expect(first).toBeDefined();
+    expect(first).toContain("a=T");
+    expect(first).toContain("i=1");
+    expect(first).toContain("z=-1");
+    expect(first).toContain("iVBORw0KGgo");
+
+    expect(chrome.frame(screenA, grid)).toBeUndefined();
+
+    const second = chrome.frame(screenB, grid);
+    expect(second).toBeDefined();
+    expect(second).toContain("iVBORw0KGgo");
+
+    expect(chrome.frame({ ...screenB, svg: "" }, grid)).toBeUndefined();
+  });
+
+  it("renders 12 spinner PNG frames once per (size, tone, s) and returns the cached array reference", () => {
+    const chrome = createChrome(interOnlyFonts);
+    const frames1 = chrome.spinnerFrames(20, "accent", 1.84);
+    expect(frames1).toHaveLength(12);
+    for (const png of frames1) {
+      expect(png).toBeInstanceOf(Uint8Array);
+      expect(png.subarray(0, 8)).toEqual(PNG_SIG);
+    }
+
+    const frames2 = chrome.spinnerFrames(20, "accent", 1.84);
+    expect(frames2).toBe(frames1);
   });
 });
