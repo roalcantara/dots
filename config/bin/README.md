@@ -32,6 +32,7 @@ During `mise bootstrap`, all executable scripts in `config/bin/` are symlinked i
 
 `sptrack` is the one Bun exception: it is `#!/usr/bin/env bun` with no `#USAGE` block (it parses
 arguments with `node:util` `parseArgs`) and keeps its modules in `src/sptrack/`.
+Its modules come from [`package.json`](package.json), installed by `mise run -C config/bin deps` (and `mise bootstrap`).
 
 Scripts in this directory use the [Usage CLI](https://usage.jdx.dev) specification with inline `#USAGE` annotations and native shebang:
 
@@ -62,5 +63,6 @@ editing a `#USAGE` block; `test/integration/bin/usage-completions.spec.ts` fails
 Tasks defined in `config/bin/mise.toml`:
 
 ```sh
+mise run deps     # Install the Bun modules config/bin's scripts need
 mise run setup    # Ensure xc-fabric dependencies (fabric-ai, bat, fzf)
 ```

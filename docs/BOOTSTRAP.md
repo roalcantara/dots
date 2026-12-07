@@ -40,7 +40,7 @@ flowchart TD
   postDef --> launchd[launchd agents]
   launchd --> shell[login shell]
   shell --> tools[tools]
-  tools --> final["bootstrap task<br/>dots setup git shell secrets tiling ai nvim"]
+  tools --> final["bootstrap task<br/>dots setup git shell bin secrets tiling ai nvim"]
 ```
 
 The front door, the parts table, `[tasks.bootstrap]`, the step template and the doctor checks live in
@@ -101,7 +101,7 @@ The Brewfile's last tier (development tools, linters) is never installed by the 
 
 ## Steps
 
-`mise run dots setup [part]...` runs the parts given (or all 14 when none is given) in this fixed order, whatever
+`mise run dots setup [part]...` runs the parts given (or all 15 when none is given) in this fixed order, whatever
 order you type them in; `mise run dots setup` then Tab lists each part with its help. It ends with
 `bootstrap:brew:remind` once per manual run (and once at the end of `mise bootstrap`, via
 `[tasks.bootstrap]`; the four earlier hooks pass `--no-remind`). The table tells you each part, what each step
@@ -123,6 +123,7 @@ does, when it skips, and whether it can ask for input.
 | `git` | `bootstrap:git:home-config` | `bootstrap` task | all | Warns when a real `~/.gitconfig` overrides the dots git config | — | no |
 | `git` | `bootstrap:git:hooks` | `bootstrap` task | desktop | `mise run setup:hooks` | — | no |
 | `shell` | `bootstrap:zsh:warm-caches` | `bootstrap` task | all | `zsh -ic 'exit'` to build the shell caches | — | no |
+| `bin` | `bootstrap:bin:deps` | `bootstrap` task | desktop | Installs `config/bin`'s Bun modules (`mise run -C config/bin deps`) | — (frozen lockfile) | no |
 | `secrets` | `bootstrap:gopass:store` | `bootstrap` task | desktop | Clones `pass-store` once the age identity is there | `skip_if`: `password-store/.git` exists | no |
 | `secrets` | `bootstrap:gopass:keyring` | `bootstrap` task | desktop | Warns when the keyring still uses a passphrase or an identity file is missing | — | no |
 | `secrets` | `bootstrap:gopass:pass-link` | `bootstrap` task | desktop | Links `~/.local/bin/pass` to gopass, never replacing a real `pass` | — (idempotent) | no |

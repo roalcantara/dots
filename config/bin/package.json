@@ -1,0 +1,8 @@
+{
+  "name": "dots-bin",
+  "private": true,
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "fontkit": "3.0.0"
+  }
+}

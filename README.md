@@ -242,7 +242,7 @@ mise tasks ls                                 # every task below, with its descr
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots setup [--dry-run]               # every setup part, in order
 mise run dots setup <part>…                   # brew yabai app-files vscode bat lig macos swiftbar git
-                                              # shell secrets tiling ai nvim
+                                              # shell bin secrets tiling ai nvim
 mise run bootstrap                            # the final parts (git through nvim), then the Brewfile reminder
 
 # ── mise run dots: back up ────────────────────────────────────────────────────────────────────────

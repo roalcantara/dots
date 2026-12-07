@@ -80,8 +80,11 @@ exclude = ["*", ".*"]
   "HANDOFF-USAGE-MIGRATION.md",
   "LICENSE",
   "README.md",
+  "bun.lock",
   "mise.lock",
   "mise.toml",
+  "node_modules",
+  "package.json",
   "src",
 ] }
 
