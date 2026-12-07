@@ -2280,4 +2280,53 @@ describe("live", () => {
     expect(countMatches(resizeWrites, "\x1b[16t")).toBe(1);
     expect(resizeWrites).toContain("a=T");
   });
+
+  it("ignores non-quit keys during startup timeout, drops late query replies after fallback, and still exits cleanly on q", async () => {
+    const ft = fakeTerm({ cols: 40, rows: 30 });
+    const exitCodes: number[] = [];
+    const live = runLive({
+      snapshot: () => ({ view: view(work()), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => exitCodes.push(code),
+      queryTimeoutMs: 25,
+    });
+    liveStops.push(() => live.stop());
+
+    // Non-quit keys and a partial reply typed during the timeout window
+    ft.emit("abc");
+    ft.emit("\x1b]0;part");
+    expect(exitCodes).toEqual([]);
+
+    // Wait past queryTimeoutMs so fallback renders
+    await Bun.sleep(45);
+    const fallbackOut = ft.writes.join("");
+    expect(fallbackOut).toContain("SUPERPOWERS");
+    expect(fallbackOut).not.toContain("a=T");
+    expect(exitCodes).toEqual([]);
+
+    // Late replies arrive after fallback has already drawn (including a q inside an OSC reply)
+    const beforeLate = ft.writes.length;
+    ft.emit("1;qq\x07\x1b[6;28;14t\x1b_Gi=31;OK\x1b\\\x1b]11;rgb:qq\x07");
+    await Bun.sleep(10);
+    live.redraw();
+    const afterLate = ft.writes.slice(beforeLate).join("");
+    expect(afterLate).not.toContain("a=T");
+    expect(afterLate).toContain("SUPERPOWERS");
+    expect(exitCodes).toEqual([]);
+
+    // Real q key still exits cleanly afterward
+    const beforeQuit = ft.writes.length;
+    ft.emit("q");
+    expect(exitCodes).toEqual([0]);
+    const tail = ft.writes.slice(beforeQuit).join("");
+    const idxDelete = tail.indexOf("a=d");
+    const idxCursor = tail.indexOf("\x1b[?25h");
+    const idxAltOff = tail.indexOf("\x1b[?1049l");
+    expect(idxDelete).toBeGreaterThanOrEqual(0);
+    expect(idxCursor).toBeGreaterThan(idxDelete);
+    expect(idxAltOff).toBeGreaterThan(idxCursor);
+  });
 });

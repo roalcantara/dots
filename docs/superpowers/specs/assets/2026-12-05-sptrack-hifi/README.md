@@ -5,6 +5,7 @@ a real Rex or Ghostty pane, in all eight states and at any pane width. The desig
 generated from it. Do not redraw them by hand.
 
 It is the reference for the layout numbers, not production code: no tests, no data, and the copy comes from Stitch.
+The production implementation lives in `config/bin/src/sptrack/`.
 
 ## Run
 

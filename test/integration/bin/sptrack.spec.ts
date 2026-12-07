@@ -805,4 +805,25 @@ describe("cli", () => {
     expect(text.endsWith("\x1b[?1049l")).toBe(true);
     expect(text).toContain("\x1b[?25h");
   });
+
+  it("exits 0 quietly with empty stderr when stdout closes with EPIPE", async () => {
+    const link = join(temp("sptrack-link-"), "sptrack");
+    symlinkSync(scriptPath("sptrack"), link);
+    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const proc = Bun.spawn([link, "--repo", root], {
+      stdin: "ignore",
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir },
+    });
+    const reader = proc.stdout.getReader();
+    await reader.read();
+    await reader.cancel();
+    // Trigger a redraw in case the initial frame fit in the pipe buffer before cancel().
+    proc.kill("SIGWINCH");
+    const stderr = await new Response(proc.stderr).text();
+    const exitCode = await proc.exited;
+    expect(exitCode).toBe(0);
+    expect(stderr).toBe("");
+  });
 });

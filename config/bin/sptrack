@@ -2,6 +2,7 @@
 // The Superpowers tracker column. Reads a repo's plan, ledger, specs and worktrees, plus the agent
 // pane's Rex program status, and draws one card. Read-only toward the repo.
 // Design: docs/superpowers/specs/2026-12-05-rex-superpowers-tracker-design.md
+// UI design: docs/superpowers/specs/2026-12-05-sptrack-ui-design.md
 
 import { existsSync, realpathSync, watch, type FSWatcher } from "node:fs";
 import { homedir } from "node:os";
@@ -57,6 +58,72 @@ try {
   process.stderr.write(`${USAGE}\n`);
   process.exit(2);
 }
+
+function isClosedError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const record = err as { code?: unknown; errno?: unknown };
+  return (
+    record.code === "EIO" ||
+    record.code === "EPIPE" ||
+    record.errno === "EIO" ||
+    record.errno === "EPIPE"
+  );
+}
+
+const watchers = new Map<string, FSWatcher>();
+let watchTimer: ReturnType<typeof setTimeout> | undefined;
+let refreshTimer: ReturnType<typeof setInterval> | undefined;
+let agentTimer: ReturnType<typeof setInterval> | undefined;
+let cleaned = false;
+let stdoutClosed = false;
+let live: { redraw(): void; resize(): void; stop(): void } | undefined;
+
+function cleanup(): void {
+  if (cleaned) return;
+  cleaned = true;
+  if (watchTimer !== undefined) {
+    clearTimeout(watchTimer);
+    watchTimer = undefined;
+  }
+  if (refreshTimer !== undefined) {
+    clearInterval(refreshTimer);
+    refreshTimer = undefined;
+  }
+  if (agentTimer !== undefined) {
+    clearInterval(agentTimer);
+    agentTimer = undefined;
+  }
+  for (const watcher of watchers.values()) {
+    try {
+      watcher.close();
+    } catch {
+      // ignore
+    }
+  }
+  watchers.clear();
+  try {
+    if (process.stdin.isTTY) process.stdin.setRawMode(false);
+  } catch {
+    // already gone
+  }
+}
+
+const restore = (): void => {
+  live?.stop();
+  cleanup();
+};
+
+process.stdout.on("error", (err: unknown) => {
+  if (isClosedError(err)) {
+    stdoutClosed = true;
+    restore();
+    process.exit(0);
+    return;
+  }
+  restore();
+  process.stderr.write(`${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`);
+  process.exit(1);
+});
 
 if (values.help) {
   process.stdout.write(`${USAGE}\n`);
@@ -131,13 +198,6 @@ if (values.once) {
   process.exit(0);
 }
 
-const watchers = new Map<string, FSWatcher>();
-let watchTimer: ReturnType<typeof setTimeout> | undefined;
-let refreshTimer: ReturnType<typeof setInterval> | undefined;
-let agentTimer: ReturnType<typeof setInterval> | undefined;
-let cleaned = false;
-let live: { redraw(): void; resize(): void; stop(): void } | undefined;
-
 function schedule(): void {
   if (watchTimer !== undefined) clearTimeout(watchTimer);
   watchTimer = setTimeout(() => {
@@ -170,41 +230,6 @@ function setupWatchers(view: { top?: { worktree: string }; other: { worktree: st
   }
 }
 
-function cleanup(): void {
-  if (cleaned) return;
-  cleaned = true;
-  if (watchTimer !== undefined) {
-    clearTimeout(watchTimer);
-    watchTimer = undefined;
-  }
-  if (refreshTimer !== undefined) {
-    clearInterval(refreshTimer);
-    refreshTimer = undefined;
-  }
-  if (agentTimer !== undefined) {
-    clearInterval(agentTimer);
-    agentTimer = undefined;
-  }
-  for (const watcher of watchers.values()) {
-    try {
-      watcher.close();
-    } catch {
-      // ignore
-    }
-  }
-  watchers.clear();
-  try {
-    if (process.stdin.isTTY) process.stdin.setRawMode(false);
-  } catch {
-    // already gone
-  }
-}
-
-const restore = (): void => {
-  live?.stop();
-  cleanup();
-};
-
 process.on("exit", restore);
 process.on("uncaughtException", (err: unknown) => {
   restore();
@@ -226,6 +251,7 @@ live = runLive({
   },
   term: {
     write: (s: string) => {
+      if (stdoutClosed || process.stdout.destroyed || process.stdout.writableEnded) return;
       process.stdout.write(s);
     },
     onData: (cb: (chunk: string) => void) => {
