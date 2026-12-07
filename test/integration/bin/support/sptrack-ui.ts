@@ -1,4 +1,8 @@
+import type { Measure } from "../../../../config/bin/src/sptrack/measure";
 import type { Task, View, Work } from "../../../../config/bin/src/sptrack/repo";
+import { width } from "../../../../config/bin/src/sptrack/text";
+
+export const fixedMeasure: Measure = (text, font) => width(text) * 0.6 * font.size;
 
 const DEFAULT_NAMES = [
   "Parser",

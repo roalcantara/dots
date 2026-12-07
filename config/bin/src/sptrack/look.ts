@@ -1,12 +1,13 @@
 // View + agent state -> one of the eight Stitch looks (or Empty/Error), with every word backed by files.
 
 import type { AgentState } from "./agent";
+import { inlineSpans, type Span } from "./inline";
 import type { Phase } from "./parse";
 import type { Task, View, Work } from "./repo";
 import { clean } from "./text";
 import type { Tone } from "./theme";
 
-export type Span = { t: string; tone: Tone; bold?: boolean; code?: boolean; href?: string };
+export type { Span };
 
 export type Icon = { name: string; fill?: 0 | 1; spin?: boolean };
 
@@ -105,23 +106,31 @@ function span(t: string, tone: Tone, bold = false): Span {
   return bold ? { t, tone, bold } : { t, tone };
 }
 
+function prependPrefix(prefix: string, spans: Span[], tone: Tone, bold = false): Span[] {
+  const first = spans[0];
+  if (first !== undefined && !first.code && first.href === undefined && Boolean(first.bold) === bold) {
+    return [{ ...first, t: prefix + first.t }, ...spans.slice(1)];
+  }
+  return [span(prefix, tone, bold), ...spans];
+}
+
 function nowLine(verb: string, what: string): Span[] {
-  return [span(`▸ ${verb}: `, "wellText"), span(what, "wellText", true)];
+  return [span(`▸ ${verb}: `, "wellText"), ...inlineSpans(what, "wellText", { bold: true })];
 }
 
 function nextLine(what: string): Span[] {
-  return [span(`· next: ${what}`, "muted")];
+  return prependPrefix("· next: ", inlineSpans(what, "muted"), "muted");
 }
 
-function taskTitle(task: Task): string {
-  return `${task.id}. ${clean(task.name)}`;
+function taskName(task: Task, tone: Tone, bold = false): Span[] {
+  return prependPrefix(`${clean(task.id)}. `, inlineSpans(task.name, tone, { bold }), tone, bold);
 }
 
 function doneRow(task: Task): Row {
   return {
     icon: { name: "check_circle", fill: 1 },
     tone: "done",
-    name: [span(taskTitle(task), "text")],
+    name: taskName(task, "text"),
     label: "done",
     labelTone: "done",
   };
@@ -131,7 +140,7 @@ function openRow(task: Task, label = "open"): Row {
   return {
     icon: { name: "radio_button_unchecked" },
     tone: "muted",
-    name: [span(taskTitle(task), "muted")],
+    name: taskName(task, "muted"),
     label,
     labelTone: "muted",
   };
@@ -141,7 +150,7 @@ function nextChip(task: Task): Row {
   return {
     icon: { name: "radio_button_unchecked" },
     tone: "text",
-    name: [span(taskTitle(task), "text")],
+    name: taskName(task, "text"),
     label: "next",
     labelTone: "accent",
     chip: true,
@@ -222,7 +231,7 @@ function needsYouLook(work: Work, opts: DeriveOptions): Look {
 
   const agentQuestion = opts.agent?.blocked && opts.ownWorktree ? opts.agent.text : undefined;
   const rawQuestion = agentQuestion ?? work.blocked?.text;
-  const questionText = rawQuestion === undefined ? undefined : clean(rawQuestion);
+  const question = rawQuestion === undefined ? undefined : inlineSpans(rawQuestion, "text");
 
   const stage: Look["stage"] =
     blockedTask !== undefined || work.blocked !== undefined
@@ -263,7 +272,7 @@ function needsYouLook(work: Work, opts: DeriveOptions): Look {
       icon: { name: "error", fill: 1 },
       title: k ? `Needs you · Task ${k} asks` : "Needs you",
       tone: "waiting",
-      ...(questionText ? { question: [span(questionText, "text")] } : {}),
+      ...(question !== undefined && question.length > 0 ? { question } : {}),
       wellImage: "▸ Answer in the agent's pane",
     },
     tasksTitle: "Tasks",
@@ -275,7 +284,7 @@ function needsYouLook(work: Work, opts: DeriveOptions): Look {
       (task) => ({
         icon: { name: "warning", fill: 1 },
         tone: "waiting",
-        name: [span(taskTitle(task), "waiting", true)],
+        name: taskName(task, "waiting", true),
         label: "blocked",
         labelTone: "waiting",
         tint: "tintWaiting",
@@ -293,7 +302,8 @@ function reworkLook(work: Work, rev: NonNullable<Work["review"]>, now: number): 
   if (rev.important > 0) titleParts.push(`${rev.important} important`);
 
   const wellLines: Span[][] = [];
-  if (rev.lastFix) wellLines.push(nowLine("last fix", clean(rev.lastFix)));
+  const lastFix = rev.lastFix === undefined ? "" : clean(rev.lastFix);
+  if (lastFix !== "") wellLines.push(nowLine("last fix", lastFix));
   wellLines.push(nextLine("the remaining findings"));
 
   return {
@@ -405,7 +415,7 @@ function quietLook(work: Work, focus: Task, now: number): Look {
       (task) => ({
         icon: { name: "pause_circle", fill: 1 },
         tone: "waiting",
-        name: [span(taskTitle(task), "waiting", true)],
+        name: taskName(task, "waiting", true),
         label: `quiet · ${rowDur}`,
         labelTone: "waiting",
         tint: "tintWaiting",
@@ -460,7 +470,7 @@ function runningLook(work: Work, focus: Task, now: number): Look {
       (task) => ({
         icon: { name: "progress_activity", spin: true },
         tone: "accent",
-        name: [span(taskTitle(task), "accent", true)],
+        name: taskName(task, "accent", true),
         label: "running",
         labelTone: "accent",
         tint: "tintAccent",

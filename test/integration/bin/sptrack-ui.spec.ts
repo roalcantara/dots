@@ -1,13 +1,16 @@
 #!/usr/bin/env bun
 import { afterEach, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
+import { inlineSpans } from "../../../config/bin/src/sptrack/inline";
 import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
+import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
+import { fitSpans, width, wrapSpans } from "../../../config/bin/src/sptrack/text";
 import { STITCH, type Tone } from "../../../config/bin/src/sptrack/theme";
 import { binRoot } from "./support/paths";
-import { view, work } from "./support/sptrack-ui";
+import { fixedMeasure, view, work } from "./support/sptrack-ui";
 
 const temps: string[] = [];
 
@@ -683,5 +686,238 @@ describe("look", () => {
       const json = JSON.stringify(item);
       expect(json).not.toMatch(/passing|rate limit|auto-resume/i);
     }
+  });
+
+  it("routes task names, blocked questions, and well lines through inlineSpans while keeping live rows bold", () => {
+    const tasks = [
+      { id: "1", name: "Fix `split` in **bold**", state: "done" as const },
+      {
+        id: "2",
+        name: "Deploy `v2` [runbook](https://x.y)",
+        state: "active" as const,
+        phase: { step: "implementing" as const },
+      },
+      { id: "3", name: "Plain open", state: "todo" as const },
+    ];
+    const running = lookOf(work({ tasks, done: 1, total: 3, changedAt: now - 1_000 }), {
+      quietAfter: 60_000,
+    });
+    expect(running.rows[0]?.name).toEqual([
+      { t: "1. Fix ", tone: "text" },
+      { t: "split", tone: "text", code: true },
+      { t: " in ", tone: "text" },
+      { t: "bold", tone: "text", bold: true },
+    ]);
+    const liveName = running.rows[1]?.name ?? [];
+    expect(liveName.map((s) => s.t).join("")).toBe("2. Deploy v2 runbook");
+    expect(liveName.every((s) => s.bold === true && s.tone === "accent")).toBe(true);
+    expect(liveName.some((s) => s.code === true && s.t === "v2")).toBe(true);
+    expect(liveName.some((s) => s.href === "https://x.y" && s.t === "runbook")).toBe(true);
+
+    const needsYou = lookOf(
+      work({
+        tasks: tasks.map((t) => (t.id === "2" ? { ...t, state: "blocked" as const } : t)),
+        blocked: { task: "2", text: "Approve `rm` in **prod**?" },
+      }),
+    );
+    expect(needsYou.extra?.question).toEqual([
+      { t: "Approve ", tone: "text" },
+      { t: "rm", tone: "text", code: true },
+      { t: " in ", tone: "text" },
+      { t: "prod", tone: "text", bold: true },
+      { t: "?", tone: "text" },
+    ]);
+
+    const rework = lookOf(
+      work({
+        stage: "review",
+        review: { critical: 1, important: 0, minor: 0, fixed: 1, lastFix: "pin `action` to **SHA**" },
+      }),
+    );
+    expect(rework.extra?.wellLines?.[0]).toEqual([
+      { t: "▸ last fix: ", tone: "wellText" },
+      { t: "pin ", tone: "wellText", bold: true },
+      { t: "action", tone: "wellText", bold: true, code: true },
+      { t: " to ", tone: "wellText", bold: true },
+      { t: "SHA", tone: "wellText", bold: true },
+    ]);
+  });
+});
+
+let installedFonts: string[] | undefined;
+try {
+  installedFonts = fontFiles(homedir());
+} catch (err) {
+  if (!(err instanceof MissingFont)) throw err;
+}
+
+describe("measure", () => {
+  it.skipIf(!installedFonts)(
+    "measures Inter wider for wider text and matches resvg getBBox within 3 px for Tasks at title",
+    async () => {
+      const measure = createMeasure(installedFonts as string[]);
+      expect(measure("", T.body)).toBe(0);
+      expect(measure("wwww", T.body)).toBeGreaterThan(measure("iiii", T.body));
+      expect(measure("Hello world", T.headline)).toBeGreaterThan(measure("Hello", T.headline));
+      expect(measure("Tasks", T.label)).toBeGreaterThan(0);
+      expect(measure("Tasks", { family: "Inter", size: 14, weight: 500 })).toBeGreaterThan(0);
+      expect(measure("4/8", T.display)).toBeGreaterThan(measure("4/8", T.monoSm));
+      expect(measure("日本語", T.display)).toBeGreaterThan(measure("abc", T.display));
+
+      const { Resvg } = await import(Bun.resolveSync("@resvg/resvg-js", join(binRoot, "src", "sptrack")));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="100"><text x="0" y="50" font-family="${T.title.family}" font-size="${T.title.size}" font-weight="${T.title.weight}">Tasks</text></svg>`;
+      const bbox = new Resvg(svg, {
+        font: { loadSystemFonts: false, fontFiles: installedFonts, defaultFontFamily: "Inter" },
+      }).getBBox();
+      expect(bbox).not.toBeNull();
+      expect(Math.abs(measure("Tasks", T.title) - (bbox?.width ?? 0))).toBeLessThanOrEqual(3);
+    },
+  );
+
+  it("cuts text with fitPx at grapheme boundaries, leaves fitting text unchanged, and returns empty if ellipsis fails to fit", () => {
+    const font = T.title;
+    expect(fitPx(fixedMeasure, "Short", font, 100)).toBe("Short");
+
+    const cut = fitPx(fixedMeasure, "A much longer task title", font, 70);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(fixedMeasure(cut, font)).toBeLessThanOrEqual(70);
+
+    const combined = "abce\u0301def";
+    expect(fitPx(fixedMeasure, combined, font, fixedMeasure("abce\u0301…", font))).toBe("abce\u0301…");
+    expect(fitPx(fixedMeasure, combined, font, fixedMeasure("abc…", font))).toBe("abc…");
+
+    const family = "👩‍👩‍👧 family";
+    expect(fitPx(fixedMeasure, family, font, fixedMeasure("👩‍👩‍👧…", font))).toBe("👩‍👩‍👧…");
+
+    expect(fitPx(fixedMeasure, "hello", font, fixedMeasure("…", font))).toBe("…");
+    expect(fitPx(fixedMeasure, "hello", font, 2)).toBe("");
+    expect(fitPx(fixedMeasure, "hello", font, 0)).toBe("");
+  });
+
+  it.skipIf(!installedFonts)("fits real Inter text within maxW via fitPx", () => {
+    const measure = createMeasure(installedFonts as string[]);
+    const cut = fitPx(measure, "Leftover lookup and the doctor check", T.headline, 120);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(measure(cut, T.headline)).toBeLessThanOrEqual(120);
+  });
+});
+
+describe("inline", () => {
+  it("renders inline code, bold, and safe links while keeping unsafe link text without href", () => {
+    const spans = inlineSpans("Fix `split` in **bold** [docs](<https://x.y>) [x](javascript:alert(1))", "text");
+    const joined = spans.map((s) => s.t).join("");
+    expect(joined).not.toContain("`");
+    expect(joined).not.toContain("*");
+    expect(joined).toBe("Fix split in bold docs x");
+    expect(spans.some((s) => s.code === true && s.t === "split")).toBe(true);
+    expect(spans.some((s) => s.bold === true && s.t === "bold")).toBe(true);
+    expect(spans.some((s) => s.href === "https://x.y" && s.t === "docs")).toBe(true);
+    expect(spans.find((s) => s.t === "x")).toEqual({ t: "x", tone: "text" });
+  });
+
+  it("allows only http:, https:, and file: link protocols", () => {
+    const spans = inlineSpans(
+      "[a](http://a.test) [b](https://b.test/p) [c](file:///tmp/x) [d](data:text/plain,hi) [e](mailto:a@b.c) [f](/rel)",
+      "text",
+    );
+    expect(spans.find((s) => s.t === "a")?.href).toBe("http://a.test");
+    expect(spans.find((s) => s.t === "b")?.href).toBe("https://b.test/p");
+    expect(spans.find((s) => s.t === "c")?.href).toBe("file:///tmp/x");
+    expect(spans.find((s) => s.t === "d")?.href).toBeUndefined();
+    expect(spans.find((s) => s.t === "e")?.href).toBeUndefined();
+    expect(spans.find((s) => s.t === "f")?.href).toBeUndefined();
+  });
+
+  it("strips CSI, OSC, and HTML-decoded escape sequences", () => {
+    const spans = inlineSpans("a\x1b[31mred\x1b[0m b\x1b]0;title\x07c &#x1b;[31md", "text");
+    const joined = spans.map((s) => s.t).join("");
+    expect(joined).not.toContain("\x1b");
+    expect(joined).not.toContain("\x07");
+    expect(joined).toBe("ared bc d");
+  });
+
+  it("round-trips plain characters, escapes, and nested formatting without entity corruption", () => {
+    const spans = inlineSpans(
+      "a < b && c > d & \"q\" \\*lit\\* **`nested`** [`linkcode`](https://x.y)",
+      "wellText",
+    );
+    expect(spans.map((s) => s.t).join("")).toBe("a < b && c > d & \"q\" *lit* nested linkcode");
+    expect(spans.some((s) => s.bold === true && s.code === true && s.t === "nested")).toBe(true);
+    expect(spans.some((s) => s.code === true && s.href === "https://x.y" && s.t === "linkcode")).toBe(true);
+  });
+
+  it("strips incoming private-use sentinel characters so untrusted text cannot spoof spans", () => {
+    const spoof = "\uE000a\uE001 \u{10FF00}b\u{10FF01} &#x10ff02;c&#x10ff03; \u{10FF04}0\u{10FF05}d\u{10FF06}";
+    const spans = inlineSpans(spoof, "text");
+    expect(spans.every((s) => !s.bold && !s.code && s.href === undefined)).toBe(true);
+  });
+});
+
+describe("text spans", () => {
+  it("fits spans by cell width at grapheme boundaries without splitting CJK, emoji, or combining marks", () => {
+    const res = fitSpans([{ t: "名前の長いタスク 🚀 e\u0301", tone: "text" }], 9);
+    const joined = res.map((s) => s.t).join("");
+    expect(width(joined)).toBeLessThanOrEqual(9);
+    expect(joined.endsWith("…")).toBe(true);
+    expect(joined).toBe("名前の長…");
+
+    const multi = fitSpans(
+      [
+        { t: "ab", tone: "text" },
+        { t: "ce\u0301fg", tone: "text", bold: true },
+      ],
+      5,
+    );
+    expect(multi).toEqual([
+      { t: "ab", tone: "text" },
+      { t: "ce\u0301…", tone: "text", bold: true },
+    ]);
+
+    const spaceTrim = fitSpans(
+      [
+        { t: "foo", tone: "text" },
+        { t: "   bar", tone: "text", bold: true },
+      ],
+      5,
+    );
+    expect(spaceTrim).toEqual([{ t: "foo…", tone: "text" }]);
+
+    expect(fitSpans([{ t: "short", tone: "text" }], 10)).toEqual([{ t: "short", tone: "text" }]);
+    expect(fitSpans([{ t: "short", tone: "text" }], 1)).toEqual([{ t: "…", tone: "text" }]);
+    expect(fitSpans([{ t: "short", tone: "text" }], 0)).toEqual([]);
+  });
+
+  it("wraps spans to at most maxLines, ellipsizing the last line when text remains and keeping bold across lines", () => {
+    const lines = wrapSpans(
+      [{ t: "one two three four five six seven eight nine ten eleven", tone: "text", bold: true }],
+      14,
+      4,
+    );
+    expect(lines.length).toBe(4);
+    expect(lines[3]!.map((s) => s.t).join("").endsWith("…")).toBe(true);
+    for (const line of lines) {
+      expect(width(line.map((s) => s.t).join(""))).toBeLessThanOrEqual(14);
+      for (const s of line) expect(s.bold).toBe(true);
+    }
+
+    const withPunct = wrapSpans(
+      [
+        { t: "Check ", tone: "text" },
+        { t: "docs", tone: "text", href: "https://x.y" },
+        { t: ".", tone: "text" },
+      ],
+      8,
+      4,
+    );
+    expect(withPunct).toEqual([
+      [{ t: "Check", tone: "text" }],
+      [
+        { t: "docs", tone: "text", href: "https://x.y" },
+        { t: ".", tone: "text" },
+      ],
+    ]);
+
+    const overlong = wrapSpans([{ t: "supercalifragilistic", tone: "text", code: true }], 8, 4);
+    expect(overlong).toEqual([[{ t: "superca…", tone: "text", code: true }]]);
   });
 });
