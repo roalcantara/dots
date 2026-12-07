@@ -739,7 +739,7 @@ describe("look", () => {
     const rework = lookOf(
       work({
         stage: "review",
-        review: { critical: 1, important: 0, minor: 0, fixed: 1, lastFix: "pin `action` to **SHA**" },
+        review: { critical: 2, important: 0, minor: 0, fixed: 1, lastFix: "pin `action` to **SHA**" },
       }),
     );
     expect(rework.extra?.wellLines?.[0]).toEqual([
@@ -1678,8 +1678,8 @@ describe("input", () => {
     expect(tokenize("\x1bP1$rq\x1b\\")).toEqual([{ kind: "reply" }]);
     expect(tokenize("\x1b[31m")).toEqual([{ kind: "reply" }]);
     expect(tokenize("\x1b[1 q")).toEqual([{ kind: "reply" }]);
-    expect(tokenize("\x1bM")).toEqual([{ kind: "reply" }]);
-    expect(tokenize("\x1bq")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1bM")).toEqual([{ kind: "key", key: "M" }]);
+    expect(tokenize("\x1bq")).toEqual([{ kind: "key", key: "q" }]);
 
     expect(tokenize("q\x03🚀")).toEqual([
       { kind: "key", key: "q" },
@@ -1918,6 +1918,29 @@ describe("live", () => {
     if (needle === "") return 0;
     return text.split(needle).length - 1;
   }
+
+  it("keeps the chrome placed on a redraw with an unchanged picture: no ED 2, only text rows erased", async () => {
+    const ft = kittyCapableTerm();
+    const currentView = view(work({ stage: "plan", tasks: [{ id: "1", name: "One", state: "todo" }], done: 0, total: 1 }));
+    const live = runLive({
+      snapshot: () => ({ view: currentView, ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+    await Bun.sleep(60);
+    const before = ft.writes.length;
+    expect(ft.writes.join("")).toContain("\x1b_Ga=T");
+    live.redraw();
+    const after = ft.writes.slice(before).join("");
+    expect(after).not.toContain("\x1b[2J");
+    expect(after).not.toContain("\x1b_Ga=T");
+    expect(after).toContain("\x1b[2K");
+  });
 
   it("enters image mode on cell + kitty OK, emits synced chrome and OSC 8 truecolor text without background", async () => {
     const ft = kittyCapableTerm();
@@ -2328,5 +2351,102 @@ describe("live", () => {
     expect(idxDelete).toBeGreaterThanOrEqual(0);
     expect(idxCursor).toBeGreaterThan(idxDelete);
     expect(idxAltOff).toBeGreaterThan(idxCursor);
+  });
+});
+
+describe("review follow-ups", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const allDone = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `Task ${i + 1}`, state: "done" as const }));
+
+  it("leaves Rework once the recorded fixes cover every critical and important finding", () => {
+    const open = deriveLook(
+      view(work({ stage: "review", tasks: allDone(3), done: 3, total: 3, review: { critical: 0, important: 2, minor: 1, fixed: 1 } })),
+      { now, ownWorktree: true },
+    );
+    expect(open.key).toBe("rework");
+    const covered = deriveLook(
+      view(work({ stage: "review", tasks: allDone(3), done: 3, total: 3, review: { critical: 0, important: 2, minor: 1, fixed: 2 } })),
+      { now, ownWorktree: true },
+    );
+    expect(covered.key).toBe("review");
+  });
+
+  it("says 1 issue, not 1 issues", () => {
+    const look = deriveLook(
+      view(work({ stage: "review", tasks: allDone(2), done: 2, total: 2, review: { critical: 0, important: 1, minor: 0, fixed: 0 } })),
+      { now, ownWorktree: true },
+    ) as Look;
+    expect(look.headline).toBe("Final review found 1 issue");
+  });
+
+  it("shows no PASS verdict when the review's findings were not all fixed", () => {
+    const look = deriveLook(
+      view(work({ stage: "done", tasks: allDone(3), done: 3, total: 3, reviewed: true, review: { critical: 2, important: 1, minor: 0, fixed: 0 } })),
+      { now, ownWorktree: true },
+    ) as Look;
+    expect(look.key).toBe("done");
+    expect(look.extra).toBeUndefined();
+  });
+
+  it("counts every blocked task in the Needs-you summary", () => {
+    const look = deriveLook(
+      view(
+        work({
+          tasks: [
+            { id: "1", name: "One", state: "done" },
+            { id: "2", name: "Two", state: "blocked" },
+            { id: "3", name: "Three", state: "blocked" },
+          ],
+          done: 1,
+          total: 3,
+        }),
+      ),
+      { now, ownWorktree: true },
+    ) as Look;
+    expect(look.key).toBe("needs-you");
+    expect(look.summary).toBe("1 done · 2 blocked");
+  });
+
+  it("reads Esc then q, in separate chunks, as the q key", () => {
+    const tokenize = createTokenizer();
+    const tokens = [...tokenize("\x1b"), ...tokenize("q")];
+    expect(tokens.some((t) => t.kind === "key" && t.key === "q")).toBe(true);
+  });
+
+  it("finds Cascadia in a system font folder too", () => {
+    const home = temp("sptrack-nohome-");
+    const system = temp("sptrack-sysfonts-");
+    const inter = join(binRoot, "src", "sptrack", "assets", "fonts", "Inter-Regular.ttf");
+    for (const weight of ["Regular", "SemiBold", "Bold"]) {
+      copyFileSync(inter, join(system, `CaskaydiaMonoNerdFont-${weight}.ttf`));
+    }
+    const files = fontFiles(home, [system]);
+    expect(files.filter((f) => f.startsWith(system))).toHaveLength(3);
+    expect(() => fontFiles(home, [])).toThrow(MissingFont);
+  });
+
+  it("keeps XML-forbidden characters out of the SVG", () => {
+    const look = deriveLook(
+      view(work({ stage: "plan", tasks: [{ id: "1", name: "Bad\uFFFEname\u0001", state: "todo" }], done: 0, total: 1 })),
+      { now, ownWorktree: true },
+    );
+    const screen = layout(look, { cols: 62, rows: 60, cw: 14, ch: 28 }, fixedMeasure);
+    expect(screen.svg).not.toMatch(/[\uFFFE\uFFFF\u0000-\u0008]/);
+  });
+
+  it("prints --once without config/bin's modules installed", () => {
+    const root = temp("sptrack-nomods-");
+    const bin = join(root, "bin");
+    mkdirSync(join(bin, "src"), { recursive: true });
+    copyFileSync(join(binRoot, "sptrack"), join(bin, "sptrack"));
+    Bun.spawnSync(["cp", "-R", join(binRoot, "src", "sptrack"), join(bin, "src", "sptrack")]);
+    const r = Bun.spawnSync(["bun", "--no-install", join(bin, "sptrack"), "--once", "--repo", root], {
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: temp("sptrack-state-") },
+    });
+    expect(new TextDecoder().decode(r.stderr)).not.toContain("Cannot find");
+    expect(r.exitCode).toBe(0);
   });
 });

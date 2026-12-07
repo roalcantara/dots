@@ -121,14 +121,16 @@ export function createTokenizer(): (chunk: string) => Token[] {
       const isStr = intro === "]" || intro === "_" || intro === "P";
 
       if (!isCsi && !isStr) {
-        tokens.push({ kind: "reply" });
         const nextCp = buf.codePointAt(i + 1);
-        if (nextCp !== undefined && nextCp < 0x20) {
-          // Leave C0 controls (e.g. Ctrl+C or a new ESC) for the next iteration instead of swallowing them.
+        if (nextCp === undefined || nextCp < 0x20) {
+          // A lone Esc: leave C0 controls (e.g. Ctrl+C or a new ESC) for the next iteration instead of swallowing them.
+          tokens.push({ kind: "reply" });
           i += 1;
         } else {
-          const nextCh = nextCp === undefined ? "" : String.fromCodePoint(nextCp);
-          i += 1 + Math.max(1, nextCh.length);
+          // Esc then a printable character (Esc, q or Alt+q): the character is still a key.
+          const nextCh = String.fromCodePoint(nextCp);
+          tokens.push({ kind: "key", key: nextCh });
+          i += 1 + nextCh.length;
         }
         continue;
       }

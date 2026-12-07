@@ -52,15 +52,18 @@ export function iconPath(name: string, fill: 0 | 1): string {
 
 /**
  * Returns the three bundled Inter TTF paths followed by the three CaskaydiaMono Nerd Font TTFs
- * from `<home>/Library/Fonts`. Throws `MissingFont` if any file is missing.
+ * from `<home>/Library/Fonts`, else from a system folder (`/Library/Fonts`). Throws `MissingFont`, naming the
+ * per-user path, if any file is missing.
  */
-export function fontFiles(home: string): string[] {
-  const files = [
-    ...INTER_FONTS,
-    ...CASCADIA_FONTS.map((name) => join(home, "Library", "Fonts", name)),
-  ];
-  for (const file of files) {
+export function fontFiles(home: string, systemDirs: string[] = ["/Library/Fonts"]): string[] {
+  for (const file of INTER_FONTS) {
     if (!existsSync(file)) throw new MissingFont(file);
   }
-  return files;
+  const cascadia = CASCADIA_FONTS.map((name) => {
+    const own = join(home, "Library", "Fonts", name);
+    const found = [own, ...systemDirs.map((dir) => join(dir, name))].find((file) => existsSync(file));
+    if (found === undefined) throw new MissingFont(own);
+    return found;
+  });
+  return [...INTER_FONTS, ...cascadia];
 }

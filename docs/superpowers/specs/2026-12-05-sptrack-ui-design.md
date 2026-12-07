@@ -179,7 +179,7 @@ line that does not parse exactly falls through to the next state, never to a gue
 | # | State | Evidence | Border · pill · current stage | State card | Task rows |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Needs you | the agent's status is `blocked` (the pane's own worktree only), or a ledger `BLOCKED` line | **waiting** · `warning`, "NEEDS YOU · TASK 5" · waiting tab | **needs you**: waiting tint and border, `error` icon, the question, "▸ Answer in the agent's pane" | the blocked row on the waiting tint, `warning`, no well (the question is said once) |
-| 2 | Rework | every task done, the ledger has a `Final review:` line that parses to Critical and Important counts with at least one, and no closing line yet | **waiting** · `replay`, "REWORK · FINAL REVIEW" · waiting tab on review | **rework**: waiting tint and border, the counts, "N fixed" (the `Final: fixed` lines), a well with the last fix and "next: the remaining findings" | all done |
+| 2 | Rework | every task done, the ledger has a `Final review:` line that parses to Critical and Important counts, more of them than the `Final: fixed` lines after it, and no closing line yet | **waiting** · `replay`, "REWORK · FINAL REVIEW" · waiting tab on review | **rework**: waiting tint and border, the counts, "N fixed" (the `Final: fixed` lines), a well with the last fix and "next: the remaining findings" | all done |
 | 3 | Review | every task done, the ledger still there | plain · `fact_check`, "REVIEW · FINAL" · accent tab on review | **review**: accent tint, spinner, "now: final review", "next: findings, then fixes" | all done |
 | 4 | Quiet | running, and the ledger unchanged for 15 min or more | **waiting** · `pause_circle`, "QUIET · 15M" · waiting tab | — | the stalled row on the waiting tint, "quiet · 15m", a well with the last phase and its next |
 | 5 | Running | a ledger; a task is active | plain · spinner, "RUNNING · TASK 5" · accent tab | — | done rows, the running row (accent tint, spinner, well with the phase and its next), the `next` chip, open rows |
@@ -196,7 +196,8 @@ Plus the two states the first spec already has:
 
 **The verdict** comes from the last `Final review:` line and the count of `Final: fixed` lines. `sptrack` saves them
 in `seen.json` (`SeenEntry` gains `review?: { critical, important, minor, fixed }`) while the ledger exists. "PASS"
-means a final review was recorded and the ledger then closed. A plan without a recorded review gets no verdict card.
+means a final review was recorded, its `Final: fixed` lines cover every critical and important finding, and the
+ledger then closed. Otherwise there is no verdict card.
 
 **Phases of the running task**, from ledger words the parser already reads:
 

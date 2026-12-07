@@ -2,12 +2,12 @@
 
 import type { AgentState } from "./agent";
 import { fontFiles, MissingFont } from "./assets";
-import { createChrome, type Chrome } from "./chrome";
+import type { Chrome } from "./chrome";
 import { createTokenizer } from "./input";
 import { deleteAll, deleteImage, place, transmit } from "./kitty";
-import { layout, type Grid, type Line } from "./layout";
+import type { Grid, Line, layout as Layout } from "./layout";
 import { deriveLook } from "./look";
-import { createMeasure, type Measure } from "./measure";
+import type { Measure } from "./measure";
 import { render } from "./render";
 import type { View } from "./repo";
 import { createOutput, createReplies } from "./term";
@@ -125,6 +125,10 @@ export function runLive(deps: LiveDeps): LiveController {
   let cell = { cw: 0, ch: 0 };
   let measure: Measure | undefined;
   let chrome: Chrome | undefined;
+  // chrome.ts, measure.ts and layout.ts load @resvg/resvg-js and fontkit: imported only once Kitty answers, so the
+  // cell fallback (and `--once`) works without config/bin's modules installed.
+  let layoutFn: typeof Layout | undefined;
+  let textRows = new Set<number>();
   let transmittedFrames: Uint8Array[] | undefined;
   let placedFrameId: number | undefined;
   let spinIdx = 0;
@@ -201,8 +205,27 @@ export function runLive(deps: LiveDeps): LiveController {
     output.send(`${clearScreen ? "\x1b[2J" : ""}\x1b[H${lines.join("\n")}`);
   };
 
+  const toFallback = (): void => {
+    mode = "fallback";
+    stopSpinner();
+    spinAt = undefined;
+    placedFrameId = undefined;
+    transmittedFrames = undefined;
+    output.send(`\x1b[?2026l${deleteAll()}`);
+    drawFallback(true);
+  };
+
+  // One frame that fails to render (a bad SVG, a font error) switches to the cell renderer instead of ending the tracker.
   const drawImage = (): void => {
-    if (stopped || measure === undefined || chrome === undefined) return;
+    try {
+      drawImageFrame();
+    } catch {
+      if (!stopped) toFallback();
+    }
+  };
+
+  const drawImageFrame = (): void => {
+    if (stopped || measure === undefined || chrome === undefined || layoutFn === undefined) return;
     const { cols, rows } = normalizeGridSize(deps.term.size());
     const grid: Grid = { cols, rows, cw: cell.cw, ch: cell.ch };
     const snap = deps.snapshot();
@@ -211,7 +234,7 @@ export function runLive(deps: LiveDeps): LiveController {
       agent: snap.agent,
       ownWorktree: snap.ownWorktree,
     });
-    const screen = layout(look, grid, measure);
+    const screen = layoutFn(look, grid, measure);
     const chromeSeq = chrome.frame(screen, grid);
 
     let seq = "\x1b[?2026h";
@@ -220,14 +243,19 @@ export function runLive(deps: LiveDeps): LiveController {
       placedFrameId = undefined;
       seq += `${deleteAll()}\x1b[2J\x1b[H${chromeSeq}`;
     } else {
-      seq += "\x1b[2J";
+      // The chrome is unchanged and stays placed: ED 2 would delete its placement (Kitty, Ghostty), so erase only
+      // the rows that held text.
+      for (const row of textRows) seq += `\x1b[${row + 1};1H\x1b[2K`;
     }
 
+    const rowsNow = new Set<number>();
     for (const line of screen.lines) {
       if (line.row >= 0 && line.row < grid.rows) {
         seq += formatLine(line);
+        rowsNow.add(line.row);
       }
     }
+    textRows = rowsNow;
 
     const shouldSpin = screen.spinner !== undefined;
     if (screen.spinner !== undefined) {
@@ -371,9 +399,25 @@ export function runLive(deps: LiveDeps): LiveController {
         }
         throw err;
       }
+      try {
+        const [chromeMod, measureMod, layoutMod] = await Promise.all([
+          import("./chrome"),
+          import("./measure"),
+          import("./layout"),
+        ]);
+        if (stopped) return;
+        measure = measureMod.createMeasure(files);
+        chrome = chromeMod.createChrome(files);
+        layoutFn = layoutMod.layout;
+      } catch {
+        // config/bin's modules are not installed (`mise run -C config/bin deps`): draw with cells.
+        if (stopped) return;
+        mode = "fallback";
+        pendingResize = false;
+        drawFallback(true);
+        return;
+      }
       cell = { cw: cellTok.cw, ch: cellTok.ch };
-      measure = createMeasure(files);
-      chrome = createChrome(files);
       mode = "image";
       if (pendingResize) {
         pendingResize = false;

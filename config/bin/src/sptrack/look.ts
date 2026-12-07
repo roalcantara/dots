@@ -276,7 +276,7 @@ function needsYouLook(work: Work, opts: DeriveOptions): Look {
       wellImage: "▸ Answer in the agent's pane",
     },
     tasksTitle: "Tasks",
-    summary: `${h.d} done · 1 blocked`,
+    summary: `${h.d} done · ${Math.max(1, work.tasks.filter((t) => t.state === "blocked").length)} blocked`,
     summaryTone: "waiting",
     rows: taskRowsWithFocus(
       work.tasks,
@@ -313,7 +313,7 @@ function reworkLook(work: Work, rev: NonNullable<Work["review"]>, now: number): 
     age: h.age,
     stroke: "waiting",
     pill: { icon: { name: "replay" }, text: "REWORK · FINAL REVIEW", ...PILL_WAITING },
-    headline: `Final review found ${issues} issues`,
+    headline: `Final review found ${issues} ${issues === 1 ? "issue" : "issues"}`,
     headTone: "text",
     sub: "Next: fix them, then finish the branch",
     count: h.count,
@@ -589,7 +589,8 @@ function doneLook(work: Work, now: number): Look {
     };
   }
 
-  const reviewed = work.reviewed === true && work.review !== undefined;
+  // PASS only when the recorded fixes cover every critical and important finding: the files say no more than that.
+  const reviewed = work.reviewed === true && work.review !== undefined && !findingsOpen(work.review);
   const rev = work.review;
   return {
     key: "done",
@@ -631,6 +632,11 @@ function doneLook(work: Work, now: number): Look {
 }
 
 /** Derives one of the eight Stitch looks (or an Empty/Error screen) from the repo view and agent state. */
+/** Critical and important findings outnumber the `Final: fixed` lines recorded after the review. */
+function findingsOpen(rev: { critical: number; important: number; fixed: number }): boolean {
+  return rev.critical + rev.important > rev.fixed;
+}
+
 export function deriveLook(view: View, opts: DeriveOptions): Look | Empty {
   const repo = clean(view.repo);
   if (view.error !== undefined) {
@@ -650,7 +656,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look | Empty {
   const allTasksDone = top.total > 0 && top.done === top.total;
   if (ledgerPresent && allTasksDone) {
     const rev = top.review;
-    if (rev !== undefined && rev.critical + rev.important >= 1) return reworkLook(top, rev, opts.now);
+    if (rev !== undefined && findingsOpen(rev)) return reworkLook(top, rev, opts.now);
     return reviewLook(top, opts.now);
   }
 
