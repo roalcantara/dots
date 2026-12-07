@@ -5,12 +5,13 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
 import { inlineSpans } from "../../../config/bin/src/sptrack/inline";
+import { MIN_W, layout, type Grid, type Screen } from "../../../config/bin/src/sptrack/layout";
 import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
 import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
 import { fitSpans, width, wrapSpans } from "../../../config/bin/src/sptrack/text";
 import { STITCH, type Tone } from "../../../config/bin/src/sptrack/theme";
 import { binRoot } from "./support/paths";
-import { fixedMeasure, view, work } from "./support/sptrack-ui";
+import { checkGrid, fixedMeasure, view, work } from "./support/sptrack-ui";
 
 const temps: string[] = [];
 
@@ -957,5 +958,277 @@ describe("text spans", () => {
 
     const overlong = wrapSpans([{ t: "supercalifragilistic", tone: "text", code: true }], 8, 4);
     expect(overlong).toEqual([[{ t: "superca…", tone: "text", code: true }]]);
+  });
+});
+
+describe("layout", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const cells = [
+    { cw: 14, ch: 28 },
+    { cw: 18, ch: 45 },
+  ] as const;
+  const colW = 13 * 0.586;
+  const compactCol = Math.floor((MIN_W + 16 - 1e-9) / colW);
+  const fullEdgeCol = compactCol + 1;
+
+  function allLooks(): (Look | Empty)[] {
+    const blockedTasks = work().tasks.map((t) => (t.id === "5" ? { ...t, state: "blocked" as const } : t));
+    return [
+      deriveLook(view(), { now, ownWorktree: true }),
+      deriveLook(view(undefined, { error: "not a git repository" }), { now, ownWorktree: true }),
+      deriveLook(workView(work({ stage: "spec" })), { now, ownWorktree: true }),
+      deriveLook(workView(work({ stage: "plan" })), { now, ownWorktree: true }),
+      deriveLook(workView(work({ changedAt: now - 2 * 60_000 })), { now, ownWorktree: true, quietAfter: 600_000 }),
+      deriveLook(workView(work({ changedAt: now - 15 * 60_000 })), { now, ownWorktree: true, quietAfter: 60_000 }),
+      deriveLook(
+        workView(work({ tasks: blockedTasks, blocked: { task: "5", text: "Approve `rm` in **prod**?" } })),
+        { now, ownWorktree: true },
+      ),
+      deriveLook(workView(work({ stage: "review" })), { now, ownWorktree: true }),
+      deriveLook(
+        workView(
+          work({
+            stage: "review",
+            review: { critical: 1, important: 4, minor: 10, fixed: 3, lastFix: "pin `action` to **SHA**" },
+          }),
+        ),
+        { now, ownWorktree: true },
+      ),
+      deriveLook(
+        workView(
+          work({
+            stage: "done",
+            changedAt: now - 10_000,
+            reviewed: true,
+            review: { critical: 1, important: 4, minor: 10, fixed: 5 },
+          }),
+        ),
+        { now, ownWorktree: true },
+      ),
+    ];
+  }
+
+  function workView(w: ReturnType<typeof work>) {
+    return view(w);
+  }
+
+  it("satisfies checkGrid and compact edge across every look key, cell size, and width", () => {
+    const widths = [compactCol, fullEdgeCol, 62, 105];
+    for (const look of allLooks()) {
+      for (const cell of cells) {
+        for (const cols of widths) {
+          const grid: Grid = { cols, rows: 80, ...cell };
+          const screen = layout(look, grid, fixedMeasure);
+          expect(checkGrid(screen, grid, fixedMeasure), `${look.key} ${cell.cw}x${cell.ch} w=${cols}`).toEqual([]);
+          expect(screen.compact, `${look.key} w=${cols}`).toBe(cols === compactCol);
+        }
+      }
+    }
+  });
+
+  it.skipIf(!installedFonts)(
+    "satisfies checkGrid with real font metrics and renders valid SVG with resvg",
+    async () => {
+      const measure = createMeasure(installedFonts as string[]);
+      const { Resvg } = await import(Bun.resolveSync("@resvg/resvg-js", join(binRoot, "src", "sptrack")));
+      const looks = allLooks();
+      for (const look of looks) {
+        for (const cell of cells) {
+          for (const cols of [compactCol, fullEdgeCol, 62, 105]) {
+            const grid: Grid = { cols, rows: 80, ...cell };
+            const screen = layout(look, grid, measure);
+            expect(checkGrid(screen, grid, measure), `${look.key} real w=${cols}`).toEqual([]);
+          }
+        }
+      }
+      for (const look of [looks[6]!, looks[7]!]) {
+        const screen = layout(look, { cols: 62, rows: 80, cw: 14, ch: 28 }, measure);
+        const png = new Resvg(screen.svg, {
+          font: { loadSystemFonts: false, fontFiles: installedFonts, defaultFontFamily: "Inter" },
+        })
+          .render()
+          .asPng();
+        expect(png.length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it("places plan on the header's first row, branch on the next, and hides age when plan would get < 12 cols", () => {
+    const running = deriveLook(workView(work({ changedAt: now - 15 * 60_000 })), {
+      now,
+      ownWorktree: true,
+      quietAfter: 60_000,
+    }) as Look;
+
+    const wide: Grid = { cols: 62, rows: 80, cw: 14, ch: 28 };
+    const wideScreen = layout(running, wide, fixedMeasure);
+    const planWide = wideScreen.lines.find((l) => l.spans.some((s) => s.t.includes(running.plan.slice(0, 8))));
+    const branchWide = wideScreen.lines.find((l) => l.spans.some((s) => s.t.includes(running.branch.slice(0, 8))));
+    const ageWide = wideScreen.lines.find((l) => l.spans.some((s) => s.t === running.age));
+    expect(planWide).toBeDefined();
+    expect(branchWide).toBeDefined();
+    expect(ageWide).toBeDefined();
+    expect(branchWide!.row).toBe(planWide!.row + 1);
+    expect(ageWide!.row).toBe(planWide!.row);
+
+    // At 34 cols: margin=8, nameX=48 (~col 6), right limit ~col 30 -> room=24; ageCols=15 -> 24 - 15 - 2 = 7 < 12.
+    const narrow: Grid = { cols: 34, rows: 80, cw: 14, ch: 28 };
+    const narrowScreen = layout(running, narrow, fixedMeasure);
+    expect(narrowScreen.lines.some((l) => l.spans.some((s) => s.t === running.age))).toBe(false);
+    const planNarrow = narrowScreen.lines.find((l) => l.spans.some((s) => s.t.includes(running.plan.slice(0, 8))));
+    const branchNarrow = narrowScreen.lines.find((l) => l.spans.some((s) => s.t.includes(running.branch.slice(0, 8))));
+    expect(planNarrow).toBeDefined();
+    expect(branchNarrow?.row).toBe(planNarrow!.row + 1);
+  });
+
+  it("shows all five stepper labels at 105 cols and only the current stage label at the narrowest non-compact width", () => {
+    const stageNames = ["spec", "plan", "tasks", "review", "done"];
+    const looks = allLooks().filter((l): l is Look => l.key !== "empty" && l.key !== "error");
+
+    for (const look of looks) {
+      const wideScreen = layout(look, { cols: 105, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
+      const wideLabels = wideScreen.texts.map((t) => t.text).filter((t) => stageNames.includes(t));
+      expect(wideLabels).toEqual(stageNames);
+
+      const narrowScreen = layout(look, { cols: fullEdgeCol, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
+      const narrowLabels = narrowScreen.texts.map((t) => t.text).filter((t) => stageNames.includes(t));
+      expect(narrowLabels).toEqual([stageNames[look.stage] as string]);
+    }
+  });
+
+  it("XML-escapes &, <, >, quotes, and apostrophes in SVG text without leaving raw <b", () => {
+    const ready = deriveLook(
+      workView(
+        work({
+          name: "a<b&c",
+          stage: "plan",
+          tasks: [{ id: "1", name: `Fix x<b&c > "q" 'z'`, state: "todo" }],
+        }),
+      ),
+      { now, ownWorktree: true },
+    ) as Look;
+    const readyScreen = layout(ready, { cols: 80, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
+    expect(readyScreen.svg).toContain("&amp;");
+    expect(readyScreen.svg).toContain("&lt;");
+    expect(readyScreen.svg).toContain("&gt;");
+    expect(readyScreen.svg).toContain("&quot;");
+    expect(readyScreen.svg).toContain("&apos;");
+    expect(readyScreen.svg).not.toContain("<b");
+
+    const empty = deriveLook(view(undefined, { repo: "a<b&c" }), { now, ownWorktree: true }) as Empty;
+    const emptyScreen = layout(empty, { cols: 80, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
+    expect(emptyScreen.svg).toContain("a&lt;b&amp;c");
+    expect(emptyScreen.svg).not.toContain("<b");
+  });
+
+  it("handles 1x1 and 0x0 grids without throwing or emitting Lines outside the grid", () => {
+    for (const look of allLooks()) {
+      for (const cell of cells) {
+        const oneByOne: Grid = { cols: 1, rows: 1, ...cell };
+        const s1 = layout(look, oneByOne, fixedMeasure);
+        expect(checkGrid(s1, oneByOne, fixedMeasure)).toEqual([]);
+        expect(s1.lines.every((l) => l.row >= 0 && l.row < 1 && l.col >= 0)).toBe(true);
+
+        const zeroByZero: Grid = { cols: 0, rows: 0, ...cell };
+        const s0 = layout(look, zeroByZero, fixedMeasure);
+        expect(checkGrid(s0, zeroByZero, fixedMeasure)).toEqual([]);
+        expect(s0.lines).toEqual([]);
+        expect(s0.boxes).toEqual([]);
+        expect(s0.texts).toEqual([]);
+        expect(s0.height).toBe(0);
+        expect(s0.compact).toBe(true);
+      }
+    }
+  });
+
+  it("renders Empty and Error with header and message only, and no pill or stepper text", () => {
+    const pillWords = ["SPEC", "READY", "RUNNING", "NEEDS YOU", "QUIET", "REVIEW", "REWORK", "DONE"];
+    const stageNames = ["spec", "plan", "tasks", "review", "done"];
+    const emptyLooks = [
+      deriveLook(view(), { now, ownWorktree: true }) as Empty,
+      deriveLook(view(undefined, { error: "not a git repository" }), { now, ownWorktree: true }) as Empty,
+    ];
+
+    for (const emp of emptyLooks) {
+      for (const cols of [compactCol, fullEdgeCol, 62, 105]) {
+        const grid: Grid = { cols, rows: 80, cw: 14, ch: 28 };
+        const screen = layout(emp, grid, fixedMeasure);
+        expect(checkGrid(screen, grid, fixedMeasure)).toEqual([]);
+        expect(screen.texts.map((t) => t.text)).toEqual([emp.message]);
+        for (const t of screen.texts) {
+          for (const pw of pillWords) expect(t.text).not.toContain(pw);
+          expect(stageNames).not.toContain(t.text);
+        }
+        expect(screen.lines).toHaveLength(1);
+        expect(screen.lines[0]!.spans.map((s) => s.t).join("")).toBe(emp.plan);
+      }
+    }
+  });
+
+  it("draws a raised Box behind inline code spans on emitted Lines and sets spinner only on spinning extras", () => {
+    const blockedTasks = work().tasks.map((t) => (t.id === "5" ? { ...t, state: "blocked" as const } : t));
+    const needsYou = deriveLook(
+      workView(work({ tasks: blockedTasks, blocked: { task: "5", text: "Approve `rm` in **prod**?" } })),
+      { now, ownWorktree: true },
+    ) as Look;
+    const grid: Grid = { cols: 62, rows: 80, cw: 14, ch: 28 };
+    const nyScreen = layout(needsYou, grid, fixedMeasure);
+    const s = grid.cw / (13 * 0.586);
+    const rowH = grid.ch / s;
+    const qLine = nyScreen.lines.find((l) => l.spans.some((sp) => sp.code && sp.t === "rm"));
+    expect(qLine).toBeDefined();
+    expect(
+      nyScreen.boxes.some(
+        (b) =>
+          Math.abs(b.y - qLine!.row * rowH) < 1e-6 &&
+          Math.abs(b.h - rowH) < 1e-6 &&
+          Math.abs(b.w - 2 * colW) < 1e-6,
+      ),
+    ).toBe(true);
+    expect(nyScreen.spinner).toBeUndefined();
+
+    const review = deriveLook(workView(work({ stage: "review" })), { now, ownWorktree: true }) as Look;
+    const revScreen = layout(review, grid, fixedMeasure);
+    expect(revScreen.spinner).toBeDefined();
+    expect(revScreen.spinner?.tone).toBe("accent");
+  });
+
+  it("checkGrid reports box edges inside line rows, out-of-bounds lines, and overflowing ImageTexts", () => {
+    const grid: Grid = { cols: 40, rows: 20, cw: 14, ch: 28 };
+    const s = grid.cw / (13 * 0.586);
+    const rowH = grid.ch / s;
+    const base: Screen = {
+      svg: "",
+      boxes: [{ x: 0, y: 2 * rowH, w: 10, h: rowH }],
+      texts: [{ x: 0, cy: 10, text: "hi", font: T.body, maxW: 50, anchor: "start" }],
+      lines: [{ row: 2, col: 0, spans: [{ t: "ok", tone: "text" }], maxCols: 10 }],
+      height: 100,
+      compact: false,
+    };
+    expect(checkGrid(base, grid)).toEqual([]);
+
+    const bad: Screen = {
+      ...base,
+      boxes: [
+        { x: 0, y: 2 * rowH + 3, w: 10, h: rowH },
+        { x: 0, y: rowH, w: 10, h: rowH + 4 },
+      ],
+      texts: [{ x: 0, cy: 10, text: "too wide text", font: T.body, maxW: 10, anchor: "start" }],
+      lines: [
+        { row: 2, col: -1, spans: [{ t: "abcdef", tone: "text" }], maxCols: 3 },
+        { row: 2, col: 36, spans: [{ t: "abcdef", tone: "text" }], maxCols: 10 },
+        { row: 20, col: 0, spans: [{ t: "x", tone: "text" }], maxCols: 1 },
+        { row: 1.5, col: 0, spans: [{ t: "x", tone: "text" }], maxCols: 1 },
+      ],
+    };
+    const errs = checkGrid(bad, grid);
+    expect(errs.some((e) => e.includes("box top"))).toBe(true);
+    expect(errs.some((e) => e.includes("box bottom"))).toBe(true);
+    expect(errs.some((e) => e.includes("maxW"))).toBe(true);
+    expect(errs.some((e) => e.includes("< 0"))).toBe(true);
+    expect(errs.some((e) => e.includes("maxCols"))).toBe(true);
+    expect(errs.some((e) => e.includes("grid.cols"))).toBe(true);
+    expect(errs.some((e) => e.includes("outside [0,"))).toBe(true);
+    expect(errs).toHaveLength(8);
   });
 });
