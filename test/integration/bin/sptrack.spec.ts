@@ -64,6 +64,76 @@ describe("parse", () => {
   it("keeps the ledger line without its bullet or indent", () => {
     expect(parseLedger("  - Task 5: implementer BLOCKED: key\n").tasks["5"]?.line).toBe("Task 5: implementer BLOCKED: key");
   });
+  it("reads the final review counts, fixed count, and cleaned lastFix", () => {
+    const l = parseLedger(
+      [
+        "Final review: opus reviewer (fresh context). Critical 1, Important 4, Minor 10.",
+        'Final: fixed Critical 1 (merge would unpublish the live Omarchy article) — articlePayload "never takes a live article offline" RED→GREEN; suite 28/28.',
+        'Final: fixed Important 2 (PR/main overlap) — single concurrency group "posts" + PR-open check — verified by actionlint.',
+        "Final: fixed Important 3 (id created on main not saved) — the id step now also pushes to main with rebase retries — actionlint.",
+        'Final: fixed Important 4 (referrer zero rows) — rowsFromReferrers moved to _lib, "reads referrers only when dev.to returns them" RED→GREEN.',
+        "Final: fixed Important (renamed post → orphan draft) — \x1b[31marticlePayload\x1b[0m marker + resolveArticleId marker tests RED→GREEN, suite 32/32.",
+      ].join("\n"),
+    );
+    expect(l.review).toEqual({
+      critical: 1,
+      important: 4,
+      minor: 10,
+      fixed: 5,
+      lastFix: "articlePayload marker + resolveArticleId marker tests RED→GREEN, suite 32/32.",
+    });
+    expect(parseLedger("Final review: opus. Critical 0, Important 1, Minor 0.\nFinal: fixed bare fix\n").review?.lastFix).toBe(
+      "bare fix",
+    );
+  });
+  it("resets fixed on a later Final review line with counts", () => {
+    const l = parseLedger(
+      [
+        "Final review: opus reviewer (fresh context). Critical 1, Important 4, Minor 10.",
+        "Final: fixed Critical 1 — first fix",
+        "Final: fixed Important 2 — second fix",
+        "Final review 2 (commits 92e232c..94548be, opus): Critical 0, Important 1, Minor 12.",
+        "Final: fixed Important — post-reset fix",
+      ].join("\n"),
+    );
+    expect(l.review).toEqual({
+      critical: 0,
+      important: 1,
+      minor: 12,
+      fixed: 1,
+      lastFix: "post-reset fix",
+    });
+  });
+  it("ignores Final review lines without all three counts, and leaves fixed unchanged on Ruling/minor lines", () => {
+    expect(parseLedger("Final review: started\nFinal: fixed X\n").review).toBeUndefined();
+    const l = parseLedger(
+      [
+        "Final review: opus. Critical 0, Important 1, Minor 2.",
+        "Final: Ruling: defer something — cost: none.",
+        "Final: minor (deferred): pin actions to SHAs.",
+      ].join("\n"),
+    );
+    expect(l.review).toEqual({ critical: 0, important: 1, minor: 2, fixed: 0 });
+  });
+  it("tracks the running task's phase, keeping it across blocked, and omits phase on complete", () => {
+    const s1 = parseLedger("Task 5: dispatched\nTask 3: dispatched\nTask 3: complete\n");
+    expect(s1.tasks["5"]?.phase).toEqual({ step: "implementing" });
+    expect(s1.tasks["3"]?.phase).toBeUndefined();
+
+    const s2 = parseLedger("Task 5: re-dispatched\nTask 5: implementer DONE\n");
+    expect(s2.tasks["5"]?.phase).toEqual({ step: "review" });
+    expect(parseLedger("Task 5: review\n").tasks["5"]?.phase).toEqual({ step: "review" });
+
+    const s3 = parseLedger("Task 5: dispatched\nTask 5: fix round 1/2\n");
+    expect(s3.tasks["5"]?.phase).toEqual({ step: "fixing", round: "1/2" });
+
+    const s4 = parseLedger("Task 5: fix round 1/2\nTask 5: re-review\n");
+    expect(s4.tasks["5"]?.phase).toEqual({ step: "re-review" });
+
+    const s5 = parseLedger("Task 5: fix round 1/2\nTask 5: implementer BLOCKED: needs key\n");
+    expect(s5.tasks["5"]?.state).toBe("blocked");
+    expect(s5.tasks["5"]?.phase).toEqual({ step: "fixing", round: "1/2" });
+  });
 });
 
 describe("text", () => {

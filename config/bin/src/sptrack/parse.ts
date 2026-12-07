@@ -25,12 +25,16 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+import { clean } from "./text";
+
 export type TaskState = "done" | "active" | "fixing" | "blocked" | "todo";
+
+export type Phase = { step: "implementing" | "review" | "fixing" | "re-review"; round?: string };
 
 export type PlanFacts = { tasks: { id: string; name: string }[]; spec?: string };
 
 /** `round` looks like `"2/5"`; `line` is the raw ledger line it came from. */
-export type TaskFact = { state: Exclude<TaskState, "todo">; round?: string; line: string };
+export type TaskFact = { state: Exclude<TaskState, "todo">; round?: string; phase?: Phase; line: string };
 
 export type LedgerFacts = {
   plan?: string;
@@ -39,6 +43,7 @@ export type LedgerFacts = {
   minors: number;
   fixes: number;
   unknown: number;
+  review?: { critical: number; important: number; minor: number; fixed: number; lastFix?: string };
 };
 
 // A task id: `12`, `A1`, `N3`, `4b`, kept as written.
@@ -108,7 +113,7 @@ function prefixed(id: string): { prefix: string; n: number } | undefined {
 }
 
 type Classification =
-  | { kind: "status"; state: Exclude<TaskState, "todo">; round?: string }
+  | { kind: "status"; state: Exclude<TaskState, "todo">; round?: string; phase?: Phase }
   | { kind: "journal" }
   | { kind: "unknown" };
 
@@ -120,22 +125,26 @@ function classifyTaskLine(rest: string): Classification {
   const fix = /^fix round\s+(\d+)(?:\s*\/\s*(\d+))?/i.exec(t);
   if (fix) {
     const round = fix[2] === undefined ? (fix[1] as string) : `${fix[1]}/${fix[2]}`;
-    return { kind: "status", state: "fixing", round };
+    return { kind: "status", state: "fixing", round, phase: { step: "fixing", round } };
   }
 
   if (/^implementer\b/i.test(t)) {
     if (/\b(NEEDS_CONTEXT|BLOCKED)\b/.test(t)) return { kind: "status", state: "blocked" };
-    if (/\bDONE(_WITH_CONCERNS)?\b/.test(t)) return { kind: "status", state: "active" };
+    if (/\bDONE(_WITH_CONCERNS)?\b/.test(t)) return { kind: "status", state: "active", phase: { step: "review" } };
     return { kind: "unknown" };
   }
 
   if (/^(BLOCKED|NEEDS_CONTEXT)\b/.test(t)) return { kind: "status", state: "blocked" };
-  if (/^(re-?)?dispatched\b/i.test(t)) return { kind: "status", state: "active" };
-  if (/^(re-?)?review\b/i.test(t)) return { kind: "status", state: "active" };
+  if (/^(re-?)?dispatched\b/i.test(t)) return { kind: "status", state: "active", phase: { step: "implementing" } };
+  const rev = /^(re-?)?review\b/i.exec(t);
+  if (rev) return { kind: "status", state: "active", phase: { step: rev[1] ? "re-review" : "review" } };
   // journal words carry no state change
   if (/^(minor|note|parked|ruling|released|base)\b/i.test(t)) return { kind: "journal" };
   return { kind: "unknown" };
 }
+
+const FINAL_REVIEW_RE = /^Final review\b[^:]*:.*?\bCritical\s+(\d+)\s*,\s*Important\s+(\d+)\s*,\s*Minor\s+(\d+)/i;
+const FINAL_FIXED_RE = /^Final:\s*fixed\b(.*)$/i;
 
 /** Markdown structure and blank lines carry no progress. */
 function isStructure(line: string): boolean {
@@ -158,6 +167,30 @@ export function parseLedger(text: string): LedgerFacts {
     facts.rulings += countMatches(line, /\bRuling\b[^:]{0,40}:/gi);
     facts.minors += countMatches(line, /minor\s*\(deferred\)/gi);
 
+    const review = FINAL_REVIEW_RE.exec(line);
+    if (review) {
+      facts.review = {
+        critical: Number(review[1]),
+        important: Number(review[2]),
+        minor: Number(review[3]),
+        fixed: 0,
+      };
+      continue;
+    }
+
+    const fixed = FINAL_FIXED_RE.exec(line);
+    if (fixed) {
+      if (facts.review) {
+        facts.review.fixed++;
+        const rest = fixed[1] ?? "";
+        const dash = rest.indexOf("—");
+        const lastFix = clean(dash >= 0 ? rest.slice(dash + 1) : rest).trim();
+        if (lastFix) facts.review.lastFix = lastFix;
+        else delete facts.review.lastFix;
+      }
+      continue;
+    }
+
     const task = /^Tasks?\s+(.+?)\s*:\s*(.*)$/i.exec(line);
     if (task) {
       const ids = expandIds(task[1] as string);
@@ -170,8 +203,13 @@ export function parseLedger(text: string): LedgerFacts {
         if (ev.state === "fixing") facts.fixes++;
         for (const id of ids) {
           // done is final: nothing later undoes it
-          if (facts.tasks[id]?.state === "done") continue;
-          facts.tasks[id] = ev.round === undefined ? { state: ev.state, line } : { state: ev.state, round: ev.round, line };
+          const prev = facts.tasks[id];
+          if (prev?.state === "done") continue;
+          const phase = ev.phase ?? (ev.state === "blocked" ? prev?.phase : undefined);
+          const next: TaskFact = { state: ev.state, line };
+          if (ev.round !== undefined) next.round = ev.round;
+          if (phase !== undefined) next.phase = phase;
+          facts.tasks[id] = next;
         }
       } else if (ev.kind === "unknown") {
         facts.unknown++;
