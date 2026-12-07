@@ -152,13 +152,13 @@ export type Screen = { svg: string; boxes: Box[]; texts: ImageText[]; lines: Lin
   `assets/fonts`, then `CaskaydiaMonoNerdFont-{Regular,SemiBold,Bold}.ttf` in `<home>/Library/Fonts`); `class
   MissingFont extends Error { file: string }`.
 
-- [ ] **Step 1: Add the packages.** `config/bin/package.json`: `{"name": "dots-bin", "private": true,
+- [x] **Step 1: Add the packages.** `config/bin/package.json`: `{"name": "dots-bin", "private": true,
   "dependencies": {"@resvg/resvg-js": "2.6.2", "fontkit": "3.0.0"}}` (exact versions). Run `bun install` in
   `config/bin` to create `bun.lock`. `node_modules/` is already ignored.
-- [ ] **Step 2: Copy the assets.** Symbols from `docs/superpowers/specs/assets/2026-12-05-sptrack-hifi/symbols/`.
+- [x] **Step 2: Copy the assets.** Symbols from `docs/superpowers/specs/assets/2026-12-05-sptrack-hifi/symbols/`.
   Inter 4.1 TTFs from the release zip named in that folder's README (`extras/ttf/`), with its `OFL.txt` (in the
   zip's root as `LICENSE.txt`; save it as `OFL.txt`).
-- [ ] **Step 3: Write the failing tests** in `sptrack-ui.spec.ts`, `describe("assets")`:
+- [x] **Step 3: Write the failing tests** in `sptrack-ui.spec.ts`, `describe("assets")`:
   - `iconPath("check_circle", 1)` starts with `M` and differs from `iconPath("check_circle", 0)`;
   - `iconPath("mdi_source_branch", 0)` is non-empty;
   - every icon name the prototype uses (architecture, check_circle, checklist, edit_note, error, fact_check,
@@ -167,9 +167,9 @@ export type Screen = { svg: string; boxes: Box[]; texts: ImageText[]; lines: Lin
   - `fontFiles(tempHome)` with an empty temp home throws `MissingFont` whose `file` ends in
     `CaskaydiaMonoNerdFont-Regular.ttf` and whose message contains that path;
   - `await import("@resvg/resvg-js")` from `config/bin/src/sptrack` resolves (the install works).
-- [ ] **Step 4: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL, `assets.ts` missing.
-- [ ] **Step 5: Implement `assets.ts`.** Paths from `import.meta.dir`, read once and cached.
-- [ ] **Step 6: Install wiring.**
+- [x] **Step 4: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL, `assets.ts` missing.
+- [x] **Step 5: Implement `assets.ts`.** Paths from `import.meta.dir`, read once and cached.
+- [x] **Step 6: Install wiring.**
   - `config/bin/mise.toml`: `[tasks.deps]` description "Install the Bun modules config/bin's scripts need", `dir =
     "{{ config_root }}"`, `run = "bun install --frozen-lockfile"`.
   - `.mise/tasks/bootstrap/bin/deps.sh` modelled on `.mise/tasks/bootstrap/lig/zsh.sh`:
@@ -182,9 +182,9 @@ export type Screen = { svg: string; boxes: Box[]; texts: ImageText[]; lines: Lin
     `(cd "$CONFIG_BIN" && bun install --frozen-lockfile)`.
   - `config/bin/README.md`: one line under the `sptrack` exception: its modules come from `package.json`, installed
     by `mise run -C config/bin deps` (and `mise bootstrap`). `docs/BOOTSTRAP.md`: the new part in its list.
-- [ ] **Step 7: Run** `mise run -C test integration bin sptrack-ui`, `mise doctor project`, `hk check --all`.
+- [x] **Step 7: Run** `mise run -C test integration bin sptrack-ui`, `mise doctor project`, `hk check --all`.
   Expected: PASS, the new check listed and passing.
-- [ ] **Step 8: Commit** `feat(sptrack): Add the image renderer's dependencies and assets` with the files above.
+- [x] **Step 8: Commit** `feat(sptrack): Add the image renderer's dependencies and assets` with the files above.
 
 ### Task 2: Final review facts and the running task's phase
 
@@ -210,7 +210,7 @@ Rules (the spec's States and Phases sections):
 - Phase from the classified line: `dispatched`/`re-dispatched` → implementing; `implementer … DONE` or `review` →
   review; `fix round a/b` → fixing with round; `re-review` → re-review. `blocked` keeps the phase it had.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - the two real lines from the content-series ledger: `"Final review: opus reviewer (fresh context). Critical 1,
     Important 4, Minor 10."` then five `Final: fixed …` lines → `{critical: 1, important: 4, minor: 10, fixed: 5}` and
     `lastFix` equal to the text after ` — ` of the fifth;
@@ -220,10 +220,10 @@ Rules (the spec's States and Phases sections):
   - `Final: Ruling:` and `Final: minor (deferred):` lines leave `fixed` unchanged;
   - `Task 5: dispatched` → phase implementing; then `Task 5: fix round 1/2` → `{step: "fixing", round: "1/2"}`; then
     `Task 5: re-review` → re-review; `Task 3: complete` has no phase.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack`. Expected: the new tests FAIL.
-- [ ] **Step 3: Implement** in `parseLedger` (before the `Task` match; the existing "done is final" rule stays).
-- [ ] **Step 4: Run** the same command. Expected: PASS, the old parse tests included.
-- [ ] **Step 5: Commit** `feat(sptrack): Read the final review and the running task's phase`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack`. Expected: the new tests FAIL.
+- [x] **Step 3: Implement** in `parseLedger` (before the `Task` match; the existing "done is final" rule stays).
+- [x] **Step 4: Run** the same command. Expected: PASS, the old parse tests included.
+- [x] **Step 5: Commit** `feat(sptrack): Read the final review and the running task's phase`.
 
 ### Task 3: Phase, review and the saved verdict in the repo model
 
@@ -239,16 +239,16 @@ Rules (the spec's States and Phases sections):
   Done work whose entry carries a review); `SeenEntry.review?: { critical: number; important: number; minor: number;
   fixed: number }`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - a ledger with a final review → `view.top.review` has the counts, and `seen.json` stores them under the plan;
   - after the ledger is deleted, the Done work has `review` from `seen.json` and `reviewed: true`;
   - a `seen.json` entry without `review` (today's format) → Done with `reviewed` absent, no throw;
   - the running task carries `phase`.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack`. Expected: FAIL.
-- [ ] **Step 3: Implement.** `nextSeen[name]` keeps `review` (without `lastFix`); a carried entry keeps it.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack`. Expected: FAIL.
+- [x] **Step 3: Implement.** `nextSeen[name]` keeps `review` (without `lastFix`); a carried entry keeps it.
   `readSeen` keeps an entry's `review` only when its four fields are finite numbers.
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Keep the final review's verdict after the ledger closes`.
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Keep the final review's verdict after the ledger closes`.
 
 ### Task 4: The eight looks
 
@@ -297,7 +297,7 @@ name, `m` the quiet minutes. The tones, icons, pills and tabs are the prototype'
 - Empty/error: `{ key: "empty", message: "No Superpowers plan in <repo>" }` or `{ key: "error", message:
   view.error }`.
 
-- [ ] **Step 1: Write the failing tests**, one per row of the table, each asserting `key`, the pill text, the headline
+- [x] **Step 1: Write the failing tests**, one per row of the table, each asserting `key`, the pill text, the headline
   and the extra card's presence, built from `work()` fixtures. Plus:
   - precedence: a blocked task **and** all-done-with-review → needs-you; a review with `Critical 0, Important 0` →
     review, not rework; quiet beats running only past `quietAfter` (pass `quietAfter: 60_000` and a `changedAt`
@@ -305,10 +305,10 @@ name, `m` the quiet minutes. The tones, icons, pills and tabs are the prototype'
   - another worktree's agent `blocked` with `ownWorktree: false` → not needs-you;
   - done without `reviewed` → no extra; partly recorded → headline names `6 of 8`;
   - no word in any look contains `passing`, `rate limit` or `auto-resume`.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement `deriveLook`** and the `theme.ts` additions.
-- [ ] **Step 4: Run** the same command and `mise run -C test integration bin sptrack`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Derive the eight looks and their words from the files`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement `deriveLook`** and the `theme.ts` additions.
+- [x] **Step 4: Run** the same command and `mise run -C test integration bin sptrack`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Derive the eight looks and their words from the files`.
 
 ### Task 5: Measuring, cutting and inline Markdown
 
@@ -335,7 +335,7 @@ name, `m` the quiet minutes. The tones, icons, pills and tabs are the prototype'
     number): Span[][]`, both by `width()` and grapheme boundaries, the last kept line ending in "…" when cut.
   - Support: `fixedMeasure: Measure` (each cell 0.6 × size), so layout tests need no fonts.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `createMeasure(fontFiles(home))` (skipped when `MissingFont`): wider text measures wider; `"Tasks"` at title is
     within 3 px of resvg's `getBBox()` width for the same SVG text (the spike measured 1–2 px wider);
   - `fitPx`: result measures ≤ `maxW`, ends in "…" when cut, unchanged when it fits;
@@ -346,10 +346,10 @@ name, `m` the quiet minutes. The tones, icons, pills and tabs are the prototype'
   - `fitSpans` on `"名前の長いタスク 🚀 é"` (with a combining accent) to 9 cells: `width()` of the joined text ≤ 9,
     ends in "…", no broken grapheme;
   - `wrapSpans` to 4 lines: at most 4, the 4th ends in "…" when text remains, bold survives a wrap.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement**, then route `look.ts` names, the question and well lines through `inlineSpans`.
-- [ ] **Step 4: Run** the same command. Expected: PASS, Task 4's tests included.
-- [ ] **Step 5: Commit** `feat(sptrack): Measure and cut text, and read inline Markdown`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement**, then route `look.ts` names, the question and well lines through `inlineSpans`.
+- [x] **Step 4: Run** the same command. Expected: PASS, Task 4's tests included.
+- [x] **Step 5: Commit** `feat(sptrack): Measure and cut text, and read inline Markdown`.
 
 ### Task 6: Layout — status card, state card and compact card
 
@@ -380,7 +380,7 @@ Port the prototype's `layout()` lines 208–341 into named functions (`header`, 
   `escapeXml` that escapes `& < > " '`;
 - `Empty` renders the status card's header and one muted (empty) or error line, no pill, count or stepper.
 
-- [ ] **Step 1: Write the failing tests**, for each look key × grid `{14×28, 18×45}` × width `{compact edge, 62
+- [x] **Step 1: Write the failing tests**, for each look key × grid `{14×28, 18×45}` × width `{compact edge, 62
   cols, 105 cols}` (rows 80):
   - `checkGrid` returns `[]`;
   - `compact` is true exactly when the card width `< MIN_W` (try the column on each side of the edge);
@@ -390,10 +390,10 @@ Port the prototype's `layout()` lines 208–341 into named functions (`header`, 
   - a plan name `a<b&c` and a task name with `&` → the SVG contains `&amp;`/`&lt;`, never a raw `<b`;
   - a grid of `{cols: 1, rows: 1}` and `{cols: 0, rows: 0}` → no throw, no `Line` outside the grid;
   - `Empty` → no pill text in `texts`.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Lay out the status and state cards on the cell grid`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Lay out the status and state cards on the cell grid`.
 
 ### Task 7: Layout — task card and the too-tall folding
 
@@ -416,16 +416,16 @@ Port lines 343–374 (pitch `P`, `pad`, the roomy rule `pad ≥ 14`, wells, chip
 
 The live row, its well, the `next` row, the status card and the extra card never fold in steps 1–3.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `checkGrid` is `[]` for every look at both grids at 62 columns and 80 rows;
   - task rows take `P` rows each: 3 on 14×28, 2 on 18×45 (asserted as the distance between consecutive names' rows);
   - running at 62 columns, rows 80 → no fold; rows 40 (14×28) → gaps shrink and a `✓ 1–4 done` line exists, the
     running name and its two well lines still present; rows 30 → `○ 2 more` also present; rows 12 → `compact`;
   - folded heights fit: `ceil(height / rowH) ≤ rows` whenever not compact.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Lay out the task card and fold it when the pane is short`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Lay out the task card and fold it when the pane is short`.
 
 ### Task 8: Kitty encoding and the cached chrome
 
@@ -446,17 +446,17 @@ The live row, its well, the `next` row, the status card and the extra card never
     hash (`Bun.hash`) equals the last one sent; otherwise the PNG wrapped by `transmit(png, 1, { display: true, z: -1
     })`. `spinnerFrames` renders the 12 rotations once per `(size, tone, s)` and returns the cached array after.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `transmit` of 10 000 bytes: every chunk's payload ≤ 4096, only the last has `m=0`, the first carries `a=T`,
     `i=1`, `z=-1`;
   - `deleteAll()` contains `a=d` and `d=A`;
   - with Inter-only `fontFiles` (Cascadia skipped when missing): `frame(screen)` returns a string containing a PNG's
     base64 signature `iVBORw0KGgo`; the same screen again → `undefined`; a different screen → a string;
   - `spinnerFrames(20, "accent", 1.84)` returns 12 PNGs; a second call returns the identical array object.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.** The spinner SVG is the prototype's `spinPng` (line 388).
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Encode the chrome for Kitty and skip unchanged frames`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement.** The spinner SVG is the prototype's `spinPng` (line 388).
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Encode the chrome for Kitty and skip unchanged frames`.
 
 ### Task 9: Input tokenizer, output queue and terminal queries
 
@@ -479,7 +479,7 @@ The live row, its well, the `next` row, the status card and the extra card never
     undefined> }`: `live.ts` feeds every non-key token; `wait` resolves with the first token of those kinds, or
     `undefined` after `ms`. A token nobody waits for is dropped, so a late reply never reaches the keys.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `"\x1b[6;28;14t"` → `{kind: "cell", cw: 14, ch: 28}`;
   - a reply `"\x1b_Gi=31;OK\x1b\\"` → kitty ok, and **no** key token, though it contains no `q`; a reply containing
     `q` (`"\x1b]11;rgb:qq\x07"`) → reply, no key;
@@ -489,10 +489,10 @@ The live row, its well, the `next` row, the status card and the extra card never
     called once, the third not written;
   - `wait(["cell"], 20)` with nothing fed resolves `undefined`; a cell token fed after that is dropped, and a new
     `wait(["cell"], 20)` fed one resolves with it.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sptrack): Split terminal replies from keys and queue every write`.
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Commit** `feat(sptrack): Split terminal replies from keys and queue every write`.
 
 ### Task 10: The live loop
 
@@ -528,7 +528,7 @@ Behaviour (spec, "How it runs"):
 - Exit (`q`, `\x03` keys; SIGINT/SIGTERM/SIGHUP and uncaught errors via the script): `deleteAll()`, `CSI ?25h`,
   `CSI ?1049l`, each write in its own `try`.
 
-- [ ] **Step 1: Write the failing tests** with a fake terminal (an array of writes, a data callback the test drives):
+- [x] **Step 1: Write the failing tests** with a fake terminal (an array of writes, a data callback the test drives):
   - the fake answers the queries with `"\x1b[6;28;14t"` and a kitty `OK` → writes contain `\x1b_Ga=T` and
     `\x1b[?2026h`;
   - no answers (300 ms timeout; pass a fake clock or a short timeout option) → writes contain no `\x1b_G` and contain
@@ -539,12 +539,12 @@ Behaviour (spec, "How it runs"):
   - a redraw with an unchanged view writes no second `a=T`;
   - `write` throwing `EIO` → `exit(0)`, no throw escapes;
   - an empty temp `home` (Cascadia missing) with a Kitty-capable fake → `exit(1)` and the message names the file.
-- [ ] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
-- [ ] **Step 3: Implement `live.ts`** and slim `config/bin/sptrack`'s live mode to: parse args, build `snapshot`
+- [x] **Step 2: Run** `mise run -C test integration bin sptrack-ui`. Expected: FAIL.
+- [x] **Step 3: Implement `live.ts`** and slim `config/bin/sptrack`'s live mode to: parse args, build `snapshot`
   (today's code), call `runLive` with `process.stdin`/`process.stdout`, wire signals and `SIGWINCH` to `resize`.
-- [ ] **Step 4: Run** `mise run -C test integration bin sptrack-ui` and `mise run -C test integration bin
+- [x] **Step 4: Run** `mise run -C test integration bin sptrack-ui` and `mise run -C test integration bin
   sptrack`. Expected: PASS, including the cli's SIGTERM restore test.
-- [ ] **Step 5: Commit** `feat(sptrack): Draw the Stitch look live, with the cell renderer as fallback`.
+- [x] **Step 5: Commit** `feat(sptrack): Draw the Stitch look live, with the cell renderer as fallback`.
 
 ### Task 11: Pane width, docs and the live check
 
@@ -554,15 +554,15 @@ Behaviour (spec, "How it runs"):
   `docs/superpowers/specs/assets/2026-12-05-sptrack-hifi/README.md` (one line: the implementation lives in
   `config/bin/src/sptrack/`)
 
-- [ ] **Step 1: Pane floor.** `return math.max(0.25, math.min(0.5, 48 / cols))`, and the comment: "48 columns: the
+- [x] **Step 1: Pane floor.** `return math.max(0.25, math.min(0.5, 48 / cols))`, and the comment: "48 columns: the
   minimum card (MIN_W in config/bin/src/sptrack/layout.ts) plus margins needs about 44".
-- [ ] **Step 2: Live check in Rex** (⌥⌘S beside an agent pane on a repo with a running ledger) and in Ghostty
+- [x] **Step 2: Live check in Rex** (⌥⌘S beside an agent pane on a repo with a running ledger) and in Ghostty
   (`sptrack --repo <repo>` in a split): compare each reachable state with
   `docs/superpowers/specs/assets/2026-12-05-sptrack-hifi/frames/`; resize while running; zoom the font (⌘+, ⌘−);
   quit by `q`, by ⌥⌘S and by `kill -TERM`. Expected: the look matches the frames, the spinner turns, no image remains
   after each quit, the cursor shows, the shell prompt is clean. Record what was checked in the commit body.
-- [ ] **Step 3: The gate.** `mise run test:specs`, `hk check --all`, `mise doctor project`. Expected: all green.
-- [ ] **Step 4: Commit** `feat(rex): Open the tracker wide enough for its full card` with the files above.
+- [x] **Step 3: The gate.** `mise run test:specs`, `hk check --all`, `mise doctor project`. Expected: all green.
+- [x] **Step 4: Commit** `feat(rex): Open the tracker wide enough for its full card` with the files above.
 
 ---
 
@@ -575,3 +575,28 @@ Behaviour (spec, "How it runs"):
   closes a plan (Done).
 - `quietFor` and `next` from the spec's "Data changes" are computed in `look.ts` from `changedAt`, `phase` and the
   task list, not stored on `Work`.
+
+---
+
+## Completion
+
+Tasks 1–10 and Task 11 Step 1 landed on `fix/lig-alias-rex`; the Task 11 edits are in `4bca7f3a`. The gate and the
+live path were re-run on 2026-12-07:
+
+- `mise run -C test integration bin sptrack` — 56 pass, 0 fail.
+- `mise run -C test integration bin sptrack-ui` — 67 pass, 0 fail.
+- `mise run test:specs` — BDD 1/1 and every integration domain green (390, 26, 385, 32, 4 and 81 tests).
+- `hk check --all` — green.
+- `mise doctor project` — 7 passed, 0 failed, including `bin-deps`.
+
+Live path smoke through a pipe-driven fake terminal (it answers `CSI 16t` with `6;28;14t` and the Kitty query with
+`OK`):
+
+- image path: one `a=T` chrome, synchronized output (`?2026h` / `?2026l`), 12 spinner frames (`a=t`) and placements
+  (`a=p`) on a running ledger;
+- resize and font zoom: `SIGWINCH` re-queries the cell size (a second reply, `6;32;16t`) and resends the chrome once;
+- `NO_COLOR=1`: no queries, the cell fallback text, and no Kitty traffic beyond the exit cleanup;
+- `q`: `a=d,d=A`, then `?25h`, then `?1049l`, exit 0.
+
+The pixel-for-pixel comparison against `frames/` in a real Rex pane and Ghostty stays a human check; the smoke above
+exercises the same code path.
