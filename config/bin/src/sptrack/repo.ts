@@ -334,6 +334,7 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
   for (const [name, entry] of Object.entries(carried)) {
     const plan = plans.get(name);
     const worktree = plan?.worktree ?? own;
+    const recorded = entry.done < entry.total ? { done: entry.done, total: entry.total } : undefined;
     doneWorks.push({
       name,
       worktree: worktree.path,
@@ -342,8 +343,10 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
       tasks: [],
       done: entry.done,
       total: entry.total,
-      ...(entry.done < entry.total ? { recorded: { done: entry.done, total: entry.total } } : {}),
-      ...(entry.review === undefined ? {} : { review: entry.review, reviewed: true }),
+      ...(recorded === undefined ? {} : { recorded }),
+      ...(entry.review === undefined
+        ? {}
+        : { review: entry.review, ...(recorded === undefined ? { reviewed: true } : {}) }),
       rulings: 0,
       minors: 0,
       fixes: 0,

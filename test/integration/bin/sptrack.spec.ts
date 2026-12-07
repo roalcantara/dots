@@ -424,6 +424,33 @@ describe("repo", () => {
     expect(work?.review).toEqual({ critical: 0, important: 1, minor: 4, fixed: 1 });
   });
 
+  it("does not mark partly recorded Done works as reviewed even if a review was saved", () => {
+    const root = initRepo();
+    const stateDir = temp("sptrack-state-");
+    const plan = "2026-12-05-partly-recorded";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(
+      root,
+      plan,
+      ledgerFor(
+        plan,
+        [
+          "Task 1: complete",
+          "Final review: opus. Critical 0, Important 1, Minor 2.",
+        ].join("\n"),
+      ),
+    );
+    loadView({ cwd: root, now, stateDir });
+    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
+
+    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
+    const work = v2.top ?? v2.other[0];
+    expect(work?.stage).toBe("done");
+    expect(work?.recorded).toEqual({ done: 1, total: 2 });
+    expect(work?.reviewed).toBeUndefined();
+    expect(work?.review).toEqual({ critical: 0, important: 1, minor: 2, fixed: 0 });
+  });
+
   it("shows Done without reviewed when seen.json has an entry without review or with invalid review", () => {
     const root = initRepo();
     const stateDir = temp("sptrack-state-");
