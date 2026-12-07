@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { afterEach, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
@@ -10,6 +10,7 @@ import { createTokenizer, type Token } from "../../../config/bin/src/sptrack/inp
 import { deleteAll, deleteImage, place, transmit } from "../../../config/bin/src/sptrack/kitty";
 import { MIN_W, layout, type Grid, type Screen } from "../../../config/bin/src/sptrack/layout";
 import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
+import { runLive } from "../../../config/bin/src/sptrack/live";
 import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
 import { createOutput, createReplies } from "../../../config/bin/src/sptrack/term";
 import { fitSpans, width, wrapSpans } from "../../../config/bin/src/sptrack/text";
@@ -18,6 +19,7 @@ import { binRoot } from "./support/paths";
 import { checkGrid, fixedMeasure, view, work } from "./support/sptrack-ui";
 
 const temps: string[] = [];
+const liveStops: Array<() => void> = [];
 
 function temp(prefix: string): string {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -26,6 +28,7 @@ function temp(prefix: string): string {
 }
 
 afterEach(() => {
+  while (liveStops.length > 0) liveStops.pop()!();
   while (temps.length > 0) rmSync(temps.pop() as string, { recursive: true, force: true });
 });
 
@@ -1841,5 +1844,440 @@ describe("term", () => {
     replies.feed({ kind: "cell", cw: 10, ch: 20 });
     expect(await wA).toEqual({ kind: "cell", cw: 10, ch: 20 });
     expect(await wB).toBeUndefined();
+  });
+});
+
+describe("live", () => {
+  const baseNow = Date.parse("2026-12-07T12:00:00Z");
+
+  function liveFontHome(): string {
+    if (installedFonts !== undefined) return homedir();
+    const home = temp("sptrack-fonts-home-");
+    const fontsDir = join(home, "Library", "Fonts");
+    mkdirSync(fontsDir, { recursive: true });
+    const fallbackTtf = join(binRoot, "src", "sptrack", "assets", "fonts", "Inter-Regular.ttf");
+    for (const weight of ["Regular", "SemiBold", "Bold"]) {
+      copyFileSync(fallbackTtf, join(fontsDir, `CaskaydiaMonoNerdFont-${weight}.ttf`));
+    }
+    return home;
+  }
+
+  function fakeTerm(
+    opts: {
+      cols?: number;
+      rows?: number;
+      onWrite?: (s: string, ctrl: { emit: (chunk: string) => void; writes: string[] }) => void;
+    } = {},
+  ) {
+    const writes: string[] = [];
+    let onDataCb: ((chunk: string) => void) | undefined;
+    const state = { cols: opts.cols ?? 62, rows: opts.rows ?? 48 };
+    const emit = (chunk: string) => {
+      onDataCb?.(chunk);
+    };
+    return {
+      writes,
+      emit,
+      setSize(cols: number, rows: number) {
+        state.cols = cols;
+        state.rows = rows;
+      },
+      term: {
+        write(s: string) {
+          writes.push(s);
+          opts.onWrite?.(s, { emit, writes });
+        },
+        onData(cb: (chunk: string) => void) {
+          onDataCb = cb;
+        },
+        size() {
+          return { cols: state.cols, rows: state.rows };
+        },
+      },
+    };
+  }
+
+  function kittyCapableTerm(cols = 62, rows = 48, cellReply = "\x1b[6;28;14t") {
+    let reply = cellReply;
+    const ft = fakeTerm({
+      cols,
+      rows,
+      onWrite(s, ctrl) {
+        if (s.includes("\x1b[16t")) ctrl.emit(reply);
+        if (s.includes("\x1b_Gi=31")) ctrl.emit("\x1b_Gi=31;OK\x1b\\");
+      },
+    });
+    return Object.assign(ft, {
+      setCellReply(next: string) {
+        reply = next;
+      },
+    });
+  }
+
+  function countMatches(text: string, needle: string): number {
+    if (needle === "") return 0;
+    return text.split(needle).length - 1;
+  }
+
+  it("enters image mode on cell + kitty OK, emits synced chrome and OSC 8 truecolor text without background", async () => {
+    const ft = kittyCapableTerm();
+    const exitCodes: number[] = [];
+    const currentView = view(
+      work({
+        stage: "plan",
+        tasks: [
+          { id: "1", name: "Read [runbook](https://x.y) and **deploy**", state: "todo" },
+          { id: "2", name: "Verify", state: "todo" },
+        ],
+        done: 0,
+        total: 2,
+      }),
+    );
+
+    const live = runLive({
+      snapshot: () => ({ view: currentView, ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => exitCodes.push(code),
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+
+    await Bun.sleep(20);
+    const joined = ft.writes.join("");
+    expect(joined.startsWith("\x1b[?1049h\x1b[?25l")).toBe(true);
+    expect(joined).toContain("\x1b_Ga=T");
+    expect(joined).toContain("\x1b[?2026h");
+    expect(joined).toContain("\x1b[?2026l");
+    expect(joined).toContain("\x1b[2J");
+    expect(joined).toContain("\x1b]8;;https://x.y\x1b\\runbook\x1b]8;;\x1b\\");
+    expect(joined).toMatch(/\x1b\[0;(?:1;)?38;2;\d+;\d+;\d+m/);
+    expect(joined).not.toMatch(/\x1b\[(?:[0-9]*;)*48;/);
+    expect(exitCodes).toEqual([]);
+  });
+
+  it("falls back to cell renderer on query timeout, DA1-before-kitty, or kitty error", async () => {
+    // 1) No answers at all -> timeout fallback
+    const silent = fakeTerm({ cols: 40, rows: 30 });
+    const silentExits: number[] = [];
+    const sample = view(work());
+    const liveSilent = runLive({
+      snapshot: () => ({ view: sample, ownWorktree: true }),
+      term: silent.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => silentExits.push(code),
+      queryTimeoutMs: 25,
+    });
+    liveStops.push(() => liveSilent.stop());
+
+    await Bun.sleep(50);
+    const silentOut = silent.writes.join("");
+    const queryIdx = silent.writes.findIndex((w) => w.includes("\x1b[16t"));
+    expect(queryIdx).toBeGreaterThanOrEqual(0);
+    const afterQuery = silent.writes.slice(queryIdx + 1).join("");
+    expect(afterQuery).not.toContain("\x1b_G");
+    expect(silentOut).not.toContain("\x1b_Ga=T");
+    expect(silentOut).toContain("SUPERPOWERS");
+    expect(silentOut).toContain("\x1b[H");
+    expect(silentExits).toEqual([]);
+
+    // 2) DA1 arrives before Kitty -> fallback immediately
+    const da1First = fakeTerm({
+      cols: 40,
+      rows: 30,
+      onWrite(s, ctrl) {
+        if (s.includes("\x1b[16t")) {
+          ctrl.emit("\x1b[6;28;14t\x1b[?62;4c");
+        }
+      },
+    });
+    const liveDa1 = runLive({
+      snapshot: () => ({ view: sample, ownWorktree: true }),
+      term: da1First.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => liveDa1.stop());
+    await Bun.sleep(20);
+    expect(da1First.writes.join("")).not.toContain("\x1b_Ga=T");
+    expect(da1First.writes.join("")).toContain("SUPERPOWERS");
+
+    // 3) Kitty error -> fallback
+    const kittyErr = fakeTerm({
+      cols: 40,
+      rows: 30,
+      onWrite(s, ctrl) {
+        if (s.includes("\x1b[16t")) {
+          ctrl.emit("\x1b[6;28;14t\x1b_Gi=31;ENOTSUP\x1b\\");
+        }
+      },
+    });
+    const liveErr = runLive({
+      snapshot: () => ({ view: sample, ownWorktree: true }),
+      term: kittyErr.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => liveErr.stop());
+    await Bun.sleep(20);
+    expect(kittyErr.writes.join("")).not.toContain("\x1b_Ga=T");
+    expect(kittyErr.writes.join("")).toContain("SUPERPOWERS");
+  });
+
+  it("goes straight to fallback when NO_COLOR is set without sending any query", () => {
+    const ft = fakeTerm({ cols: 40, rows: 30 });
+    const exitCodes: number[] = [];
+    const live = runLive({
+      snapshot: () => ({ view: view(work()), ownWorktree: true }),
+      term: ft.term,
+      env: { NO_COLOR: "1" },
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => exitCodes.push(code),
+    });
+    liveStops.push(() => live.stop());
+
+    const joined = ft.writes.join("");
+    expect(joined).not.toContain("\x1b[16t");
+    expect(joined).not.toContain("\x1b[c");
+    expect(joined).not.toContain("\x1b_G");
+    expect(joined).toContain("SUPERPOWERS");
+    expect(exitCodes).toEqual([]);
+  });
+
+  it("ignores q inside replies, restores in order and exits 0 on q or Ctrl+C, and keeps stop idempotent", async () => {
+    const ft = kittyCapableTerm();
+    const exitCodes: number[] = [];
+    const live = runLive({
+      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => exitCodes.push(code),
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+    await Bun.sleep(20);
+
+    ft.emit("\x1b]11;rgb:qq\x07");
+    ft.emit("\x1b]0;title ");
+    ft.emit("q\x1b\\");
+    expect(exitCodes).toEqual([]);
+
+    const beforeQuit = ft.writes.length;
+    ft.emit("q");
+    expect(exitCodes).toEqual([0]);
+    const tail = ft.writes.slice(beforeQuit).join("");
+    const idxDelete = tail.indexOf("a=d");
+    const idxCursor = tail.indexOf("\x1b[?25h");
+    const idxAltOff = tail.indexOf("\x1b[?1049l");
+    expect(idxDelete).toBeGreaterThanOrEqual(0);
+    expect(idxCursor).toBeGreaterThan(idxDelete);
+    expect(idxAltOff).toBeGreaterThan(idxCursor);
+
+    const lenAfterQuit = ft.writes.length;
+    live.stop();
+    expect(ft.writes.length).toBe(lenAfterQuit);
+
+    // Ctrl+C during startup probe quits and restores immediately
+    const probingTerm = fakeTerm();
+    const probeExits: number[] = [];
+    const liveProbe = runLive({
+      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      term: probingTerm.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: (code) => probeExits.push(code),
+      queryTimeoutMs: 200,
+    });
+    liveStops.push(() => liveProbe.stop());
+    probingTerm.emit("\x03");
+    expect(probeExits).toEqual([0]);
+    expect(probingTerm.writes.join("")).toContain("\x1b[?1049l");
+  });
+
+  it("writes no second a=T on redraw when chrome is unchanged, even when age changes", async () => {
+    const ft = kittyCapableTerm();
+    let clock = baseNow;
+    let currentView = view(work({ stage: "plan", changedAt: baseNow - 2 * 60_000 }));
+    const live = runLive({
+      snapshot: () => ({ view: currentView, ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => clock,
+      exit: () => {},
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+    await Bun.sleep(20);
+
+    expect(countMatches(ft.writes.join(""), "a=T")).toBe(1);
+
+    // Unchanged view redraw
+    live.redraw();
+    expect(countMatches(ft.writes.join(""), "a=T")).toBe(1);
+
+    // Age-only change: terminal text updates, chrome is NOT resent
+    clock += 60_000;
+    const beforeAge = ft.writes.length;
+    live.redraw();
+    const ageWrites = ft.writes.slice(beforeAge).join("");
+    expect(ageWrites).toContain("updated 3m ago");
+    expect(ageWrites).not.toContain("a=T");
+    expect(ageWrites).not.toContain("a=d");
+
+    // Material state change: new chrome IS sent
+    currentView = view(work({ stage: "done", changedAt: baseNow - 2 * 60_000 }));
+    live.redraw();
+    expect(countMatches(ft.writes.join(""), "a=T")).toBe(2);
+  });
+
+  it("handles EIO and EPIPE from write by stopping and calling exit(0) without throwing", async () => {
+    for (const code of ["EIO", "EPIPE"] as const) {
+      let count = 0;
+      const exitCodes: number[] = [];
+      const ft = fakeTerm({
+        onWrite() {
+          count += 1;
+          if (count >= 2) {
+            throw Object.assign(new Error(code), { code });
+          }
+        },
+      });
+      let live: ReturnType<typeof runLive> | undefined;
+      expect(() => {
+        live = runLive({
+          snapshot: () => ({ view: view(work()), ownWorktree: true }),
+          term: ft.term,
+          env: { NO_COLOR: "1" },
+          home: liveFontHome(),
+          now: () => baseNow,
+          exit: (c) => exitCodes.push(c),
+        });
+      }).not.toThrow();
+      if (live) liveStops.push(() => live!.stop());
+      expect(exitCodes).toEqual([0]);
+    }
+  });
+
+  it("restores terminal, writes error naming missing font to stderr, and exits 1 when Cascadia is missing", async () => {
+    const emptyHome = temp("sptrack-empty-home-");
+    const ft = kittyCapableTerm();
+    const exitCodes: number[] = [];
+    const stderrChunks: string[] = [];
+
+    const live = runLive({
+      snapshot: () => ({ view: view(work()), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: emptyHome,
+      now: () => baseNow,
+      exit: (code) => exitCodes.push(code),
+      stderr: (s) => stderrChunks.push(s),
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+
+    await Bun.sleep(20);
+    expect(exitCodes).toEqual([1]);
+    expect(stderrChunks.join("")).toContain("CaskaydiaMonoNerdFont-Regular.ttf");
+    const out = ft.writes.join("");
+    const idxDelete = out.indexOf("a=d");
+    const idxCursor = out.indexOf("\x1b[?25h");
+    const idxAltOff = out.indexOf("\x1b[?1049l");
+    expect(idxDelete).toBeGreaterThanOrEqual(0);
+    expect(idxCursor).toBeGreaterThan(idxDelete);
+    expect(idxAltOff).toBeGreaterThan(idxCursor);
+  });
+
+  it("transmits and ticks spinner frames on spinIntervalMs and stops ticking when spinner disappears", async () => {
+    const ft = kittyCapableTerm();
+    let clock = baseNow;
+    let currentView = view(work({ changedAt: baseNow - 2 * 60_000 }));
+    const live = runLive({
+      snapshot: () => ({ view: currentView, ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => clock,
+      exit: () => {},
+      queryTimeoutMs: 50,
+      spinIntervalMs: 15,
+    });
+    liveStops.push(() => live.stop());
+
+    await Bun.sleep(15);
+    const initial = ft.writes.join("");
+    for (let f = 0; f < 12; f++) {
+      expect(initial).toContain(`a=t,f=100,i=${100 + f},`);
+    }
+    expect(initial).toContain("a=p,i=100,p=1,");
+    expect(initial).toContain(",z=1,");
+
+    await Bun.sleep(30);
+    const ticked = ft.writes.join("");
+    expect(ticked).toContain("\x1b7");
+    expect(ticked).toContain("a=p,i=101,p=1,");
+    expect(ticked).toContain("a=d,d=i,i=100,p=1,");
+    expect(ticked).toContain("\x1b8");
+
+    // Age-only redraw does not retransmit the 12 spinner frames
+    clock += 60_000;
+    const beforeAge = ft.writes.length;
+    live.redraw();
+    expect(ft.writes.slice(beforeAge).join("")).not.toContain("a=t,");
+
+    // Transition to done removes spinner and clears its timer
+    currentView = view(work({ stage: "done", changedAt: baseNow - 2 * 60_000 }));
+    live.redraw();
+    const afterDone = ft.writes.length;
+    await Bun.sleep(40);
+    expect(ft.writes.slice(afterDone).join("")).not.toContain("a=p,");
+  });
+
+  it("debounces resize, re-queries cell size, and redraws with updated dimensions", async () => {
+    const ft = kittyCapableTerm(62, 48, "\x1b[6;28;14t");
+    const live = runLive({
+      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 50,
+      resizeDebounceMs: 25,
+    });
+    liveStops.push(() => live.stop());
+
+    await Bun.sleep(15);
+    const writesAfterStart = ft.writes.length;
+    expect(countMatches(ft.writes.join(""), "\x1b[16t")).toBe(1);
+
+    ft.setCellReply("\x1b[6;45;18t");
+    ft.setSize(80, 48);
+    live.resize();
+    live.resize();
+    live.resize();
+
+    // Debounced: no immediate query right after burst
+    expect(countMatches(ft.writes.slice(writesAfterStart).join(""), "\x1b[16t")).toBe(0);
+
+    await Bun.sleep(50);
+    const resizeWrites = ft.writes.slice(writesAfterStart).join("");
+    expect(countMatches(resizeWrites, "\x1b[16t")).toBe(1);
+    expect(resizeWrites).toContain("a=T");
   });
 });
