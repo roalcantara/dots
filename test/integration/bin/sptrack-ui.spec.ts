@@ -6,10 +6,12 @@ import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
 import { createChrome } from "../../../config/bin/src/sptrack/chrome";
 import { inlineSpans } from "../../../config/bin/src/sptrack/inline";
+import { createTokenizer, type Token } from "../../../config/bin/src/sptrack/input";
 import { deleteAll, deleteImage, place, transmit } from "../../../config/bin/src/sptrack/kitty";
 import { MIN_W, layout, type Grid, type Screen } from "../../../config/bin/src/sptrack/layout";
 import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
 import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
+import { createOutput, createReplies } from "../../../config/bin/src/sptrack/term";
 import { fitSpans, width, wrapSpans } from "../../../config/bin/src/sptrack/text";
 import { STITCH, type Tone } from "../../../config/bin/src/sptrack/theme";
 import { binRoot } from "./support/paths";
@@ -1648,5 +1650,196 @@ describe("chrome", () => {
 
     const frames2 = chrome.spinnerFrames(20, "accent", 1.84);
     expect(frames2).toBe(frames1);
+  });
+});
+
+describe("input", () => {
+  it("recognises cell size, kitty status, DA1, other replies without leaking keys, and plain keys including Ctrl+C", () => {
+    const tokenize = createTokenizer();
+
+    expect(tokenize("\x1b[6;28;14t")).toEqual([{ kind: "cell", cw: 14, ch: 28 }]);
+    expect(tokenize("\x1b[6;0;14t")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b[6;28;0t")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b[8;24;80t")).toEqual([{ kind: "reply" }]);
+
+    expect(tokenize("\x1b_Gi=31;OK\x1b\\")).toEqual([{ kind: "kitty", ok: true }]);
+    expect(tokenize("\x1b_Gi=31;EINVAL:bad\x1b\\")).toEqual([{ kind: "kitty", ok: false }]);
+    expect(tokenize("\x1b_G;ENOTSUP\x1b\\")).toEqual([{ kind: "kitty", ok: false }]);
+
+    expect(tokenize("x\x1b[?62;4c")).toEqual([{ kind: "key", key: "x" }, { kind: "da1" }]);
+    expect(tokenize("\x1b[>0;10;1c")).toEqual([{ kind: "reply" }]);
+
+    expect(tokenize("\x1b]11;rgb:qq\x07")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b]0;title q\x1b\\")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b_other q\x1b\\")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1bP1$rq\x1b\\")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b[31m")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1b[1 q")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1bM")).toEqual([{ kind: "reply" }]);
+    expect(tokenize("\x1bq")).toEqual([{ kind: "reply" }]);
+
+    expect(tokenize("q\x03🚀")).toEqual([
+      { kind: "key", key: "q" },
+      { kind: "key", key: "\x03" },
+      { kind: "key", key: "🚀" },
+    ]);
+    expect(tokenize("")).toEqual([]);
+  });
+
+  it("buffers incomplete CSI, OSC, APC, DCS, and ESC sequences across chunks including split ST", () => {
+    const tokenize = createTokenizer();
+
+    expect(tokenize("\x1b[6;2")).toEqual([]);
+    expect(tokenize("8;14tq")).toEqual([
+      { kind: "cell", cw: 14, ch: 28 },
+      { kind: "key", key: "q" },
+    ]);
+
+    expect(tokenize("\x1b_Gi=31;OK\x1b")).toEqual([]);
+    expect(tokenize("\\q")).toEqual([
+      { kind: "kitty", ok: true },
+      { kind: "key", key: "q" },
+    ]);
+
+    expect(tokenize("\x1b]11;rgb:qq\x1b")).toEqual([]);
+    expect(tokenize("\\")).toEqual([{ kind: "reply" }]);
+
+    expect(tokenize("\x1bPq\x1b")).toEqual([]);
+    expect(tokenize("\\")).toEqual([{ kind: "reply" }]);
+
+    expect(tokenize("\x1b")).toEqual([]);
+    expect(tokenize("[?62;4c")).toEqual([{ kind: "da1" }]);
+
+    const streamed = "\x1b[6;45;18t\x1b_Gi=31;OK\x1b\\\x03";
+    const tokens: Token[] = [];
+    for (const ch of streamed) tokens.push(...tokenize(ch));
+    expect(tokens).toEqual([
+      { kind: "cell", cw: 18, ch: 45 },
+      { kind: "kitty", ok: true },
+      { kind: "key", key: "\x03" },
+    ]);
+  });
+
+  it("recovers safely from interrupted or oversized malformed sequences without leaking keys", () => {
+    const tokenize = createTokenizer();
+
+    expect(tokenize("\x1b[6;\x03")).toEqual([
+      { kind: "reply" },
+      { kind: "key", key: "\x03" },
+    ]);
+    expect(tokenize("\x1b[6;\x1b[6;28;14t")).toEqual([
+      { kind: "reply" },
+      { kind: "cell", cw: 14, ch: 28 },
+    ]);
+    expect(tokenize("\x1b_Gi=31\x1b[?62;4c")).toEqual([
+      { kind: "reply" },
+      { kind: "da1" },
+    ]);
+
+    expect(tokenize(`\x1b[${"1".repeat(500)}qa`)).toEqual([
+      { kind: "reply" },
+      { kind: "key", key: "a" },
+    ]);
+    expect(tokenize(`\x1b]${"q".repeat(10000)}`)).toEqual([{ kind: "reply" }]);
+    expect(tokenize("more\x07a")).toEqual([{ kind: "key", key: "a" }]);
+  });
+});
+
+describe("term", () => {
+  it("writes in order one at a time, including re-entrant sends", () => {
+    const written: string[] = [];
+    let active = 0;
+    let maxActive = 0;
+    let closed = 0;
+
+    const out = createOutput(
+      (s) => {
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        written.push(s);
+        if (s === "first") {
+          out.send("second");
+          out.send("third");
+        }
+        active -= 1;
+      },
+      () => {
+        closed += 1;
+      },
+    );
+
+    out.send("first");
+    expect(written).toEqual(["first", "second", "third"]);
+    expect(maxActive).toBe(1);
+    expect(closed).toBe(0);
+  });
+
+  it("calls onClosed once and drops later sends on EIO or EPIPE, while rethrowing other errors", () => {
+    for (const code of ["EIO", "EPIPE"] as const) {
+      const written: string[] = [];
+      let closed = 0;
+      const out = createOutput(
+        (s) => {
+          if (s === "two") throw Object.assign(new Error(code), { code });
+          written.push(s);
+        },
+        () => {
+          closed += 1;
+        },
+      );
+
+      out.send("one");
+      out.send("two");
+      out.send("three");
+      out.send("four");
+      expect(written).toEqual(["one"]);
+      expect(closed).toBe(1);
+    }
+
+    let unexpectedClosed = 0;
+    const out = createOutput(
+      () => {
+        throw new Error("boom");
+      },
+      () => {
+        unexpectedClosed += 1;
+      },
+    );
+    expect(() => out.send("x")).toThrow("boom");
+    expect(unexpectedClosed).toBe(0);
+  });
+
+  it("resolves matching tokens, drops unawaited or late tokens, and supports concurrent waiters", async () => {
+    const replies = createReplies();
+
+    expect(await replies.wait(["cell"], 20)).toBeUndefined();
+
+    // Late token fed while nobody is waiting must be dropped.
+    replies.feed({ kind: "cell", cw: 14, ch: 28 });
+
+    const nextWait = replies.wait(["cell"], 20);
+    // Unmatched tokens must not resolve nextWait.
+    replies.feed({ kind: "reply" });
+    replies.feed({ kind: "da1" });
+    replies.feed({ kind: "cell", cw: 18, ch: 45 });
+    expect(await nextWait).toEqual({ kind: "cell", cw: 18, ch: 45 });
+
+    // Concurrent waiters (e.g., startup cell + kitty/da1 queries).
+    const p1 = Promise.all([replies.wait(["cell"], 50), replies.wait(["kitty", "da1"], 50)]);
+    replies.feed({ kind: "da1" });
+    replies.feed({ kind: "cell", cw: 14, ch: 28 });
+    expect(await p1).toEqual([{ kind: "cell", cw: 14, ch: 28 }, { kind: "da1" }]);
+
+    const p2 = Promise.all([replies.wait(["cell"], 50), replies.wait(["kitty", "da1"], 50)]);
+    replies.feed({ kind: "kitty", ok: true });
+    replies.feed({ kind: "cell", cw: 16, ch: 32 });
+    expect(await p2).toEqual([{ kind: "cell", cw: 16, ch: 32 }, { kind: "kitty", ok: true }]);
+
+    // Two concurrent waiters on the same kind resolve in FIFO order; second times out if only one token arrives.
+    const wA = replies.wait(["cell"], 20);
+    const wB = replies.wait(["cell"], 20);
+    replies.feed({ kind: "cell", cw: 10, ch: 20 });
+    expect(await wA).toEqual({ kind: "cell", cw: 10, ch: 20 });
+    expect(await wB).toBeUndefined();
   });
 });
