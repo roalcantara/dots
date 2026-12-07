@@ -1,12 +1,13 @@
 #!/usr/bin/env bun
 import { afterEach, describe, expect, it } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
 import { loadView, type View, type Work } from "../../../config/bin/src/sptrack/repo";
 import { render } from "../../../config/bin/src/sptrack/render";
+import { readSeen } from "../../../config/bin/src/sptrack/seen";
 import { colorEnabled } from "../../../config/bin/src/sptrack/theme";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read, scriptPath } from "./support/paths";
@@ -357,8 +358,175 @@ describe("repo", () => {
     rmSync(join(root, ".superpowers/sdd/2026-12-04-rex-leftovers"), { recursive: true });
     loadView({ cwd: root, now, stateDir });
     loadView({ cwd: root, now: now + 8 * DAY, stateDir });
-    const seen = JSON.parse(require("node:fs").readFileSync(join(stateDir, "seen.json"), "utf8"));
+    const seen = JSON.parse(readFileSync(join(stateDir, "seen.json"), "utf8"));
     expect(Object.keys(Object.values(seen)[0] as object)).toEqual([]);
+  });
+
+  it("surfaces the final review on top and stores it without lastFix in seen.json", () => {
+    const root = initRepo();
+    const stateDir = temp("sptrack-state-");
+    const plan = "2026-12-05-reviewed";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(
+      root,
+      plan,
+      ledgerFor(
+        plan,
+        [
+          "Task 1: complete",
+          "Task 2: complete",
+          "Final review: opus. Critical 1, Important 2, Minor 3.",
+          "Final: fixed Critical 1 — fixed leak",
+        ].join("\n"),
+      ),
+    );
+    const v = loadView({ cwd: root, now, stateDir });
+    expect(v.top?.review).toEqual({
+      critical: 1,
+      important: 2,
+      minor: 3,
+      fixed: 1,
+      lastFix: "fixed leak",
+    });
+    expect(v.top?.reviewed).toBeUndefined();
+
+    const seen = JSON.parse(readFileSync(join(stateDir, "seen.json"), "utf8"));
+    const entry = seen[realpathSync(root)][plan];
+    expect(entry.review).toEqual({ critical: 1, important: 2, minor: 3, fixed: 1 });
+    expect("lastFix" in entry.review).toBe(false);
+  });
+
+  it("keeps the saved review and sets reviewed: true on Done after the ledger is deleted", () => {
+    const root = initRepo();
+    const stateDir = temp("sptrack-state-");
+    const plan = "2026-12-05-closed";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(
+      root,
+      plan,
+      ledgerFor(
+        plan,
+        [
+          "Task 1: complete",
+          "Task 2: complete",
+          "Final review: opus. Critical 0, Important 1, Minor 4.",
+          "Final: fixed Important 1 — cleaned edge case",
+        ].join("\n"),
+      ),
+    );
+    loadView({ cwd: root, now, stateDir });
+    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
+
+    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
+    const work = v2.top ?? v2.other[0];
+    expect(work?.stage).toBe("done");
+    expect(work?.reviewed).toBe(true);
+    expect(work?.review).toEqual({ critical: 0, important: 1, minor: 4, fixed: 1 });
+  });
+
+  it("shows Done without reviewed when seen.json has an entry without review or with invalid review", () => {
+    const root = initRepo();
+    const stateDir = temp("sptrack-state-");
+    const repoKey = realpathSync(root);
+    const planPlain = "2026-12-05-legacy";
+    const planBad = "2026-12-05-malformed";
+    const planMissing = "2026-12-05-missing-field";
+    addPlan(root, planPlain, "## Task 1: One\n");
+    addPlan(root, planBad, "## Task 1: One\n");
+    addPlan(root, planMissing, "## Task 1: One\n");
+
+    writeFileSync(
+      join(stateDir, "seen.json"),
+      JSON.stringify({
+        [repoKey]: {
+          [planPlain]: { done: 1, total: 1, seenAt: now - 60_000 },
+          [planBad]: {
+            done: 1,
+            total: 1,
+            seenAt: now - 120_000,
+            review: { critical: 1, important: "2", minor: 3, fixed: 0 },
+          },
+          [planMissing]: {
+            done: 1,
+            total: 1,
+            seenAt: now - 180_000,
+            review: { critical: 1, important: 2, minor: 3 },
+          },
+        },
+      }),
+    );
+
+    const parsed = readSeen(stateDir);
+    expect(parsed[repoKey]?.[planPlain]?.review).toBeUndefined();
+    expect(parsed[repoKey]?.[planBad]?.review).toBeUndefined();
+    expect(parsed[repoKey]?.[planMissing]?.review).toBeUndefined();
+
+    const v = loadView({ cwd: root, now, stateDir });
+    const all = [...(v.top ? [v.top] : []), ...v.other];
+    expect(all.map((w) => w.name).sort()).toEqual([planPlain, planBad, planMissing].sort());
+    for (const work of all) {
+      expect(work.stage).toBe("done");
+      expect(work.reviewed).toBeUndefined();
+      expect(work.review).toBeUndefined();
+    }
+  });
+
+  it("carries phase on tasks from the ledger", () => {
+    const root = initRepo();
+    const plan = "2026-12-05-phases";
+    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n## Task 3: Three\n## Task 4: Four\n");
+    addLedger(
+      root,
+      plan,
+      ledgerFor(
+        plan,
+        [
+          "Task 1: complete",
+          "Task 2: fix round 1/2",
+          "Task 3: implementer DONE",
+        ].join("\n"),
+      ),
+    );
+    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    expect(v.top?.tasks).toEqual([
+      { id: "1", name: "One", state: "done" },
+      { id: "2", name: "Two", state: "fixing", round: "1/2", phase: { step: "fixing", round: "1/2" } },
+      { id: "3", name: "Three", state: "active", phase: { step: "review" } },
+      { id: "4", name: "Four", state: "todo" },
+    ]);
+  });
+
+  it("preserves review and phase consistently with the winning ledger across worktrees", () => {
+    const plan = "2026-12-05-wt-verdict";
+    const a = initRepo();
+    addPlan(a, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(a, plan, ledgerFor(plan, "Task 1: dispatched\n"), now - 2 * 3_600_000);
+
+    const holder = temp("sptrack-wt-");
+    const b = join(holder, "wt");
+    git(a, "worktree", "add", "-q", "-b", "other", b);
+    addPlan(b, plan, "## Task 1: One\n## Task 2: Two\n");
+    addLedger(
+      b,
+      plan,
+      ledgerFor(
+        plan,
+        [
+          "Task 1: complete",
+          "Task 2: re-review",
+          "Final review: opus. Critical 0, Important 1, Minor 2.",
+        ].join("\n"),
+      ),
+      now - 1 * 3_600_000,
+    );
+
+    const fromA = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
+    expect(fromA.top?.tasks[0]?.phase).toEqual({ step: "implementing" });
+    expect(fromA.top?.review).toBeUndefined();
+
+    const fromB = loadView({ cwd: b, now, stateDir: temp("sptrack-state-") });
+    expect(fromB.top?.tasks[1]?.phase).toEqual({ step: "re-review" });
+    expect(fromB.top?.review).toEqual({ critical: 0, important: 1, minor: 2, fixed: 0 });
   });
 });
 

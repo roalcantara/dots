@@ -2,13 +2,13 @@
 
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { type LedgerFacts, parseLedger, parsePlan, type PlanFacts, type TaskState } from "./parse";
+import { type LedgerFacts, parseLedger, parsePlan, type Phase, type PlanFacts, type TaskState } from "./parse";
 import { readSeen, type Seen, type SeenEntry, writeSeen } from "./seen";
 import { clean } from "./text";
 
 export type Stage = "spec" | "plan" | "tasks" | "review" | "done";
 
-export type Task = { id: string; name: string; state: TaskState; round?: string };
+export type Task = { id: string; name: string; state: TaskState; round?: string; phase?: Phase };
 
 export type Work = {
   name: string;
@@ -24,6 +24,8 @@ export type Work = {
   minors: number;
   fixes: number;
   unknown: number;
+  review?: LedgerFacts["review"];
+  reviewed?: boolean;
   blocked?: { task: string; text: string };
   changedAt?: number;
 };
@@ -167,9 +169,13 @@ function tasksFrom(plan: PlanFile | undefined, ledger: LedgerFacts): Task[] {
   return base.map((task) => {
     const fact = ledger.tasks[task.id];
     if (fact === undefined) return { id: task.id, name: task.name, state: "todo" as const };
-    return fact.round === undefined
-      ? { id: task.id, name: task.name, state: fact.state }
-      : { id: task.id, name: task.name, state: fact.state, round: fact.round };
+    return {
+      id: task.id,
+      name: task.name,
+      state: fact.state,
+      ...(fact.round === undefined ? {} : { round: fact.round }),
+      ...(fact.phase === undefined ? {} : { phase: fact.phase }),
+    };
   });
 }
 
@@ -277,7 +283,22 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
     const current = currentTask(tasks);
     const blocked = blockedTask(tasks, winner.facts);
 
-    nextSeen[name] = { done, total, seenAt: now };
+    const review = winner.facts.review;
+    nextSeen[name] = {
+      done,
+      total,
+      seenAt: now,
+      ...(review === undefined
+        ? {}
+        : {
+            review: {
+              critical: review.critical,
+              important: review.important,
+              minor: review.minor,
+              fixed: review.fixed,
+            },
+          }),
+    };
     ledgerWorks.push({
       name,
       worktree: winner.worktree.path,
@@ -291,6 +312,7 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
       minors: winner.facts.minors,
       fixes: winner.facts.fixes,
       unknown: winner.facts.unknown,
+      ...(review === undefined ? {} : { review }),
       ...(blocked === undefined ? {} : { blocked }),
       changedAt: winner.mtime,
     });
@@ -321,6 +343,7 @@ export function loadView(opts: { cwd: string; now: number; stateDir: string }): 
       done: entry.done,
       total: entry.total,
       ...(entry.done < entry.total ? { recorded: { done: entry.done, total: entry.total } } : {}),
+      ...(entry.review === undefined ? {} : { review: entry.review, reviewed: true }),
       rulings: 0,
       minors: 0,
       fixes: 0,
