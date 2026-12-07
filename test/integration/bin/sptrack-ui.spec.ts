@@ -847,9 +847,47 @@ describe("inline", () => {
   });
 
   it("strips incoming private-use sentinel characters so untrusted text cannot spoof spans", () => {
-    const spoof = "\uE000a\uE001 \u{10FF00}b\u{10FF01} &#x10ff02;c&#x10ff03; \u{10FF04}0\u{10FF05}d\u{10FF06}";
+    const spoof =
+      "\uE000a\uE001 \u{10FF00}b\u{10FF01} &#x10ff02;c&#x10ff03; \u{10FF04}0\u{10FF05}d\u{10FF06} \u{10FF07}# e &#x10ff07;f";
     const spans = inlineSpans(spoof, "text");
     expect(spans.every((s) => !s.bold && !s.code && s.href === undefined)).toBe(true);
+    expect(spans.map((s) => s.t).join("")).not.toContain("\u{10FF07}");
+  });
+
+  it("preserves block-level Markdown prefixes verbatim while still rendering inline spans", () => {
+    for (const raw of [
+      "# Fix bug",
+      "## Sub",
+      "> quote",
+      "---",
+      "***",
+      "___",
+      "```foo",
+      "~~~foo",
+      "+ item",
+      "* item",
+      "1) item",
+    ]) {
+      expect(inlineSpans(raw, "text")).toEqual([{ t: raw, tone: "text" }]);
+    }
+
+    expect(inlineSpans("# Fix `bug` in **core**", "text")).toEqual([
+      { t: "# Fix ", tone: "text" },
+      { t: "bug", tone: "text", code: true },
+      { t: " in ", tone: "text" },
+      { t: "core", tone: "text", bold: true },
+    ]);
+  });
+
+  it("replaces newlines with spaces before cleaning so multiline input does not concatenate words", () => {
+    expect(inlineSpans("line1\nline2", "text")).toEqual([{ t: "line1 line2", tone: "text" }]);
+    expect(inlineSpans("line1\r\n\r\nline2", "text")).toEqual([{ t: "line1 line2", tone: "text" }]);
+  });
+
+  it("keeps image alt text or safe src without dropping content", () => {
+    expect(inlineSpans("see ![alt](https://x.y/a.png) and ![](https://x.y/b.png)", "text")).toEqual([
+      { t: "see alt and https://x.y/b.png", tone: "text" },
+    ]);
   });
 });
 

@@ -13,7 +13,9 @@ const MARK_CODE_OFF = "\u{10FF03}";
 const MARK_LINK_ON = "\u{10FF04}";
 const MARK_LINK_SEP = "\u{10FF05}";
 const MARK_LINK_OFF = "\u{10FF06}";
+const MARK_GUARD = "\u{10FF07}";
 const MARK_RE = /[\u{10FF00}-\u{10FF06}]/gu;
+const ALL_MARK_RE = /[\u{10FF00}-\u{10FF07}]/gu;
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "file:"]);
 
@@ -38,24 +40,25 @@ function makeSpan(t: string, tone: Tone, bold: boolean, code: boolean, href: str
 
 /** Parses inline Markdown (`code`, **bold**, [text](url)) from untrusted text into `Span[]`. */
 export function inlineSpans(text: string, tone: Tone, opts?: { bold?: boolean }): Span[] {
-  const sanitized = clean(text).replace(MARK_RE, "");
+  const sanitized = clean(text.replace(/[\r\n]+/g, " ")).replace(ALL_MARK_RE, "");
   if (sanitized === "") return [];
 
   const links: string[] = [];
+  // Prefix a private-use guard so block syntax (#, >, ---, ```, +, 1)) stays inline text.
   const rendered = Bun.markdown.render(
-    sanitized,
+    `${MARK_GUARD} ${sanitized}`,
     {
       paragraph: (children) => `${children}\n`,
-      listItem: (children, meta) => (meta.ordered ? `${(meta.start ?? 1) + meta.index}. ${children}\n` : `- ${children}\n`),
       strong: (children) => `${MARK_BOLD_ON}${children}${MARK_BOLD_OFF}`,
-      codespan: (children) => `${MARK_CODE_ON}${children.replace(MARK_RE, "")}${MARK_CODE_OFF}`,
+      codespan: (children) => `${MARK_CODE_ON}${children.replace(ALL_MARK_RE, "")}${MARK_CODE_OFF}`,
       link: (children, meta) => {
         const href = safeHref(meta?.href);
         const idx = href === undefined ? -1 : links.push(href) - 1;
         return `${MARK_LINK_ON}${idx}${MARK_LINK_SEP}${children}${MARK_LINK_OFF}`;
       },
+      image: (children, meta) => (children !== "" ? children : (safeHref(meta?.src) ?? "")),
       text: (value) => value.replace(MARK_RE, ""),
-      html: (value) => value.replace(MARK_RE, ""),
+      html: (value) => value.replace(ALL_MARK_RE, ""),
     },
     {
       noIndentedCodeBlocks: true,
@@ -67,7 +70,13 @@ export function inlineSpans(text: string, tone: Tone, opts?: { bold?: boolean })
     },
   );
 
-  const normalized = rendered.replace(/\n+$/, "").replace(/\n+/g, " ");
+  let normalized = rendered.replace(/\n+$/, "").replace(/\n+/g, " ");
+  if (normalized.startsWith(`${MARK_GUARD} `)) {
+    normalized = normalized.slice(MARK_GUARD.length + 1);
+  } else if (normalized.startsWith(MARK_GUARD)) {
+    normalized = normalized.slice(MARK_GUARD.length);
+  }
+  normalized = normalized.replaceAll(MARK_GUARD, "");
   if (normalized === "") return [];
 
   const baseBold = Boolean(opts?.bold);
