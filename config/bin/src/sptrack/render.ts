@@ -1,6 +1,7 @@
 // View + agent state -> the tracker column, exactly `height` rows of `width` cells.
 
 import type { AgentState } from "./agent";
+import { ageText } from "./look";
 import type { Stage, Task, View, Work } from "./repo";
 import { type Paint, type Slot, theme } from "./theme";
 import { clean, fit, width, wrap } from "./text";
@@ -216,23 +217,13 @@ function otherRows(cells: number, other: Work[]): Row[] {
   return rows;
 }
 
-function ageOf(from: number, now: number): string {
-  const seconds = Math.max(0, Math.round((now - from) / 1000));
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-}
-
 function footerRow(cells: number, top: Work | undefined, now: number): Row {
   const row = new Row(cells);
   row.push("⌥⌘S", "key");
   row.space(1);
   row.push("hide", "muted");
   if (top?.changedAt !== undefined) {
-    const age = clean(ageOf(top.changedAt, now));
+    const age = clean(ageText(top.changedAt, now));
     const gap = cells - row.usedCells() - width(age);
     if (gap >= 1) {
       row.space(gap);

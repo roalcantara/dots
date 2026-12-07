@@ -2,6 +2,43 @@
 
 export type Slot = "bg" | "fg" | "muted" | "accent" | "done" | "active" | "waiting" | "error" | "key" | "heading";
 
+export type Tone =
+  | "canvas"
+  | "surface"
+  | "raised"
+  | "well"
+  | "border"
+  | "text"
+  | "wellText"
+  | "muted"
+  | "accent"
+  | "heading"
+  | "done"
+  | "waiting"
+  | "error"
+  | "tintDone"
+  | "tintWaiting"
+  | "tintAccent";
+
+export const STITCH: Record<Tone, string> = {
+  canvas: "#0A0D14",
+  surface: "#111520",
+  raised: "#181D2B",
+  well: "#0B0E16",
+  border: "#262D3F",
+  text: "#E6EDF3",
+  wellText: "#C9D1D9",
+  muted: "#8B949E",
+  accent: "#56D4DD",
+  heading: "#79C0FF",
+  done: "#3FB950",
+  waiting: "#E3B341",
+  error: "#F85149",
+  tintDone: "#12261E",
+  tintWaiting: "#261F10",
+  tintAccent: "#10242B",
+};
+
 export type Paint = (slot: Slot, text: string, bold?: boolean) => string;
 
 /** One table: change a colour here and the whole column follows. */

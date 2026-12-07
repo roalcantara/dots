@@ -4,7 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MissingFont, fontFiles, iconPath } from "../../../config/bin/src/sptrack/assets";
+import { ageText, deriveLook, type Empty, type Look } from "../../../config/bin/src/sptrack/look";
+import { STITCH, type Tone } from "../../../config/bin/src/sptrack/theme";
 import { binRoot } from "./support/paths";
+import { view, work } from "./support/sptrack-ui";
 
 const temps: string[] = [];
 
@@ -98,5 +101,587 @@ describe("assets", () => {
     const fontkit = await import(Bun.resolveSync("fontkit", sptrackDir));
     expect(typeof resvg.Resvg).toBe("function");
     expect(typeof fontkit.openSync).toBe("function");
+  });
+});
+
+describe("look", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+
+  function lookOf(w: ReturnType<typeof work>, extra: Partial<Parameters<typeof deriveLook>[1]> = {}): Look {
+    const res = deriveLook(view(w), { now, ownWorktree: true, ...extra });
+    if ("message" in res) {
+      throw new Error(`Expected Look, got ${res.key}: ${res.message}`);
+    }
+    return res;
+  }
+
+  it("defines STITCH entries for every semantic Tone", () => {
+    const tones: Tone[] = [
+      "canvas",
+      "surface",
+      "raised",
+      "well",
+      "border",
+      "text",
+      "wellText",
+      "muted",
+      "accent",
+      "heading",
+      "done",
+      "waiting",
+      "error",
+      "tintDone",
+      "tintWaiting",
+      "tintAccent",
+    ];
+    for (const tone of tones) expect(STITCH[tone].length).toBeGreaterThan(0);
+  });
+
+  it("formats ageText across seconds, minutes, hours, and days", () => {
+    expect(ageText(now - 20_000, now)).toBe("just now");
+    expect(ageText(now - 2 * 60_000, now)).toBe("2m ago");
+    expect(ageText(now - 3 * 3_600_000, now)).toBe("3h ago");
+    expect(ageText(now - 3 * 86_400_000, now)).toBe("3d ago");
+  });
+
+  it("derives needs-you from a blocked task or own-worktree blocked agent", () => {
+    const blockedTasks = work().tasks.map((t) =>
+      t.id === "5" ? { ...t, state: "blocked" as const } : t,
+    );
+    const fromLedger = lookOf(
+      work({
+        tasks: blockedTasks,
+        blocked: { task: "5", text: "Task 5: implementer BLOCKED: missing API key" },
+      }),
+    );
+    expect(fromLedger.key).toBe("needs-you");
+    expect(fromLedger.stroke).toBe("waiting");
+    expect(fromLedger.pill).toEqual({
+      icon: { name: "warning", fill: 1 },
+      text: "NEEDS YOU · TASK 5",
+      tone: "waiting",
+      bg: "tintWaiting",
+      stroke: "waiting",
+    });
+    expect(fromLedger.headline).toBe("Task 5 is waiting on you");
+    expect(fromLedger.headTone).toBe("waiting");
+    expect(fromLedger.sub).toBe("Next: your answer, then Task 5 goes on");
+    expect(fromLedger.extra).toEqual({
+      bg: "tintWaiting",
+      stroke: "waiting",
+      icon: { name: "error", fill: 1 },
+      title: "Needs you · Task 5 asks",
+      tone: "waiting",
+      question: [{ t: "Task 5: implementer BLOCKED: missing API key", tone: "text" }],
+      wellImage: "▸ Answer in the agent's pane",
+    });
+    expect(fromLedger.summary).toBe("4 done · 1 blocked");
+    expect(fromLedger.summaryTone).toBe("waiting");
+    expect(fromLedger.rows[4]).toMatchObject({
+      icon: { name: "warning", fill: 1 },
+      tone: "waiting",
+      label: "blocked",
+      labelTone: "waiting",
+      tint: "tintWaiting",
+    });
+    expect(fromLedger.rows[4]?.well).toBeUndefined();
+    expect(fromLedger.rows[4]!.name[0]!.bold).toBe(true);
+    expect(fromLedger.rows[5]).toMatchObject({ label: "next", labelTone: "muted" });
+    expect(fromLedger.rows[5]?.chip).toBeUndefined();
+
+    const fromAgent = lookOf(
+      work({
+        tasks: blockedTasks,
+        blocked: { task: "5", text: "Task 5: blocked in ledger" },
+      }),
+      { agent: { blocked: true, text: "Approve rm?" }, ownWorktree: true },
+    );
+    expect(fromAgent.key).toBe("needs-you");
+    expect(fromAgent.extra?.question).toEqual([{ t: "Approve rm?", tone: "text" }]);
+
+    const agentOnActiveTaskNoText = lookOf(work(), {
+      agent: { blocked: true },
+      ownWorktree: true,
+    });
+    expect(agentOnActiveTaskNoText.key).toBe("needs-you");
+    expect(agentOnActiveTaskNoText.pill.text).toBe("NEEDS YOU · TASK 5");
+    expect(agentOnActiveTaskNoText.extra?.question).toBeUndefined();
+
+    const ledgerBlockedOtherWorktree = lookOf(
+      work({
+        tasks: blockedTasks,
+        blocked: { task: "5", text: "Task 5: ledger reason" },
+      }),
+      { agent: { blocked: true, text: "Other worktree question" }, ownWorktree: false },
+    );
+    expect(ledgerBlockedOtherWorktree.key).toBe("needs-you");
+    expect(ledgerBlockedOtherWorktree.extra?.question).toEqual([{ t: "Task 5: ledger reason", tone: "text" }]);
+  });
+
+  it("derives rework when all tasks are done in a ledger and critical + important >= 1", () => {
+    const l = lookOf(
+      work({
+        stage: "review",
+        review: {
+          critical: 1,
+          important: 4,
+          minor: 10,
+          fixed: 3,
+          lastFix: "single concurrency group for PR and main",
+        },
+      }),
+    );
+    expect(l.key).toBe("rework");
+    expect(l.stroke).toBe("waiting");
+    expect(l.pill).toEqual({
+      icon: { name: "replay" },
+      text: "REWORK · FINAL REVIEW",
+      tone: "waiting",
+      bg: "tintWaiting",
+      stroke: "waiting",
+    });
+    expect(l.headline).toBe("Final review found 5 issues");
+    expect(l.headTone).toBe("text");
+    expect(l.sub).toBe("Next: fix them, then finish the branch");
+    expect(l.stage).toBe(3);
+    expect(l.cur).toEqual({ bg: "tintWaiting", stroke: "waiting", tone: "waiting", icon: { name: "replay" } });
+    expect(l.extra).toEqual({
+      bg: "tintWaiting",
+      stroke: "waiting",
+      icon: { name: "replay" },
+      title: "Final review · 1 critical · 4 important",
+      tone: "waiting",
+      right: "3 fixed",
+      wellLines: [
+        [
+          { t: "▸ last fix: ", tone: "wellText" },
+          { t: "single concurrency group for PR and main", tone: "wellText", bold: true },
+        ],
+        [{ t: "· next: the remaining findings", tone: "muted" }],
+      ],
+    });
+    expect(l.summary).toBe("8 done");
+    expect(l.summaryTone).toBe("done");
+
+    const importantOnly = lookOf(
+      work({
+        stage: "review",
+        review: { critical: 0, important: 2, minor: 1, fixed: 0 },
+      }),
+    );
+    expect(importantOnly.extra?.title).toBe("Final review · 2 important");
+    expect(importantOnly.extra?.wellLines).toEqual([[{ t: "· next: the remaining findings", tone: "muted" }]]);
+  });
+
+  it("derives review when all tasks are done in a ledger without actionable findings", () => {
+    const l = lookOf(work({ stage: "review" }));
+    expect(l.key).toBe("review");
+    expect(l.stroke).toBe("border");
+    expect(l.pill).toEqual({
+      icon: { name: "fact_check" },
+      text: "REVIEW · FINAL",
+      tone: "accent",
+      bg: "tintAccent",
+      stroke: "border",
+    });
+    expect(l.headline).toBe("All 8 tasks done · final review");
+    expect(l.sub).toBe("Next: the review's findings");
+    expect(l.count).toBe("8/8");
+    expect(l.countTone).toBe("done");
+    expect(l.pct).toBe(1);
+    expect(l.pctLabel).toBe("100%");
+    expect(l.stage).toBe(3);
+    expect(l.extra).toEqual({
+      bg: "tintAccent",
+      stroke: "border",
+      icon: { name: "progress_activity", spin: true },
+      title: "Final review",
+      tone: "accent",
+      right: "running",
+      wellLines: [
+        [
+          { t: "▸ now: ", tone: "wellText" },
+          { t: "final review", tone: "wellText", bold: true },
+        ],
+        [{ t: "· next: findings, then fixes", tone: "muted" }],
+      ],
+    });
+    expect(l.summary).toBe("8 done");
+  });
+
+  it("derives quiet when a live task has not changed within quietAfter", () => {
+    const l = lookOf(work({ changedAt: now - 15 * 60_000 }), { quietAfter: 60_000 });
+    expect(l.key).toBe("quiet");
+    expect(l.stroke).toBe("waiting");
+    expect(l.pill).toEqual({
+      icon: { name: "pause_circle", fill: 1 },
+      text: "QUIET · 15M",
+      tone: "waiting",
+      bg: "tintWaiting",
+      stroke: "waiting",
+    });
+    expect(l.headline).toBe("No change for 15 minutes");
+    expect(l.headTone).toBe("waiting");
+    expect(l.sub).toBe("Last: Task 5 · fix round 1/2");
+    expect(l.extra).toBeUndefined();
+    expect(l.summary).toBe("4 done · 1 quiet");
+    expect(l.summaryTone).toBe("waiting");
+    expect(l.rows[4]).toMatchObject({
+      icon: { name: "pause_circle", fill: 1 },
+      tone: "waiting",
+      label: "quiet · 15m",
+      labelTone: "waiting",
+      tint: "tintWaiting",
+      well: [
+        [
+          { t: "▸ last: ", tone: "wellText" },
+          { t: "fix round 1/2", tone: "wellText", bold: true },
+        ],
+        [{ t: "· next: re-review", tone: "muted" }],
+      ],
+    });
+    expect(l.rows[5]).toMatchObject({ label: "next", labelTone: "muted" });
+    expect(l.rows[5]?.chip).toBeUndefined();
+
+    const hours = lookOf(work({ changedAt: now - 125 * 60_000 }), { quietAfter: 60_000 });
+    expect(hours.pill.text).toBe("QUIET · 2H");
+    expect(hours.rows[4]?.label).toBe("quiet · 2h");
+
+    const quietNoPhase = lookOf(
+      work({
+        tasks: [{ id: "1", name: "One", state: "active" }],
+        changedAt: now - 5 * 60_000,
+      }),
+      { quietAfter: 60_000 },
+    );
+    expect(quietNoPhase.sub).toBe("Last: Task 1");
+    expect(quietNoPhase.rows[0]?.well).toBeUndefined();
+  });
+
+  it("derives running from a ledger with a live task and renders phase words", () => {
+    const l = lookOf(work({ changedAt: now - 2 * 60_000 }), { quietAfter: 600_000 });
+    expect(l.key).toBe("running");
+    expect(l.stroke).toBe("border");
+    expect(l.pill).toEqual({
+      icon: { name: "progress_activity" },
+      text: "RUNNING · TASK 5",
+      tone: "accent",
+      bg: "tintAccent",
+      stroke: "border",
+    });
+    expect(l.headline).toBe("Fix round 1/2");
+    expect(l.headTone).toBe("text");
+    expect(l.sub).toBe("Next: re-review · then Task 6");
+    expect(l.count).toBe("4/8");
+    expect(l.pct).toBe(0.5);
+    expect(l.pctLabel).toBe("50%");
+    expect(l.stage).toBe(2);
+    expect(l.extra).toBeUndefined();
+    expect(l.summary).toBe("4 done · 1 running");
+    expect(l.summaryTone).toBe("done");
+    expect(l.rows[4]).toMatchObject({
+      icon: { name: "progress_activity", spin: true },
+      tone: "accent",
+      label: "running",
+      labelTone: "accent",
+      tint: "tintAccent",
+      well: [
+        [
+          { t: "▸ now: ", tone: "wellText" },
+          { t: "fix round 1/2", tone: "wellText", bold: true },
+        ],
+        [{ t: "· next: re-review", tone: "muted" }],
+      ],
+    });
+    expect(l.rows[4]!.name[0]!.bold).toBe(true);
+    expect(l.rows[5]).toMatchObject({ label: "next", labelTone: "accent", chip: true });
+
+    const implementing = lookOf(
+      work({
+        tasks: [
+          { id: "1", name: "One", state: "active", phase: { step: "implementing" } },
+          { id: "2", name: "Two", state: "todo" },
+        ],
+      }),
+      { quietAfter: 600_000 },
+    );
+    expect(implementing.headline).toBe("Implementing");
+    expect(implementing.sub).toBe("Next: review · then Task 2");
+
+    const inReview = lookOf(
+      work({
+        tasks: [
+          { id: "1", name: "One", state: "active", phase: { step: "review" } },
+          { id: "2", name: "Two", state: "todo" },
+        ],
+      }),
+      { quietAfter: 600_000 },
+    );
+    expect(inReview.headline).toBe("In review");
+    expect(inReview.sub).toBe("Next: complete · then Task 2");
+
+    const reReviewLast = lookOf(
+      work({
+        tasks: [
+          { id: "1", name: "One", state: "done" },
+          { id: "2", name: "Two", state: "active", phase: { step: "re-review" } },
+        ],
+      }),
+      { quietAfter: 600_000 },
+    );
+    expect(reReviewLast.headline).toBe("Re-review");
+    expect(reReviewLast.sub).toBe("Next: final review");
+    expect(reReviewLast.rows[1]?.well?.[1]).toEqual([{ t: "· next: final review", tone: "muted" }]);
+
+    const noPhase = lookOf(
+      work({
+        tasks: [
+          { id: "1", name: "One", state: "active" },
+          { id: "2", name: "Two", state: "todo" },
+        ],
+      }),
+      { quietAfter: 600_000 },
+    );
+    expect(noPhase.headline).toBe("Task 1");
+    expect(noPhase.sub).toBe("Next: Task 2");
+    expect(noPhase.rows[0]?.well).toBeUndefined();
+
+    const noPhaseLast = lookOf(
+      work({
+        tasks: [{ id: "1", name: "One", state: "active" }],
+      }),
+      { quietAfter: 600_000 },
+    );
+    expect(noPhaseLast.headline).toBe("Task 1");
+    expect(noPhaseLast.sub).toBe("");
+  });
+
+  it("derives ready for stage plan", () => {
+    const l = lookOf(work({ stage: "plan" }));
+    expect(l.key).toBe("ready");
+    expect(l.stroke).toBe("border");
+    expect(l.pill).toEqual({
+      icon: { name: "stop_circle" },
+      text: "READY · NOT STARTED",
+      tone: "muted",
+      bg: "raised",
+      stroke: "border",
+    });
+    expect(l.headline).toBe("8 tasks planned · not started");
+    expect(l.sub).toBe("Next: Task 1 · Parser");
+    expect(l.count).toBe("0/8");
+    expect(l.pct).toBe(0);
+    expect(l.pctLabel).toBe("0%");
+    expect(l.stage).toBe(2);
+    expect(l.cur).toEqual({ bg: "raised", stroke: "border", tone: "text", icon: { name: "radio_button_unchecked" } });
+    expect(l.extra).toBeUndefined();
+    expect(l.summary).toBe("8 open");
+    expect(l.rows[0]).toMatchObject({ label: "next", labelTone: "accent", chip: true });
+    expect(l.rows[1]).toMatchObject({ label: "open", labelTone: "muted" });
+    expect(l.rows[1]?.chip).toBeUndefined();
+  });
+
+  it("derives spec for stage spec", () => {
+    const l = lookOf(work({ stage: "spec" }));
+    expect(l.key).toBe("spec");
+    expect(l.stroke).toBe("border");
+    expect(l.pill).toEqual({
+      icon: { name: "edit_note" },
+      text: "SPEC · WRITTEN",
+      tone: "accent",
+      bg: "tintAccent",
+      stroke: "border",
+    });
+    expect(l.headline).toBe("Spec written · no plan yet");
+    expect(l.sub).toBe("Next: write the implementation plan");
+    expect(l.count).toBe("0/0");
+    expect(l.pct).toBe(0);
+    expect(l.pctLabel).toBe("no plan");
+    expect(l.stage).toBe(0);
+    expect(l.extra).toBeUndefined();
+    expect(l.tasksTitle).toBe("Phase checklist");
+    expect(l.summary).toBe("spec written");
+    expect(l.summaryTone).toBe("accent");
+    expect(l.rows).toEqual([
+      {
+        icon: { name: "check_circle", fill: 1 },
+        tone: "done",
+        name: [{ t: "Specification", tone: "text" }],
+        label: "written",
+        labelTone: "done",
+      },
+      {
+        icon: { name: "radio_button_unchecked" },
+        tone: "text",
+        name: [{ t: "Implementation plan", tone: "text" }],
+        label: "next",
+        labelTone: "accent",
+        chip: true,
+      },
+      {
+        icon: { name: "radio_button_unchecked" },
+        tone: "muted",
+        name: [{ t: "Tasks", tone: "muted" }],
+        label: "after the plan",
+        labelTone: "muted",
+      },
+    ]);
+  });
+
+  it("derives done with verdict when reviewed, and without extra when unreviewed", () => {
+    const reviewed = lookOf(
+      work({
+        stage: "done",
+        changedAt: now - 10_000,
+        reviewed: true,
+        review: { critical: 1, important: 4, minor: 10, fixed: 5 },
+      }),
+    );
+    expect(reviewed.key).toBe("done");
+    expect(reviewed.age).toBe("closed just now");
+    expect(reviewed.stroke).toBe("done");
+    expect(reviewed.pill).toEqual({
+      icon: { name: "check_circle", fill: 1 },
+      text: "DONE · COMPLETE",
+      tone: "done",
+      bg: "tintDone",
+      stroke: "done",
+    });
+    expect(reviewed.headline).toBe("All 8 tasks done · reviewed");
+    expect(reviewed.headTone).toBe("done");
+    expect(reviewed.sub).toBe("The ledger closed just now");
+    expect(reviewed.stage).toBe(4);
+    expect(reviewed.extra).toEqual({
+      bg: "tintDone",
+      stroke: "done",
+      icon: { name: "verified", fill: 1 },
+      title: "VERDICT · PASS",
+      tone: "done",
+      right: "5 fixed",
+      body: "Final review: 1 critical, 4 important, 10 minor.",
+      wellImage: "▸ Next: open the pull request",
+    });
+    expect(reviewed.summary).toBe("8 done");
+
+    const plainDone = lookOf(work({ stage: "done", changedAt: now - 60_000 }));
+    expect(plainDone.key).toBe("done");
+    expect(plainDone.headline).toBe("All 8 tasks done");
+    expect(plainDone.extra).toBeUndefined();
+  });
+
+  it("derives partly recorded done in the waiting tone with no extra card", () => {
+    const l = lookOf(
+      work({
+        stage: "done",
+        recorded: { done: 6, total: 8 },
+        review: { critical: 0, important: 1, minor: 2, fixed: 0 },
+        changedAt: now - 120_000,
+      }),
+    );
+    expect(l.key).toBe("done");
+    expect(l.stroke).toBe("waiting");
+    expect(l.pill.tone).toBe("waiting");
+    expect(l.pill.bg).toBe("tintWaiting");
+    expect(l.headline).toBe("6 of 8 recorded before the ledger closed");
+    expect(l.headTone).toBe("waiting");
+    expect(l.count).toBe("6/8");
+    expect(l.countTone).toBe("waiting");
+    expect(l.pct).toBe(0.75);
+    expect(l.pctLabel).toBe("75%");
+    expect(l.trackTone).toBe("waiting");
+    expect(l.cur.tone).toBe("waiting");
+    expect(l.extra).toBeUndefined();
+  });
+
+  it("enforces precedence across blocked, rework, review, quiet, running, and ownWorktree", () => {
+    const blockedAndReviewed = lookOf(
+      work({
+        done: 8,
+        total: 8,
+        tasks: [
+          { id: "1", name: "One", state: "done" },
+          { id: "8", name: "Eight", state: "blocked" },
+        ],
+        blocked: { task: "8", text: "Task 8: blocked" },
+        review: { critical: 2, important: 1, minor: 0, fixed: 0 },
+      }),
+    );
+    expect(blockedAndReviewed.key).toBe("needs-you");
+
+    const zeroActionableFindings = lookOf(
+      work({
+        stage: "review",
+        review: { critical: 0, important: 0, minor: 4, fixed: 0 },
+      }),
+    );
+    expect(zeroActionableFindings.key).toBe("review");
+
+    const beforeQuiet = lookOf(work({ changedAt: now - 59_000 }), { quietAfter: 60_000 });
+    expect(beforeQuiet.key).toBe("running");
+
+    const pastQuiet = lookOf(work({ changedAt: now - 61_000 }), { quietAfter: 60_000 });
+    expect(pastQuiet.key).toBe("quiet");
+
+    const otherWorktreeAgentBlocked = lookOf(work({ changedAt: now - 5_000 }), {
+      agent: { blocked: true, text: "Other pane question" },
+      ownWorktree: false,
+      quietAfter: 60_000,
+    });
+    expect(otherWorktreeAgentBlocked.key).toBe("running");
+  });
+
+  it("derives empty and error states from view", () => {
+    const empty = deriveLook(view(), { now, ownWorktree: true }) as Empty;
+    expect(empty).toEqual({
+      key: "empty",
+      plan: "dots",
+      branch: "",
+      message: "No Superpowers plan in dots",
+    });
+
+    const err = deriveLook(view(undefined, { error: "not a git repository" }), {
+      now,
+      ownWorktree: true,
+    }) as Empty;
+    expect(err).toEqual({
+      key: "error",
+      plan: "dots",
+      branch: "",
+      message: "not a git repository",
+    });
+  });
+
+  it("never uses passing, rate limit, or auto-resume in any look", () => {
+    const blockedTasks = work().tasks.map((t) =>
+      t.id === "5" ? { ...t, state: "blocked" as const } : t,
+    );
+    const all = [
+      deriveLook(view(), { now, ownWorktree: true }),
+      deriveLook(view(undefined, { error: "not a git repository" }), { now, ownWorktree: true }),
+      lookOf(work({ stage: "spec" })),
+      lookOf(work({ stage: "plan" })),
+      lookOf(work({ changedAt: now - 5_000 }), { quietAfter: 60_000 }),
+      lookOf(work({ changedAt: now - 90_000 }), { quietAfter: 60_000 }),
+      lookOf(work({ tasks: blockedTasks, blocked: { task: "5", text: "Task 5: needs decision" } })),
+      lookOf(work({ stage: "review" })),
+      lookOf(
+        work({
+          stage: "review",
+          review: { critical: 1, important: 2, minor: 3, fixed: 1, lastFix: "fix something" },
+        }),
+      ),
+      lookOf(
+        work({
+          stage: "done",
+          reviewed: true,
+          review: { critical: 1, important: 2, minor: 3, fixed: 3 },
+        }),
+      ),
+      lookOf(work({ stage: "done", recorded: { done: 6, total: 8 } })),
+    ];
+    for (const item of all) {
+      const json = JSON.stringify(item);
+      expect(json).not.toMatch(/passing|rate limit|auto-resume/i);
+    }
   });
 });
