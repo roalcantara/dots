@@ -27,7 +27,8 @@ powertrack uses them, tie a tracker to one agent.
   owner, ledger counts, and the repo's other plans in progress.
 - **Agent-agnostic:** its inputs are files any Superpowers-following agent writes, plus Rex's own program status
   (OSC 7501), which Claude Code, Codex and Pi already report.
-- **Toggled with one key** (⌥⌘S) from `config/rex/actions.lua`. The same key hides it, and the column shows that key.
+- **Toggled with one key** (⌥⌘S) from `config/rex/actions.lua`. The same key hides it. (The column no longer shows
+  the key: the [UI design](2026-12-05-sptrack-ui-design.md) drops the footer.)
 - **Quiet look**, matching the chosen mockup (below).
 
 ## Non-goals

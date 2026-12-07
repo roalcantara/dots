@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7. Tracker — Rework</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#56D4DD',
+        'on-primary': '#0A0D14',
+        'canvas': '#0A0D14',
+        'surface': '#111520',
+        'on-surface': '#E6EDF3',
+        'surface-raised': '#181D2B',
+        'on-surface-raised': '#E6EDF3',
+        'surface-well': '#0B0E16',
+        'on-surface-well': '#C9D1D9',
+        'border-subtle': '#262D3F',
+        'muted': '#8B949E',
+        'accent': '#56D4DD',
+        'on-accent': '#0A0D14',
+        'heading': '#79C0FF',
+        'on-heading': '#0A0D14',
+        'done': '#3FB950',
+        'on-done': '#0A0D14',
+        'waiting': '#E3B341',
+        'on-waiting': '#0A0D14',
+        'error': '#F85149',
+        'on-error': '#262626',
+        'tint-done': '#12261E',
+        'tint-waiting': '#261F10',
+        'tint-accent': '#10242B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cascadia Code"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Cascadia Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-surface font-body text-body-md m-0 p-0">
+  <main class="min-h-[884px] w-full bg-canvas p-lg flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Status Card -->
+    <section aria-label="Status card" class="bg-surface border border-waiting rounded-md overflow-hidden flex flex-col">
+      <header class="bg-surface-raised px-lg py-md border-b border-border-subtle flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <span class="material-symbols-outlined text-heading text-title-md" aria-hidden="true">terminal</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-heading truncate">rex-superpowers-tracker</span>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted shrink-0">updated 1m ago</span>
+      </header>
+
+      <div class="p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-tint-waiting text-waiting border border-waiting rounded-full px-sm py-xs inline-flex items-center gap-xs self-start">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">replay</span>
+              REWORK · TASK 5
+            </span>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mt-xs">Returned from review</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Task 5 reopened · next: re-run review</p>
+          </div>
+          <span data-design-text-token="display-lg" class="font-display text-display-lg text-waiting tabular-nums">7/8</span>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <div class="w-full h-2 bg-surface-well rounded-full overflow-hidden border border-border-subtle" aria-hidden="true">
+            <div class="h-full w-11/12 bg-waiting rounded-full"></div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-waiting tabular-nums shrink-0">88%</span>
+        </div>
+      </div>
+
+      <!-- 5-Stage Stepper -->
+      <nav aria-label="Workflow stages" class="bg-surface-well px-md py-sm border-t border-border-subtle grid grid-cols-5 gap-xs">
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-done">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">spec</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-done">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">plan</span>
+        </div>
+        <div class="bg-tint-waiting border border-waiting rounded px-xs py-xs flex items-center justify-center gap-xs text-waiting">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">replay</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">tasks</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-muted">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">radio_button_unchecked</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">review</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-muted">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">radio_button_unchecked</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">done</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- CI Checks Task List -->
+    <section aria-label="Tasks" class="bg-surface border border-border-subtle rounded-md overflow-hidden flex flex-col">
+      <header class="bg-surface-raised px-lg py-md border-b border-border-subtle flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tasks</h2>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-waiting">7 passing · 1 rework</span>
+      </header>
+
+      <ul class="divide-y divide-border-subtle">
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">1. Parser</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">2. Text safety and width</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">3. Repo model, stages and seen memory</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">4. Agent state from Rex</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+
+        <!-- Rework Task -->
+        <li class="bg-tint-waiting px-lg py-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="material-symbols-outlined text-waiting text-headline-md shrink-0" aria-hidden="true">replay</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-waiting truncate">5. Theme and renderer</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-waiting shrink-0">rework</span>
+          </div>
+          <div class="bg-surface-well border border-border-subtle rounded px-md py-sm flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">▸ rework: fix split-width ratio</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">· next: re-run review</span>
+          </div>
+        </li>
+
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">6. The sptrack command</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">7. The Rex action, and a live check</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+        <li class="px-lg py-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-done text-headline-md shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">8. Quality gate</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-done shrink-0">done</span>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+
+</body></html>
