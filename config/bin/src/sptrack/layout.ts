@@ -1,7 +1,7 @@
 // Cell-grid layout: converts a Look or Empty into the Stitch chrome SVG, tracked boxes/texts, and terminal Lines.
 
 import { iconPath } from "./assets";
-import type { Extra, Look, Empty, Span } from "./look";
+import type { Empty, Extra, Look, Row, Span } from "./look";
 import { fitPx, T, type Font, type Measure } from "./measure";
 import { fitSpans, width, wrapSpans } from "./text";
 import { STITCH, type Tone } from "./theme";
@@ -80,11 +80,14 @@ function isEmptyLook(look: Look | Empty): look is Empty {
   return look.key === "empty" || look.key === "error";
 }
 
+function paneBounds(paneW: number): { x0: number; x1: number } {
+  const margin = paneW < MIN_W + 32 ? 8 : 16;
+  return { x0: margin, x1: paneW - margin };
+}
+
 function createContext(grid: Grid, measure: Measure, rowH: number, colW: number): Ctx {
   const paneW = grid.cols * colW;
-  const margin = paneW < MIN_W + 32 ? 8 : 16;
-  const x0 = margin;
-  const x1 = paneW - margin;
+  const { x0, x1 } = paneBounds(paneW);
   const inner = x1 - 16 - (x0 + 16);
 
   const svgParts: string[] = [];
@@ -490,6 +493,177 @@ function emptyCard(ctx: Ctx, look: Empty): number {
   );
 }
 
+function tasksCard(ctx: Ctx, tTop: number, look: Look, rows: Row[]): number {
+  const P = Math.max(2, Math.ceil((ctx.rowH + 16) / ctx.rowH));
+  const pad = ((P - 1) * ctx.rowH) / 2;
+  const roomy = pad >= 14;
+  return ctx.card(
+    tTop,
+    () => {
+      let r = ctx.rowOf(tTop + 36 + pad);
+      const hb = ctx.rowTop(r) - pad;
+      const hcy = (tTop + hb) / 2;
+      ctx.band(tTop, hb - tTop, "raised");
+      const titleMaxW = Math.max(0, ctx.inner / 2);
+      const tw = Math.min(ctx.measure(look.tasksTitle, T.title), titleMaxW);
+      ctx.text(ctx.x0 + 16, hcy, look.tasksTitle, T.title, "text", "start", Math.max(0, tw + 1));
+      ctx.text(
+        ctx.x1 - 16,
+        hcy,
+        look.summary,
+        T.monoSm,
+        look.summaryTone,
+        "end",
+        Math.max(0, ctx.inner - tw - 12),
+      );
+      ctx.hline(hb);
+      if (rows.length === 0) return hb;
+
+      let yy = hb;
+      const nameX = ctx.x0 + 16 + 18 + 8;
+      const chipH = Math.max(22, ctx.rowH);
+      rows.forEach((row, i) => {
+        const n = row.well?.length ?? 0;
+        const last = n > 0 ? (roomy ? r + 1 + n : r + 2 + n) : r;
+        const end = ctx.rowTop(last + 1) + pad;
+        if (row.tint) ctx.band(yy, end - yy, row.tint);
+
+        const labelMaxW = Math.max(0, ctx.inner - (row.chip ? 16 : 0));
+        const labelText = row.label === "" ? "" : fitPx(ctx.measure, row.label, T.monoSm, labelMaxW);
+        const labelW = labelText === "" ? 0 : ctx.measure(labelText, T.monoSm);
+        const lw = row.chip ? labelW + 16 : labelW;
+        const maxNameRight = lw > 0 ? ctx.x1 - 16 - lw - 12 : ctx.x1 - 16;
+
+        const t = ctx.termLine(r, nameX, row.name, maxNameRight);
+        if (row.icon.spin) {
+          if (ctx.getSpinner() === undefined) {
+            ctx.setSpinner({ cx: ctx.x0 + 16 + 9, cy: t.cy, size: 18, tone: row.tone });
+          }
+        } else {
+          ctx.icon(row.icon.name, row.icon.fill, ctx.x0 + 16, t.cy, 18, row.tone);
+        }
+
+        if (row.chip) {
+          ctx.rect(ctx.x1 - 16 - lw, t.cy - chipH / 2, lw, chipH, 8, "raised", "border");
+          if (labelText !== "") {
+            ctx.text(ctx.x1 - 16 - 8, t.cy, labelText, T.monoSm, row.labelTone, "end", labelMaxW);
+          }
+        } else if (labelText !== "") {
+          ctx.text(ctx.x1 - 16, t.cy, labelText, T.monoSm, row.labelTone, "end", labelMaxW);
+        }
+
+        if (n > 0) {
+          const wt = ctx.rowTop(r + 1) + ctx.rowH / 2;
+          const wb = roomy ? ctx.rowTop(r + 2 + n) + pad / 2 : ctx.rowTop(r + 2 + n) + ctx.rowH / 2;
+          ctx.rect(ctx.x0 + 16, wt, ctx.inner, wb - wt, 8, "well", "border");
+          row.well!.forEach((l, k) => ctx.termLine(r + 2 + k, ctx.x0 + 16 + 12, l, ctx.x1 - 16 - 12));
+        }
+
+        yy = end;
+        r = last + P;
+        if (i < rows.length - 1) ctx.hline(yy);
+      });
+      return yy;
+    },
+    "surface",
+    "border",
+  );
+}
+
+function isLiveRow(row: Row): boolean {
+  return row.tint !== undefined || row.icon.spin === true;
+}
+
+function isNextRow(row: Row): boolean {
+  return row.label === "next" || row.chip === true;
+}
+
+function rowTaskId(row: Row): string | undefined {
+  const text = row.name.map((sp) => sp.t).join("");
+  return text.match(/^([^\s.]+)\.\s/)?.[1];
+}
+
+function makeDoneFoldRow(slice: Row[]): Row {
+  const firstId = rowTaskId(slice[0]!);
+  const lastId = rowTaskId(slice[slice.length - 1]!);
+  const text = firstId !== undefined && lastId !== undefined ? `${firstId}–${lastId} done` : `${slice.length} done`;
+  return {
+    icon: { name: "check_circle", fill: 1 },
+    tone: "muted",
+    name: [{ t: text, tone: "muted" }],
+    label: "",
+    labelTone: "muted",
+    fold: "done",
+  };
+}
+
+function makeOpenFoldRow(count: number): Row {
+  return {
+    icon: { name: "radio_button_unchecked", fill: 0 },
+    tone: "muted",
+    name: [{ t: `${count} more`, tone: "muted" }],
+    label: "",
+    labelTone: "muted",
+    fold: "open",
+  };
+}
+
+function collapseRuns(
+  rows: Row[],
+  start: number,
+  end: number,
+  match: (row: Row) => boolean,
+  build: (run: Row[]) => Row,
+): Row[] {
+  const out: Row[] = rows.slice(0, start);
+  let changed = false;
+  let i = start;
+  while (i < end) {
+    if (!match(rows[i]!)) {
+      out.push(rows[i]!);
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < end && match(rows[j]!)) j++;
+    const run = rows.slice(i, j);
+    if (run.length >= 2) {
+      out.push(build(run));
+      changed = true;
+    } else {
+      out.push(rows[i]!);
+    }
+    i = j;
+  }
+  if (!changed) return rows;
+  out.push(...rows.slice(end));
+  return out;
+}
+
+function foldDoneRows(rows: Row[]): Row[] {
+  const liveIdx = rows.findIndex(isLiveRow);
+  const end = liveIdx >= 0 ? liveIdx : rows.length;
+  return collapseRuns(
+    rows,
+    0,
+    end,
+    (row) => row.label === "done" && !isLiveRow(row) && !isNextRow(row) && row.fold === undefined,
+    makeDoneFoldRow,
+  );
+}
+
+function foldOpenRows(rows: Row[]): Row[] {
+  const nextIdx = rows.findIndex(isNextRow);
+  if (nextIdx < 0) return rows;
+  return collapseRuns(
+    rows,
+    nextIdx + 1,
+    rows.length,
+    (row) => row.label === "open" && !isLiveRow(row) && !isNextRow(row) && row.fold === undefined,
+    (run) => makeOpenFoldRow(run.length),
+  );
+}
+
 /** Lays out a Look or Empty screen onto the terminal cell grid, returning SVG chrome, boxes, texts, and lines. */
 export function layout(look: Look | Empty, grid: Grid, measure: Measure): Screen {
   if (grid.cols <= 0 || grid.rows <= 0 || grid.cw <= 0 || grid.ch <= 0) {
@@ -499,33 +673,75 @@ export function layout(look: Look | Empty, grid: Grid, measure: Measure): Screen
   const s = grid.cw / (13 * 0.586);
   const rowH = grid.ch / s;
   const colW = grid.cw / s;
-  const ctx = createContext(grid, measure, rowH, colW);
-  const compact = ctx.x1 - ctx.x0 < MIN_W;
-
-  let height: number;
-  if (isEmptyLook(look)) {
-    height = emptyCard(ctx, look) + 16;
-  } else if (compact) {
-    height = compactCard(ctx, look) + 16;
-  } else {
-    let y = statusCard(ctx, look) + 16;
-    if (look.extra) {
-      y = extraCard(ctx, y, look.extra) + 16;
-    }
-    height = y;
-  }
-
   const wd = grid.cols * grid.cw;
   const hd = grid.rows * grid.ch;
-  const spinner = ctx.getSpinner();
 
-  return {
-    svg: ctx.buildSvg(wd, hd, s),
-    boxes: ctx.boxes,
-    texts: ctx.texts,
-    lines: ctx.lines,
-    ...(spinner === undefined ? {} : { spinner }),
-    height,
-    compact,
+  const finish = (ctx: Ctx, height: number, compact: boolean): Screen => {
+    const spinner = ctx.getSpinner();
+    return {
+      svg: ctx.buildSvg(wd, hd, s),
+      boxes: ctx.boxes,
+      texts: ctx.texts,
+      lines: ctx.lines,
+      ...(spinner === undefined ? {} : { spinner }),
+      height,
+      compact,
+    };
   };
+
+  const { x0, x1 } = paneBounds(grid.cols * colW);
+  const narrow = x1 - x0 < MIN_W;
+
+  if (isEmptyLook(look)) {
+    const ctx = createContext(grid, measure, rowH, colW);
+    return finish(ctx, emptyCard(ctx, look) + 16, narrow);
+  }
+
+  const renderCompact = (): Screen => {
+    const ctx = createContext(grid, measure, rowH, colW);
+    return finish(ctx, compactCard(ctx, look) + 16, true);
+  };
+
+  if (narrow) {
+    return renderCompact();
+  }
+
+  const renderFull = (rows: Row[], gap: number): Screen => {
+    const ctx = createContext(grid, measure, rowH, colW);
+    let y = statusCard(ctx, look) + gap;
+    if (look.extra) {
+      y = extraCard(ctx, y, look.extra) + gap;
+    }
+    const bottom = tasksCard(ctx, y, look, rows);
+    return finish(ctx, bottom + 16, false);
+  };
+
+  const fits = (screen: Screen) => Math.ceil(screen.height / rowH) <= grid.rows;
+
+  let rows = look.rows;
+  let screen = renderFull(rows, 16);
+  if (fits(screen)) return screen;
+
+  // Step 1: shrink 16 px gaps between cards to 8 px.
+  screen = renderFull(rows, 8);
+  if (fits(screen)) return screen;
+
+  // Step 2: fold done rows before the live row (or all done rows when none is live).
+  const doneFolded = foldDoneRows(rows);
+  if (doneFolded !== rows) {
+    rows = doneFolded;
+    screen = renderFull(rows, 8);
+    if (fits(screen)) return screen;
+  }
+
+  // Step 3: fold open rows after next.
+  const openFolded = foldOpenRows(rows);
+  if (openFolded !== rows) {
+    rows = openFolded;
+    screen = renderFull(rows, 8);
+    if (fits(screen)) return screen;
+  }
+
+  // Step 4: still too tall -> compact card replaces everything.
+  return renderCompact();
 }

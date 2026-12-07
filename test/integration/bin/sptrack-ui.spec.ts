@@ -961,56 +961,71 @@ describe("text spans", () => {
   });
 });
 
+const LAYOUT_NOW = Date.parse("2026-12-07T12:00:00Z");
+const LAYOUT_CELLS = [
+  { cw: 14, ch: 28 },
+  { cw: 18, ch: 45 },
+] as const;
+const LAYOUT_COL_W = 13 * 0.586;
+
+function workView(w: ReturnType<typeof work>) {
+  return view(w);
+}
+
+function layoutRowH(grid: Pick<Grid, "cw" | "ch">): number {
+  const s = grid.cw / LAYOUT_COL_W;
+  return grid.ch / s;
+}
+
+function firstCardBottom(screen: Screen): number {
+  const topY = Math.min(...screen.boxes.map((b) => b.y));
+  return Math.max(...screen.boxes.filter((b) => Math.abs(b.y - topY) < 1e-6).map((b) => b.y + b.h));
+}
+
+function allLooks(): (Look | Empty)[] {
+  const now = LAYOUT_NOW;
+  const blockedTasks = work().tasks.map((t) => (t.id === "5" ? { ...t, state: "blocked" as const } : t));
+  return [
+    deriveLook(view(), { now, ownWorktree: true }),
+    deriveLook(view(undefined, { error: "not a git repository" }), { now, ownWorktree: true }),
+    deriveLook(workView(work({ stage: "spec" })), { now, ownWorktree: true }),
+    deriveLook(workView(work({ stage: "plan" })), { now, ownWorktree: true }),
+    deriveLook(workView(work({ changedAt: now - 2 * 60_000 })), { now, ownWorktree: true, quietAfter: 600_000 }),
+    deriveLook(workView(work({ changedAt: now - 15 * 60_000 })), { now, ownWorktree: true, quietAfter: 60_000 }),
+    deriveLook(
+      workView(work({ tasks: blockedTasks, blocked: { task: "5", text: "Approve `rm` in **prod**?" } })),
+      { now, ownWorktree: true },
+    ),
+    deriveLook(workView(work({ stage: "review" })), { now, ownWorktree: true }),
+    deriveLook(
+      workView(
+        work({
+          stage: "review",
+          review: { critical: 1, important: 4, minor: 10, fixed: 3, lastFix: "pin `action` to **SHA**" },
+        }),
+      ),
+      { now, ownWorktree: true },
+    ),
+    deriveLook(
+      workView(
+        work({
+          stage: "done",
+          changedAt: now - 10_000,
+          reviewed: true,
+          review: { critical: 1, important: 4, minor: 10, fixed: 5 },
+        }),
+      ),
+      { now, ownWorktree: true },
+    ),
+  ];
+}
+
 describe("layout", () => {
-  const now = Date.parse("2026-12-07T12:00:00Z");
-  const cells = [
-    { cw: 14, ch: 28 },
-    { cw: 18, ch: 45 },
-  ] as const;
-  const colW = 13 * 0.586;
+  const now = LAYOUT_NOW;
+  const cells = LAYOUT_CELLS;
+  const colW = LAYOUT_COL_W;
   const compactCol = Math.floor((MIN_W + 16 - 1e-9) / colW);
   const fullEdgeCol = compactCol + 1;
-
-  function allLooks(): (Look | Empty)[] {
-    const blockedTasks = work().tasks.map((t) => (t.id === "5" ? { ...t, state: "blocked" as const } : t));
-    return [
-      deriveLook(view(), { now, ownWorktree: true }),
-      deriveLook(view(undefined, { error: "not a git repository" }), { now, ownWorktree: true }),
-      deriveLook(workView(work({ stage: "spec" })), { now, ownWorktree: true }),
-      deriveLook(workView(work({ stage: "plan" })), { now, ownWorktree: true }),
-      deriveLook(workView(work({ changedAt: now - 2 * 60_000 })), { now, ownWorktree: true, quietAfter: 600_000 }),
-      deriveLook(workView(work({ changedAt: now - 15 * 60_000 })), { now, ownWorktree: true, quietAfter: 60_000 }),
-      deriveLook(
-        workView(work({ tasks: blockedTasks, blocked: { task: "5", text: "Approve `rm` in **prod**?" } })),
-        { now, ownWorktree: true },
-      ),
-      deriveLook(workView(work({ stage: "review" })), { now, ownWorktree: true }),
-      deriveLook(
-        workView(
-          work({
-            stage: "review",
-            review: { critical: 1, important: 4, minor: 10, fixed: 3, lastFix: "pin `action` to **SHA**" },
-          }),
-        ),
-        { now, ownWorktree: true },
-      ),
-      deriveLook(
-        workView(
-          work({
-            stage: "done",
-            changedAt: now - 10_000,
-            reviewed: true,
-            review: { critical: 1, important: 4, minor: 10, fixed: 5 },
-          }),
-        ),
-        { now, ownWorktree: true },
-      ),
-    ];
-  }
-
-  function workView(w: ReturnType<typeof work>) {
-    return view(w);
-  }
 
   it("satisfies checkGrid and compact edge across every look key, cell size, and width", () => {
     const widths = [compactCol, fullEdgeCol, 62, 105];
@@ -1084,15 +1099,20 @@ describe("layout", () => {
   it("shows all five stepper labels at 105 cols and only the current stage label at the narrowest non-compact width", () => {
     const stageNames = ["spec", "plan", "tasks", "review", "done"];
     const looks = allLooks().filter((l): l is Look => l.key !== "empty" && l.key !== "error");
+    const stepperLabels = (screen: Screen) => {
+      const bottom = firstCardBottom(screen);
+      return screen.texts
+        .filter((t) => t.cy < bottom)
+        .map((t) => t.text)
+        .filter((t) => stageNames.includes(t));
+    };
 
     for (const look of looks) {
       const wideScreen = layout(look, { cols: 105, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
-      const wideLabels = wideScreen.texts.map((t) => t.text).filter((t) => stageNames.includes(t));
-      expect(wideLabels).toEqual(stageNames);
+      expect(stepperLabels(wideScreen)).toEqual(stageNames);
 
       const narrowScreen = layout(look, { cols: fullEdgeCol, rows: 80, cw: 14, ch: 28 }, fixedMeasure);
-      const narrowLabels = narrowScreen.texts.map((t) => t.text).filter((t) => stageNames.includes(t));
-      expect(narrowLabels).toEqual([stageNames[look.stage] as string]);
+      expect(stepperLabels(narrowScreen)).toEqual([stageNames[look.stage] as string]);
     }
   });
 
@@ -1230,5 +1250,290 @@ describe("layout", () => {
     expect(errs.some((e) => e.includes("grid.cols"))).toBe(true);
     expect(errs.some((e) => e.includes("outside [0,"))).toBe(true);
     expect(errs).toHaveLength(8);
+  });
+});
+
+describe("layout tasks", () => {
+  function lineText(line: Screen["lines"][number]): string {
+    return line.spans.map((sp) => sp.t).join("");
+  }
+
+  function findLine(screen: Screen, prefix: string): Screen["lines"][number] | undefined {
+    return screen.lines.find((l) => lineText(l).startsWith(prefix));
+  }
+
+  function cardGap(screen: Screen): number {
+    const firstBottom = firstCardBottom(screen);
+    const nextTop = Math.min(...screen.boxes.filter((b) => b.y > firstBottom + 1e-6).map((b) => b.y));
+    return nextTop - firstBottom;
+  }
+
+  function runningLook(): Look {
+    return deriveLook(workView(work({ changedAt: LAYOUT_NOW - 2 * 60_000 })), {
+      now: LAYOUT_NOW,
+      ownWorktree: true,
+      quietAfter: 600_000,
+    }) as Look;
+  }
+
+  it("satisfies checkGrid across every look at both cell sizes in a 62x80 pane", () => {
+    for (const look of allLooks()) {
+      for (const cell of LAYOUT_CELLS) {
+        const grid: Grid = { cols: 62, rows: 80, ...cell };
+        const screen = layout(look, grid, fixedMeasure);
+        expect(checkGrid(screen, grid, fixedMeasure), `${look.key} ${cell.cw}x${cell.ch}`).toEqual([]);
+        expect(screen.compact).toBe(false);
+        if ("rows" in look) {
+          expect(screen.texts.some((t) => t.text === look.tasksTitle)).toBe(true);
+          expect(screen.texts.some((t) => t.text === look.summary)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("pitches task rows at P rows (3 on 14x28, 2 on 18x45) and sets the row spinner when running", () => {
+    const look = runningLook();
+    const expectedP = [3, 2] as const;
+    LAYOUT_CELLS.forEach((cell, idx) => {
+      const p = expectedP[idx]!;
+      const grid: Grid = { cols: 62, rows: 80, ...cell };
+      const screen = layout(look, grid, fixedMeasure);
+      expect(checkGrid(screen, grid, fixedMeasure)).toEqual([]);
+
+      const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => findLine(screen, `${n}. `));
+      for (const r of rows) expect(r).toBeDefined();
+
+      // Consecutive non-well rows are spaced by P rows.
+      expect(rows[1]!.row - rows[0]!.row).toBe(p);
+      expect(rows[2]!.row - rows[1]!.row).toBe(p);
+      expect(rows[3]!.row - rows[2]!.row).toBe(p);
+      expect(rows[4]!.row - rows[3]!.row).toBe(p);
+      expect(rows[6]!.row - rows[5]!.row).toBe(p);
+      expect(rows[7]!.row - rows[6]!.row).toBe(p);
+
+      // Well lines sit below the running row; row 6 sits below the well.
+      const nowWell = findLine(screen, "▸ now:");
+      const nextWell = findLine(screen, "· next:");
+      expect(nowWell?.row).toBe(rows[4]!.row + 2);
+      expect(nextWell?.row).toBe(rows[4]!.row + 3);
+      expect(rows[5]!.row).toBeGreaterThan(nextWell!.row);
+
+      expect(screen.spinner).toBeDefined();
+      expect(screen.spinner?.tone).toBe("accent");
+      expect(screen.texts.some((t) => t.text === "running")).toBe(true);
+      expect(screen.texts.some((t) => t.text === "next")).toBe(true);
+    });
+  });
+
+  it("folds in order (gaps -> done rows -> open rows -> compact) preserving live row, well, next, status and extra cards", () => {
+    const look = runningLook();
+
+    // 14x28 cell geometry: unfolded=50 rows, step2(done fold)=41 rows, step3(open fold)=38 rows, step4(compact)<=37
+    const cell14 = LAYOUT_CELLS[0];
+    const rowH14 = layoutRowH(cell14);
+    const s80 = layout(look, { cols: 62, rows: 80, ...cell14 }, fixedMeasure);
+    expect(s80.compact).toBe(false);
+    const gap80 = cardGap(s80);
+    expect(findLine(s80, "1. ")).toBeDefined();
+    expect(findLine(s80, "8. ")).toBeDefined();
+    expect(findLine(s80, "1–4 done")).toBeUndefined();
+    expect(findLine(s80, "2 more")).toBeUndefined();
+
+    // Step 2: 42 rows fits after shrinking gaps and folding done rows 1..4 without folding open rows 7..8
+    const s42 = layout(look, { cols: 62, rows: 42, ...cell14 }, fixedMeasure);
+    expect(s42.compact).toBe(false);
+    expect(checkGrid(s42, { cols: 62, rows: 42, ...cell14 }, fixedMeasure)).toEqual([]);
+    expect(Math.ceil(s42.height / rowH14)).toBeLessThanOrEqual(42);
+    expect(cardGap(s42)).toBeLessThan(gap80);
+    const doneFold42 = findLine(s42, "1–4 done");
+    expect(doneFold42).toBeDefined();
+    expect(lineText(doneFold42!)).toBe("1–4 done");
+    expect(doneFold42!.spans.every((sp) => sp.tone === "muted")).toBe(true);
+    expect(s42.svg).toContain(`<path d="${iconPath("check_circle", 1)}" fill="${STITCH.muted}"/>`);
+    expect(findLine(s42, "1. ")).toBeUndefined();
+    expect(findLine(s42, "5. ")).toBeDefined();
+    expect(findLine(s42, "▸ now:")).toBeDefined();
+    expect(findLine(s42, "· next:")).toBeDefined();
+    expect(findLine(s42, "6. ")).toBeDefined();
+    expect(findLine(s42, "7. ")).toBeDefined();
+    expect(findLine(s42, "8. ")).toBeDefined();
+    expect(findLine(s42, "2 more")).toBeUndefined();
+
+    // Step 3 on 14x28 (rows 40 and 38): also folds open rows 7..8 into "2 more"
+    for (const rows of [40, 38]) {
+      const sFold = layout(look, { cols: 62, rows, ...cell14 }, fixedMeasure);
+      expect(sFold.compact, `14x28 rows=${rows}`).toBe(false);
+      expect(checkGrid(sFold, { cols: 62, rows, ...cell14 }, fixedMeasure)).toEqual([]);
+      expect(Math.ceil(sFold.height / rowH14)).toBeLessThanOrEqual(rows);
+      expect(cardGap(sFold)).toBeLessThan(gap80);
+      expect(findLine(sFold, "1–4 done")).toBeDefined();
+      const openFold = findLine(sFold, "2 more");
+      expect(openFold).toBeDefined();
+      expect(lineText(openFold!)).toBe("2 more");
+      expect(openFold!.spans.every((sp) => sp.tone === "muted")).toBe(true);
+      expect(sFold.svg).toContain(`<path d="${iconPath("radio_button_unchecked", 0)}" fill="${STITCH.muted}"/>`);
+      expect(findLine(sFold, "5. ")).toBeDefined();
+      expect(findLine(sFold, "▸ now:")).toBeDefined();
+      expect(findLine(sFold, "· next:")).toBeDefined();
+      expect(findLine(sFold, "6. ")).toBeDefined();
+      expect(findLine(sFold, "7. ")).toBeUndefined();
+      expect(findLine(sFold, "8. ")).toBeUndefined();
+    }
+
+    // Step 4 on 14x28 (rows 30 and 12): still > rows after step 3, falls back to compact card
+    for (const rows of [30, 12]) {
+      const sCompact = layout(look, { cols: 62, rows, ...cell14 }, fixedMeasure);
+      expect(sCompact.compact, `14x28 rows=${rows}`).toBe(true);
+      expect(checkGrid(sCompact, { cols: 62, rows, ...cell14 }, fixedMeasure)).toEqual([]);
+      expect(sCompact.texts.some((t) => t.text === "Widen the pane to see the tasks")).toBe(true);
+    }
+
+    // 18x45 cell geometry exercises every single stage in sequence:
+    // unfolded=40 rows, step1(gap only)=39 rows, step2(done fold)=33 rows, step3(open fold)=31 rows, step4(compact)<=30
+    const cell18 = LAYOUT_CELLS[1];
+    const rowH18 = layoutRowH(cell18);
+    const g80 = layout(look, { cols: 62, rows: 80, ...cell18 }, fixedMeasure);
+    const gap80_18 = cardGap(g80);
+
+    // Step 1 only: gaps shrink without folding any task rows
+    const g39 = layout(look, { cols: 62, rows: 39, ...cell18 }, fixedMeasure);
+    expect(g39.compact).toBe(false);
+    expect(checkGrid(g39, { cols: 62, rows: 39, ...cell18 }, fixedMeasure)).toEqual([]);
+    expect(Math.ceil(g39.height / rowH18)).toBeLessThanOrEqual(39);
+    expect(cardGap(g39)).toBeLessThan(gap80_18);
+    expect(findLine(g39, "1. ")).toBeDefined();
+    expect(findLine(g39, "8. ")).toBeDefined();
+    expect(findLine(g39, "1–4 done")).toBeUndefined();
+    expect(findLine(g39, "2 more")).toBeUndefined();
+
+    // Step 2 only: 35 rows folds done rows 1..4, keeps open rows 7..8
+    const g35 = layout(look, { cols: 62, rows: 35, ...cell18 }, fixedMeasure);
+    expect(g35.compact).toBe(false);
+    expect(Math.ceil(g35.height / rowH18)).toBeLessThanOrEqual(35);
+    expect(findLine(g35, "1–4 done")).toBeDefined();
+    expect(findLine(g35, "7. ")).toBeDefined();
+    expect(findLine(g35, "8. ")).toBeDefined();
+    expect(findLine(g35, "2 more")).toBeUndefined();
+
+    // Step 3: 31 rows folds open rows 7..8 as well
+    const g31 = layout(look, { cols: 62, rows: 31, ...cell18 }, fixedMeasure);
+    expect(g31.compact).toBe(false);
+    expect(Math.ceil(g31.height / rowH18)).toBeLessThanOrEqual(31);
+    expect(findLine(g31, "1–4 done")).toBeDefined();
+    expect(findLine(g31, "2 more")).toBeDefined();
+    expect(findLine(g31, "5. ")).toBeDefined();
+    expect(findLine(g31, "6. ")).toBeDefined();
+
+    // Step 4: 30 and 12 rows go compact
+    for (const rows of [30, 12]) {
+      const gCompact = layout(look, { cols: 62, rows, ...cell18 }, fixedMeasure);
+      expect(gCompact.compact).toBe(true);
+      expect(checkGrid(gCompact, { cols: 62, rows, ...cell18 }, fixedMeasure)).toEqual([]);
+    }
+  });
+
+  it("satisfies Math.ceil(height / rowH) <= rows whenever not compact and handles edge cases cleanly", () => {
+    const heights = [1, 5, 10, 12, 20, 25, 30, 35, 38, 40, 42, 48, 60, 80];
+    for (const look of allLooks()) {
+      for (const cell of LAYOUT_CELLS) {
+        const rowH = layoutRowH(cell);
+        for (const rows of heights) {
+          const grid: Grid = { cols: 62, rows, ...cell };
+          const screen = layout(look, grid, fixedMeasure);
+          expect(checkGrid(screen, grid, fixedMeasure), `${look.key} ${cell.cw}x${cell.ch} r=${rows}`).toEqual([]);
+          if ("rows" in look && !screen.compact) {
+            expect(Math.ceil(screen.height / rowH), `${look.key} ${cell.cw}x${cell.ch} r=${rows}`).toBeLessThanOrEqual(
+              rows,
+            );
+          }
+        }
+      }
+    }
+
+    // States with no live row (review / done) fold all done rows when >= 2, keeping the extra card intact
+    const review = allLooks().find((l): l is Look => l.key === "review")!;
+    const reviewShort = layout(review, { cols: 62, rows: 35, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(reviewShort.compact).toBe(false);
+    expect(findLine(reviewShort, "1–8 done")).toBeDefined();
+    expect(reviewShort.texts.some((t) => t.text === "Final review")).toBe(true);
+    expect(findLine(reviewShort, "▸ now:")).toBeDefined();
+
+    // Needs-you keeps extra card and blocked row while folding done and open rows
+    const needsYou = allLooks().find((l): l is Look => l.key === "needs-you")!;
+    const needsYouShort = layout(needsYou, { cols: 62, rows: 45, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(needsYouShort.compact).toBe(false);
+    expect(findLine(needsYouShort, "1–4 done")).toBeDefined();
+    expect(findLine(needsYouShort, "5. ")).toBeDefined();
+    expect(findLine(needsYouShort, "6. ")).toBeDefined();
+    expect(needsYouShort.texts.some((t) => t.text === "▸ Answer in the agent's pane")).toBe(true);
+
+    // Ready folds open rows after next while preserving row 1 ("next")
+    const ready = allLooks().find((l): l is Look => l.key === "ready")!;
+    const readyShort = layout(ready, { cols: 62, rows: 32, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(readyShort.compact).toBe(false);
+    expect(findLine(readyShort, "1. ")).toBeDefined();
+    expect(findLine(readyShort, "7 more")).toBeDefined();
+
+    // < 2 done rows before live stay unfolded in step 2 while step 3 still folds open rows
+    const oneDoneLook = deriveLook(
+      workView(
+        work({
+          done: 1,
+          total: 6,
+          tasks: [
+            { id: "1", name: "One", state: "done" },
+            { id: "2", name: "Two", state: "active", phase: { step: "implementing" } },
+            { id: "3", name: "Three", state: "todo" },
+            { id: "4", name: "Four", state: "todo" },
+            { id: "5", name: "Five", state: "todo" },
+            { id: "6", name: "Six", state: "todo" },
+          ],
+          changedAt: LAYOUT_NOW - 1_000,
+        }),
+      ),
+      { now: LAYOUT_NOW, ownWorktree: true, quietAfter: 600_000 },
+    ) as Look;
+    const oneDoneShort = layout(oneDoneLook, { cols: 62, rows: 40, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(oneDoneShort.compact).toBe(false);
+    expect(findLine(oneDoneShort, "1. ")).toBeDefined();
+    expect(findLine(oneDoneShort, "3 more")).toBeDefined();
+
+    // Fallback "<count> done" when done rows have no "<id>. " prefix, plus inline code spans in task rows
+    const noPrefixLook: Look = {
+      ...runningLook(),
+      rows: [
+        { icon: { name: "check_circle", fill: 1 }, tone: "done", name: [{ t: "First", tone: "text" }], label: "done", labelTone: "done" },
+        { icon: { name: "check_circle", fill: 1 }, tone: "done", name: [{ t: "Second", tone: "text" }], label: "done", labelTone: "done" },
+        { icon: { name: "check_circle", fill: 1 }, tone: "done", name: [{ t: "Third", tone: "text" }], label: "done", labelTone: "done" },
+        { icon: { name: "check_circle", fill: 1 }, tone: "done", name: [{ t: "Fourth", tone: "text" }], label: "done", labelTone: "done" },
+        {
+          icon: { name: "progress_activity", spin: true },
+          tone: "accent",
+          name: [{ t: "5. Run ", tone: "accent", bold: true }, { t: "cmd", tone: "accent", bold: true, code: true }],
+          label: "running",
+          labelTone: "accent",
+          tint: "tintAccent",
+        },
+      ],
+    };
+    const noPrefixFolded = layout(noPrefixLook, { cols: 62, rows: 35, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(noPrefixFolded.compact).toBe(false);
+    expect(findLine(noPrefixFolded, "4 done")).toBeDefined();
+    const codeTask = findLine(noPrefixFolded, "5. Run ");
+    expect(codeTask).toBeDefined();
+    expect(noPrefixFolded.boxes.some((b) => Math.abs(b.y - codeTask!.row * layoutRowH(LAYOUT_CELLS[0])) < 1e-6)).toBe(true);
+
+    // Empty rows[] inside a Look renders cleanly without throwing
+    const noRowsLook: Look = { ...ready, rows: [] };
+    const noRowsScreen = layout(noRowsLook, { cols: 62, rows: 80, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(checkGrid(noRowsScreen, { cols: 62, rows: 80, ...LAYOUT_CELLS[0] }, fixedMeasure)).toEqual([]);
+
+    // 0-column and 10-row panes never throw or emit out-of-bounds lines
+    const zeroCols = layout(runningLook(), { cols: 0, rows: 10, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(zeroCols.lines).toEqual([]);
+    expect(zeroCols.compact).toBe(true);
+    const tenRows = layout(runningLook(), { cols: 62, rows: 10, ...LAYOUT_CELLS[0] }, fixedMeasure);
+    expect(tenRows.compact).toBe(true);
+    expect(checkGrid(tenRows, { cols: 62, rows: 10, ...LAYOUT_CELLS[0] }, fixedMeasure)).toEqual([]);
   });
 });
