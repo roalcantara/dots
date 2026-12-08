@@ -78,6 +78,20 @@ bookmarks:
     tags: [term, rex, ai, mcp, doc]
     links:
       - Setup Guide: https://superlogical.com/rex/docs/community/community-mcp
+  https://youtu.be/iL4agQaiBXk:
+    desc: Rex Terminal Tutorial - Run Multiple Claude Code Agents
+    tags: [rex, basics]
+    notes: | #markdown
+      # A full Rex walkthrough, start to finish, with three real Claude Code agents
+
+      - **How Rex thinks**
+      - **Start a project session**
+      - **Lay out your workspace:** sessions, tabs and splits
+      - **One tab per job**
+      - **Which agent needs me?:** Activity to see which agent needs you
+      - **Review what the agent did:** approving edits, reviewing what an agent changed
+      - **Rearrange and float panes**
+      - **Quit Rex. Nothing stops**
 commands:
   curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh:
     cmd: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
@@ -309,28 +323,36 @@ commands:
     links:
       - https://superlogical.com/rex/docs/reference/cli
 cheats:
-  'Rex Mac shortcuts: essential default keybindings without a prefix key':
-    desc: Default Rex for Mac keyboard chords (native macOS bindings, no tmux prefix by default)
+  Rex Mac shortcuts:
+    desc: Default keybindings without a prefix key
     hint: cmd+w closes pane -> tab -> window; undo any close up to 600s with shift+cmd+t
     tags: [term, rex, macos, shortcuts, cheat]
-    content:
-      md: |
-        | Area | Shortcut | Action |
-        | --- | --- | --- |
-        | Palette / Nav | `shift+cmd+p` / `cmd+p` / `cmd+k` | Command palette / Go to anything / Change session |
-        | Nav / Paths | `shift+cmd+g` / `ctrl+cmd+i` / `alt+cmd+[` `]` | Go to directory / Insert path / Navigate pane history |
-        | Sessions | `cmd+n` / `alt+cmd+n` / `shift+cmd+t` | New session / New on host / Undo close |
-        | Tabs | `cmd+t` / `alt+cmd+w` / `cmd+1..9` | New tab / Close tab / Go to tab 1-9 |
-        | Tab Switch/Move | `ctrl+tab` (`shift+cmd+]`) / `ctrl+shift+up/down` | Next tab / Move tab backward or forward |
-        | Panes Split | `cmd+d` / `shift+cmd+d` / `cmd+enter` | Split right / Split down / Split best fit |
-        | Panes Dir Split | `shift+cmd+arrows` | Split left / right / up / down |
-        | Panes Focus/Move | `alt+cmd+arrows` / `cmd+[` `]` / `alt+shift+cmd+arrows` | Focus direction / Prev-next / Move pane |
-        | Zoom / Float | `shift+cmd+enter` / `alt+cmd+enter` / `alt+cmd+m` | Zoom pane / Float pane / Minimize floating |
-        | Prompts / Find | `cmd+up` `down` / `cmd+f` `cmd+g` / `cmd+y` | Jump prev-next prompt (OSC 133) / Find / Quick Look |
-        | Copy Mode | `shift+cmd+c` | Vi scrollback (`hjkl`, `wbe`, `g`/`G`, `v`/`V`/`Ctrl-v`, `y`/`Enter`, `/`, `q`/`Esc`) |
-        | View / Font | `cmd+/` / `cmd+.` / `shift+cmd+s` / `cmd+=` `-` `0` | Toggle sidebar / Activity / Tab style / Font size |
     notes:
-      - 'Unbound actions worth binding in `init.lua`: `client.quick_terminal.toggle`, `client.visibility.toggle`, `pane.balance`, `pane.move_to_new_tab`, `client.config.reload`.'
+      - md: | #markdown
+          ### Rex cheatsheet
+
+          | Shortcut | Action |
+          | --- | --- |
+          | `shift+cmd+p` / `cmd+p` / `cmd+k` | Command palette / Go to anything / Change session |
+          | `shift+cmd+g` / `ctrl+cmd+i` / `alt+cmd+[` `]` | Go to directory / Insert path / Navigate pane history |
+          | `cmd+n` / `alt+cmd+n` / `shift+cmd+t` | New session / New on host / Undo close |
+          | `cmd+t` / `alt+cmd+w` / `cmd+1..9` | New tab / Close tab / Go to tab 1-9 |
+          | `ctrl+tab` (`shift+cmd+]`) / `ctrl+shift+up/down` | Next tab / Move tab backward or forward |
+          | `cmd+d` / `shift+cmd+d` / `cmd+enter` | Split right / Split down / Split best fit |
+          | `shift+cmd+arrows` | Split left / right / up / down |
+          | `alt+cmd+arrows` / `cmd+[` `]` / `alt+shift+cmd+arrows` | Focus direction / Prev-next / Move pane |
+          | `shift+cmd+enter` / `alt+cmd+enter` / `alt+cmd+m` | Zoom pane / Float pane / Minimize floating |
+          | `cmd+up` `down` / `cmd+f` `cmd+g` / `cmd+y` | Jump prev-next prompt (OSC 133) / Find / Quick Look |
+          | `shift+cmd+c` | Vi scrollback (`hjkl`, `wbe`, `g`/`G`, `v`/`V`/`Ctrl-v`, `y`/`Enter`, `/`, `q`/`Esc`) |
+          | `cmd+/` / `cmd+.` / `shift+cmd+s` / `cmd+=` `-` `0` | Toggle sidebar / Activity / Tab style / Font size |
+      - md: | #markdown
+          ### Unbound actions worth binding in `init.lua`
+
+          - **`client.quick_terminal.toggle`**: Toggle the quick terminal
+          - **`client.visibility.toggle`**: Toggle client visibility
+          - **`pane.balance`**: Balance the current pane layout
+          - **`pane.move_to_new_tab`**: Move the current pane to a new tab
+          - **`client.config.reload`**: Reload the client configuration
     links:
       - https://superlogical.com/rex/docs/reference/mac-actions
       - https://getmoshi.app/articles/rex-cheatsheet
