@@ -1670,13 +1670,16 @@
     "https://dprint.dev/schemas/v0.json": true,
     "https://json-schema.org/": true,
     "https://json.schemastore.org/": true,
+    "https://plugins.dprint.dev/": true,
+    "https://raw.githubusercontent.com": true,
     "https://raw.githubusercontent.com/devcontainers/spec/": true,
     "https://raw.githubusercontent.com/microsoft/vscode/": true,
     "https://react.doctor": true,
     "https://schemastore.azurewebsites.net/": true,
+    "https://spec.openapis.org/": true,
     "https://www.raycast.com/schemas/extension.json": true,
     "https://www.schemastore.org/": true,
-    "https://plugins.dprint.dev/": true
+    "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json": true
   },
   "json.schemaDownload.enable": true,
   "mise.binPath": "/opt/homebrew/bin/mise",

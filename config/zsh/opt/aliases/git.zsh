@@ -3,7 +3,7 @@
 
 # A distributed version control system
 # https://git-scm.com/
-alias -g g=git
+alias g=git
 
 # STATUS
 alias gst='g status'

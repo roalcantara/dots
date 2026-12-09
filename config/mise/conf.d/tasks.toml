@@ -17,6 +17,7 @@ macos|Apply macOS settings that need the home path and restart Dock, Finder and 
 swiftbar|Point SwiftBar at its plugins folder|bootstrap:macos:swiftbar
 git|Git SOPS filters, ~/.gitconfig check, and hk git hooks|bootstrap:git:filters bootstrap:git:home-config bootstrap:git:hooks
 shell|Warm Zsh plugin and completion caches|bootstrap:zsh:warm-caches
+bin|Install the Bun modules config/bin's scripts need|bootstrap:bin:deps
 secrets|gopass store, keyring check, pass link, and SSH Keychain|bootstrap:gopass:store bootstrap:gopass:keyring bootstrap:gopass:pass-link bootstrap:ssh:keychain
 tiling|Tiling checks (SIP, Accessibility, kb-raycast) and JankyBorders build|bootstrap:tiling:checks bootstrap:borders:build
 ai|Download oMLX models|bootstrap:omlx:models
@@ -38,7 +39,7 @@ flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (deskt
 # the remaining tools, then the Brewfile reminder.
 [tasks.bootstrap]
 description = "Run the final dots setup parts (git through nvim), then the Brewfile reminder"
-run = "{{ vars.dots_setup }} git shell secrets tiling ai nvim"
+run = "{{ vars.dots_setup }} git shell bin secrets tiling ai nvim"
 
 [tasks.dots]
 description = "Set up this machine and back it up"
@@ -203,3 +204,10 @@ description = "No dev.mise LaunchAgent is installed that the config no longer de
 run = "mise run -C {{ vars.dots }} doctor:launchd-leftovers"
 hint = "mise run launchd:prune (docs/BOOTSTRAP.md#gotchas)"
 os = "macos"
+
+[doctor.checks.bin-deps]
+description = "config/bin's Bun modules load"
+run = "cd {{ vars.dots }}/config/bin && bun -e 'require(\"@resvg/resvg-js\"); require(\"fontkit\")'"
+hint = "run `mise run -C config/bin deps`"
+os = "macos"
+timeout = "30s"

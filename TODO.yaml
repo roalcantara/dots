@@ -102,6 +102,22 @@ tasks:
   - docs
   comments:
   - WvAm
+- id: nc72
+  status: Todo
+  description: 'Lig upstream: report global aliases ($galiases) to lig, then restore alias -g g=git'
+  tags:
+  - lig
+  - upstream
+  comments:
+  - qRdH
+- id: f2Yv
+  status: Todo
+  description: 'Lig upstream: the shell completer inserts a trailing backslash'
+  tags:
+  - lig
+  - upstream
+  comments:
+  - lGfi
 actors: []
 comments:
 - id: TjEs
@@ -122,4 +138,10 @@ comments:
 - id: WvAm
   text: 'Branch feat/mise-bootstrap-tasks. Spec: docs/superpowers/specs/2026-11-26-dots-front-door-design.md. Plan: docs/superpowers/plans/2026-11-26-dots-front-door.md. Mark done (with awGX) after the owner checkpoint, before the PR.'
   task_id: siXn
+- id: qRdH
+  text: 'lig''s zsh integration (_lig_precmd) sends only $aliases. A chain through a global alias (gca=''g commit --amend'', alias -g g=git) reaches lig broken, so lig falls back to zsh''s completion. lig complete --alias ''gca=g commit --amend'' --alias ''g=git'' ''gca --no-'' completes fine. Worked around in dots: g is a regular alias (6a826ee).'
+  task_id: nc72
+- id: lGfi
+  text: 'With completers=["shell"], a command with no lig spec completed by zsh''s own completion inserts the match with a trailing backslash: before 6a826ee, ''gca --no-'' + Tab inserted ''--no-verify\''. Reproduce before filing: a command with no spec (lig complete prints 0 suggestions) whose zsh completion offers an option; record the line, zsh''s match (_lig_matches) and lig''s insertion.'
+  task_id: f2Yv
 project: dots

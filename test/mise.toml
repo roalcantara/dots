@@ -53,6 +53,9 @@ set -euo pipefail
 REPO_ROOT="$(cd .. && pwd)"
 export CONFIG_BIN="${usage_bin_dir:-$REPO_ROOT/config/bin}"
 export PATH="${CONFIG_BIN}:$PATH"
+if [[ "${usage_domain}" == "bin" ]]; then
+  (cd "$CONFIG_BIN" && bun install --frozen-lockfile)
+fi
 if [[ "${usage_target}" == "all" ]]; then
   bun test "integration/${usage_domain}/"
 else

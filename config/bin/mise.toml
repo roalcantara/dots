@@ -5,6 +5,11 @@ glow = "latest"
 shellcheck = "latest"
 television = "latest"
 
+[tasks.deps]
+description = "Install the Bun modules config/bin's scripts need"
+dir = "{{ config_root }}"
+run = "bun install --frozen-lockfile"
+
 [tasks.setup]
 description = "Ensure xc-fabric deps (fabric-ai, bat, fzf; Linux: xclip)"
 dir = "{{ config_root }}"

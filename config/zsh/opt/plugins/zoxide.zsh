@@ -1,9 +1,9 @@
 # ZOXIDE | https://github.com/ajeetdsouza/zoxide
 # A smarter cd command.
 #
-# Replaces the zim-zoxide module, which regenerated its init script by
-# shelling out to `zoxide init` on every single shell start with no staleness
-# guard. Cache it against the binary instead, the way zim-mise does.
+# Kept instead of the zim-zoxide module: zim-zoxide also caches the init script,
+# but hardcodes `zoxide init zsh`, which gives z/zi rather than cd/cdi. Cache it
+# against the binary here, the way zim-mise does.
 #
 # --cmd cd makes zoxide define cd() and cdi() directly; there is no z/zi.
 # `cd!` (see opt/aliases/util.zsh) still reaches the real builtin.

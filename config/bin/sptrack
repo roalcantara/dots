@@ -1,0 +1,301 @@
+#!/usr/bin/env bun
+// The Superpowers tracker column. Reads a repo's plan, ledger, specs and worktrees, plus the agent
+// pane's Rex program status, and draws one card. Read-only toward the repo.
+// Design: docs/superpowers/specs/2026-12-05-rex-superpowers-tracker-design.md
+// UI design: docs/superpowers/specs/2026-12-05-sptrack-ui-design.md
+
+import { existsSync, realpathSync, watch, type FSWatcher } from "node:fs";
+import { homedir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { StringDecoder } from "node:string_decoder";
+import { parseArgs } from "node:util";
+
+// The script is linked into ~/.local/bin, so its own real path, not the link's, anchors the modules.
+const here = dirname(realpathSync(import.meta.path));
+const [{ loadView }, { deriveLook }, { readAgent, rexBin }, { render }, { runLive }, { openPlan }, { colorEnabled }] = await Promise.all([
+  import(join(here, "src/sptrack/repo.ts")),
+  import(join(here, "src/sptrack/look.ts")),
+  import(join(here, "src/sptrack/agent.ts")),
+  import(join(here, "src/sptrack/render.ts")),
+  import(join(here, "src/sptrack/live.ts")),
+  import(join(here, "src/sptrack/open.ts")),
+  import(join(here, "src/sptrack/theme.ts")),
+]);
+
+const USAGE = `sptrack — where a Superpowers plan stands
+
+Usage: sptrack [--repo <path>] [--block <id>] [--width <n>] [--height <n>] [--once]
+
+  --repo <path>   repository to read (default: the current directory)
+  --block <id>    Rex block ID of the agent pane, for its blocked state
+  --width <n>     columns (default: the terminal's, or 40)
+  --height <n>    rows (default: the terminal's, or 30)
+  --once          print one frame and exit
+  -h, --help      show this help
+
+Live mode draws on the alternate screen, redraws when the plan, spec or ledger folders change,
+opens the plan in Rex with o (when --block is given), and quits on q or Ctrl+C.`;
+
+let values: {
+  repo?: string;
+  block?: string;
+  width?: string;
+  height?: string;
+  once?: boolean;
+  help?: boolean;
+};
+try {
+  ({ values } = parseArgs({
+    args: Bun.argv.slice(2),
+    options: {
+      repo: { type: "string" },
+      block: { type: "string" },
+      width: { type: "string" },
+      height: { type: "string" },
+      once: { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+    },
+  }));
+} catch {
+  process.stderr.write(`${USAGE}\n`);
+  process.exit(2);
+}
+
+function isClosedError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const record = err as { code?: unknown; errno?: unknown };
+  return (
+    record.code === "EIO" ||
+    record.code === "EPIPE" ||
+    record.errno === "EIO" ||
+    record.errno === "EPIPE"
+  );
+}
+
+const watchers = new Map<string, FSWatcher>();
+let watchTimer: ReturnType<typeof setTimeout> | undefined;
+let refreshTimer: ReturnType<typeof setInterval> | undefined;
+let agentTimer: ReturnType<typeof setInterval> | undefined;
+let cleaned = false;
+let stdoutClosed = false;
+let live: { redraw(): void; resize(): void; stop(): void } | undefined;
+
+function cleanup(): void {
+  if (cleaned) return;
+  cleaned = true;
+  if (watchTimer !== undefined) {
+    clearTimeout(watchTimer);
+    watchTimer = undefined;
+  }
+  if (refreshTimer !== undefined) {
+    clearInterval(refreshTimer);
+    refreshTimer = undefined;
+  }
+  if (agentTimer !== undefined) {
+    clearInterval(agentTimer);
+    agentTimer = undefined;
+  }
+  for (const watcher of watchers.values()) {
+    try {
+      watcher.close();
+    } catch {
+      // ignore
+    }
+  }
+  watchers.clear();
+  try {
+    if (process.stdin.isTTY) process.stdin.setRawMode(false);
+  } catch {
+    // already gone
+  }
+}
+
+const restore = (): void => {
+  live?.stop();
+  cleanup();
+};
+
+process.stdout.on("error", (err: unknown) => {
+  if (isClosedError(err)) {
+    stdoutClosed = true;
+    restore();
+    process.exit(0);
+    return;
+  }
+  restore();
+  process.stderr.write(`${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`);
+  process.exit(1);
+});
+
+if (values.help) {
+  process.stdout.write(`${USAGE}\n`);
+  process.exit(0);
+}
+
+const repo = resolve(values.repo ?? process.cwd());
+const block = values.block === "" ? undefined : values.block;
+const keys = { open: block !== undefined, hide: (block !== undefined ? "rex" : "quit") as "rex" | "quit" };
+const color = colorEnabled(process.env);
+const fixedWidth = parseSize(values.width);
+const fixedHeight = parseSize(values.height);
+
+function parseSize(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+function dimensions(): { width: number; height: number } {
+  const tty = process.stdout.isTTY === true;
+  const width = fixedWidth ?? (tty ? process.stdout.columns || 40 : 40);
+  const height = fixedHeight ?? (tty ? process.stdout.rows || 30 : 30);
+  return { width: Math.max(1, Math.floor(width)), height: Math.max(1, Math.floor(height)) };
+}
+
+function worktreeTop(): string | undefined {
+  const run = Bun.spawnSync(["git", "-C", repo, "rev-parse", "--show-toplevel"], {
+    stdout: "pipe",
+    stderr: "ignore",
+    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+  });
+  if (run.exitCode !== 0) return undefined;
+  const path = new TextDecoder().decode(run.stdout).trim();
+  try {
+    return realpathSync(path);
+  } catch {
+    return undefined;
+  }
+}
+
+let lastSnap: ReturnType<typeof takeSnapshot> | undefined;
+
+function takeSnapshot() {
+  const now = Date.now();
+  try {
+    const view = loadView({ cwd: repo, now });
+    const top = worktreeTop();
+    const ownWorktree = view.top !== undefined && top !== undefined && view.top.worktree === top;
+    const agent = block === undefined ? undefined : readAgent(block, rexBin());
+    const snap = { view, agent, ownWorktree };
+    lastSnap = snap;
+    return snap;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const snap = { view: { repo: basename(repo), other: [], error: message }, ownWorktree: false };
+    lastSnap = snap;
+    return snap;
+  }
+}
+
+function plain(lines: string[]): string[] {
+  // --once is a dump, not a screen: no escape sequences at all
+  return lines.map((line) => line.replace(/\x1b\[[0-9;]*m/g, ""));
+}
+
+if (values.once) {
+  const { width, height } = dimensions();
+  const snap = takeSnapshot();
+  const look = deriveLook(snap.view, {
+    now: Date.now(),
+    agent: snap.agent,
+    ownWorktree: snap.ownWorktree,
+  });
+  const lines = render(look, { width, height, color, keys });
+  process.stdout.write(`${plain(lines).join("\n")}\n`);
+  process.exit(0);
+}
+
+function schedule(): void {
+  if (watchTimer !== undefined) clearTimeout(watchTimer);
+  watchTimer = setTimeout(() => {
+    watchTimer = undefined;
+    live?.redraw();
+  }, 150);
+}
+
+function watchDir(dir: string): void {
+  if (watchers.has(dir) || !existsSync(dir)) return;
+  try {
+    const watcher = watch(dir, { recursive: true }, () => schedule());
+    watcher.on("error", () => {});
+    watchers.set(dir, watcher);
+  } catch {
+    // a folder we cannot watch is still re-read by the 3 s fallback
+  }
+}
+
+function setupWatchers(view: { top?: { worktree: string }; other: { worktree: string }[] }): void {
+  const roots = new Set<string>();
+  const top = worktreeTop();
+  if (top !== undefined) roots.add(top);
+  if (view.top !== undefined) roots.add(view.top.worktree);
+  for (const work of view.other) roots.add(work.worktree);
+  for (const root of roots) {
+    for (const sub of ["docs/superpowers/plans", "docs/superpowers/specs", ".superpowers/sdd"]) {
+      watchDir(join(root, sub));
+    }
+  }
+}
+
+process.on("exit", restore);
+process.on("uncaughtException", (err: unknown) => {
+  restore();
+  process.stderr.write(`${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`);
+  process.exit(1);
+});
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+  process.on(signal, () => {
+    restore();
+    process.exit(0);
+  });
+}
+
+live = runLive({
+  snapshot: () => {
+    const snap = takeSnapshot();
+    setupWatchers(snap.view);
+    return snap;
+  },
+  term: {
+    write: (s: string) => {
+      if (stdoutClosed || process.stdout.destroyed || process.stdout.writableEnded) return;
+      process.stdout.write(s);
+    },
+    onData: (cb: (chunk: string) => void) => {
+      try {
+        if (process.stdin.isTTY) process.stdin.setRawMode(true);
+        process.stdin.resume();
+        const decoder = new StringDecoder("utf8");
+        process.stdin.on("data", (chunk: Buffer | string) => {
+          const text = typeof chunk === "string" ? chunk : decoder.write(chunk);
+          if (text !== "") cb(text);
+        });
+      } catch {
+        // no stdin: live mode still draws and refreshes, it just cannot be quit by key
+      }
+    },
+    size: () => {
+      const { width, height } = dimensions();
+      return { cols: width, rows: height };
+    },
+  },
+  env: process.env,
+  home: homedir(),
+  now: () => Date.now(),
+  keys,
+  onOpen: () => {
+    const top = lastSnap?.view.top;
+    if (!top || top.kind !== "plan") return;
+    const cur = top.current === undefined ? top.tasks[0] : top.tasks.find((t) => t.id === top.current);
+    openPlan({ rex: rexBin(), block, file: top.file, line: cur?.line ?? 1 });
+  },
+  exit: (code: number) => {
+    cleanup();
+    process.exit(code);
+  },
+});
+
+refreshTimer = setInterval(() => live?.redraw(), 3000);
+if (block !== undefined) agentTimer = setInterval(() => live?.redraw(), 2000);
+process.stdout.on("resize", () => live?.resize());
+process.on("SIGWINCH", () => live?.resize());

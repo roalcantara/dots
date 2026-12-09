@@ -1,0 +1,4009 @@
+{
+  "name": "rex",
+  "description": "The multiplexer for all work.",
+  "subcommands": [
+    {
+      "name": "new",
+      "description": "Create a session",
+      "args": [
+        {
+          "name": "label",
+          "isOptional": true
+        },
+        {
+          "name": "command",
+          "isVariadic": true
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-c",
+            "--cwd"
+          ],
+          "description": "start the terminal in directory DIR",
+          "args": {
+            "name": "dir",
+            "template": "folders"
+          }
+        },
+        {
+          "name": "--keep-open",
+          "description": "keep the terminal open after its command exits"
+        },
+        {
+          "name": "--shell",
+          "description": "run COMMAND through SHELL's login environment (none starts it directly)",
+          "args": {
+            "name": "shell"
+          }
+        },
+        {
+          "name": "--interactive",
+          "description": "also read the shell's interactive startup files, such as ~/.zshrc"
+        },
+        {
+          "name": "--env",
+          "description": "set NAME=VALUE, or copy NAME from this shell (repeatable, saved with the terminal, not for secrets)",
+          "args": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "--window",
+          "description": "label the first window LABEL",
+          "args": {
+            "name": "label"
+          }
+        },
+        {
+          "name": "--json",
+          "description": "output the created session as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for new"
+        }
+      ]
+    },
+    {
+      "name": [
+        "ls",
+        "list"
+      ],
+      "description": "List sessions",
+      "options": [
+        {
+          "name": "--json",
+          "description": "output sessions as JSON"
+        },
+        {
+          "name": [
+            "-q",
+            "--quiet"
+          ],
+          "description": "print IDs only, one per line"
+        },
+        {
+          "name": "--short",
+          "description": "show short IDs (--short=false shows full IDs) (default true)"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for ls"
+        }
+      ]
+    },
+    {
+      "name": "run",
+      "description": "Run a command in a new block",
+      "args": {
+        "name": "command",
+        "isVariadic": true
+      },
+      "options": [
+        {
+          "name": "--split",
+          "description": "place the new block in DIRECTION relative to the anchor (right, left, above, or below)",
+          "args": {
+            "name": "direction"
+          }
+        },
+        {
+          "name": "--ratio",
+          "description": "give the new block PCT percent of the split (default 50)",
+          "args": {
+            "name": "pct"
+          }
+        },
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "use BLOCK as the split anchor (defaults to focused)",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": [
+            "-c",
+            "--cwd"
+          ],
+          "description": "start the terminal in directory DIR",
+          "args": {
+            "name": "dir",
+            "template": "folders"
+          }
+        },
+        {
+          "name": "--keep-open",
+          "description": "keep the terminal open after its command exits"
+        },
+        {
+          "name": "--shell",
+          "description": "run COMMAND through SHELL's login environment (none starts it directly)",
+          "args": {
+            "name": "shell"
+          }
+        },
+        {
+          "name": "--interactive",
+          "description": "also read the shell's interactive startup files, such as ~/.zshrc"
+        },
+        {
+          "name": "--env",
+          "description": "set NAME=VALUE, or copy NAME from this shell (repeatable, saved with the terminal, not for secrets)",
+          "args": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "--label",
+          "description": "set the new block label to TEXT",
+          "args": {
+            "name": "text"
+          }
+        },
+        {
+          "name": "--focus",
+          "description": "focus the new block (default true)"
+        },
+        {
+          "name": "--json",
+          "description": "output the creation result as JSON"
+        },
+        {
+          "name": "--wait",
+          "description": "wait and return the terminal child's exit status"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for run"
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "description": "Split the focused block",
+      "args": {
+        "name": "command",
+        "isVariadic": true
+      },
+      "options": [
+        {
+          "name": "--split",
+          "description": "place the new block in DIRECTION relative to the anchor (right, left, above, or below) (default right)",
+          "args": {
+            "name": "direction"
+          }
+        },
+        {
+          "name": "--ratio",
+          "description": "give the new block PCT percent of the split (default 50)",
+          "args": {
+            "name": "pct"
+          }
+        },
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "use BLOCK as the split anchor (defaults to focused)",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": [
+            "-c",
+            "--cwd"
+          ],
+          "description": "start the terminal in directory DIR",
+          "args": {
+            "name": "dir",
+            "template": "folders"
+          }
+        },
+        {
+          "name": "--keep-open",
+          "description": "keep the terminal open after its command exits"
+        },
+        {
+          "name": "--shell",
+          "description": "run COMMAND through SHELL's login environment (none starts it directly)",
+          "args": {
+            "name": "shell"
+          }
+        },
+        {
+          "name": "--interactive",
+          "description": "also read the shell's interactive startup files, such as ~/.zshrc"
+        },
+        {
+          "name": "--env",
+          "description": "set NAME=VALUE, or copy NAME from this shell (repeatable, saved with the terminal, not for secrets)",
+          "args": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "--label",
+          "description": "set the new block label to TEXT",
+          "args": {
+            "name": "text"
+          }
+        },
+        {
+          "name": "--focus",
+          "description": "focus the new block (default true)"
+        },
+        {
+          "name": "--json",
+          "description": "output the creation result as JSON"
+        },
+        {
+          "name": "--wait",
+          "description": "wait and return the terminal child's exit status"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for split"
+        }
+      ]
+    },
+    {
+      "name": "do",
+      "description": "Perform an action or run a Lua script",
+      "options": [
+        {
+          "name": "--args",
+          "description": "pass the arguments as a JSON object (@FILE, or - for stdin)",
+          "args": {
+            "name": "json"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "apply the action to BLOCK (default: the focused block)",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": "--origin",
+          "description": "report the origin as ORIGIN: key, palette, api, or cli (default cli)",
+          "args": {
+            "name": "origin"
+          }
+        },
+        {
+          "name": [
+            "-e",
+            "--eval"
+          ],
+          "description": "run CODE as a Lua script",
+          "args": {
+            "name": "code"
+          }
+        },
+        {
+          "name": [
+            "-a",
+            "--action"
+          ],
+          "description": "run the action NAME that the script defines",
+          "args": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "--all",
+          "description": "listen for events from every session"
+        },
+        {
+          "name": "--for",
+          "description": "stop listening for events after DURATION",
+          "args": {
+            "name": "duration"
+          }
+        },
+        {
+          "name": "--fail-fast",
+          "description": "exit at the first rex.on handler that fails"
+        },
+        {
+          "name": "--json",
+          "description": "print the result as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for do"
+        }
+      ]
+    },
+    {
+      "name": "send",
+      "description": "Send input to a terminal",
+      "args": {
+        "name": "text",
+        "isOptional": true
+      },
+      "options": [
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "send to block BLOCK",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for send"
+        }
+      ]
+    },
+    {
+      "name": "send-key",
+      "description": "Send key presses to a terminal",
+      "args": {
+        "name": "key",
+        "isVariadic": true
+      },
+      "options": [
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "send to block BLOCK",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "--action",
+          "description": "send one ACTION for each key: press, release, or repeat",
+          "args": {
+            "name": "action"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for send-key"
+        }
+      ]
+    },
+    {
+      "name": "capture",
+      "description": "Print a terminal's screen and scrollback",
+      "options": [
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "select block BLOCK",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "--format",
+          "description": "output FORMAT: text, html, or vt (default text)",
+          "args": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "--trim",
+          "description": "remove trailing blank lines"
+        },
+        {
+          "name": "--unwrap",
+          "description": "join soft-wrapped lines"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for capture"
+        }
+      ]
+    },
+    {
+      "name": "kill",
+      "description": "Kill sessions",
+      "args": {
+        "name": "session",
+        "isVariadic": true
+      },
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for kill"
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "description": "Open URLs and files on the Rex client's machine",
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for open"
+        }
+      ]
+    },
+    {
+      "name": "cp",
+      "description": "Copy files to or from a server",
+      "args": [
+        {
+          "name": "source",
+          "isVariadic": true
+        },
+        {
+          "name": "dest"
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-r",
+            "--recursive"
+          ],
+          "description": "copy directories and everything in them"
+        },
+        {
+          "name": "--progress",
+          "description": "show how far the copy has got, on standard error"
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "keep the copy's block in session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for cp"
+        }
+      ]
+    },
+    {
+      "name": [
+        "forward",
+        "fwd"
+      ],
+      "description": "Forward TCP ports and Unix sockets",
+      "subcommands": [
+        {
+          "name": "new",
+          "description": "Forward ports and sockets until interrupted",
+          "options": [
+            {
+              "name": [
+                "-L",
+                "--local"
+              ],
+              "description": "listen here on port or socket and connect to host:hostport or socket from the server",
+              "args": {
+                "name": "stringarray"
+              }
+            },
+            {
+              "name": [
+                "-R",
+                "--remote"
+              ],
+              "description": "listen on the server on port or socket and connect to host:hostport or socket from here",
+              "args": {
+                "name": "stringarray"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "keep the forwards' blocks in session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for new"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "description": "Forward a local port to a server-side target and open it",
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--bind"
+              ],
+              "description": "listen on ADDRESS (* means every interface) (default 127.0.0.1)",
+              "args": {
+                "name": "address"
+              }
+            },
+            {
+              "name": [
+                "-p",
+                "--port"
+              ],
+              "description": "listen on PORT (0 picks a free port)",
+              "args": {
+                "name": "port"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "keep the forward's block in session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--url-only",
+              "description": "print the URL without opening it"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for open"
+            }
+          ]
+        },
+        {
+          "name": "share",
+          "description": "Forward a server port to a target on this machine's side",
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--bind"
+              ],
+              "description": "listen on ADDRESS (* means every interface) (default 127.0.0.1)",
+              "args": {
+                "name": "address"
+              }
+            },
+            {
+              "name": [
+                "-p",
+                "--port"
+              ],
+              "description": "listen on PORT (0 picks a free port)",
+              "args": {
+                "name": "port"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "keep the forward's block in session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for share"
+            }
+          ]
+        },
+        {
+          "name": "ssh-agent",
+          "description": "Forward this machine's SSH agent to a session's terminals",
+          "options": [
+            {
+              "name": "--agent",
+              "description": "forward the agent listening on socket PATH instead of the one SSH_AUTH_SOCK names",
+              "args": {
+                "name": "path",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "forward the agent to the terminals in session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ssh-agent"
+            }
+          ]
+        },
+        {
+          "name": [
+            "ls",
+            "list"
+          ],
+          "description": "List forwards",
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-A",
+                "--all"
+              ],
+              "description": "list forwards in every session"
+            },
+            {
+              "name": "--json",
+              "description": "output forwards as JSON"
+            },
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print IDs only, one per line"
+            },
+            {
+              "name": "--short",
+              "description": "show short IDs (--short=false shows full IDs) (default true)"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ls"
+            }
+          ]
+        },
+        {
+          "name": "close",
+          "description": "Close forwards",
+          "args": {
+            "name": "forward",
+            "isOptional": true,
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--orphaned",
+              "description": "close every orphaned forward in the session"
+            },
+            {
+              "name": "--all",
+              "description": "close every forward in the session"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for close"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for forward"
+        }
+      ]
+    },
+    {
+      "name": "focus",
+      "description": "Focus a block or window",
+      "options": [
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "--wrap",
+          "description": "continue from the other side at the edge"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for focus"
+        }
+      ]
+    },
+    {
+      "name": "zoom",
+      "description": "Zoom a block to fill its window",
+      "args": {
+        "name": "block",
+        "isOptional": true
+      },
+      "options": [
+        {
+          "name": [
+            "-b",
+            "--block"
+          ],
+          "description": "select block BLOCK",
+          "args": {
+            "name": "block"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "--on",
+          "description": "enable zoom"
+        },
+        {
+          "name": "--off",
+          "description": "disable zoom"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for zoom"
+        }
+      ]
+    },
+    {
+      "name": "move",
+      "description": "Move a block next to another",
+      "args": [
+        {
+          "name": "block",
+          "isOptional": true
+        },
+        {
+          "name": "direction"
+        },
+        {
+          "name": "anchor"
+        }
+      ],
+      "options": [
+        {
+          "name": "--ratio",
+          "description": "give the moved block PCT percent of the split (default 50)",
+          "args": {
+            "name": "pct"
+          }
+        },
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for move"
+        }
+      ]
+    },
+    {
+      "name": "swap",
+      "description": "Swap two blocks",
+      "args": [
+        {
+          "name": "block"
+        },
+        {
+          "name": "other"
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for swap"
+        }
+      ]
+    },
+    {
+      "name": "resize",
+      "description": "Resize a block",
+      "args": {
+        "name": "block",
+        "isOptional": true
+      },
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for resize"
+        }
+      ]
+    },
+    {
+      "name": "session",
+      "description": "Manage sessions",
+      "subcommands": [
+        {
+          "name": "new",
+          "description": "Create a session",
+          "args": [
+            {
+              "name": "label",
+              "isOptional": true
+            },
+            {
+              "name": "command",
+              "isVariadic": true
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-c",
+                "--cwd"
+              ],
+              "description": "start the terminal in directory DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--keep-open",
+              "description": "keep the terminal open after its command exits"
+            },
+            {
+              "name": "--shell",
+              "description": "run COMMAND through SHELL's login environment (none starts it directly)",
+              "args": {
+                "name": "shell"
+              }
+            },
+            {
+              "name": "--interactive",
+              "description": "also read the shell's interactive startup files, such as ~/.zshrc"
+            },
+            {
+              "name": "--env",
+              "description": "set NAME=VALUE, or copy NAME from this shell (repeatable, saved with the terminal, not for secrets)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--window",
+              "description": "label the first window LABEL",
+              "args": {
+                "name": "label"
+              }
+            },
+            {
+              "name": "--json",
+              "description": "output the created session as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for new"
+            }
+          ]
+        },
+        {
+          "name": [
+            "ls",
+            "list"
+          ],
+          "description": "List sessions",
+          "options": [
+            {
+              "name": "--json",
+              "description": "output sessions as JSON"
+            },
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print IDs only, one per line"
+            },
+            {
+              "name": "--short",
+              "description": "show short IDs (--short=false shows full IDs) (default true)"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ls"
+            }
+          ]
+        },
+        {
+          "name": "inspect",
+          "description": "Inspect a session",
+          "args": {
+            "name": "session",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": "--json",
+              "description": "output session information as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for inspect"
+            }
+          ]
+        },
+        {
+          "name": "rename",
+          "description": "Rename a session",
+          "args": [
+            {
+              "name": "session",
+              "isOptional": true
+            },
+            {
+              "name": "label"
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for rename"
+            }
+          ]
+        },
+        {
+          "name": "move",
+          "description": "Move a session",
+          "args": {
+            "name": "session",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": "--before",
+              "description": "move immediately before session S",
+              "args": {
+                "name": "s"
+              }
+            },
+            {
+              "name": "--after",
+              "description": "move immediately after session S",
+              "args": {
+                "name": "s"
+              }
+            },
+            {
+              "name": "--index",
+              "description": "move to one-based position N",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for move"
+            }
+          ]
+        },
+        {
+          "name": "kill",
+          "description": "Kill sessions",
+          "args": {
+            "name": "session",
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for kill"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for session"
+        }
+      ]
+    },
+    {
+      "name": "window",
+      "description": "Manage windows",
+      "subcommands": [
+        {
+          "name": "new",
+          "description": "Create a window",
+          "args": [
+            {
+              "name": "session"
+            },
+            {
+              "name": "label",
+              "isOptional": true
+            },
+            {
+              "name": "command",
+              "isVariadic": true
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-c",
+                "--cwd"
+              ],
+              "description": "start the terminal in directory DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--keep-open",
+              "description": "keep the terminal open after its command exits"
+            },
+            {
+              "name": "--shell",
+              "description": "run COMMAND through SHELL's login environment (none starts it directly)",
+              "args": {
+                "name": "shell"
+              }
+            },
+            {
+              "name": "--interactive",
+              "description": "also read the shell's interactive startup files, such as ~/.zshrc"
+            },
+            {
+              "name": "--env",
+              "description": "set NAME=VALUE, or copy NAME from this shell (repeatable, saved with the terminal, not for secrets)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--focus",
+              "description": "make the new window active (--focus=false leaves the current window active) (default true)"
+            },
+            {
+              "name": "--json",
+              "description": "output the created window as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for new"
+            }
+          ]
+        },
+        {
+          "name": [
+            "ls",
+            "list"
+          ],
+          "description": "List windows",
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-A",
+                "--all"
+              ],
+              "description": "list windows in every session"
+            },
+            {
+              "name": "--json",
+              "description": "output windows as JSON"
+            },
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print IDs only, one per line"
+            },
+            {
+              "name": "--short",
+              "description": "show short IDs (--short=false shows full IDs) (default true)"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ls"
+            }
+          ]
+        },
+        {
+          "name": "inspect",
+          "description": "Inspect a window",
+          "args": {
+            "name": "window",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--json",
+              "description": "output window information as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for inspect"
+            }
+          ]
+        },
+        {
+          "name": "focus",
+          "description": "Focus a window",
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--wrap",
+              "description": "wrap next and prev at the ends"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for focus"
+            }
+          ]
+        },
+        {
+          "name": "move",
+          "description": "Move a window",
+          "args": [
+            {
+              "name": "window",
+              "isOptional": true
+            },
+            {
+              "name": "session"
+            }
+          ],
+          "options": [
+            {
+              "name": "--before",
+              "description": "move immediately before window W",
+              "args": {
+                "name": "w"
+              }
+            },
+            {
+              "name": "--after",
+              "description": "move immediately after window W",
+              "args": {
+                "name": "w"
+              }
+            },
+            {
+              "name": "--index",
+              "description": "move to one-based position N",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--to",
+              "description": "move to SESSION, keeping the window's blocks running",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--focus",
+              "description": "with --to, make the window active in its new session"
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for move"
+            }
+          ]
+        },
+        {
+          "name": "rename",
+          "description": "Rename a window",
+          "args": [
+            {
+              "name": "window",
+              "isOptional": true
+            },
+            {
+              "name": "label"
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for rename"
+            }
+          ]
+        },
+        {
+          "name": "close",
+          "description": "Close windows",
+          "args": {
+            "name": "window",
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for close"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for window"
+        }
+      ]
+    },
+    {
+      "name": "block",
+      "description": "Manage blocks",
+      "subcommands": [
+        {
+          "name": "new",
+          "description": "Create a block",
+          "args": {
+            "name": "flavor"
+          },
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for new"
+            }
+          ]
+        },
+        {
+          "name": [
+            "ls",
+            "list"
+          ],
+          "description": "List blocks",
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-A",
+                "--all"
+              ],
+              "description": "list blocks in every session"
+            },
+            {
+              "name": "--json",
+              "description": "output blocks as JSON"
+            },
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print IDs only, one per line"
+            },
+            {
+              "name": "--short",
+              "description": "show short IDs (--short=false shows full IDs) (default true)"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ls"
+            }
+          ]
+        },
+        {
+          "name": "inspect",
+          "description": "Inspect a block",
+          "args": {
+            "name": "block",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": "--json",
+              "description": "output block information as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for inspect"
+            }
+          ]
+        },
+        {
+          "name": "focus",
+          "description": "Focus a block",
+          "args": {
+            "name": "block",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for focus"
+            }
+          ]
+        },
+        {
+          "name": "types",
+          "description": "List block types",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for types"
+            },
+            {
+              "name": "--json",
+              "description": "output block types as JSON"
+            }
+          ]
+        },
+        {
+          "name": "send",
+          "description": "Send input to a terminal",
+          "args": {
+            "name": "text",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--block"
+              ],
+              "description": "send to block BLOCK",
+              "args": {
+                "name": "block"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for send"
+            }
+          ]
+        },
+        {
+          "name": "send-key",
+          "description": "Send key presses to a terminal",
+          "args": {
+            "name": "key",
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--block"
+              ],
+              "description": "send to block BLOCK",
+              "args": {
+                "name": "block"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": "--action",
+              "description": "send one ACTION for each key: press, release, or repeat",
+              "args": {
+                "name": "action"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for send-key"
+            }
+          ]
+        },
+        {
+          "name": "capture",
+          "description": "Print a terminal's screen and scrollback",
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--block"
+              ],
+              "description": "select block BLOCK",
+              "args": {
+                "name": "block"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": "--format",
+              "description": "output FORMAT: text, html, or vt (default text)",
+              "args": {
+                "name": "format"
+              }
+            },
+            {
+              "name": "--trim",
+              "description": "remove trailing blank lines"
+            },
+            {
+              "name": "--unwrap",
+              "description": "join soft-wrapped lines"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for capture"
+            }
+          ]
+        },
+        {
+          "name": "zoom",
+          "description": "Zoom a block to fill its window",
+          "args": {
+            "name": "block",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--block"
+              ],
+              "description": "select block BLOCK",
+              "args": {
+                "name": "block"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": "--on",
+              "description": "enable zoom"
+            },
+            {
+              "name": "--off",
+              "description": "disable zoom"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for zoom"
+            }
+          ]
+        },
+        {
+          "name": "move",
+          "description": "Move a block next to another",
+          "args": [
+            {
+              "name": "block",
+              "isOptional": true
+            },
+            {
+              "name": "direction"
+            },
+            {
+              "name": "anchor"
+            }
+          ],
+          "options": [
+            {
+              "name": "--ratio",
+              "description": "give the moved block PCT percent of the split (default 50)",
+              "args": {
+                "name": "pct"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for move"
+            }
+          ]
+        },
+        {
+          "name": "swap",
+          "description": "Swap two blocks",
+          "args": [
+            {
+              "name": "block"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for swap"
+            }
+          ]
+        },
+        {
+          "name": "stream",
+          "description": "Stream block data",
+          "args": [
+            {
+              "name": "block"
+            },
+            {
+              "name": "data_ref",
+              "isOptional": true
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for stream"
+            }
+          ]
+        },
+        {
+          "name": "call",
+          "description": "Call a block method",
+          "args": [
+            {
+              "name": "method"
+            },
+            {
+              "name": "args",
+              "isOptional": true
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-b",
+                "--block"
+              ],
+              "description": "select block BLOCK",
+              "args": {
+                "name": "block"
+              }
+            },
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for call"
+            }
+          ]
+        },
+        {
+          "name": "rename",
+          "description": "Rename a block",
+          "args": [
+            {
+              "name": "block",
+              "isOptional": true
+            },
+            {
+              "name": "label"
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for rename"
+            }
+          ]
+        },
+        {
+          "name": "close",
+          "description": "Close blocks",
+          "args": {
+            "name": "block",
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-w",
+                "--window"
+              ],
+              "description": "use window WINDOW",
+              "args": {
+                "name": "window"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for close"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for block"
+        }
+      ]
+    },
+    {
+      "name": "client",
+      "description": "Manage clients",
+      "subcommands": [
+        {
+          "name": [
+            "ls",
+            "list"
+          ],
+          "description": "List clients",
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": "--all",
+              "description": "include command line clients"
+            },
+            {
+              "name": "--json",
+              "description": "output clients as JSON"
+            },
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print IDs only, one per line"
+            },
+            {
+              "name": "--short",
+              "description": "show short IDs (--short=false shows full IDs) (default true)"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for ls"
+            }
+          ]
+        },
+        {
+          "name": "inspect",
+          "description": "Inspect a client",
+          "args": {
+            "name": "client",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the client and its actions as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for inspect"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for client"
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "description": "Stream server events",
+      "options": [
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": "--all",
+          "description": "follow every server event, including clients joining, leaving, and changing"
+        },
+        {
+          "name": "--json",
+          "description": "output events as newline-delimited JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for events"
+        }
+      ]
+    },
+    {
+      "name": "wait",
+      "description": "Wait for a block, window, or session to end",
+      "args": {
+        "name": "target"
+      },
+      "options": [
+        {
+          "name": [
+            "-s",
+            "--session"
+          ],
+          "description": "use session SESSION",
+          "args": {
+            "name": "session"
+          }
+        },
+        {
+          "name": [
+            "-w",
+            "--window"
+          ],
+          "description": "use window WINDOW",
+          "args": {
+            "name": "window"
+          }
+        },
+        {
+          "name": "--for",
+          "description": "give up after DURATION",
+          "args": {
+            "name": "duration"
+          }
+        },
+        {
+          "name": "--json",
+          "description": "output the terminating payload as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for wait"
+        }
+      ]
+    },
+    {
+      "name": "api",
+      "description": "Inspect and call the server API",
+      "subcommands": [
+        {
+          "name": "call",
+          "description": "Call a server API method",
+          "args": [
+            {
+              "name": "method"
+            },
+            {
+              "name": "args",
+              "isOptional": true
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-s",
+                "--session"
+              ],
+              "description": "use session SESSION",
+              "args": {
+                "name": "session"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for call"
+            }
+          ]
+        },
+        {
+          "name": [
+            "list",
+            "ls"
+          ],
+          "description": "List server API methods",
+          "options": [
+            {
+              "name": [
+                "-q",
+                "--quiet"
+              ],
+              "description": "print method names only"
+            },
+            {
+              "name": "--json",
+              "description": "output the API help document as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for list"
+            }
+          ]
+        },
+        {
+          "name": "describe",
+          "description": "Describe a server API method",
+          "args": {
+            "name": "method"
+          },
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the method description as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for describe"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for api"
+        }
+      ]
+    },
+    {
+      "name": "actions",
+      "description": "List the actions a client or the server offers",
+      "options": [
+        {
+          "name": "--json",
+          "description": "output actions as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for actions"
+        }
+      ]
+    },
+    {
+      "name": "server",
+      "description": "Manage the Rex server",
+      "subcommands": [
+        {
+          "name": "run",
+          "description": "Run a foreground server",
+          "options": [
+            {
+              "name": "--listen",
+              "description": "listen on ENDPOINT (default: the local Rex Unix socket, or the Rex named pipe on Windows)",
+              "args": {
+                "name": "endpoint"
+              }
+            },
+            {
+              "name": "--extra-listen",
+              "description": "also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows)",
+              "args": {
+                "name": "endpoint"
+              }
+            },
+            {
+              "name": "--socket-mode",
+              "description": "set Unix socket permissions to MODE, owner and group bits only (default 0600, not available on Windows)",
+              "args": {
+                "name": "mode"
+              }
+            },
+            {
+              "name": "--allow-anonymous",
+              "description": "admit anonymous callers on plain TCP listeners (every connection gets full access)"
+            },
+            {
+              "name": "--tailnet-allow-identified",
+              "description": "admit every identified caller through the host's tailscaled (default: node owner)"
+            },
+            {
+              "name": "--tailscaled-socket",
+              "description": "use the tailscaled LocalAPI socket at PATH (default: platform socket)",
+              "args": {
+                "name": "path",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--tailscale-allow-tailnet-members",
+              "description": "allow any tailnet member permitted by ACLs to reach Rex"
+            },
+            {
+              "name": "--exit-empty",
+              "description": "stop when no sessions or control connections remain"
+            },
+            {
+              "name": "--websocket-origin-pattern",
+              "description": "allow browser WebSockets from cross-origin PATTERN (repeatable)",
+              "args": {
+                "name": "pattern"
+              }
+            },
+            {
+              "name": "--block-dir",
+              "description": "discover executable block plugins in DIR (repeatable)",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--block-plugin-reload",
+              "description": "reload block plugins after source changes"
+            },
+            {
+              "name": "--state-dir",
+              "description": "store persistent server state below DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--restore",
+              "description": "restore the saved sessions (false starts without them and saves nothing) (default true)"
+            },
+            {
+              "name": "--no-fs",
+              "description": "leave out the fs block, so that clients cannot copy files to or from this machine with rex cp"
+            },
+            {
+              "name": "--config",
+              "description": "read the config file at PATH (default: REX_CONFIG, else rex/init.lua in the config directory)",
+              "args": {
+                "name": "path",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--max-sessions",
+              "description": "refuse new sessions once the server holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-blocks",
+              "description": "refuse new blocks once the server holds N across all sessions (0 for no limit) (default 1024)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-windows",
+              "description": "refuse new windows once a session holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-panes",
+              "description": "refuse new panes once a window holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--tailscale",
+              "description": "also serve the API over the tailnet as an embedded tsnet node"
+            },
+            {
+              "name": "--tailscale-hostname",
+              "description": "tailnet device NAME for --tailscale (default rex)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--tailscale-control-url",
+              "description": "register the tailnet node with the control server at URL, such as Headscale",
+              "args": {
+                "name": "url"
+              }
+            },
+            {
+              "name": "--tailscale-auth-key-file",
+              "description": "enroll --tailscale with the one-time auth key read from FILE ('-' for stdin)",
+              "args": {
+                "name": "file",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--tailscale-advertise-tag",
+              "description": "advertise ACL TAG (tag:name) when --tailscale enrolls the node (repeatable)",
+              "args": {
+                "name": "tag"
+              }
+            },
+            {
+              "name": "--log-format",
+              "description": "write server logs as FORMAT: text or json (default text)",
+              "args": {
+                "name": "format"
+              }
+            },
+            {
+              "name": "--log-level",
+              "description": "log at LEVEL and above: debug, info, warn, or error (default info, or debug if -v is given without this flag)",
+              "args": {
+                "name": "level"
+              }
+            },
+            {
+              "name": "--log-max-size",
+              "description": "empty the log file on stderr before it grows past SIZE, such as 50MiB (0 disables)",
+              "args": {
+                "name": "size"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for run"
+            }
+          ]
+        },
+        {
+          "name": "start",
+          "description": "Start a persistent server",
+          "options": [
+            {
+              "name": "--extra-listen",
+              "description": "also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows)",
+              "args": {
+                "name": "endpoint"
+              }
+            },
+            {
+              "name": "--socket-mode",
+              "description": "set Unix socket permissions to MODE, owner and group bits only (default 0600, not available on Windows)",
+              "args": {
+                "name": "mode"
+              }
+            },
+            {
+              "name": "--allow-anonymous",
+              "description": "admit anonymous callers on plain TCP listeners (every connection gets full access)"
+            },
+            {
+              "name": "--tailnet-allow-identified",
+              "description": "admit every identified caller through the host's tailscaled (default: node owner)"
+            },
+            {
+              "name": "--tailscaled-socket",
+              "description": "use the tailscaled LocalAPI socket at PATH (default: platform socket)",
+              "args": {
+                "name": "path",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--websocket-origin-pattern",
+              "description": "allow browser WebSockets from cross-origin PATTERN (repeatable)",
+              "args": {
+                "name": "pattern"
+              }
+            },
+            {
+              "name": "--block-dir",
+              "description": "discover executable block plugins in DIR (repeatable)",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--block-plugin-reload",
+              "description": "reload block plugins after source changes"
+            },
+            {
+              "name": "--state-dir",
+              "description": "store persistent server state below DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": "--restore",
+              "description": "restore the saved sessions (false starts without them and saves nothing) (default true)"
+            },
+            {
+              "name": "--config",
+              "description": "read the config file at PATH (default: REX_CONFIG, else rex/init.lua in the config directory)",
+              "args": {
+                "name": "path",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--max-sessions",
+              "description": "refuse new sessions once the server holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-blocks",
+              "description": "refuse new blocks once the server holds N across all sessions (0 for no limit) (default 1024)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-windows",
+              "description": "refuse new windows once a session holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--max-panes",
+              "description": "refuse new panes once a window holds N (0 for no limit) (default 64)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--tailscale-allow-tailnet-members",
+              "description": "allow any tailnet member permitted by ACLs to reach Rex"
+            },
+            {
+              "name": "--tailscale",
+              "description": "also serve the API over the tailnet as an embedded tsnet node"
+            },
+            {
+              "name": "--tailscale-hostname",
+              "description": "tailnet device NAME for --tailscale (default rex)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--tailscale-control-url",
+              "description": "register the tailnet node with the control server at URL, such as Headscale",
+              "args": {
+                "name": "url"
+              }
+            },
+            {
+              "name": "--tailscale-auth-key-file",
+              "description": "enroll --tailscale with the one-time auth key read from FILE",
+              "args": {
+                "name": "file",
+                "template": "filepaths"
+              }
+            },
+            {
+              "name": "--tailscale-advertise-tag",
+              "description": "advertise ACL TAG (tag:name) when --tailscale enrolls the node (repeatable)",
+              "args": {
+                "name": "tag"
+              }
+            },
+            {
+              "name": "--log-format",
+              "description": "write server logs as FORMAT: text or json (default text)",
+              "args": {
+                "name": "format"
+              }
+            },
+            {
+              "name": "--log-level",
+              "description": "log at LEVEL and above: debug, info, warn, or error (default info, or debug if -v is given without this flag)",
+              "args": {
+                "name": "level"
+              }
+            },
+            {
+              "name": "--log-max-size",
+              "description": "limit the active detached log to SIZE by clearing old contents (0 disables) (default 50MiB)",
+              "args": {
+                "name": "size"
+              }
+            },
+            {
+              "name": "--env",
+              "description": "pass environment variable NAME or NAME=VALUE to a new server (repeatable)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--elevated",
+              "description": "keep the administrator rights of a terminal opened with Run as administrator, and admit only programs with them (Windows only)"
+            },
+            {
+              "name": "--json",
+              "description": "output server information as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for start"
+            }
+          ]
+        },
+        {
+          "name": "status",
+          "description": "Show server status",
+          "options": [
+            {
+              "name": "--json",
+              "description": "output server information as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for status"
+            }
+          ]
+        },
+        {
+          "name": "logs",
+          "description": "Show detached server logs",
+          "options": [
+            {
+              "name": "--follow",
+              "description": "follow appended log output until the server stops"
+            },
+            {
+              "name": "--state-dir",
+              "description": "read server logs below DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            },
+            {
+              "name": [
+                "-n",
+                "--lines"
+              ],
+              "description": "show the newest N log lines (default 200)",
+              "args": {
+                "name": "n"
+              }
+            },
+            {
+              "name": "--all",
+              "description": "show the entire available detached log"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for logs"
+            }
+          ]
+        },
+        {
+          "name": "tailscale",
+          "description": "Manage the server's Tailscale node",
+          "subcommands": [
+            {
+              "name": "on",
+              "description": "Serve the API over the tailnet",
+              "options": [
+                {
+                  "name": "--hostname",
+                  "description": "tailnet device NAME when this call starts the node (defaults to the server's configured name)",
+                  "args": {
+                    "name": "name"
+                  }
+                },
+                {
+                  "name": "--allow-tailnet-members",
+                  "description": "allow any caller admitted by the tailnet instead of only this node's owner"
+                },
+                {
+                  "name": "--auth-key-file",
+                  "description": "enroll a new node with the one-time tailscale auth key read from FILE ('-' for stdin)",
+                  "args": {
+                    "name": "file",
+                    "template": "filepaths"
+                  }
+                },
+                {
+                  "name": "--advertise-tag",
+                  "description": "advertise ACL TAG (tag:name) when this call enrolls a new node (repeatable)",
+                  "args": {
+                    "name": "tag"
+                  }
+                },
+                {
+                  "name": "--control-url",
+                  "description": "register a node this call starts with the control server at URL, such as Headscale",
+                  "args": {
+                    "name": "url"
+                  }
+                },
+                {
+                  "name": "--json",
+                  "description": "output the resulting state as JSON"
+                },
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for on"
+                }
+              ]
+            },
+            {
+              "name": "off",
+              "description": "Stop serving the API over the tailnet",
+              "options": [
+                {
+                  "name": "--json",
+                  "description": "output the resulting state as JSON"
+                },
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for off"
+                }
+              ]
+            },
+            {
+              "name": "logout",
+              "description": "Sign out of Tailscale and stop tailnet serving",
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for logout"
+                },
+                {
+                  "name": "--json",
+                  "description": "output the resulting state as JSON"
+                }
+              ]
+            },
+            {
+              "name": "login",
+              "description": "Request a Tailscale sign-in link",
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for login"
+                },
+                {
+                  "name": "--json",
+                  "description": "output the resulting state as JSON"
+                }
+              ]
+            },
+            {
+              "name": "rename",
+              "description": "Rename the enabled Tailscale node",
+              "args": {
+                "name": "name"
+              },
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for rename"
+                },
+                {
+                  "name": "--json",
+                  "description": "output the resulting state as JSON"
+                }
+              ]
+            },
+            {
+              "name": "pair",
+              "description": "Show a QR code to pair another device",
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for pair"
+                },
+                {
+                  "name": "--json",
+                  "description": "output the address as JSON"
+                }
+              ]
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for tailscale"
+            }
+          ]
+        },
+        {
+          "name": "stop",
+          "description": "Stop the server",
+          "options": [
+            {
+              "name": "--discard",
+              "description": "delete the saved sessions once the server has stopped"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for stop"
+            },
+            {
+              "name": "--if-idle",
+              "description": "stop only if the server has no sessions and no other connected clients"
+            },
+            {
+              "name": "--state-dir",
+              "description": "find the saved sessions for --discard below DIR",
+              "args": {
+                "name": "dir",
+                "template": "folders"
+              }
+            }
+          ]
+        },
+        {
+          "name": "install",
+          "description": "Start your server at boot and keep it running",
+          "options": [
+            {
+              "name": "--user",
+              "description": "start the server when you sign in and stop it when you sign out, instead of at boot"
+            },
+            {
+              "name": "--json",
+              "description": "output what the command did as JSON"
+            },
+            {
+              "name": "--package",
+              "description": "over ssh, install the Rex package for the whole machine through sudo"
+            },
+            {
+              "name": "--label",
+              "description": "over ssh, add the machine to your hosts as LABEL (default its host name)",
+              "args": {
+                "name": "label"
+              }
+            },
+            {
+              "name": "--channel",
+              "description": "over ssh, install from the release channel NAME: stable, preview, or snapshot",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": "--yes",
+              "description": "over ssh, answer yes to every question"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for install"
+            }
+          ]
+        },
+        {
+          "name": "uninstall",
+          "description": "Stop starting your server on its own",
+          "options": [
+            {
+              "name": "--user",
+              "description": "undo a rex server install --user"
+            },
+            {
+              "name": "--json",
+              "description": "output what the command did as JSON"
+            },
+            {
+              "name": "--yes",
+              "description": "over ssh, answer yes to every question"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for uninstall"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for server"
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "description": "Work with Rex's config file",
+      "subcommands": [
+        {
+          "name": "check",
+          "description": "Load the config file and report what it found",
+          "args": {
+            "name": "path",
+            "template": "filepaths",
+            "isOptional": true
+          },
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the result as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for check"
+            }
+          ]
+        },
+        {
+          "name": "reload",
+          "description": "Make the server read the config file again",
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the result as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for reload"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for config"
+        }
+      ]
+    },
+    {
+      "name": "keymap",
+      "description": "Show what each key does",
+      "options": [
+        {
+          "name": "--request",
+          "description": "send the client.keymap request in FILE (\"-\" reads stdin)",
+          "args": {
+            "name": "file",
+            "template": "filepaths"
+          }
+        },
+        {
+          "name": "--json",
+          "description": "output the response as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for keymap"
+        }
+      ]
+    },
+    {
+      "name": "login-server",
+      "description": "Run the multi-account login server",
+      "options": [
+        {
+          "name": "--listen",
+          "description": "listen on the root-only Unix ENDPOINT (default: unix://RUNTIME-ROOT/login-server.sock)",
+          "args": {
+            "name": "endpoint"
+          }
+        },
+        {
+          "name": "--extra-listen",
+          "description": "also listen on unix, http, tailnet, or tailnet-serve ENDPOINT (repeatable)",
+          "args": {
+            "name": "endpoint"
+          }
+        },
+        {
+          "name": "--allow-anonymous",
+          "description": "admit anonymous callers on plain TCP listeners (every connection gets full access)"
+        },
+        {
+          "name": "--tailscaled-socket",
+          "description": "use the tailscaled LocalAPI socket at PATH (default: platform socket)",
+          "args": {
+            "name": "path",
+            "template": "filepaths"
+          }
+        },
+        {
+          "name": "--accounts",
+          "description": "map callers to accounts with the HuJSON FILE (default /etc/rex/accounts.jsonc, or /usr/local/etc/rex/accounts.jsonc on FreeBSD)",
+          "args": {
+            "name": "file",
+            "template": "filepaths"
+          }
+        },
+        {
+          "name": "--runtime-root",
+          "description": "keep the socket and accounts/ below DIR (default: $REX_RUNTIME_DIR, else /run/rex, or /var/run/rex on FreeBSD)",
+          "args": {
+            "name": "dir",
+            "template": "folders"
+          }
+        },
+        {
+          "name": "--pam",
+          "description": "open PAM sessions and run PAM account checks (default true, --pam=false uses shadow-based checks and no login session)"
+        },
+        {
+          "name": "--pam-service",
+          "description": "use the PAM policy for service NAME (default rex-login-server)",
+          "args": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "--log-format",
+          "description": "write server logs as FORMAT: text or json (default text)",
+          "args": {
+            "name": "format"
+          }
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for login-server"
+        }
+      ]
+    },
+    {
+      "name": "hosts",
+      "description": "List and change the hosts you connect to",
+      "subcommands": [
+        {
+          "name": "list",
+          "description": "List your hosts",
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the hosts as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for list"
+            }
+          ]
+        },
+        {
+          "name": "add",
+          "description": "Add a host to your home",
+          "args": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "endpoint",
+              "isVariadic": true
+            }
+          ],
+          "options": [
+            {
+              "name": "--icon",
+              "description": "show the icon NAME next to the host",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for add"
+            }
+          ]
+        },
+        {
+          "name": "edit",
+          "description": "Change a host",
+          "args": {
+            "name": "label"
+          },
+          "options": [
+            {
+              "name": "--label",
+              "description": "rename the host to NEW",
+              "args": {
+                "name": "new"
+              }
+            },
+            {
+              "name": "--endpoint",
+              "description": "reach the host at ENDPOINT (repeatable, replaces all endpoints)",
+              "args": {
+                "name": "endpoint"
+              }
+            },
+            {
+              "name": "--icon",
+              "description": "show the icon NAME next to the host (empty removes it)",
+              "args": {
+                "name": "name"
+              }
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for edit"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "description": "Remove a host",
+          "args": {
+            "name": "label"
+          },
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for remove"
+            }
+          ]
+        },
+        {
+          "name": "check",
+          "description": "Check which hosts can be reached from here",
+          "args": {
+            "name": "label",
+            "isOptional": true,
+            "isVariadic": true
+          },
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the results as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for check"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--json",
+          "description": "output the hosts as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for hosts"
+        }
+      ]
+    },
+    {
+      "name": "whoami",
+      "description": "Show your identity, server, and Rex location",
+      "options": [
+        {
+          "name": "--json",
+          "description": "output identity, server, and location as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for whoami"
+        }
+      ]
+    },
+    {
+      "name": "completion",
+      "description": "Generate shell completion",
+      "subcommands": [
+        {
+          "name": "bash",
+          "description": "Generate Bash completion",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for bash"
+            }
+          ]
+        },
+        {
+          "name": "zsh",
+          "description": "Generate Zsh completion",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for zsh"
+            }
+          ]
+        },
+        {
+          "name": "fish",
+          "description": "Generate Fish completion",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for fish"
+            }
+          ]
+        },
+        {
+          "name": "powershell",
+          "description": "Generate PowerShell completion",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for powershell"
+            }
+          ]
+        },
+        {
+          "name": "nu",
+          "description": "Generate Nushell completion",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for nu"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for completion"
+        }
+      ]
+    },
+    {
+      "name": "terminfo",
+      "description": "Set up and report Rex's terminal type",
+      "subcommands": [
+        {
+          "name": "status",
+          "description": "Report the TERM a new terminal would be given, and why",
+          "options": [
+            {
+              "name": "--json",
+              "description": "output the report as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for status"
+            }
+          ]
+        },
+        {
+          "name": "setup",
+          "description": "Install Rex's terminfo entry and ssh guard",
+          "options": [
+            {
+              "name": "--entry-only",
+              "description": "install the entry alone, for a program that adds the guard later (the name is claimed only once the guard is in place too)"
+            },
+            {
+              "name": "--dry-run",
+              "description": "report what would change without writing anything"
+            },
+            {
+              "name": "--system",
+              "description": "install the entry and the guard for every account on this machine"
+            },
+            {
+              "name": "--json",
+              "description": "output what the run did as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for setup"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "description": "Remove the ssh guard, leaving the terminfo entry installed",
+          "options": [
+            {
+              "name": "--dry-run",
+              "description": "report what would change without writing anything"
+            },
+            {
+              "name": "--system",
+              "description": "remove the guard that every account on this machine shares"
+            },
+            {
+              "name": "--json",
+              "description": "output what the run did as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for remove"
+            }
+          ]
+        },
+        {
+          "name": "show",
+          "description": "Print the terminfo source",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for show"
+            }
+          ]
+        },
+        {
+          "name": "host",
+          "description": "Install Rex's terminfo entry on other machines",
+          "subcommands": [
+            {
+              "name": "install",
+              "description": "Install Rex's terminfo entry on a remote host",
+              "args": [
+                {
+                  "name": "destination"
+                },
+                {
+                  "name": "ssh_options",
+                  "isVariadic": true
+                }
+              ],
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for install"
+                }
+              ]
+            },
+            {
+              "name": "forget",
+              "description": "Forget that a host has Rex's terminfo entry",
+              "args": {
+                "name": "host"
+              },
+              "options": [
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for forget"
+                }
+              ]
+            },
+            {
+              "name": [
+                "ls",
+                "list"
+              ],
+              "description": "List the hosts recorded as having Rex's terminfo entry",
+              "options": [
+                {
+                  "name": "--json",
+                  "description": "output the list as JSON"
+                },
+                {
+                  "name": [
+                    "-h",
+                    "--help"
+                  ],
+                  "description": "help for ls"
+                }
+              ]
+            }
+          ],
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for host"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for terminfo"
+        }
+      ]
+    },
+    {
+      "name": "skill",
+      "description": "Set up agents to use Rex",
+      "subcommands": [
+        {
+          "name": "status",
+          "description": "Report whether Rex's skill and hooks are installed",
+          "options": [
+            {
+              "name": "--project",
+              "description": "report on the current repository instead of your account"
+            },
+            {
+              "name": "--json",
+              "description": "print the report as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for status"
+            }
+          ]
+        },
+        {
+          "name": "setup",
+          "description": "Install Rex's skill and hooks into agents",
+          "options": [
+            {
+              "name": "--agent",
+              "description": "use only AGENT, which is claude, codex, opencode or pi (repeatable)",
+              "args": {
+                "name": "agent"
+              }
+            },
+            {
+              "name": "--project",
+              "description": "set up the current repository instead of your account"
+            },
+            {
+              "name": "--dry-run",
+              "description": "report what would change without changing anything"
+            },
+            {
+              "name": "--force",
+              "description": "replace a skill named rex that Rex did not install"
+            },
+            {
+              "name": "--session-naming",
+              "description": "tell agents to name the session after their task (omit to keep the installed choice)"
+            },
+            {
+              "name": "--json",
+              "description": "print the result as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for setup"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "description": "Remove Rex's skill and hooks from agents",
+          "options": [
+            {
+              "name": "--agent",
+              "description": "use only AGENT, which is claude, codex, opencode or pi (repeatable)",
+              "args": {
+                "name": "agent"
+              }
+            },
+            {
+              "name": "--project",
+              "description": "remove from the current repository instead of your account"
+            },
+            {
+              "name": "--dry-run",
+              "description": "report what would change without changing anything"
+            },
+            {
+              "name": "--json",
+              "description": "print the result as JSON"
+            },
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for remove"
+            }
+          ]
+        },
+        {
+          "name": "show",
+          "description": "Print the guide that Rex's skill gives agents",
+          "options": [
+            {
+              "name": [
+                "-h",
+                "--help"
+              ],
+              "description": "help for show"
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for skill"
+        }
+      ]
+    },
+    {
+      "name": "version",
+      "description": "Print version information",
+      "options": [
+        {
+          "name": "--json",
+          "description": "output version information as JSON"
+        },
+        {
+          "name": [
+            "-h",
+            "--help"
+          ],
+          "description": "help for version"
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "name": "--autostart",
+      "description": "start a missing local server (default true)",
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-C",
+        "--client"
+      ],
+      "description": "act on client CLIENT, given as a label or ID",
+      "args": {
+        "name": "client"
+      },
+      "isPersistent": true
+    },
+    {
+      "name": "--color",
+      "description": "set color WHEN to auto, always, or never (default auto)",
+      "args": {
+        "name": "when"
+      },
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-h",
+        "--help"
+      ],
+      "description": "help for rex"
+    },
+    {
+      "name": [
+        "-S",
+        "--server"
+      ],
+      "description": "connect to SERVER, a host's label or a server address (a value with a port is always an address)",
+      "args": {
+        "name": "server"
+      },
+      "isPersistent": true
+    },
+    {
+      "name": "--timeout",
+      "description": "limit each connection and nonstreaming request to DURATION (default 10s)",
+      "args": {
+        "name": "duration"
+      },
+      "isPersistent": true
+    },
+    {
+      "name": [
+        "-v",
+        "--verbose"
+      ],
+      "description": "increase diagnostic verbosity (repeatable)",
+      "isRepeatable": true,
+      "isPersistent": true
+    }
+  ]
+}

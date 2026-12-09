@@ -11,6 +11,12 @@ export FZF_THEME_OPTS="--color=bg:#1F2335 --color=fg:#C0CAF5 --color=hl:#2AC3DE 
 
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565F89"
 
+# The Option key hint (config/zsh/opt/keybindings/keys-hint.zsh): dim rounded chips, as ghost as an autosuggestion.
+# Key on bg_highlight in dark5, the chip's rounded ends in bg_highlight, labels in comment.
+export DOTS_HINT_KEY_STYLE="fg=#737AA2,bg=#292E42"
+export DOTS_HINT_CAP_STYLE="fg=#292E42"
+export DOTS_HINT_LABEL_STYLE="fg=#565F89"
+
 # Risky commands: the theme's red background, dark text, bold (see docs/THEME.md).
 export DOTS_WARN_STYLE="fg=#1F2335,bg=#F7768E,bold"
 

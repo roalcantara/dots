@@ -65,7 +65,9 @@ built-in one: `brew.json` adds `brew bundle`, which Fig's brew spec lacks ([`con
 - `Tab` and `Enter` accept the highlighted candidate; `Down`/`Ctrl-N` and `Shift-Tab`/`Up`/`Ctrl-P` move through
   the list; `Esc` closes the popup; `Ctrl-Space` opens and closes it (including on command names).
 - `config/zsh/opt/rc.d/lig.zsh` sources Lig's integration from a cache (`mise run zsh:lig`, run by bootstrap): no
-  `lig` process at startup. After `brew upgrade lig` the shell starts without the popup and says to rerun the task.
+  `lig` process at startup. After `brew upgrade lig` the first shell rebuilds the cache from the new binary; only if
+  that fails does it start without the popup and say to rerun the task. Shells already open keep the old blocks
+  until closed (Rex keeps its sessions across `Cmd-Q`: `rex server stop` ends them).
 - Dot files show without typing the dot first, and on `cd` one `Enter` picks a folder and goes into it.
 - Lig's history (`Ctrl-R`) and its online package search are off. Lig keeps every command but those typed with a
   leading space, past `HISTORY_FILTER_EXCLUDE`, so fzf keeps `Ctrl-R`, and also `Ctrl-T` and `Alt-C`: Lig has no
@@ -79,6 +81,35 @@ binds. `Ctrl-Space` or typing brings Lig's popup back. Lig has no previews.
 
 `file-list all` is gone from `config/zsh/opt/rc.d/env.zsh`, so file candidates stay one row per name instead of
 `ls -l` lines.
+
+## Directory keys
+
+| Keys | What they do |
+| --- | --- |
+| `..` + `Enter` | Up one level (zsh's `AUTO_CD`); a third dot makes it `../..` |
+| `⌥↑` | Up to the parent folder |
+| `⌥←` / `⌥→` | Back and forward through the folders visited ([dirhistory](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dirhistory)) |
+| `⌥↓` | Into one of the folders directly here: straight in when there is one, otherwise an `eza` list in fzf |
+| `⌥z` | zoxide's picker (`cdi`; `cd` itself is zoxide's) |
+| `Alt-/` | The keys as dim chips under an empty prompt, until the next key: `⌥← Back ⌥↑ Up ⌥↓ Into ⌥→ Forward ⌥z Jump` |
+
+- Every `.` is typed by `_dots_dot_expand` (`dir-navigation.zsh`). Lig hides its popup after a widget named
+  `*expand*`, so `..` is no longer matched against command names (`binhex5.34.pl`…) and run by `Enter`. The `../..`
+  expansion only happens to a `..` that starts the line or follows a space, so `go test ./...` and `git diff a...b`
+  stay as typed. Backspace on `../..` gives `..` back (Zim's `double-dot-contract`, from `zim::input` in
+  `config/zsh/opt/rc.d/zim.zsh`).
+- Ghostty and Rex send `⌥←`/`⌥→` as `^[b`/`^[f`, the same bytes as `Alt-b`/`Alt-f`, and VS Code as `^[[1;3D`/`^[[1;3C`.
+  `config/zsh/opt/keybindings/dir-navigation.zsh` binds both to the folder history, so `Alt-b`/`Alt-f` move through
+  folders too; the word jumps are `Ctrl-←`/`Ctrl-→` and `Shift-←`/`Shift-→`. The same file holds the key table that
+  the hint is drawn from.
+- The hint (`keys-hint.zsh`) is ghost text: while it is up, every key first takes it away and is then replayed, so no
+  key (`→`, `End`) can paste it into the line. Its colours are the theme's `DOTS_HINT_KEY_STYLE`,
+  `DOTS_HINT_CAP_STYLE` and `DOTS_HINT_LABEL_STYLE` (`config/dots/theme/env.zsh`). The chips' rounded ends are Nerd Font
+  glyphs.
+- There is no hint on holding `⌥`: a terminal tells zsh nothing about `⌥` on its own, and Karabiner lets go of `⌥`
+  when a held-down rule fires, so a hint shown that way could not tell when `⌥` was let go and only blinked.
+- Checking a terminal: `command cat -v`, then the keys. `⌥↑` should print `^[[1;3A`, and `⌥←` `^[b` or `^[[1;3D`. In VS
+  Code this needs `terminal.integrated.macOptionIsMeta`, and in Ghostty `macos-option-as-alt`; both are set.
 
 ## Risky commands
 

@@ -85,7 +85,8 @@ line.
 ### Theme, completion and deleting
 
 Every shell-side tool takes its colours from the fixed theme in `config/dots/theme`. Completions pop up under the cursor as you type
-([Lig](https://github.com/KevenGoncalves/lig)); Tab accepts, Ctrl-Space reopens a closed popup. `rm` in an
+([Lig](https://github.com/KevenGoncalves/lig)); Tab accepts, Ctrl-Space reopens a closed popup. `..` goes up,
+Alt-arrows walk the folders visited, Alt-z jumps with zoxide, and Alt-/ shows these keys. `rm` in an
 interactive shell moves files to gomi's trash instead of deleting them; `\rm` and `command rm` still delete. See the
 [theme guide](docs/THEME.md).
 
@@ -241,7 +242,7 @@ mise tasks ls                                 # every task below, with its descr
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots setup [--dry-run]               # every setup part, in order
 mise run dots setup <part>…                   # brew yabai app-files vscode bat lig macos swiftbar git
-                                              # shell secrets tiling ai nvim
+                                              # shell bin secrets tiling ai nvim
 mise run bootstrap                            # the final parts (git through nvim), then the Brewfile reminder
 
 # ── mise run dots: back up ────────────────────────────────────────────────────────────────────────
@@ -254,7 +255,7 @@ mise run dots backup audit [--stdout]         # before a wipe: what a reinstall 
 
 # ── Shell: completion ─────────────────────────────────────────────────────────────────────────────
 mise run zsh:completions:usage [script]       # regenerate config/bin completions from their #USAGE specs
-mise run zsh:lig                              # after `brew upgrade lig`: refresh Lig's cached integration
+mise run zsh:lig                              # refresh Lig's cached integration (the shell also does it after `brew upgrade lig`)
 
 # ── Repo setup and generated files ────────────────────────────────────────────────────────────────
 mise run setup:git:filters                    # SOPS git filters: decrypt config/ssh/keys and friends

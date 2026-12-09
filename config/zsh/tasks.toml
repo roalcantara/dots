@@ -39,9 +39,10 @@ done
 '''
 
 # Lig's zsh integration, cached so the shell sources it instead of running `lig init` at every start
-# (config/zsh/opt/rc.d/lig.zsh). Its output changes only with Lig's version: rerun after `brew upgrade lig`.
+# (config/zsh/opt/rc.d/lig.zsh). Its output changes only with Lig's version; after `brew upgrade lig` the first shell
+# rebuilds it (lig::_rebuild), so rerun this only if that shell said so.
 ["zsh:lig"]
-description = "Cache Lig's zsh integration (rerun after upgrading Lig)"
+description = "Cache Lig's zsh integration"
 usage = ''
 run = '''
 #!/usr/bin/env bash

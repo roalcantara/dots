@@ -1464,7 +1464,7 @@ commands:
       - Client Arch patterns: https://newsletter.techworld-with-milan.com/p/what-is-the-difference-between-mvc
       - Everything You NEED to Know About Client Architecture Patterns: https://youtu.be/I5c7fBgvkNY
 
-    # SOFTWARE ARCHITECTURE PATTERNS
+  # SOFTWARE ARCHITECTURE PATTERNS
   EDA | Event-Driven Architecture:
     desc: System state changes are broadcasted as events
     tags: [patterns, architecture]

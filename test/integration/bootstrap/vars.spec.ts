@@ -141,6 +141,8 @@ describe.skipIf(!MISE)("conf.d/vars.yaml and dots location", () => {
       "~/.agents/.skill-lock.json",
       "~/.agents/commands",
       "~/.claude/commands",
+      "~/.agents/AGENTS.md",
+      "~/.claude/CLAUDE.md",
       "vscode-settings",
       "vscode-keybindings",
     ]);

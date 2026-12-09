@@ -1,7 +1,18 @@
 #!/usr/bin/env zsh
 # Terminal detection, shell integration and prompt.
 # Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES term::profile  term::prompt
+#DECLARES term::profile  term::prompt  _term_osc7
+
+#ABOUT Report the working directory as a file:// URL (OSC 7), for terminals without shell integration.
+#ORDER Stays after startup: a chpwd hook, so it is named outside term:: (sys::purge drops those).
+_term_osc7() {
+  emulate -L zsh
+  local LC_ALL=C url='' c
+  for c in ${(s::)PWD}; do
+    if [[ $c == [[:alnum:]/._~-] ]]; then url+=$c; else url+=$(printf '%%%02X' "'$c"); fi
+  done
+  print -n "\e]7;file://${HOST}${url}\a"
+}
 
 #ABOUT Detect the terminal, set ZSH_MINIMAL_TERMINAL and load its shell integration.
 #ORDER Before ZIM: init.zsh evaluates ZSH_MINIMAL_TERMINAL at runtime.
@@ -55,6 +66,13 @@ term::profile() {
       ;;
     kiro)
       _has_command kiro && source "$(kiro --locate-shell-integration-path zsh)"
+      ;;
+    rex)
+      # Rex ships no shell integration: it knows a pane's directory only when the
+      # shell reports it (OSC 7), and the actions in config/rex read it.
+      autoload -Uz add-zsh-hook
+      add-zsh-hook chpwd _term_osc7
+      _term_osc7
       ;;
   esac
   unset _zsh_term

@@ -112,17 +112,17 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
   };
 
   it("the shell runs no lig process", () => {
-    for (const file of [MODULE, join(REPO, "config/zsh/.zshrc")]) {
-      const text = readFileSync(file, "utf8");
-      expect(text).not.toContain("$(lig");
-      expect(text).not.toContain("lig init");
-    }
+    const text = readFileSync(join(REPO, "config/zsh/.zshrc"), "utf8");
+    expect(text).not.toContain("$(lig");
+    expect(text).not.toContain("lig init");
+    expect(readFileSync(MODULE, "utf8")).not.toContain("$(lig");
   });
 
-  it("sources both blocks when the cache is fresh", () => {
+  it("sources both blocks when the cache is fresh, without running lig", () => {
     fakeLig();
     cache();
     expect(shell()).toEqual({ out: "pre=1 post=1", err: "" });
+    expect(log("lig")).toBe("");
   });
 
   it("finds lig in Homebrew's folder before .zshrc puts it on PATH (Ghostty's login PATH)", () => {
@@ -140,13 +140,35 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
     expect(shell(undefined, ["zsh", "-f", join(t, "script.zsh")]).out).toBe("pre=0 post=1");
   });
 
-  it("skips a cache made by another lig (an upgrade) with one line", () => {
-    fakeLig();
+  // After `brew upgrade lig`, the first shell rebuilds the cache from the lig it found, as `mise run zsh:lig` does,
+  // and starts with the popup: no step to remember, whichever way lig was upgraded.
+  it("rebuilds a cache made by another lig (an upgrade) and sources it", () => {
+    fake("lig", `[ "$1 $2" = "init zsh" ] && printf 'LIG_%s_RAN=2\\n' "$(echo $3 | tr a-z A-Z)"\nexit 0\n`);
+    cache("/opt/homebrew/Cellar/lig/0.0.1/bin/lig");
+    expect(shell()).toEqual({ out: "pre=2 post=2", err: "" });
+    expect(readFileSync(join(t, "cache/bin"), "utf8")).toBe(`${realpathSync(join(bin, "lig"))}\n`);
+    expect(readFileSync(join(t, "cache/post.zsh"), "utf8")).toBe("LIG_POST_RAN=2\n");
+  });
+
+  // A lig whose `init zsh` prints nothing would leave empty blocks: no popup, no message, and no retry until the next
+  // upgrade. Treat it as a failed rebuild.
+  it("treats an empty rebuild as failed", () => {
+    fake("lig", "exit 0\n");
+    cache("/opt/homebrew/Cellar/lig/0.0.1/bin/lig");
+    const r = shell();
+    expect(r.out).toBe("pre=0 post=0");
+    expect(r.err).toContain("mise run zsh:lig");
+    expect(readFileSync(join(t, "cache/pre.zsh"), "utf8")).toBe("LIG_PRE_RAN=1\n");
+  });
+
+  it("keeps the stale cache and says how to fix it, once, when the rebuild fails", () => {
+    fake("lig", "exit 3\n");
     cache("/opt/homebrew/Cellar/lig/0.0.1/bin/lig");
     const r = shell();
     expect(r.out).toBe("pre=0 post=0");
     expect(r.err.trim().split("\n")).toHaveLength(1);
     expect(r.err).toContain("mise run zsh:lig");
+    expect(readFileSync(join(t, "cache/pre.zsh"), "utf8")).toBe("LIG_PRE_RAN=1\n");
   });
 
   it("without lig or a cache, stays silent", () => {
@@ -201,4 +223,30 @@ describe.skipIf(!Bun.which("lig"))("config/lig/specs", () => {
   it("keep the built-in brew subcommands", () => {
     expect(labels("brew i")).toContain("install");
   });
+});
+
+// The git aliases (config/zsh/opt/aliases/git.zsh) complete through Lig's git spec only when the whole chain
+// (gca → g → git) reaches Lig. Lig's zsh integration reports `$aliases` alone, never the global ones (`$galiases`):
+// the aliases are read from the real file, as that report would carry them, and the real lig completes through them.
+describe.skipIf(!Bun.which("lig"))("git aliases through Lig", () => {
+  const reported = () => {
+    const p = Bun.spawnSync(
+      ["zsh", "-f", "-c", `source ${join(REPO, "config/zsh/opt/aliases/git.zsh")}; for k v in \${(kv)aliases}; print -r -- "$k=$v"`],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    return p.stdout.toString().trim().split("\n").flatMap((a) => ["--alias", a]);
+  };
+  const labels = (line: string) => {
+    const p = Bun.spawnSync(["lig", "complete", ...reported(), line], { stdout: "pipe", stderr: "pipe" });
+    return p.stdout
+      .toString()
+      .split("\n")
+      .map((row) => row.trim().split(/\s{2,}/)[1])
+      .filter(Boolean);
+  };
+
+  it("complete git's options through gca", () => expect(labels("gca --no-")).toContain("--no-verify"));
+  it("complete git's subcommands through g", () => expect(labels("g ")).toContain("commit"));
+  // A label can carry the short form too ("-s, --short").
+  it("complete through other g aliases", () => expect(labels("gst --").flatMap((l) => l.split(", "))).toContain("--short"));
 });

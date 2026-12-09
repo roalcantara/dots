@@ -21,6 +21,7 @@ const PARTS = [
   "swiftbar",
   "git",
   "shell",
+  "bin",
   "secrets",
   "tiling",
   "ai",
@@ -34,7 +35,7 @@ const HOOK_PARTS: Record<string, string> = {
   "post-defaults": "macos swiftbar",
 };
 
-const FINAL_PARTS = "git shell secrets tiling ai nvim";
+const FINAL_PARTS = "git shell bin secrets tiling ai nvim";
 
 function executable(rel: string): boolean {
   return (statSync(join(STEPS, rel)).mode & 0o111) !== 0;

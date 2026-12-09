@@ -80,8 +80,11 @@ exclude = ["*", ".*"]
   "HANDOFF-USAGE-MIGRATION.md",
   "LICENSE",
   "README.md",
+  "bun.lock",
   "mise.lock",
   "mise.toml",
+  "node_modules",
+  "package.json",
   "src",
 ] }
 
@@ -94,6 +97,10 @@ exclude = ["*", ".*"]
 # (~/.claude/skills is linked further down, on macOS only.)
 "~/.agents/commands" = { source = "~/.local/share/dots/config/agents/commands", relative = true }
 "~/.claude/commands" = { source = "~/.local/share/dots/config/agents/commands", relative = true }
+
+# The owner's global agent instructions. Claude Code reads ~/.claude/CLAUDE.md, so link it there too.
+"~/.agents/AGENTS.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }
+"~/.claude/CLAUDE.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }
 
 # VS Code reads its user settings, keybindings and snippets from Application Support on macOS, so link them to
 # the repo; the pre-dotfiles hook below clears the way. Linux machines (the Docker images) have no VS Code.

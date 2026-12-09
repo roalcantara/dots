@@ -30,6 +30,7 @@ show_hidden_files = true # dot files without typing the dot first (~/.config, do
 enter_runs_commands = [
   "cd",
 ] # on a folder, one Enter picks it and goes in (zoxide's cd)
+help_parsing = true
 
 # Tab accepts the highlighted item; with the popup closed, Tab is zsh's. Ctrl-Space opens and closes the popup.
 # Shift-Tab, Up and Ctrl-P move up the list; Up on its first item closes it, and the next Up searches history.

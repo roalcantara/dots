@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0"><style>.msi{font-variation-settings:"FILL" 1;font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;vertical-align:-3px;display:inline-block}
+:root{--canvas:#0A0D14;--surface:#111520;--raised:#181D2B;--well:#0B0E16;--border:#262D3F;--text:#E6EDF3;--wt:#C9D1D9;--muted:#8B949E;--accent:#56D4DD;--heading:#79C0FF;--done:#3FB950;--wait:#E3B341;--err:#F85149;--note:#D2A8FF;--tdone:#12261E;--twait:#261F10;--tacc:#10242B;--terr:#2A1215;--tnote:#211A2E}
+*{box-sizing:border-box}
+body{background:#05070c;color:var(--text);font:13px/1.45 -apple-system,Inter,sans-serif;margin:0;padding:18px 28px}
+.mono{font-family:ui-monospace,"Cascadia Code",Menlo,monospace}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.nav button{background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font:inherit;cursor:pointer}
+.nav button:hover{border-color:var(--accent)}
+.nav .pos{color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 16px}
+.dots span{width:24px;height:22px;border-radius:5px;background:var(--raised);border:1px solid var(--border);font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+.dots span.on{border-color:var(--accent);color:var(--accent)}
+.dots span.grp{width:auto;padding:0 6px;cursor:default;background:none;border:none}
+.stage{display:flex;gap:34px;align-items:flex-start}
+.left{width:420px;flex:none}
+.right{max-width:560px}
+.right h1{font-size:20px;margin:0 0 2px} .right .grp{color:var(--muted);font-size:12px;margin-bottom:12px}
+.right h4{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.right ul{margin:0;padding-left:18px} .right li{margin:2px 0}
+.src-p{color:var(--done)} .src-l{color:var(--note)} .dec{color:var(--wait)} .chg{color:var(--heading)}
+.model{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px}
+.model b{color:var(--accent)}
+.pane{background:var(--canvas);border-radius:10px;padding:10px;font-size:12px}
+.card{border:1.5px solid var(--border);border-radius:11px;background:var(--surface);overflow:hidden}
+.hd{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--raised)}
+.hd .n{color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .hd .b{color:var(--muted);font-size:11px} .hd .u{color:var(--muted);white-space:nowrap}
+.st{padding:9px 12px 8px}
+.hl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hl .t{font-size:15px;font-weight:700} .hl .c{font-size:22px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.st .s{color:var(--muted);font-size:11.5px;margin-top:1px}
+.bar{height:5px;background:var(--well);border-radius:3px;margin-top:7px;overflow:hidden} .bar i{display:block;height:100%}
+.step{display:flex;justify-content:space-between;padding:4px 12px 6px;font-size:10.5px;font-family:ui-monospace,Menlo,monospace}
+.panel{margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.msg{padding:7px 11px;display:flex;gap:7px} .msg .tt{font-weight:700} .msg .bd{color:var(--wt);font-size:11.5px}
+.keys{display:flex;gap:10px;padding:5px 11px;color:var(--muted);font-size:11px;font-family:ui-monospace,Menlo,monospace;justify-content:flex-end}
+.keys kbd{color:var(--text);font-family:inherit}
+.tasks{margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.th{display:flex;justify-content:space-between;padding:6px 11px;font-weight:700;border-bottom:1px solid var(--border)}
+.th .lg{font-weight:400;color:var(--muted);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+.r{display:flex;align-items:center;gap:7px;padding:4px 11px;border-top:1px solid #1b2131}
+.r .pi{width:13px;text-align:center}
+.r .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .rt{font-size:11px;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+.r.live{background:var(--tacc)} .r.waitr{background:var(--twait)} .r.flag{background:var(--tnote)} .r.fold{color:var(--muted);font-size:11px}
+.well{margin:2px 11px 6px 31px;background:var(--well);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--wt);font-family:ui-monospace,Menlo,monospace}
+.well .l{color:var(--note)}
+.others{margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.ok{color:var(--done)} .wa{color:var(--wait)} .mu{color:var(--muted)} .ac{color:var(--accent)} .er{color:var(--err)} .no{color:var(--note)}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1.5px solid;border-radius:20px;padding:2px 10px 2px 7px;font-weight:700;font-size:11px;letter-spacing:.5px;background:rgba(255,255,255,.03)}.tb{font-size:15px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duo{display:flex;gap:18px}.duo>div{width:420px}.duo h5{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:600}.lgc{font-size:13px;font-weight:700;color:var(--note)}.lm{width:14px;text-align:center;font-family:ui-monospace,Menlo,monospace}.r.flag{background:none}</style></head><body>
+
+<div class="model"><b>Model:</b> the plan's step checkboxes drive progress, stage and Done (<span class="src-p">plan</span>). The run log only adds detail when it exists: the current phase, Quiet, the final review, and short notes when it disagrees (<span class="src-l">log</span>). No actions that change anything: <span class="mono">o</span> opens the plan in a new Rex pane; <span class="mono">m</span> turns mouse capture off so you can drag to select and copy text (on again with m); <span class="mono">⌥⌘S</span> hides the column (Rex; in Ghostty <span class="mono">q</span> quits). <b>Stepper:</b> spec ✓ once a plan exists (named or not); plan ✓ as soon as the plan file has its tasks; tasks ● from the first tick, ✓ when all are ticked; review ● only when the log shows a final review running or findings open; done ● when all ticked and no review is open. Ready has no current stage. <b>Stepper marks:</b> filled check = a record says so; outlined check = passed with no record (review stage when every step is ticked but no verdict was logged, or there is no log); ○ = not reached; ◉ = current. Done is never outlined: its only evidence, every step ticked, is always a record. <b>Bar:</b> coloured wherever there is something to count, grey only when there isn't. <b>Count:</b> the log's tasks complete, small and violet, then a dot, then the plan's tasks complete, large (<span class="mono">10/11 ⋅ 11/11</span>); no log figure without a log. <b>Rows:</b> plan mark left (✓ ◐ ○), log mark right (✓ complete, spinner working, ⏸ quiet, the NEEDS YOU warning icon when blocked, blank = not in the log); no tint when the marks differ (the icons say it); ⏸ only while a task is not fully ticked, a dimmed ✓ once the plan ticked it but the log never closed it; ! is the NEEDS YOU warning icon; no header legend, no words, no wells. <b>Pill layout (chosen):</b> pill (icon + STATE + optional extra) and count on one row; the title is what the plan is on; then the supporting line, bar and stepper. Compact drops only the supporting line. <b>No message panel:</b> every message now lives in the supporting line or on a task row; log lines the tracker can't read are no longer shown. <b>Top panel:</b> fixed shape and height; pill + title, supporting line, count (0/0 grey when unknown), bar (grey outside the tasks stage) and stepper always shown; the branch icon turns into a green merge icon when the branch is merged. Rule added to the agent instructions: <i>tick a task's steps when it completes</i>.</div>
+
+<div class="nav"><button id="prev">← Prev</button><button id="next">Next →</button><span class="pos" id="pos"></span><span class="mu" style="font-size:11px">· or use ← → keys</span></div>
+<div class="dots" id="dots"></div>
+<div class="duo"><div><div class="pane" id="pane"></div></div></div><div id="paneB" style="display:none"></div><div class="right" id="info" style="margin-top:16px"></div>
+
+<script>
+const ok='<span class="ok">✓</span>',half='<span class="ac">◐</span>',none='<span class="mu">○</span>';
+const NAMES=["Dependencies, assets and install","Final review facts and phase","Phase, review and saved verdict","The eight looks","Measuring, cutting and Markdown","Layout — status, state, compact","Layout — task card and folding","Kitty encoding and cached chrome","Input tokenizer and output queue","The live loop","Pane width, docs and the live check"];
+const STEPS=["spec","plan","tasks","review","done"];
+const ICON=hl=>/^Spec/.test(hl)?"edit_note":/^(Ready|Not started)/.test(hl)?"stop_circle":/^No change/.test(hl)?"pause_circle":/Needs you/.test(hl)?"warning":/final review$/.test(hl)?"fact_check":/^Rework/.test(hl)?"replay":/^Done/.test(hl)?"check_circle":/^Not a git/.test(hl)?"error":/^No /.test(hl)?"radio_button_unchecked":"progress_activity";
+const ms=(n,c,sz=16)=>`<span class="msi" style="color:${c};font-size:${sz}px">${n}</span>`;
+const card=o=>MODE==="B"&&o.hl&&PILL(o)?cardB(o):cardA(o);
+const cardA=o=>{const col=o.col||"var(--accent)";const live=!!o.count;const dis="#3A4152";
+ const si=o.si===undefined?-1:o.si;
+ const step=`<div class="step">${STEPS.map((s,i)=>{const on=i===si&&!o.nocur,past=i<si||(i===4&&si===4);const outl=i===3&&past&&o.rev==="none";const c=on&&i!==4?col:past?"var(--done)":"var(--muted)";const ic=past?`<span class="msi" style="font-size:12px;color:${c};font-variation-settings:'FILL' ${outl?0:1}">check_circle</span>`:on?`<span class="msi" style="font-size:12px;color:${c}">radio_button_checked</span>`:`<span class="msi" style="font-size:12px;color:${c};font-variation-settings:'FILL' 0">radio_button_unchecked</span>`;return `<span style="color:${c};${on||(i===4&&si===4)?"font-weight:700":""}">${ic} ${s}</span>`}).join("")}</div>`;
+ const br=o.merged?ms("merge","var(--done)",13):ms("fork_right","var(--muted)",13);
+ const cnt=o.count?`<span class="c" style="color:${col}">${o.count}</span>`:`<span class="c" style="color:${dis}">0/0</span>`;
+ return `<div class="card" style="border-color:${o.border||"var(--border)"}"><div class="hd mono"><div style="min-width:0"><div class="n">${o.icon||"☑"} ${o.name||"2026-12-07-sptrack-ui"}</div><div class="b">${br} <span style="${o.merged?"color:var(--done)":""}">${o.branch||"fix/lig-alias-rex"}${o.merged?" · merged":""}</span></div></div><div class="u">${o.age||""}</div></div><div class="st"><div class="hl"><span class="t" style="color:${col}">${ms(o.ic||ICON(o.hl),col,19)} ${o.hl}</span>${cnt}</div><div class="s">${o.sub||"&nbsp;"}</div><div class="bar"><i style="width:${o.bar||0}%;background:${live?col:dis}"></i></div></div>${step}</div>`;};
+
+let MODE="A";
+const NM=n=>`Task ${n} · ${NAMES[n-1]}`;
+const PILL=o=>{const h=o.hl;let m;
+ if((m=/^Task (\d+) · (.+)$/.exec(h))&&!/[◐!]/.test(h)) return {ic:"progress_activity",st:"IN PROGRESS",x:m[2]==="in progress"?"":m[2].toUpperCase(),t:NM(+m[1])};
+ if(/^No change/.test(h)) return {ic:"pause_circle",st:"QUIET",x:(/(\d+[mhd])/.exec(o.age||"")||[,""])[1].toUpperCase(),t:NM(o.task)};
+ if((m=/^Needs you · Task (\d+)/.exec(h))) return {ic:"warning",st:"NEEDS YOU",x:"",t:NM(+m[1])};
+ if(/^Ready/.test(h)) return {ic:"stop_circle",st:"READY",x:"",t:NM(1)};
+ if(/^Not started by the plan/.test(h)) return {ic:"stop_circle",st:"READY",x:"",t:NM(o.task)};
+ if(/final review$/.test(h)) return {ic:"fact_check",st:"REVIEW",x:"",t:"Final review"};
+ if(/^Rework/.test(h)) return {ic:"replay",st:"REWORK",x:"",t:"Final review findings"};
+ if(h==="Done") return {ic:"check_circle",st:"DONE",x:"",t:"All 11 tasks ticked"};
+ if(/^Spec/.test(h)) return {ic:"edit_note",st:"SPEC",x:"",t:"No plan yet"};
+ if(/^No plan in progress/.test(h)) return {ic:"radio_button_unchecked",st:"IDLE",x:"",t:"No plan in progress"};
+ if(/^No spec/.test(h)) return {ic:"radio_button_unchecked",st:"EMPTY",x:"",t:"No spec or plan found"};
+ if(/^Not a git/.test(h)) return {ic:"error",st:"ERROR",x:"",t:"Not a git repository"};
+ return null;};
+const cardB=o=>{const P=PILL(o);const col=o.col&&o.col!=="var(--text)"?o.col:(P.st==="READY"||P.st==="IDLE"||P.st==="EMPTY"?"var(--muted)":"var(--accent)");const dis="#3A4152";const live=!!o.count;
+ const si=o.si===undefined?-1:o.si;
+ const step=`<div class="step">${STEPS.map((s,i)=>{const on=i===si&&!o.nocur,past=i<si||(i===4&&si===4);const outl=i===3&&past&&o.rev==="none";const c=on&&i!==4?col:past?"var(--done)":"var(--muted)";const ic=past?`<span class="msi" style="font-size:12px;color:${c};font-variation-settings:'FILL' ${outl?0:1}">check_circle</span>`:on?`<span class="msi" style="font-size:12px;color:${c}">radio_button_checked</span>`:`<span class="msi" style="font-size:12px;color:${c};font-variation-settings:'FILL' 0">radio_button_unchecked</span>`;return `<span style="color:${c};${on||(i===4&&si===4)?"font-weight:700":""}">${ic} ${s}</span>`}).join("")}</div>`;
+ const br=o.merged?ms("merge","var(--done)",13):ms("fork_right","var(--muted)",13);
+ const tot=o.count?o.count.split("/")[1]:"";const lg=o.log!==undefined?`<small class="lgc">${o.log}/${tot}</small><span class="mu" style="font-size:14px;font-weight:400">⋅</span>`:"";
+ const cnt=o.count?`<span class="c" style="color:${col};display:flex;align-items:baseline;gap:5px">${lg}${o.count}</span>`:`<span class="c" style="color:${dis}">0/0</span>`;
+ const pill=`<span class="pill" style="color:${col};border-color:${col}">${ms(P.ic,col,14)} ${P.st}${P.x&&!o.compact?` · ${P.x}`:""}</span>`;
+ return `<div class="card" style="border-color:${o.border||"var(--border)"}"><div class="hd mono"><div style="min-width:0"><div class="n">${o.icon||"☑"} ${o.name||"2026-12-07-sptrack-ui"}</div><div class="b">${br} <span style="${o.merged?"color:var(--done)":""}">${o.branch||"fix/lig-alias-rex"}${o.merged?" · merged":""}</span></div></div><div class="u">${o.age||""}</div></div><div class="st"><div class="hl" style="align-items:center">${pill}${cnt}</div><div class="tb">${P.t}</div>${o.compact?"":`<div class="s">${o.sub||"&nbsp;"}</div>`}<div class="bar"><i style="width:${o.bar||0}%;background:${live?col:dis}"></i></div></div>${step}</div>`;};
+const panel=(m)=>m?`<div class="panel" style="${m.col?`border-color:${m.col};background:${m.bg}`:""}"><div class="msg"><span style="color:${m.col||"var(--text)"};font-weight:700">${m.ic}</span><div><div class="tt" style="color:${m.col||"var(--text)"}">${m.t}</div>${m.b?`<div class="bd">${m.b}</div>`:""}</div></div></div>`:"";
+const keys=(o=true)=>`<div class="keys">${o?`<span><kbd>o</kbd> open plan</span>`:""}<span><kbd>m</kbd> select text</span><span><kbd>⌥⌘S</kbd> hide</span></div>`;
+const LOK='<span class="ok">✓</span>',LRUN='<span class="msi" style="color:var(--accent);font-size:14px">progress_activity</span>',LQ='<span class="msi" style="color:var(--wait);font-size:14px">pause_circle</span>',LB='<span class="msi" style="color:var(--wait);font-size:14px">warning</span>',LDIM='<span style="color:#4B5263">✓</span>';
+const row=(p,i,rt="",cls="")=>`<div class="r ${cls}"><span class="pi">${p}</span><span class="nm">${i}. ${NAMES[i-1]}</span><span class="lm">${rt}</span></div>`;
+const fold=t=>`<div class="r fold">${t}</div>`;
+const tasks=(rows)=>`<div class="tasks"><div class="th"><span>Tasks</span></div>${rows}</div>`;
+const amb={col:"var(--wait)",bg:"var(--twait)"},vio={col:"var(--note)",bg:"var(--tnote)"},red={col:"var(--err)",bg:"var(--terr)"};
+const L=s=>`<span class="l">log</span> ${s}`;
+
+const S=[
+{g:"Before work",t:"Spec only",
+ pane:()=>card({name:"2026-12-09-sptrack-ticks-design",hl:"Spec written · no plan yet",sub:"Next: write the plan",si:0,age:"updated 10m ago"})+keys(false),
+ p:["A spec in docs/superpowers/specs that no plan names"],l:[],
+ chg:["Unchanged from round one; the panel is absent (nothing to say)","No “open” key: no plan to open"],dec:[]},
+{g:"Before work",t:"Ready · not started",
+ pane:()=>card({hl:"Ready · not started",count:"0/11",sub:"0 of 61 steps ticked",si:2,nocur:true,col:"var(--text)",age:"updated 20m ago"})+keys()+tasks(row(none,1,'')+row(none,2)+row(none,3)+row(none,4)+fold("5–11 · seven more")),
+ p:["Task headings and their step boxes; none ticked"],l:["No log yet"],
+ chg:["Count = tasks fully ticked; subtitle = steps","No bar at 0"],dec:[]},
+{g:"Working",t:"Running · ticks and log agree",
+ pane:()=>card({hl:"Task 8 · implementing",log:7,count:"7/11",sub:"39 of 61 steps ticked",bar:64,si:2,age:"updated 2m ago"})+keys()+tasks(row(ok,1,LOK)+row(ok,2,LOK)+row(ok,3,LOK)+row(ok,4,LOK)+row(ok,5,LOK)+row(ok,6,LOK)+row(ok,7,LOK)+row(half,8,LRUN,"live")+row(none,9)+row(none,10)+row(none,11)),
+ p:["Tasks 1–7 fully ticked, Task 8 has 2 of 5 steps ticked","Current task = first task not fully ticked"],l:["Phase of Task 8 (implementing → review → fix round)"],
+ chg:["Right column shows steps only for the partly ticked task; no repeated “done”","The well is the only place the log speaks, labelled “log”","Tall pane: nothing folded","The log's phase lives only in the pill (IN PROGRESS · IMPLEMENTING); the well is gone"],dec:["Headline from the log (“implementing”) or neutral (“Task 8 · in progress”) when there is no log?"]},
+{g:"Working",t:"Running · no run log",
+ pane:()=>card({hl:"Task 3 · in progress",count:"2/6",sub:"9 of 24 steps ticked",bar:38,si:2,age:"updated 4m ago"})+keys()+tasks(row(ok,1)+row(ok,2)+row(half,3,'',"live")+row(none,4)+row(none,5)+row(none,6)),
+ p:["Same as above; the plan alone is enough"],l:["None: executed by hand or by a runner without a ledger"],
+ chg:["New: today this showed “Ready” because nothing was logged","No phase, no Quiet (Quiet needs the log or the plan's change time)"],dec:["Should Quiet also apply here, from the plan file's last change?"]},
+{g:"Working",t:"Quiet",
+ pane:()=>card({hl:"No change for 5 hours",task:8,log:7,count:"7/11",sub:"Is the agent waiting on you? Check its pane",bar:64,si:2,col:"var(--wait)",border:"var(--wait)",age:"updated 5h ago"})+keys()+tasks(fold("1–7 · seven tasks ✓")+row(half,8,LQ,"waitr")+fold("9–11 · three to do")),
+ p:["Progress and current task"],l:["Time since the log (or plan) last changed ≥ 15 min"],
+ chg:["No message panel: the question moves to the supporting line","The pill says QUIET · 5H; the title stays on Task 8"],dec:[]},
+{g:"Working",t:"Needs you",
+ pane:()=>card({hl:"Needs you · Task 5",log:4,count:"4/11",sub:"Which theme file should the pane read?",bar:36,si:2,col:"var(--wait)",border:"var(--wait)",age:"updated 1m ago"})+keys()+tasks(fold("1–4 · four tasks ✓")+row(half,5,LB,"waitr")+fold("6–11 · six to do")),
+ p:["Progress and current task"],l:["A BLOCKED line, or Rex's agent status (not the log)"],
+ chg:["The agent's question is the supporting line, cut to one line at a grapheme; the full text is in the agent's pane"],dec:[]},
+{g:"Working",t:"Note · log ahead of the ticks",
+ pane:()=>card({hl:"Task 8 · implementing",log:7,count:"6/11",sub:"35 of 61 steps ticked",bar:57,si:2,age:"updated 2m ago"})+keys()+tasks(fold("1–6 · six tasks ✓")+row(half,7,LOK,"flag")+row(half,8,LRUN,"live")+fold("9–11 · three to do")),
+ p:["Count 6/11: Task 7 isn't fully ticked, so it doesn't count"],l:["Says Task 7 is complete: shown as a note, never counted"],
+ chg:["The count says it: 7/11 ⋅ 6/11","Task 7: ◐ plan, ✓ log; no words"],dec:[]},
+{g:"Working",t:"Note · plan not ticked at all",
+ pane:()=>card({hl:"Not started by the plan",task:1,log:5,count:"0/11",sub:"0 of 61 steps ticked",si:2,nocur:true,col:"var(--text)",age:"updated 2m ago"})+keys()+tasks(row(none,1,LOK,"flag")+row(none,2,LOK,"flag")+row(none,3,LOK,"flag")+row(none,4,LOK,"flag")+row(none,5,LOK,"flag")+row(none,6,LRUN,"flag")+fold("7–11 · five more")),
+ p:["0 ticked → Ready, honestly"],l:["Running at Task 6 → the note"],
+ chg:["The count says it: 5/11 ⋅ 0/11","Rows 1–5: ○ plan, ✓ log, tinted; row 6: the log's spinner","The supporting line is back to steps ticked"],dec:["Should the log's current task still get the well here, or only the note?"]},
+{g:"Finishing",t:"Review (log has a final review running)",
+ pane:()=>card({hl:"All tasks ticked · final review",log:11,count:"11/11",sub:"61 of 61 steps ticked",bar:100,si:3,age:"updated 4m ago"})+keys()+tasks(fold("1–11 · eleven tasks ✓")),
+ p:["Every step ticked"],l:["A final review started, no verdict yet"],
+ chg:["Only reachable with a log; without one, all ticked goes straight to Done"],dec:[]},
+{g:"Finishing",t:"Rework (final review findings open)",
+ pane:()=>card({hl:"Rework · final review",log:11,count:"11/11",sub:"Critical 0 · Important 2 · 1 fixed",bar:100,si:3,col:"var(--note)",border:"var(--note)",age:"updated 8m ago"})+keys()+tasks(fold("1–11 · eleven tasks ✓")),
+ p:["Every step ticked"],l:["Final review counts outnumber the fixes"],
+ chg:["Violet, not amber: nobody is waiting on you","The counts in the supporting line replace the panel; the last fix text is dropped"],dec:["Should open findings hold back Done, or be a note on Done? (Ticks-first says Done is the plan's call)"]},
+{g:"Finishing",t:"Done",
+ pane:()=>card({hl:"Done",log:11,count:"11/11",sub:"Review passed · Critical 0 · Important 0 · Minor 3",bar:100,si:4,col:"var(--done)",border:"var(--done)",age:"updated 1h ago"})+keys()+tasks(fold("1–11 · eleven tasks ✓")),
+ p:["Every step ticked → Done. Nothing else needed"],l:["The verdict, when recorded"],
+ chg:["No log deletion, no tracker memory, no close action","The run log may stay forever; it doesn't matter"],dec:["How long Done stays the main card before the next plan takes over (7 days, or until another plan is touched)?"]},
+{g:"Finishing",t:"Done · branch merged",
+ pane:()=>card({hl:"Done",log:11,count:"11/11",sub:"Review passed · Critical 0 · Important 0 · Minor 3",bar:100,si:4,col:"var(--done)",border:"var(--done)",age:"updated 1d ago",merged:true,branch:"fix/lig-alias-rex → main"})+keys()+tasks(fold("1–11 · eleven tasks ✓")),
+ p:["Every step ticked → Done"],l:["The verdict"],
+ chg:["Merged is said only by the branch line: green merge icon, “→ main · merged”","No new state, no message: the top panel's shape is unchanged"],dec:["A fresh branch with no commits of its own also sits inside main: show merged only when the branch has commits main didn't have before. OK?","Merged into the repo's default branch, whatever its name (main, master)?"]},
+{g:"Finishing",t:"Done · log never closed (your screenshot)",
+ pane:()=>card({rev:"none",hl:"Done",log:10,count:"11/11",sub:"No final review recorded",bar:100,si:4,col:"var(--done)",border:"var(--done)",age:"updated 5h ago"})+keys()+tasks(fold("1–10 · ten tasks ✓")+row(ok,11,LDIM)),
+ p:["All 61 steps ticked → Done"],l:["Never logged Task 11 complete, no review: a muted note"],
+ chg:["The case that started this: an honest Done","The count says the log is one short: 10/11 ⋅ 11/11","Stepper: review is an outlined check (no verdict recorded), done is filled","Row 11: ✓ plan, dimmed ✓ log (ticked, but the log stopped before logging it complete); the supporting line keeps “No final review recorded”"],dec:[]},
+{g:"Around the plan",t:"Several plans at once",
+ pane:()=>card({hl:"Task 8 · implementing",log:7,count:"7/11",sub:"39 of 61 steps ticked",bar:64,si:2,age:"this pane · 2m"})+keys()+tasks(fold("1–7 · seven tasks ✓")+row(half,8,LRUN,"live")+fold("9–11 · three to do"))+`<div class="others"><div class="th"><span>Other plans</span><span class="lg">in progress</span></div><div class="r"><span class="pi">${half}</span><span class="nm mono">2026-12-08-verdict</span><span class="rt mu">feat/review-verdict · 3/5</span></div></div>`,
+ p:["Other plans with some, not all, steps ticked, any worktree"],l:[],
+ chg:["Replaces stale/old-run states 8 and 9: a plan is “in progress” only by its ticks, so leftover logs never show up here"],dec:["Which plan is the main card: the pane's own worktree first, then the most recently ticked?"]},
+{g:"Around the plan",t:"Nothing in progress",
+ pane:()=>card({icon:"▭",name:"dots",hl:"No plan in progress",sub:"Newest plan: 2026-12-07-sptrack-ui · done 2 days ago",col:"var(--text)"})+keys(),
+ p:["Every plan fully ticked or untouched for over a week"],l:[],
+ chg:["Replaces the false “No Superpowers plan in this repo” (gallery 10)"],dec:["Is the newest plan line enough, or list the last few?"]},
+{g:"Around the plan",t:"No spec or plan",
+ pane:()=>card({icon:"▭",name:"dots",hl:"No spec or plan found",sub:"Looked in docs/superpowers/specs and plans",col:"var(--text)"})+keys(false),
+ p:["Nothing found"],l:[],chg:["No 0/0, bar or stepper"],dec:[]},
+{g:"Around the plan",t:"Error",
+ pane:()=>card({icon:"▭",name:"Downloads",branch:"—",hl:"Not a git repository",sub:"sptrack reads plans from a git repo",col:"var(--err)",border:"var(--err)"})+keys(false),
+ p:[],l:[],chg:["Unchanged"],dec:[]},
+{g:"Around the plan",t:"Compact (below 300 px)",
+ pane:()=>`<div style="width:280px">${card({hl:"Task 8 · implementing",log:7,count:"7/11",bar:64,si:2,age:"2m",compact:true})}<div class="keys"><span><kbd>o</kbd> open</span><span><kbd>⌥⌘S</kbd> hide</span></div><div style="height:10px"></div>${card({hl:"Needs you · Task 5",count:"4/11",bar:36,si:2,col:"var(--wait)",border:"var(--wait)",age:"1m",compact:true})}<div style="height:10px"></div>${card({hl:"Done",count:"11/11",bar:100,si:4,col:"var(--done)",border:"var(--done)",age:"5h",compact:true})}</div>`,
+ p:["Count, current task, stage"],l:["The phase in the pill, when there is a log"],chg:["Same layout as the full card minus the supporting line: pill + count, title, bar, stepper","The pill never wraps: its extra (the phase) is dropped first when it doesn't fit","No task list and no notes below 300 px; Needs you keeps its pill, the question is in the agent's pane"],dec:[]},
+];
+
+let i=0;
+const pane=document.getElementById("pane"),info=document.getElementById("info"),pos=document.getElementById("pos"),dots=document.getElementById("dots");
+let lastG="";
+S.forEach((s,k)=>{ if(s.g!==lastG){dots.insertAdjacentHTML("beforeend",`<span class="grp">${s.g}</span>`);lastG=s.g;} dots.insertAdjacentHTML("beforeend",`<span data-k="${k}" title="${s.t}">${k+1}</span>`); });
+dots.querySelectorAll("span[data-k]").forEach(d=>d.onclick=()=>{i=+d.dataset.k;show();});
+const list=(cls,h,xs)=>xs.length?`<h4 class="${cls}">${h}</h4><ul>${xs.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+function show(){const s=S[i];MODE="B";pane.innerHTML=s.pane();pos.textContent=`${i+1} / ${S.length}`;
+ info.innerHTML=`<h1>${s.t}</h1><div class="grp">${s.g}</div>${list("src-p","From the plan",s.p)}${list("src-l","From the log (supporting)",s.l)}${list("chg","What changed",s.chg)}${list("dec","To decide",s.dec)}`;
+ dots.querySelectorAll("span[data-k]").forEach(d=>d.classList.toggle("on",+d.dataset.k===i));}
+document.getElementById("prev").onclick=()=>{i=(i-1+S.length)%S.length;show();};
+document.getElementById("next").onclick=()=>{i=(i+1)%S.length;show();};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")document.getElementById("next").click();if(e.key==="ArrowLeft")document.getElementById("prev").click();});
+show();
+</script>
+</body></html>

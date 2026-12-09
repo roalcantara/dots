@@ -1,0 +1,64 @@
+<style>
+  .w { --win:#0c0d10; --rule:#2b2e37; --fg:#e4e5ea; --dim:#868995; --blue:#79bfe6; --cyan:#6fd3da; --teal:#4cbcb0; --green:#68c98f; --yellow:#e6c25a;
+       background:var(--win); border:1px solid #25262d; border-radius:12px; overflow:hidden; font:13px/1.55 "DejaVu Sans Mono","JetBrains Mono","SF Mono",Menlo,monospace; color:var(--fg) }
+  .w .bar { display:flex; gap:14px; align-items:center; padding:7px 12px; background:#0a0b0d; color:var(--dim); font-size:11px; border-bottom:1px solid #1f2026 }
+  .w .bar i { display:inline-block; width:9px; height:9px; border-radius:50%; background:#3a3b43; margin-right:5px }
+  .w .tab { padding:1px 8px; border-radius:5px } .w .tab.on { background:#1c1e25; color:var(--fg) }
+  .w .body { display:flex; height:600px }
+  .w .agent { flex:1; padding:12px 14px; white-space:pre; color:#a2a4af; overflow:hidden }
+  .w .agent b { color:var(--fg) }
+  .w .col { width:40ch; flex:none; padding:10px 1.5ch; white-space:pre; overflow:hidden; background:#121518; border-left:1px solid #4cbcb066 }
+  .b{font-weight:700} .dim{color:var(--dim)} .blue{color:var(--blue)} .cyan{color:var(--cyan)} .teal{color:var(--teal)} .green{color:var(--green)} .yellow{color:var(--yellow)} .fg{color:var(--fg)} .rule{color:var(--rule)}
+  .blk { display:block; border-left:1px solid #e6c25a99; padding:0 1ch; margin:2px 0 }
+  /* the shell's own key-hint chip: half-circle caps in #292E42, key #737AA2 on #292E42, label #565F89 */
+  .kc { background:#292E42; color:#737AA2; border-radius:1em; padding:0 .7ch } .kl { color:#565F89 }
+  /* alternative: accent key text, no shape */
+  .ka { color:#e0af68; font-weight:700 } .kal { color:#868995 }
+  .cmp { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px }
+  .strip { background:#121518; border:1px solid #25262d; border-radius:8px; padding:14px 16px; font:14px/1.6 "DejaVu Sans Mono",Menlo,monospace; white-space:pre }
+  .note{font-size:13px;color:#9aa;margin:10px 0 0}
+</style>
+
+<h2>Rex Superpowers tracker: the chosen look (mockup)</h2>
+<p class="subtitle">A quiet tinted right column with colored key text in the footer. The colors here are placeholders; the real ones come from Tokyo Night Storm.</p>
+
+<div class="w"><div class="bar"><span><i></i><i></i><i></i></span><span class="tab on">claude · dots</span><span class="tab">zsh</span></div>
+<div class="body">
+<div class="agent"><b>⏺ Task 4</b> Clean the machine and verify login
+
+  Step 1 done — removed dev.mise.rex
+  Step 4 done — deleted the stale branch
+
+  Steps 2–3 need you: log out and back in,
+  then tell me whether Ghostty restored
+  its last window.
+
+<span class="dim">›</span></div>
+<div class="col"><span class="b cyan">✦ SUPERPOWERS</span>
+<span class="dim">dots · fix/rex-leftovers</span>
+
+<span class="green">✓ spec ✓ plan</span>  <span class="b fg">TASKS</span>  <span class="dim">review done</span>
+
+<span class="dim">task</span>
+<span class="b green">4 of 5</span>      <span class="dim">3 done ·</span> <span class="yellow">1 waits</span>
+<span class="teal">█████████████████████</span><span class="rule">░░░░░░░░░░░░░</span>
+
+<span class="green">✓</span> 1  Leftover lookup + doctor
+<span class="green">✓</span> 2  launchd:prune
+<span class="green">✓</span> 3  yb term on focused display
+<span class="yellow">●</span> <span class="b">4  Clean machine, verify login</span>
+<span class="dim">· 5  Quality gate</span>
+
+<span class="blk"><span class="b yellow">NEEDS YOU</span>
+Task 4, steps 2–3: log out and
+back in, then report back.</span>
+<span class="b blue">LEDGER</span>
+<span class="dim">rulings</span>  <span class="b">5</span>   <span class="dim">minors</span>  <span class="b">3</span>   <span class="dim">fixes</span>  <span class="b">0</span>
+
+<span class="b blue">OTHER WORK</span>
+<span class="dim">blog-cover</span>      <span class="cyan">review</span>   <span class="dim">working</span>
+
+<span class="ka">⌥⌘S</span> <span class="kal">hide</span>              <span class="dim">2s ago</span></div>
+</div></div>
+
+<p class="note">The panel's other colors in this mockup are placeholders. Your shell theme is Tokyo Night Storm (<code>config/dots/theme/env.zsh</code>), so the tracker would take its colors from there, as the key chip already does.</p>
