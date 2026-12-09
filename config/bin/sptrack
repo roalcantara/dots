@@ -132,7 +132,6 @@ if (values.help) {
 
 const repo = resolve(values.repo ?? process.cwd());
 const block = values.block === "" ? undefined : values.block;
-const stateDir = process.env.SPTRACK_STATE_DIR ?? join(homedir(), ".local/state/sptrack");
 const color = colorEnabled(process.env);
 const fixedWidth = parseSize(values.width);
 const fixedHeight = parseSize(values.height);
@@ -167,7 +166,7 @@ function worktreeTop(): string | undefined {
 function takeSnapshot() {
   const now = Date.now();
   try {
-    const view = loadView({ cwd: repo, now, stateDir });
+    const view = loadView({ cwd: repo, now });
     const top = worktreeTop();
     const ownWorktree = view.top !== undefined && top !== undefined && view.top.worktree === top;
     const agent = block === undefined ? undefined : readAgent(block, rexBin());

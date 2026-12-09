@@ -6,9 +6,8 @@ import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
 import { changedAt, defaultBranch, isMerged } from "../../../config/bin/src/sptrack/git";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
-import { loadView, type View, type Work } from "../../../config/bin/src/sptrack/repo";
+import { loadView, liveKind, type View, type Work } from "../../../config/bin/src/sptrack/repo";
 import { render } from "../../../config/bin/src/sptrack/render";
-import { readSeen } from "../../../config/bin/src/sptrack/seen";
 import { colorEnabled } from "../../../config/bin/src/sptrack/theme";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read, scriptPath } from "./support/paths";
@@ -330,113 +329,223 @@ describe("git", () => {
   });
 });
 
+function commitAt(root: string, rel: string, at: number, msg = "commit"): void {
+  const dateStr = `${Math.floor(at / 1000)} +0000`;
+  git(root, "add", rel);
+  gitEnv(root, { GIT_AUTHOR_DATE: dateStr, GIT_COMMITTER_DATE: dateStr }, "commit", "-qm", msg);
+}
+
 describe("repo", () => {
-  it("shows the plan with the newest ledger at stage tasks", () => {
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    const v = loadView({ cwd: root, now, stateDir });
-    expect(v.top).toMatchObject({ name: "2026-12-04-rex-leftovers", stage: "tasks", done: 4, total: 5 });
-  });
-
-  it("prefers the pane's own worktree over a newer ledger elsewhere", () => {
-    const a = initRepo();
-    addPlan(a, "2026-12-01-plan-a", "## Task 1: One\n");
-    addLedger(a, "2026-12-01-plan-a", ledgerFor("2026-12-01-plan-a", "Task 1: dispatched\n"), now - 2 * DAY);
-
-    const holder = temp("sptrack-wt-");
-    const b = join(holder, "wt");
-    git(a, "worktree", "add", "-q", "-b", "other", b);
-    addPlan(b, "2026-12-04-plan-b", "## Task 1: One\n");
-    addLedger(b, "2026-12-04-plan-b", ledgerFor("2026-12-04-plan-b", "Task 1: dispatched\n"), now - 1 * DAY);
-
-    const v = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
-    expect(v.top?.name).toBe("2026-12-01-plan-a");
-    expect(v.other.map((w) => w.name)).toContain("2026-12-04-plan-b");
-  });
-
-  it("merges a plan present in two worktrees into one entry", () => {
-    const plan = "2026-12-02-shared";
-    const a = initRepo();
-    addPlan(a, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(a, plan, ledgerFor(plan, "Task 1: dispatched\n"), now - 2 * 3_600_000);
-
-    const holder = temp("sptrack-wt-");
-    const b = join(holder, "wt");
-    git(a, "worktree", "add", "-q", "-b", "other", b);
-    addPlan(b, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(b, plan, ledgerFor(plan, "Task 1: complete\n"), now - 1 * 3_600_000);
-
-    const v = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
-    expect(v.top?.name).toBe(plan);
-    expect(v.other.filter((w) => w.name === plan)).toEqual([]);
-    expect([...(v.top ? [v.top] : []), ...v.other].filter((w) => w.name === plan)).toHaveLength(1);
-  });
-
-  it("moves to review when every task is done", () => {
+  it("progress comes from the ticks, not the log", () => {
     const root = initRepo();
-    const plan = "2026-12-04-finished";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\n"));
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
-    expect(v.top).toMatchObject({ name: plan, stage: "review", done: 2, total: 2 });
-  });
+    const plan = "2026-12-05-progress";
+    addPlan(
+      root,
+      plan,
+      ["## Task 1: One", "- [x] a", "## Task 2: Two", "- [ ] b", "## Task 3: Three", "- [ ] c"].join("\n"),
+      now - 60_000,
+    );
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\n"), now - 30_000);
 
-  it("remembers a seen ledger and shows done when it disappears", () => {
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    loadView({ cwd: root, now, stateDir });
-    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
-    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
-    const work = v2.top ?? v2.other[0];
-    expect(work?.stage).toBe("done");
-  });
-
-  it("reports 'recorded' when a ledger vanished before every task was done", () => {
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    loadView({ cwd: root, now, stateDir });
-    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
-    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
-    const work = v2.top ?? v2.other[0];
-    expect(work?.recorded).toEqual({ done: 4, total: 5 });
-  });
-
-  it("shows a plan without a ledger only within 7 days of its file date", () => {
-    const stale = initRepo();
-    addPlan(stale, "2026-11-01-old", "## Task 1: One\n", now - 34 * DAY);
-    expect(loadView({ cwd: stale, now, stateDir: temp("sptrack-state-") }).top).toBeUndefined();
-
-    const fresh = initRepo();
-    addPlan(fresh, "2026-12-04-fresh", "## Task 1: One\n", now - DAY);
-    expect(loadView({ cwd: fresh, now, stateDir: temp("sptrack-state-") }).top).toMatchObject({
-      name: "2026-12-04-fresh",
-      stage: "plan",
-      total: 1,
+    const v = loadView({ cwd: root, now });
+    expect(v.top).toMatchObject({
+      name: plan,
+      tasksTicked: 1,
+      steps: 3,
+      stepsTicked: 1,
+      current: "2",
     });
+    expect(v.top?.log?.done).toBe(2);
   });
 
-  it("shows a spec no plan names at stage spec", () => {
+  it("a ledger never makes a plan done", () => {
     const root = initRepo();
-    addSpec(root, "2026-12-04-orphan-design", now - DAY);
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
-    expect(v.top).toMatchObject({ name: "2026-12-04-orphan-design", stage: "spec" });
+    const unticked = "2026-12-05-unticked";
+    addPlan(root, unticked, "## Task 1: One\n- [ ] a\n## Task 2: Two\n- [ ] b\n", now - 60_000);
+    addLedger(root, unticked, ledgerFor(unticked, "Task 1: complete\nTask 2: complete\n"), now - 30_000);
+
+    const v1 = loadView({ cwd: root, now });
+    expect(v1.top?.name).toBe(unticked);
+    expect(liveKind(v1.top!, now)).not.toBe("done");
+    expect(liveKind(v1.top!, now)).toBe("ready");
+
+    // Partial ticks with all-complete ledger is active, still never done
+    addPlan(root, unticked, "## Task 1: One\n- [x] a\n## Task 2: Two\n- [ ] b\n", now - 20_000);
+    const v2 = loadView({ cwd: root, now });
+    expect(liveKind(v2.top!, now)).toBe("active");
+  });
+
+  it("all ticked is done whatever the log says", () => {
+    const root = initRepo();
+    const plan = "2026-12-05-all-ticked";
+    addPlan(
+      root,
+      plan,
+      ["## Task 1: One", "- [x] a", "## Task 2: Two", "- [x] b", "## Task 3: Three", "- [x] c"].join("\n"),
+      now - 60_000,
+    );
+    addLedger(
+      root,
+      plan,
+      ledgerFor(plan, "Task 1: complete\nTask 2: complete\nTask 3: dispatched\n"),
+      now - 5 * 3_600_000,
+    );
+
+    const v = loadView({ cwd: root, now });
+    expect(v.top?.name).toBe(plan);
+    expect(liveKind(v.top!, now)).toBe("done");
+    expect(v.top?.tasks[2]).toMatchObject({ id: "3", plan: "ticked", log: "active" });
+  });
+
+  it("review and rework expire after 24 hours", () => {
+    const root = initRepo();
+    const plan = "2026-12-05-review-expiry";
+    addPlan(root, plan, "## Task 1: One\n- [x] a\n## Task 2: Two\n- [x] b\n", now - 2 * DAY);
+
+    // Review fresh (< 24h) vs expired (25h)
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\n"), now - 2 * 3_600_000);
+    expect(liveKind(loadView({ cwd: root, now }).top!, now)).toBe("review");
+
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\n"), now - 25 * 3_600_000);
+    expect(liveKind(loadView({ cwd: root, now }).top!, now)).toBe("done");
+
+    // Rework fresh (< 24h) vs expired (25h)
+    const reworkLog = ledgerFor(
+      plan,
+      "Task 1: complete\nTask 2: complete\nFinal review: opus. Critical 1, Important 0, Minor 2.\n",
+    );
+    addLedger(root, plan, reworkLog, now - 2 * 3_600_000);
+    expect(liveKind(loadView({ cwd: root, now }).top!, now)).toBe("rework");
+
+    addLedger(root, plan, reworkLog, now - 25 * 3_600_000);
+    expect(liveKind(loadView({ cwd: root, now }).top!, now)).toBe("done");
+  });
+
+  it("the log's active task can differ from the plan's current task", () => {
+    const root = initRepo();
+    const plan = "2026-12-05-diverged";
+    addPlan(
+      root,
+      plan,
+      ["## Task 1: One", "- [x] a", "## Task 2: Two", "- [ ] b", "## Task 3: Three", "- [ ] c"].join("\n"),
+      now - 60_000,
+    );
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: complete\nTask 3: dispatched\n"), now - 30_000);
+
+    const v = loadView({ cwd: root, now });
+    expect(v.top?.current).toBe("2");
+    expect(v.top?.log?.active).toBe("3");
+  });
+
+  it("leftover logs of ticked plans stay out of view", () => {
+    const root = initRepo();
+    const old1 = "2026-11-01-old-a";
+    const old2 = "2026-11-05-old-b";
+    const thirtyDaysAgo = now - 30 * DAY;
+
+    addPlan(root, old1, "## Task 1: One\n- [x] a\n", thirtyDaysAgo);
+    commitAt(root, `docs/superpowers/plans/${old1}.md`, thirtyDaysAgo, "old a");
+    addLedger(root, old1, ledgerFor(old1, "Task 1: complete\n"), thirtyDaysAgo);
+
+    addPlan(root, old2, "## Task 1: One\n- [x] a\n", thirtyDaysAgo);
+    commitAt(root, `docs/superpowers/plans/${old2}.md`, thirtyDaysAgo, "old b");
+    addLedger(root, old2, ledgerFor(old2, "Task 1: dispatched\n"), thirtyDaysAgo);
+
+    const ready = "2026-12-05-fresh-ready";
+    addPlan(root, ready, "## Task 1: One\n- [ ] a\n", now - 60_000);
+
+    const v = loadView({ cwd: root, now });
+    expect(v.top?.name).toBe(ready);
+    expect(v.other).toEqual([]);
+  });
+
+  it("a plan in two worktrees shows the most ticked copy", () => {
+    const plan = "2026-12-05-shared";
+    const a = initRepo("main");
+    addPlan(a, plan, "## Task 1: One\n- [ ] a\n## Task 2: Two\n- [ ] b\n## Task 3: Three\n- [ ] c\n", now - DAY);
+    commitAt(a, `docs/superpowers/plans/${plan}.md`, now - DAY, "add plan");
+
+    const holder = temp("sptrack-wt-");
+    const b = join(holder, "wt");
+    git(a, "worktree", "add", "-q", "-b", "feat/work", b);
+    addPlan(b, plan, "## Task 1: One\n- [x] a\n## Task 2: Two\n- [x] b\n## Task 3: Three\n- [ ] c\n", now - 60_000);
+
+    const v = loadView({ cwd: a, now });
+    expect(v.top?.name).toBe(plan);
+    expect(v.top?.tasksTicked).toBe(2);
+    expect(v.top?.branch).toBe("feat/work");
+    expect(v.other).toEqual([]);
+  });
+
+  it("main card order follows rules 1 to 6 and sets newest for idle", () => {
+    // Rule 1 vs Rule 2: own worktree active beats newer other worktree active, which appears in other
+    const a = initRepo("main");
+    addPlan(a, "2026-12-04-own", "## Task 1: One\n- [x] a\n## Task 2: Two\n- [ ] b\n", now - 2 * DAY);
+    const holder = temp("sptrack-wt-");
+    const b = join(holder, "wt");
+    git(a, "worktree", "add", "-q", "-b", "feat/other", b);
+    addPlan(b, "2026-12-05-other", "## Task 1: One\n- [x] a\n## Task 2: Two\n- [ ] b\n", now - 60_000);
+
+    const r1 = loadView({ cwd: a, now });
+    expect(r1.top?.name).toBe("2026-12-04-own");
+    expect(r1.other.map((w) => w.name)).toEqual(["2026-12-05-other"]);
+
+    // Rule 2: no live plan in own worktree → picks other worktree live over own Done plan
+    addPlan(a, "2026-12-04-own", "## Task 1: One\n- [x] a\n## Task 2: Two\n- [x] b\n", now - 10_000);
+    const r2 = loadView({ cwd: a, now });
+    expect(r2.top?.name).toBe("2026-12-05-other");
+
+    // Rule 3: Done plan changed within 7 days beats Ready plan
+    const r3Root = initRepo();
+    addPlan(r3Root, "2026-12-04-done", "## Task 1: One\n- [x] a\n", now - 2 * DAY);
+    addPlan(r3Root, "2026-12-05-ready", "## Task 1: One\n- [ ] a\n", now - 60_000);
+    expect(loadView({ cwd: r3Root, now }).top?.name).toBe("2026-12-04-done");
+
+    // Rule 4: Ready plan within 7 days beats orphan spec
+    const r4Root = initRepo();
+    addPlan(r4Root, "2026-12-04-ready", "## Task 1: One\n- [ ] a\n", now - 2 * DAY);
+    addSpec(r4Root, "2026-12-05-orphan-design", now - 60_000);
+    expect(loadView({ cwd: r4Root, now }).top?.name).toBe("2026-12-04-ready");
+
+    // Rule 5: Orphan spec within 7 days when no plan qualifies
+    const r5Root = initRepo();
+    addSpec(r5Root, "2026-12-04-orphan-design", now - DAY);
+    expect(loadView({ cwd: r5Root, now }).top).toMatchObject({ name: "2026-12-04-orphan-design", kind: "spec" });
+
+    // Rule 6 (Idle): plans exist but none qualifies → top undefined, newest set
+    const r6Idle = initRepo();
+    const oldAt = now - 20 * DAY;
+    addPlan(r6Idle, "2026-11-15-old-done", "## Task 1: One\n- [x] a\n", oldAt);
+    commitAt(r6Idle, "docs/superpowers/plans/2026-11-15-old-done.md", oldAt, "old done");
+    const idleView = loadView({ cwd: r6Idle, now });
+    expect(idleView.top).toBeUndefined();
+    expect(idleView.newest?.name).toBe("2026-11-15-old-done");
+    expect(idleView.newest?.done).toBe(true);
+
+    // Rule 6 (Empty): no plans or specs → top undefined, newest undefined
+    const r6Empty = initRepo();
+    const emptyView = loadView({ cwd: r6Empty, now });
+    expect(emptyView.top).toBeUndefined();
+    expect(emptyView.newest).toBeUndefined();
+  });
+
+  it("marks a merged branch", () => {
+    const root = initRepo("main");
+    git(root, "checkout", "-q", "-b", "feat/merged");
+    addPlan(root, "2026-12-05-merged", "## Task 1: One\n- [x] a\n", now - 60_000);
+    commitAt(root, "docs/superpowers/plans/2026-12-05-merged.md", now - 60_000, "plan");
+    git(root, "checkout", "-q", "main");
+    git(root, "merge", "-q", "--no-ff", "feat/merged", "-m", "merge feat");
+    git(root, "checkout", "-q", "feat/merged");
+
+    const v = loadView({ cwd: root, now });
+    expect(v.top?.branch).toBe("feat/merged");
+    expect(v.top?.merged).toBe(true);
   });
 
   it("returns an error, not a throw, outside a git repo", () => {
     const dir = temp("sptrack-nogit-");
-    expect(loadView({ cwd: dir, now, stateDir: temp("sptrack-state-") }).error).toBe("not a git repository");
-  });
-
-  it("surfaces a blocked task with its cleaned ledger line", () => {
-    const root = initRepo();
-    const plan = "2026-12-04-blocked";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(
-      root,
-      plan,
-      ledgerFor(plan, "Task 2: implementer BLOCKED: needs the \x1b[31mAPI\x1b[0m key\n"),
-    );
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
-    expect(v.top?.blocked?.task).toBe("2");
-    expect(v.top?.blocked?.text).toContain("needs the API key");
-    expect(v.top?.blocked?.text).not.toContain("\x1b");
+    expect(loadView({ cwd: dir, now }).error).toBe("not a git repository");
   });
 
   it("ignores a folder named like a spec and stray files in .superpowers/sdd", () => {
@@ -444,225 +553,9 @@ describe("repo", () => {
     mkdirSync(join(root, "docs/superpowers/specs/2026-12-05-folder-design.md"), { recursive: true });
     mkdirSync(join(root, ".superpowers/sdd"), { recursive: true });
     writeFileSync(join(root, ".superpowers/sdd/notes.txt"), "x");
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
+    const v = loadView({ cwd: root, now });
     expect(v.top).toBeUndefined();
-  });
-
-  it("leaves ledgers untouched for more than 7 days out of other work", () => {
-    const root = initRepo();
-    addPlan(root, "2026-12-04-live", "## Task 1: One\n");
-    addLedger(root, "2026-12-04-live", ledgerFor("2026-12-04-live", "Task 1: dispatched\n"), now - DAY);
-    addPlan(root, "2026-11-01-stale", "## Task 1: One\n");
-    addLedger(root, "2026-11-01-stale", ledgerFor("2026-11-01-stale", "Task 1: dispatched\n"), now - 30 * DAY);
-    addPlan(root, "2026-12-05-top", "## Task 1: One\n");
-    addLedger(root, "2026-12-05-top", ledgerFor("2026-12-05-top", "Task 1: dispatched\n"), now - 60_000);
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
-    expect(v.top?.name).toBe("2026-12-05-top");
-    expect(v.other.map((w) => w.name)).toEqual(["2026-12-04-live"]);
-  });
-
-  it("forgets finished plans once they are past the 7-day window", () => {
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    loadView({ cwd: root, now, stateDir });
-    rmSync(join(root, ".superpowers/sdd/2026-12-04-rex-leftovers"), { recursive: true });
-    loadView({ cwd: root, now, stateDir });
-    loadView({ cwd: root, now: now + 8 * DAY, stateDir });
-    const seen = JSON.parse(readFileSync(join(stateDir, "seen.json"), "utf8"));
-    expect(Object.keys(Object.values(seen)[0] as object)).toEqual([]);
-  });
-
-  it("surfaces the final review on top and stores it without lastFix in seen.json", () => {
-    const root = initRepo();
-    const stateDir = temp("sptrack-state-");
-    const plan = "2026-12-05-reviewed";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(
-      root,
-      plan,
-      ledgerFor(
-        plan,
-        [
-          "Task 1: complete",
-          "Task 2: complete",
-          "Final review: opus. Critical 1, Important 2, Minor 3.",
-          "Final: fixed Critical 1 — fixed leak",
-        ].join("\n"),
-      ),
-    );
-    const v = loadView({ cwd: root, now, stateDir });
-    expect(v.top?.review).toEqual({
-      critical: 1,
-      important: 2,
-      minor: 3,
-      fixed: 1,
-      lastFix: "fixed leak",
-    });
-    expect(v.top?.reviewed).toBeUndefined();
-
-    const seen = JSON.parse(readFileSync(join(stateDir, "seen.json"), "utf8"));
-    const entry = seen[realpathSync(root)][plan];
-    expect(entry.review).toEqual({ critical: 1, important: 2, minor: 3, fixed: 1 });
-    expect("lastFix" in entry.review).toBe(false);
-  });
-
-  it("keeps the saved review and sets reviewed: true on Done after the ledger is deleted", () => {
-    const root = initRepo();
-    const stateDir = temp("sptrack-state-");
-    const plan = "2026-12-05-closed";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(
-      root,
-      plan,
-      ledgerFor(
-        plan,
-        [
-          "Task 1: complete",
-          "Task 2: complete",
-          "Final review: opus. Critical 0, Important 1, Minor 4.",
-          "Final: fixed Important 1 — cleaned edge case",
-        ].join("\n"),
-      ),
-    );
-    loadView({ cwd: root, now, stateDir });
-    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
-
-    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
-    const work = v2.top ?? v2.other[0];
-    expect(work?.stage).toBe("done");
-    expect(work?.reviewed).toBe(true);
-    expect(work?.review).toEqual({ critical: 0, important: 1, minor: 4, fixed: 1 });
-  });
-
-  it("does not mark partly recorded Done works as reviewed even if a review was saved", () => {
-    const root = initRepo();
-    const stateDir = temp("sptrack-state-");
-    const plan = "2026-12-05-partly-recorded";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(
-      root,
-      plan,
-      ledgerFor(
-        plan,
-        [
-          "Task 1: complete",
-          "Final review: opus. Critical 0, Important 1, Minor 2.",
-        ].join("\n"),
-      ),
-    );
-    loadView({ cwd: root, now, stateDir });
-    rmSync(join(root, ".superpowers/sdd"), { recursive: true, force: true });
-
-    const v2 = loadView({ cwd: root, now: now + 60_000, stateDir });
-    const work = v2.top ?? v2.other[0];
-    expect(work?.stage).toBe("done");
-    expect(work?.recorded).toEqual({ done: 1, total: 2 });
-    expect(work?.reviewed).toBeUndefined();
-    expect(work?.review).toEqual({ critical: 0, important: 1, minor: 2, fixed: 0 });
-  });
-
-  it("shows Done without reviewed when seen.json has an entry without review or with invalid review", () => {
-    const root = initRepo();
-    const stateDir = temp("sptrack-state-");
-    const repoKey = realpathSync(root);
-    const planPlain = "2026-12-05-legacy";
-    const planBad = "2026-12-05-malformed";
-    const planMissing = "2026-12-05-missing-field";
-    addPlan(root, planPlain, "## Task 1: One\n");
-    addPlan(root, planBad, "## Task 1: One\n");
-    addPlan(root, planMissing, "## Task 1: One\n");
-
-    writeFileSync(
-      join(stateDir, "seen.json"),
-      JSON.stringify({
-        [repoKey]: {
-          [planPlain]: { done: 1, total: 1, seenAt: now - 60_000 },
-          [planBad]: {
-            done: 1,
-            total: 1,
-            seenAt: now - 120_000,
-            review: { critical: 1, important: "2", minor: 3, fixed: 0 },
-          },
-          [planMissing]: {
-            done: 1,
-            total: 1,
-            seenAt: now - 180_000,
-            review: { critical: 1, important: 2, minor: 3 },
-          },
-        },
-      }),
-    );
-
-    const parsed = readSeen(stateDir);
-    expect(parsed[repoKey]?.[planPlain]?.review).toBeUndefined();
-    expect(parsed[repoKey]?.[planBad]?.review).toBeUndefined();
-    expect(parsed[repoKey]?.[planMissing]?.review).toBeUndefined();
-
-    const v = loadView({ cwd: root, now, stateDir });
-    const all = [...(v.top ? [v.top] : []), ...v.other];
-    expect(all.map((w) => w.name).sort()).toEqual([planPlain, planBad, planMissing].sort());
-    for (const work of all) {
-      expect(work.stage).toBe("done");
-      expect(work.reviewed).toBeUndefined();
-      expect(work.review).toBeUndefined();
-    }
-  });
-
-  it("carries phase on tasks from the ledger", () => {
-    const root = initRepo();
-    const plan = "2026-12-05-phases";
-    addPlan(root, plan, "## Task 1: One\n## Task 2: Two\n## Task 3: Three\n## Task 4: Four\n");
-    addLedger(
-      root,
-      plan,
-      ledgerFor(
-        plan,
-        [
-          "Task 1: complete",
-          "Task 2: fix round 1/2",
-          "Task 3: implementer DONE",
-        ].join("\n"),
-      ),
-    );
-    const v = loadView({ cwd: root, now, stateDir: temp("sptrack-state-") });
-    expect(v.top?.tasks).toEqual([
-      { id: "1", name: "One", state: "done" },
-      { id: "2", name: "Two", state: "fixing", round: "1/2", phase: { step: "fixing", round: "1/2" } },
-      { id: "3", name: "Three", state: "active", phase: { step: "review" } },
-      { id: "4", name: "Four", state: "todo" },
-    ]);
-  });
-
-  it("preserves review and phase consistently with the winning ledger across worktrees", () => {
-    const plan = "2026-12-05-wt-verdict";
-    const a = initRepo();
-    addPlan(a, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(a, plan, ledgerFor(plan, "Task 1: dispatched\n"), now - 2 * 3_600_000);
-
-    const holder = temp("sptrack-wt-");
-    const b = join(holder, "wt");
-    git(a, "worktree", "add", "-q", "-b", "other", b);
-    addPlan(b, plan, "## Task 1: One\n## Task 2: Two\n");
-    addLedger(
-      b,
-      plan,
-      ledgerFor(
-        plan,
-        [
-          "Task 1: complete",
-          "Task 2: re-review",
-          "Final review: opus. Critical 0, Important 1, Minor 2.",
-        ].join("\n"),
-      ),
-      now - 1 * 3_600_000,
-    );
-
-    const fromA = loadView({ cwd: a, now, stateDir: temp("sptrack-state-") });
-    expect(fromA.top?.tasks[0]?.phase).toEqual({ step: "implementing" });
-    expect(fromA.top?.review).toBeUndefined();
-
-    const fromB = loadView({ cwd: b, now, stateDir: temp("sptrack-state-") });
-    expect(fromB.top?.tasks[1]?.phase).toEqual({ step: "re-review" });
-    expect(fromB.top?.review).toEqual({ critical: 0, important: 1, minor: 2, fixed: 0 });
+    expect(v.newest).toBeUndefined();
   });
 });
 
@@ -882,15 +775,9 @@ describe("cli", () => {
 
   it("prints an error line and exits 0 outside a git repo", () => {
     const dir = temp("sptrack-nogit-");
-    const r = run(["--once", "--repo", dir], { NO_COLOR: "1", SPTRACK_STATE_DIR: temp("sptrack-state-") });
+    const r = run(["--once", "--repo", dir], { NO_COLOR: "1" });
     expect(r.exitCode).toBe(0);
     expect(r.stdout).toContain("not a git repository");
-  });
-
-  it("records seen ledgers only under SPTRACK_STATE_DIR", () => {
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    run(["--once", "--repo", root], { NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir });
-    expect(existsSync(join(stateDir, "seen.json"))).toBe(true);
   });
 
   it("restores the terminal when killed with SIGTERM", async () => {

@@ -2,43 +2,62 @@
 
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { git } from "./git";
+import { changedAt, defaultBranch, git, isMerged } from "./git";
 import { type LedgerFacts, parseLedger, parsePlan, type Phase, type PlanFacts, type TaskState } from "./parse";
-import { readSeen, type Seen, type SeenEntry, writeSeen } from "./seen";
 import { clean } from "./text";
 
-export type Stage = "spec" | "plan" | "tasks" | "review" | "done";
+export type PlanMark = "ticked" | "partial" | "open";
 
-export type Task = { id: string; name: string; state: TaskState; round?: string; phase?: Phase };
+export type Task = {
+  id: string;
+  name: string;
+  line: number;
+  steps: number;
+  ticked: number;
+  plan: PlanMark;
+  log?: TaskState;
+  phase?: Phase;
+  blockedText?: string;
+};
+
+export type LogFacts = {
+  changedAt: number;
+  done: number;
+  active?: string;
+  review?: LedgerFacts["review"];
+};
 
 export type Work = {
   name: string;
+  file: string;
   worktree: string;
   branch: string;
-  stage: Stage;
+  merged: boolean;
+  defaultBranch?: string;
   tasks: Task[];
   current?: string;
-  done: number;
-  total: number;
-  recorded?: { done: number; total: number };
-  rulings: number;
-  minors: number;
-  fixes: number;
-  unknown: number;
-  review?: LedgerFacts["review"];
-  reviewed?: boolean;
-  blocked?: { task: string; text: string };
-  changedAt?: number;
+  tasksTicked: number;
+  steps: number;
+  stepsTicked: number;
+  log?: LogFacts;
+  changedAt: number;
+  kind: "plan" | "spec";
 };
 
-export type View = { repo: string; top?: Work; other: Work[]; error?: string };
+export type View = {
+  repo: string;
+  top?: Work;
+  other: Work[];
+  error?: string;
+  newest?: { name: string; done: boolean; at: number };
+};
 
 type Worktree = { path: string; branch: string };
-
-type PlanFile = { name: string; worktree: Worktree; facts: PlanFacts; mtime: number };
-type SpecFile = { name: string; worktree: Worktree; mtime: number };
+type PlanFile = { name: string; file: string; worktree: Worktree; facts: PlanFacts; changedAt: number };
+type SpecFile = { name: string; file: string; worktree: Worktree; changedAt: number };
 type LedgerFile = { plan: string; worktree: Worktree; facts: LedgerFacts; mtime: number };
 
+const HOUR = 3_600_000;
 const DAY = 86_400_000;
 
 function canonical(path: string): string {
@@ -106,34 +125,36 @@ function readWorktrees(toplevel: string): Worktree[] {
   return list.length > 0 ? list : [{ path: toplevel, branch: "detached" }];
 }
 
-function readPlans(worktree: Worktree): PlanFile[] {
+function readPlans(worktree: Worktree, now: number): PlanFile[] {
   const dir = join(worktree.path, "docs/superpowers/plans");
   const plans: PlanFile[] = [];
   for (const entry of entries(dir)) {
     if (!entry.isFile || !entry.name.endsWith(".md")) continue;
-    const path = join(dir, entry.name);
-    const text = readText(path);
+    const file = join(dir, entry.name);
+    const text = readText(file);
     if (text === undefined) continue;
     plans.push({
       name: entry.name.replace(/\.md$/, ""),
+      file,
       worktree,
       facts: parsePlan(text),
-      mtime: modifiedAt(path),
+      changedAt: changedAt(worktree.path, file, now),
     });
   }
   return plans;
 }
 
-function readSpecs(worktree: Worktree): SpecFile[] {
+function readSpecs(worktree: Worktree, now: number): SpecFile[] {
   const dir = join(worktree.path, "docs/superpowers/specs");
   const specs: SpecFile[] = [];
   for (const entry of entries(dir)) {
     if (!entry.isFile || !entry.name.endsWith("-design.md")) continue;
-    const path = join(dir, entry.name);
+    const file = join(dir, entry.name);
     specs.push({
       name: entry.name.replace(/\.md$/, ""),
+      file,
       worktree,
-      mtime: modifiedAt(path),
+      changedAt: changedAt(worktree.path, file, now),
     });
   }
   return specs;
@@ -153,40 +174,6 @@ function readLedgers(worktree: Worktree): LedgerFile[] {
   return ledgers;
 }
 
-function tasksFrom(plan: PlanFile | undefined, ledger: LedgerFacts): Task[] {
-  const base = plan
-    ? plan.facts.tasks
-    : Object.keys(ledger.tasks).map((id) => ({ id, name: id }));
-  return base.map((task) => {
-    const fact = ledger.tasks[task.id];
-    if (fact === undefined) return { id: task.id, name: task.name, state: "todo" as const };
-    return {
-      id: task.id,
-      name: task.name,
-      state: fact.state,
-      ...(fact.round === undefined ? {} : { round: fact.round }),
-      ...(fact.phase === undefined ? {} : { phase: fact.phase }),
-    };
-  });
-}
-
-/** The task the plan is on: the first not-done one with a live status, else the first not started. */
-function currentTask(tasks: Task[]): string | undefined {
-  const live = tasks.find((t) => t.state === "active" || t.state === "fixing" || t.state === "blocked");
-  return (live ?? tasks.find((t) => t.state === "todo"))?.id;
-}
-
-function blockedTask(
-  tasks: Task[],
-  ledger: LedgerFacts,
-): { task: string; text: string } | undefined {
-  for (const task of tasks) {
-    const fact = ledger.tasks[task.id];
-    if (task.state === "blocked" && fact !== undefined) return { task: task.id, text: clean(fact.line) };
-  }
-  return undefined;
-}
-
 /** `YYYY-MM-DD` at the front of a file name, as noon UTC that day. */
 function nameDate(name: string): number | undefined {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(name);
@@ -196,213 +183,223 @@ function nameDate(name: string): number | undefined {
 }
 
 function withinWeek(at: number, now: number): boolean {
-  return Math.abs(now - at) <= 7 * DAY;
+  return at > 0 && Math.abs(now - at) <= 7 * DAY;
 }
 
-function newestFile<T extends { worktree: Worktree; mtime: number }>(files: T[], toplevel: string): T | undefined {
-  let best: T | undefined;
-  for (const file of files) {
-    if (best === undefined) {
-      best = file;
-      continue;
+function isAllTicked(work: Work): boolean {
+  return work.tasks.length > 0 && work.tasks.every((t) => t.plan === "ticked");
+}
+
+function isLiveState(kind: ReturnType<typeof liveKind>): boolean {
+  return kind === "active" || kind === "review" || kind === "rework";
+}
+
+export function liveKind(work: Work, now: number): "active" | "review" | "rework" | "done" | "ready" {
+  if (isAllTicked(work)) {
+    const log = work.log;
+    if (log !== undefined && now - log.changedAt < 24 * HOUR) {
+      if (log.review !== undefined && log.review.critical + log.review.important > log.review.fixed) {
+        return "rework";
+      }
+      if (log.review === undefined && log.done >= work.tasks.length) {
+        return "review";
+      }
     }
-    const own = file.worktree.path === toplevel;
-    const bestOwn = best.worktree.path === toplevel;
-    if (own !== bestOwn ? own : file.mtime > best.mtime) best = file;
+    return "done";
   }
-  return best;
+  if (work.stepsTicked > 0 || work.log?.active !== undefined) return "active";
+  return "ready";
 }
 
-export function loadView(opts: { cwd: string; now: number; stateDir: string }): View {
-  const { cwd, now, stateDir } = opts;
+function buildPlanWork(
+  plan: PlanFile,
+  ledger: LedgerFile | undefined,
+  merged: boolean,
+  base: string | undefined,
+): Work {
+  const tasks: Task[] = plan.facts.tasks.map((pt) => {
+    const mark: PlanMark =
+      pt.steps > 0 && pt.ticked === pt.steps ? "ticked" : pt.ticked > 0 ? "partial" : "open";
+    const fact = ledger?.facts.tasks[pt.id];
+    return {
+      id: pt.id,
+      name: pt.name,
+      line: pt.line,
+      steps: pt.steps,
+      ticked: pt.ticked,
+      plan: mark,
+      ...(fact === undefined ? {} : { log: fact.state }),
+      ...(fact?.phase === undefined ? {} : { phase: fact.phase }),
+      ...(fact?.state === "blocked" ? { blockedText: clean(fact.line) } : {}),
+    };
+  });
+
+  let active: string | undefined;
+  let logDone = 0;
+  for (const task of tasks) {
+    if (task.log === "done") logDone++;
+    else if (task.log === "active" || task.log === "fixing" || task.log === "blocked") active = task.id;
+  }
+
+  const log: LogFacts | undefined =
+    ledger === undefined
+      ? undefined
+      : {
+          changedAt: ledger.mtime,
+          done: logDone,
+          ...(active === undefined ? {} : { active }),
+          ...(ledger.facts.review === undefined ? {} : { review: ledger.facts.review }),
+        };
+
+  const tasksTicked = tasks.filter((t) => t.plan === "ticked").length;
+  const steps = tasks.reduce((sum, t) => sum + t.steps, 0);
+  const stepsTicked = tasks.reduce((sum, t) => sum + t.ticked, 0);
+  const current = tasks.find((t) => t.plan !== "ticked")?.id;
+
+  return {
+    name: plan.name,
+    file: plan.file,
+    worktree: plan.worktree.path,
+    branch: plan.worktree.branch,
+    merged,
+    ...(base === undefined ? {} : { defaultBranch: base }),
+    tasks,
+    ...(current === undefined ? {} : { current }),
+    tasksTicked,
+    steps,
+    stepsTicked,
+    ...(log === undefined ? {} : { log }),
+    changedAt: Math.max(plan.changedAt, ledger?.mtime ?? 0),
+    kind: "plan",
+  };
+}
+
+function preferPlan(candidate: Work, existing: Work, toplevel: string): boolean {
+  if (candidate.stepsTicked !== existing.stepsTicked) {
+    return candidate.stepsTicked > existing.stepsTicked;
+  }
+  if (candidate.changedAt !== existing.changedAt) {
+    return candidate.changedAt > existing.changedAt;
+  }
+  return candidate.worktree === toplevel && existing.worktree !== toplevel;
+}
+
+export function loadView(opts: { cwd: string; now: number }): View {
+  const { cwd, now } = opts;
   const toplevelOutput = git(cwd, "rev-parse", "--show-toplevel");
   if (toplevelOutput === undefined) {
     return { repo: basename(resolve(cwd)), other: [], error: "not a git repository" };
   }
   const toplevel = canonical(toplevelOutput.trim());
   const worktrees = readWorktrees(toplevel);
-  const own = worktrees.find((w) => w.path === toplevel) ?? { path: toplevel, branch: "detached" };
+  const base = defaultBranch(toplevel);
 
-  const plans = new Map<string, PlanFile>();
+  const mergedByWorktree = new Map<string, boolean>();
+  for (const wt of worktrees) {
+    mergedByWorktree.set(wt.path, base !== undefined && isMerged(wt.path, wt.branch, base));
+  }
+
+  const dedupedPlans = new Map<string, Work>();
+  const namedSpecs = new Set<string>();
   const specs = new Map<string, SpecFile>();
-  const ledgersByPlan = new Map<string, LedgerFile[]>();
 
   for (const worktree of worktrees) {
-    const foundPlans = readPlans(worktree);
-    for (const plan of foundPlans) {
-      const current = plans.get(plan.name);
-      if (
-        current === undefined ||
-        (current.worktree.path !== toplevel && plan.worktree.path === toplevel) ||
-        (current.worktree.path !== toplevel && plan.worktree.path !== toplevel && plan.mtime > current.mtime)
-      ) {
-        plans.set(plan.name, plan);
+    const ledgerByPlan = new Map<string, LedgerFile>();
+    for (const ledger of readLedgers(worktree)) {
+      const prev = ledgerByPlan.get(ledger.plan);
+      if (prev === undefined || ledger.mtime > prev.mtime) ledgerByPlan.set(ledger.plan, ledger);
+    }
+
+    const merged = mergedByWorktree.get(worktree.path) ?? false;
+    for (const plan of readPlans(worktree, now)) {
+      if (plan.facts.spec !== undefined) namedSpecs.add(plan.facts.spec);
+      const work = buildPlanWork(plan, ledgerByPlan.get(plan.name), merged, base);
+      const prev = dedupedPlans.get(plan.name);
+      if (prev === undefined || preferPlan(work, prev, toplevel)) {
+        dedupedPlans.set(plan.name, work);
       }
     }
 
-    for (const spec of readSpecs(worktree)) {
-      const current = specs.get(spec.name);
+    for (const spec of readSpecs(worktree, now)) {
+      const prev = specs.get(spec.name);
       if (
-        current === undefined ||
-        (current.worktree.path !== toplevel && spec.worktree.path === toplevel) ||
-        (current.worktree.path !== toplevel && spec.worktree.path !== toplevel && spec.mtime > current.mtime)
+        prev === undefined ||
+        (prev.worktree.path !== toplevel && spec.worktree.path === toplevel) ||
+        (prev.worktree.path !== toplevel && spec.worktree.path !== toplevel && spec.changedAt > prev.changedAt)
       ) {
         specs.set(spec.name, spec);
       }
     }
-
-    for (const ledger of readLedgers(worktree)) {
-      const list = ledgersByPlan.get(ledger.plan);
-      if (list === undefined) ledgersByPlan.set(ledger.plan, [ledger]);
-      else list.push(ledger);
-    }
   }
 
-  const seen: Seen = readSeen(stateDir);
-  const mine: Record<string, SeenEntry> = seen[toplevel] ?? {};
-
-  const ledgerWorks: Work[] = [];
-  const nextSeen: Record<string, SeenEntry> = {};
-
-  for (const [name, list] of ledgersByPlan) {
-    const winner = newestFile(list, toplevel);
-    if (winner === undefined) continue;
-    const plan = plans.get(name);
-    const tasks = tasksFrom(plan, winner.facts);
-    const done = tasks.filter((t) => t.state === "done").length;
-    const total = tasks.length;
-    const current = currentTask(tasks);
-    const blocked = blockedTask(tasks, winner.facts);
-
-    const review = winner.facts.review;
-    nextSeen[name] = {
-      done,
-      total,
-      seenAt: now,
-      ...(review === undefined
-        ? {}
-        : {
-            review: {
-              critical: review.critical,
-              important: review.important,
-              minor: review.minor,
-              fixed: review.fixed,
-            },
-          }),
-    };
-    ledgerWorks.push({
-      name,
-      worktree: winner.worktree.path,
-      branch: winner.worktree.branch,
-      stage: total > 0 && done === total ? "review" : "tasks",
-      tasks,
-      ...(current === undefined ? {} : { current }),
-      done,
-      total,
-      rulings: winner.facts.rulings,
-      minors: winner.facts.minors,
-      fixes: winner.facts.fixes,
-      unknown: winner.facts.unknown,
-      ...(review === undefined ? {} : { review }),
-      ...(blocked === undefined ? {} : { blocked }),
-      changedAt: winner.mtime,
-    });
-  }
-
-  // A ledger the tracker has seen and no longer finds is Done; a seen entry updated only when its
-  // ledger is actually read, so `goneAt` is the first moment it went missing.
-  const carried: Record<string, SeenEntry> = {};
-  for (const [name, entry] of Object.entries(mine)) {
-    if (nextSeen[name] !== undefined) continue;
-    // past the display window a finished plan is forgotten, so seen.json doesn't grow forever
-    if (entry.goneAt !== undefined && !withinWeek(entry.goneAt, now)) continue;
-    carried[name] = entry.goneAt === undefined ? { ...entry, goneAt: now } : entry;
-  }
-  seen[toplevel] = { ...carried, ...nextSeen };
-  writeSeen(stateDir, seen);
-
-  const doneWorks: Work[] = [];
-  for (const [name, entry] of Object.entries(carried)) {
-    const plan = plans.get(name);
-    const worktree = plan?.worktree ?? own;
-    const recorded = entry.done < entry.total ? { done: entry.done, total: entry.total } : undefined;
-    doneWorks.push({
-      name,
-      worktree: worktree.path,
-      branch: worktree.branch,
-      stage: "done",
-      tasks: [],
-      done: entry.done,
-      total: entry.total,
-      ...(recorded === undefined ? {} : { recorded }),
-      ...(entry.review === undefined
-        ? {}
-        : { review: entry.review, ...(recorded === undefined ? { reviewed: true } : {}) }),
-      rulings: 0,
-      minors: 0,
-      fixes: 0,
-      unknown: 0,
-      changedAt: entry.goneAt ?? entry.seenAt,
-    });
-  }
-
-  const planWorks: Work[] = [];
-  for (const [name, plan] of plans) {
-    if (ledgersByPlan.has(name) || mine[name] !== undefined) continue;
-    planWorks.push({
-      name,
-      worktree: plan.worktree.path,
-      branch: plan.worktree.branch,
-      stage: "plan",
-      tasks: plan.facts.tasks.map((task) => ({ id: task.id, name: task.name, state: "todo" as const })),
-      done: 0,
-      total: plan.facts.tasks.length,
-      rulings: 0,
-      minors: 0,
-      fixes: 0,
-      unknown: 0,
-      changedAt: plan.mtime,
-    });
-  }
-
-  const namedSpecs = new Set<string>();
-  for (const plan of plans.values()) if (plan.facts.spec !== undefined) namedSpecs.add(plan.facts.spec);
-
+  const plans = [...dedupedPlans.values()];
   const specWorks: Work[] = [];
   for (const [name, spec] of specs) {
     if (namedSpecs.has(name)) continue;
     specWorks.push({
       name,
+      file: spec.file,
       worktree: spec.worktree.path,
       branch: spec.worktree.branch,
-      stage: "spec",
+      merged: mergedByWorktree.get(spec.worktree.path) ?? false,
+      ...(base === undefined ? {} : { defaultBranch: base }),
       tasks: [],
-      done: 0,
-      total: 0,
-      rulings: 0,
-      minors: 0,
-      fixes: 0,
-      unknown: 0,
-      changedAt: spec.mtime,
+      tasksTicked: 0,
+      steps: 0,
+      stepsTicked: 0,
+      changedAt: spec.changedAt,
+      kind: "spec",
     });
   }
 
-  ledgerWorks.sort((a, b) => (b.changedAt ?? 0) - (a.changedAt ?? 0));
-  let top: Work | undefined = ledgerWorks.find((work) => work.worktree === toplevel) ?? ledgerWorks[0];
+  // Main card selection (Rules 1-6).
+  const byChangedDesc = (a: Work, b: Work) => b.changedAt - a.changedAt;
+  const liveAll = plans.filter((w) => isLiveState(liveKind(w, now))).sort(byChangedDesc);
+  const liveOwn = liveAll.filter((w) => w.worktree === toplevel);
+
+  let top: Work | undefined = liveOwn[0] ?? liveAll[0];
 
   if (top === undefined) {
-    const dated = [...planWorks, ...specWorks, ...doneWorks]
-      .map((work) => ({ work, at: nameDate(work.name) ?? work.changedAt ?? now }))
-      .filter(({ at }) => withinWeek(at, now))
-      .sort((a, b) => b.at - a.at);
-    top = dated[0]?.work;
+    const doneRecent = plans
+      .filter((w) => liveKind(w, now) === "done" && withinWeek(w.changedAt, now))
+      .sort(byChangedDesc);
+    top = doneRecent[0];
   }
 
-  const other = [...ledgerWorks, ...doneWorks]
-    .filter((work) => work !== top)
-    // live work only: a ledger (or a finish) that moved in the last 7 days
-    .filter((work) => withinWeek(work.changedAt ?? now, now))
-    .sort((a, b) => (b.changedAt ?? 0) - (a.changedAt ?? 0));
+  if (top === undefined) {
+    const readyRecent = plans
+      .filter((w) => liveKind(w, now) === "ready")
+      .map((work) => ({ work, at: nameDate(work.name) ?? work.changedAt }))
+      .filter(({ at }) => withinWeek(at, now))
+      .sort((a, b) => b.at - a.at);
+    top = readyRecent[0]?.work;
+  }
 
-  return top === undefined ? { repo: basename(toplevel), other } : { repo: basename(toplevel), top, other };
+  if (top === undefined) {
+    const recentSpecs = specWorks
+      .map((work) => ({ work, at: nameDate(work.name) ?? work.changedAt }))
+      .filter(({ at }) => withinWeek(at, now))
+      .sort((a, b) => b.at - a.at);
+    top = recentSpecs[0]?.work;
+  }
+
+  const other = plans
+    .filter((w) => w !== top && w.stepsTicked > 0 && !isAllTicked(w) && withinWeek(w.changedAt, now))
+    .sort(byChangedDesc);
+
+  let newest: View["newest"];
+  if (top === undefined && plans.length > 0) {
+    const ranked = plans
+      .map((w) => ({ w, at: w.changedAt || nameDate(w.name) || 0 }))
+      .sort((a, b) => b.at - a.at);
+    const pick = ranked[0]!;
+    newest = { name: pick.w.name, done: isAllTicked(pick.w), at: pick.at };
+  }
+
+  return {
+    repo: basename(toplevel),
+    ...(top === undefined ? {} : { top }),
+    other,
+    ...(newest === undefined ? {} : { newest }),
+  };
 }
