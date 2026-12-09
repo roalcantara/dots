@@ -207,6 +207,15 @@ describe("look", () => {
     expect(l.rows.every((r) => r.log === undefined)).toBe(true);
   });
 
+  it("done with no log says only what the plan says", () => {
+    const tasks = makeTasks(8, 8, { stepsPerTask: 5 });
+    const l = lookOf(work({ tasks }));
+    expect(l.key).toBe("done");
+    expect(l.logCount).toBeUndefined();
+    expect(l.sub).toBe("40 of 40 steps ticked");
+    expect(l.stages).toEqual(["filled", "filled", "filled", "outlined", "filled"]);
+  });
+
   it("derives done when all ticked even if the log never closed", () => {
     const tasks = makeTasks(11, 11, { stepsPerTask: 5, logDone: 10, logActive: "11" });
     const l = lookOf(

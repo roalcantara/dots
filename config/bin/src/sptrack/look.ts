@@ -465,12 +465,16 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
   if (kind === "done") {
     const rev = log?.review;
     const passed = rev !== undefined && rev.critical + rev.important <= rev.fixed;
+    // Without a log sptrack cannot know whether a review ran (Superpowers deletes the log after a clean one),
+    // so it says only what the plan says.
     const sub =
-      rev === undefined
-        ? "No final review recorded"
-        : passed
-          ? `Review passed · Critical ${rev.critical} · Important ${rev.important} · Minor ${rev.minor}`
-          : `Critical ${rev.critical} · Important ${rev.important} · ${rev.fixed} fixed`;
+      log === undefined
+        ? `${work.stepsTicked} of ${work.steps} steps ticked`
+        : rev === undefined
+          ? "No final review recorded"
+          : passed
+            ? `Review passed · Critical ${rev.critical} · Important ${rev.important} · Minor ${rev.minor}`
+            : `Critical ${rev.critical} · Important ${rev.important} · ${rev.fixed} fixed`;
     return {
       ...baseHeader,
       key: "done",

@@ -184,7 +184,7 @@ Precedence: first match wins.
 | 2 | Needs you | Rex agent status blocked (own worktree, plan not Done), or the log's active task is blocked (newest line, under 24 h old) | `warning` · NEEDS YOU | waiting | Task N · name | the agent's question (blocked line or Rex message) |
 | 3 | Rework | all ticked; log findings open; log changed in the last 24 h | `replay` · REWORK | note (violet) | Final review findings | `Critical c · Important i · f fixed` |
 | 4 | Review | all ticked; every task logged complete; no verdict; log changed in the last 24 h | `fact_check` · REVIEW | accent | Final review | `61 of 61 steps ticked` |
-| 5 | Done | all ticked | `check_circle` · DONE | done | All N tasks ticked | the verdict (`Review passed · Critical 0 · Important 0 · Minor 3`), else `No final review recorded` |
+| 5 | Done | all ticked | `check_circle` · DONE | done | All N tasks ticked | the verdict (`Review passed · Critical 0 · Important 0 · Minor 3`); with a log but no verdict, `No final review recorded`; with no log, `n of N steps ticked` (Superpowers deletes the log after a clean review, so its absence says nothing) |
 | 6 | Quiet | not all ticked; the log unchanged ≥ 15 min while it has an active task | `pause_circle` · QUIET · `5H` | waiting | Task N · name | Is the agent waiting on you? Check its pane |
 | 7 | In progress | at least one step ticked, not all | `progress_activity` · IN PROGRESS · phase (`IMPLEMENTING`, `REVIEW`, `FIXING`, `RE-REVIEW`; none without a log) | accent | Task N · name | `n of N steps ticked` |
 | 8 | Ready | a plan, no step ticked | `stop_circle` · READY | muted | Task 1 · name | `0 of N steps ticked` |
