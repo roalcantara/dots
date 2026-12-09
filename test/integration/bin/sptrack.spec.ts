@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
+import { changedAt, defaultBranch, isMerged } from "../../../config/bin/src/sptrack/git";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
 import { loadView, type View, type Work } from "../../../config/bin/src/sptrack/repo";
 import { render } from "../../../config/bin/src/sptrack/render";
@@ -205,11 +206,15 @@ afterEach(() => {
 });
 
 function git(cwd: string, ...args: string[]): string {
+  return gitEnv(cwd, {}, ...args);
+}
+
+function gitEnv(cwd: string, extraEnv: Record<string, string>, ...args: string[]): string {
   const r = Bun.spawnSync(["git", ...args], {
     cwd,
     stdout: "pipe",
     stderr: "pipe",
-    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", ...extraEnv },
   });
   if (r.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${new TextDecoder().decode(r.stderr)}`);
   return new TextDecoder().decode(r.stdout);
@@ -255,6 +260,75 @@ function repoWith(opts: { ledger?: string; plan?: string; mtime?: number } = {})
   if (opts.ledger) addLedger(root, plan, read(`ledgers/${opts.ledger}.md`), opts.mtime);
   return { root, stateDir: temp("sptrack-state-") };
 }
+
+describe("git", () => {
+  it("changedAt uses the commit time for a clean file and ignores a fresh checkout's mtime", () => {
+    const root = initRepo();
+    const rel = "docs/superpowers/plans/2026-11-25-old.md";
+    const full = join(root, rel);
+    const tenDaysAgo = now - 10 * DAY;
+    const dateStr = `${Math.floor(tenDaysAgo / 1000)} +0000`;
+    writeAt(full, "## Task 1: A\n- [x] a\n", tenDaysAgo);
+    git(root, "add", rel);
+    gitEnv(root, { GIT_AUTHOR_DATE: dateStr, GIT_COMMITTER_DATE: dateStr }, "commit", "-qm", "old plan");
+    utimesSync(full, now / 1000, now / 1000);
+
+    const at = changedAt(root, full, now);
+    expect(Math.abs(at - tenDaysAgo)).toBeLessThanOrEqual(1000);
+  });
+
+  it("changedAt uses the mtime when the file has uncommitted changes", () => {
+    const root = initRepo();
+    const rel = "docs/superpowers/plans/2026-11-25-dirty.md";
+    const full = join(root, rel);
+    const tenDaysAgo = now - 10 * DAY;
+    const dateStr = `${Math.floor(tenDaysAgo / 1000)} +0000`;
+    writeAt(full, "## Task 1: A\n- [ ] a\n", tenDaysAgo);
+    git(root, "add", rel);
+    gitEnv(root, { GIT_AUTHOR_DATE: dateStr, GIT_COMMITTER_DATE: dateStr }, "commit", "-qm", "plan");
+
+    const oneHourAgo = now - 3_600_000;
+    writeAt(full, "## Task 1: A\n- [x] a\n", oneHourAgo);
+    const at = changedAt(root, full, now);
+    expect(Math.abs(at - oneHourAgo)).toBeLessThanOrEqual(1000);
+  });
+
+  it("isMerged is false for a fresh branch with no commits", () => {
+    const root = initRepo("main");
+    git(root, "checkout", "-q", "-b", "feat/fresh");
+    expect(defaultBranch(root)).toBe("main");
+    expect(isMerged(root, "feat/fresh", "main")).toBe(false);
+  });
+
+  it("isMerged is true after the branch's commit is merged into main", () => {
+    const root = initRepo("main");
+    git(root, "checkout", "-q", "-b", "feat/ff");
+    writeAt(join(root, "ff.txt"), "hi\n");
+    git(root, "add", "ff.txt");
+    git(root, "commit", "-qm", "ff commit");
+    git(root, "checkout", "-q", "main");
+    git(root, "merge", "-q", "feat/ff");
+    expect(isMerged(root, "feat/ff", "main")).toBe(true);
+
+    // Also non-fast-forward merge commit
+    git(root, "checkout", "-q", "-b", "feat/noff");
+    writeAt(join(root, "noff.txt"), "hi\n");
+    git(root, "add", "noff.txt");
+    git(root, "commit", "-qm", "noff commit");
+    git(root, "checkout", "-q", "main");
+    git(root, "merge", "-q", "--no-ff", "feat/noff", "-m", "merge noff");
+    expect(isMerged(root, "feat/noff", "main")).toBe(true);
+  });
+
+  it("isMerged is false while the branch has an unmerged commit", () => {
+    const root = initRepo("main");
+    git(root, "checkout", "-q", "-b", "feat/open");
+    writeAt(join(root, "open.txt"), "hi\n");
+    git(root, "add", "open.txt");
+    git(root, "commit", "-qm", "open commit");
+    expect(isMerged(root, "feat/open", "main")).toBe(false);
+  });
+});
 
 describe("repo", () => {
   it("shows the plan with the newest ledger at stage tasks", () => {

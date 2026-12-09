@@ -2,6 +2,7 @@
 
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { git } from "./git";
 import { type LedgerFacts, parseLedger, parsePlan, type Phase, type PlanFacts, type TaskState } from "./parse";
 import { readSeen, type Seen, type SeenEntry, writeSeen } from "./seen";
 import { clean } from "./text";
@@ -39,16 +40,6 @@ type SpecFile = { name: string; worktree: Worktree; mtime: number };
 type LedgerFile = { plan: string; worktree: Worktree; facts: LedgerFacts; mtime: number };
 
 const DAY = 86_400_000;
-
-function git(cwd: string, ...args: string[]): string | undefined {
-  const r = Bun.spawnSync(["git", ...args], {
-    cwd,
-    stdout: "pipe",
-    stderr: "ignore",
-    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
-  });
-  return r.exitCode === 0 ? new TextDecoder().decode(r.stdout) : undefined;
-}
 
 function canonical(path: string): string {
   try {
