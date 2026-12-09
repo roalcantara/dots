@@ -196,6 +196,13 @@ describe("look", () => {
     expect(l.rows[7]).toMatchObject({ id: "8", plan: "partial", log: "active", current: true, tint: "tintAccent" });
   });
 
+  it("keeps the current row's tint when its plan and log marks differ", () => {
+    const tasks = makeTasks(11, 7, { stepsPerTask: 5, partial: 4, logDone: 8, logActive: "9" });
+    const l = lookOf(work({ tasks, log: { changedAt: now - 2 * 60_000, done: 8, active: "9" } }));
+    expect(l.rows[7]).toMatchObject({ id: "8", plan: "partial", log: "complete", current: true, tint: "tintAccent" });
+    expect(l.rows[8]?.tint).toBeUndefined();
+  });
+
   it("omits logCount and pill extra when there is no ledger", () => {
     const tasks = makeTasks(6, 2, { stepsPerTask: 4, partial: 1 });
     const l = lookOf(work({ tasks, log: undefined }));

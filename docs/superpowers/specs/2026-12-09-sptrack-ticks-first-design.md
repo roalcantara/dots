@@ -144,8 +144,9 @@ it is dropped (see [Input](#input)).
 - Log marks: ✓ complete (green) · spinner (accent) while active · ⏸ (amber) while Quiet · the NEEDS YOU warning icon
   (amber) when blocked · a **dimmed ✓** when the plan ticked the task but the log never logged it complete and has
   stopped · blank when the log never mentioned the task or there is no log.
-- The current task's row keeps its tint (accent; amber when Quiet or blocked). Rows where the marks differ get **no**
-  tint: the two icons already show it.
+- The current task's row keeps its tint (accent; amber when Quiet or blocked), even when its two marks differ: the
+  tint says where the plan is, not whether the records agree. Other rows where the marks differ get **no** tint: the
+  two icons already show it.
 - Folding: rows fold into ranges (`1–7 · seven tasks ✓`, `9–11 · three to do`) only when the list does not fit, and
   only runs of rows whose two marks agree. The current task's row never folds.
 
