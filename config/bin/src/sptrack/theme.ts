@@ -1,6 +1,17 @@
 // Semantic colour slots. Defaults are Tokyo Night Storm, the shell theme in config/dots/theme/env.zsh.
 
-export type Slot = "bg" | "fg" | "muted" | "accent" | "done" | "active" | "waiting" | "error" | "key" | "heading";
+export type Slot =
+  | "bg"
+  | "fg"
+  | "muted"
+  | "accent"
+  | "done"
+  | "active"
+  | "waiting"
+  | "error"
+  | "note"
+  | "key"
+  | "heading";
 
 export type Tone =
   | "canvas"
@@ -16,9 +27,14 @@ export type Tone =
   | "done"
   | "waiting"
   | "error"
+  | "note"
+  | "disabled"
+  | "dim"
   | "tintDone"
   | "tintWaiting"
-  | "tintAccent";
+  | "tintAccent"
+  | "tintError"
+  | "tintNote";
 
 export const STITCH: Record<Tone, string> = {
   canvas: "#0A0D14",
@@ -34,9 +50,14 @@ export const STITCH: Record<Tone, string> = {
   done: "#3FB950",
   waiting: "#E3B341",
   error: "#F85149",
+  note: "#D2A8FF",
+  disabled: "#3A4152",
+  dim: "#4B5263",
   tintDone: "#12261E",
   tintWaiting: "#261F10",
   tintAccent: "#10242B",
+  tintError: "#2A1215",
+  tintNote: "#211A2E",
 };
 
 export type Paint = (slot: Slot, text: string, bold?: boolean) => string;
@@ -51,6 +72,7 @@ const COLORS: Record<Slot, string> = {
   active: "#7AA2F7",
   waiting: "#E0AF68",
   error: "#F7768E",
+  note: "#D2A8FF",
   key: "#FF9E64",
   heading: "#7AA2F7",
 };

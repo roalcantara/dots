@@ -1,6 +1,6 @@
 import type { Grid, Screen } from "../../../../config/bin/src/sptrack/layout";
 import type { Measure } from "../../../../config/bin/src/sptrack/measure";
-import type { Task, View, Work } from "../../../../config/bin/src/sptrack/repo";
+import type { PlanMark, Task, View, Work } from "../../../../config/bin/src/sptrack/repo";
 import { width } from "../../../../config/bin/src/sptrack/text";
 
 export const fixedMeasure: Measure = (text, font) => width(text) * 0.6 * font.size;
@@ -58,103 +58,92 @@ export function checkGrid(screen: Screen, grid: Grid, measure: Measure = fixedMe
 }
 
 const DEFAULT_NAMES = [
-  "Parser",
-  "Text safety and width",
-  "Repo model, stages and seen memory",
-  "Agent state from Rex",
-  "Theme and renderer",
-  "The sptrack command",
-  "The ⌥⌘S Rex action, and a live check",
-  "Quality gate",
+  "Dependencies, assets and install",
+  "Final review facts and phase",
+  "Phase, review and saved verdict",
+  "The eight looks",
+  "Measuring, cutting and Markdown",
+  "Layout — status, state, compact",
+  "Layout — task card and folding",
+  "Kitty encoding and cached chrome",
+  "Input tokenizer and output queue",
+  "The live loop",
+  "Pane width, docs and the live check",
 ];
 
-function defaultTasks(stage: Work["stage"], doneCount: number, totalCount: number): Task[] {
-  if (stage === "spec") return [];
-  if (stage === "done") {
-    return Array.from({ length: totalCount }, (_, i) => ({
-      id: String(i + 1),
-      name: DEFAULT_NAMES[i] ?? `Task ${i + 1}`,
-      state: i < doneCount ? ("done" as const) : ("todo" as const),
-    }));
-  }
-  if (stage === "plan") {
-    return Array.from({ length: totalCount }, (_, i) => ({
-      id: String(i + 1),
-      name: DEFAULT_NAMES[i] ?? `Task ${i + 1}`,
-      state: "todo" as const,
-    }));
-  }
-  if (stage === "review") {
-    return Array.from({ length: totalCount }, (_, i) => ({
-      id: String(i + 1),
-      name: DEFAULT_NAMES[i] ?? `Task ${i + 1}`,
-      state: "done" as const,
-    }));
-  }
-  return Array.from({ length: totalCount }, (_, i) => {
+export function makeTask(
+  id: string,
+  name: string,
+  opts: Partial<Omit<Task, "id" | "name">> = {},
+): Task {
+  const steps = opts.steps ?? 5;
+  const ticked = opts.ticked ?? 0;
+  const plan: PlanMark =
+    opts.plan ?? (steps > 0 && ticked === steps ? "ticked" : ticked > 0 ? "partial" : "open");
+  return {
+    id,
+    name,
+    line: opts.line ?? Number(id) * 10,
+    steps,
+    ticked,
+    plan,
+    ...(opts.log === undefined ? {} : { log: opts.log }),
+    ...(opts.phase === undefined ? {} : { phase: opts.phase }),
+    ...(opts.blockedText === undefined ? {} : { blockedText: opts.blockedText }),
+  };
+}
+
+export function makeTasks(
+  total: number,
+  tickedCount: number,
+  opts: { stepsPerTask?: number; partial?: number; logDone?: number; logActive?: string } = {},
+): Task[] {
+  const s = opts.stepsPerTask ?? 5;
+  return Array.from({ length: total }, (_, i) => {
     const id = String(i + 1);
     const name = DEFAULT_NAMES[i] ?? `Task ${id}`;
-    if (i < doneCount) return { id, name, state: "done" as const };
-    if (i === doneCount) return { id, name, state: "fixing" as const, round: "1/2", phase: { step: "fixing", round: "1/2" } };
-    return { id, name, state: "todo" as const };
+    const ticked = i < tickedCount ? s : i === tickedCount && opts.partial ? opts.partial : 0;
+    const log =
+      opts.logDone !== undefined && i < opts.logDone
+        ? ("done" as const)
+        : opts.logActive === id
+          ? ("active" as const)
+          : undefined;
+    return makeTask(id, name, {
+      line: (i + 1) * 10,
+      steps: s,
+      ticked,
+      ...(log === undefined ? {} : { log }),
+      ...(opts.logActive === id ? { phase: { step: "implementing" as const } } : {}),
+    });
   });
 }
 
 export function work(overrides: Partial<Work> = {}): Work {
-  const stage =
-    overrides.stage ??
-    (overrides.tasks !== undefined &&
-    overrides.tasks.length > 0 &&
-    overrides.tasks.every((t) => t.state === "done")
-      ? "review"
-      : overrides.total !== undefined && overrides.done !== undefined && overrides.total > 0 && overrides.done === overrides.total
-        ? "review"
-        : "tasks");
-
-  const total =
-    overrides.total ??
-    (overrides.tasks !== undefined
-      ? overrides.tasks.length
-      : overrides.recorded !== undefined
-        ? overrides.recorded.total
-        : stage === "spec"
-          ? 0
-          : 8);
-
-  const done =
-    overrides.done ??
-    (overrides.tasks !== undefined
-      ? overrides.tasks.filter((t) => t.state === "done").length
-      : overrides.recorded !== undefined
-        ? overrides.recorded.done
-        : stage === "done" || stage === "review"
-          ? total
-          : stage === "plan" || stage === "spec"
-            ? 0
-            : Math.min(4, Math.max(0, total - 1)));
-
+  const kind = overrides.kind ?? "plan";
   const tasks =
-    overrides.tasks ??
-    (overrides.recorded !== undefined ? [] : defaultTasks(stage, done, total));
-
-  const live = tasks.find((t) => t.state === "active" || t.state === "fixing" || t.state === "blocked");
-  const firstTodo = tasks.find((t) => t.state === "todo");
-  const current = overrides.current ?? (live ?? firstTodo)?.id;
+    overrides.tasks ?? (kind === "spec" ? [] : makeTasks(8, 4, { partial: 2, logDone: 4, logActive: "5" }));
+  const tasksTicked = overrides.tasksTicked ?? tasks.filter((t) => t.plan === "ticked").length;
+  const steps = overrides.steps ?? tasks.reduce((sum, t) => sum + t.steps, 0);
+  const stepsTicked = overrides.stepsTicked ?? tasks.reduce((sum, t) => sum + t.ticked, 0);
+  const current =
+    "current" in overrides ? overrides.current : tasks.find((t) => t.plan !== "ticked")?.id;
+  const changedAt = overrides.changedAt ?? Date.parse("2026-12-07T12:00:00Z") - 2 * 60_000;
+  const name = overrides.name ?? "2026-12-07-sptrack-ui";
 
   return {
-    name: "2026-12-05-rex-superpowers-tracker",
+    name,
+    file: overrides.file ?? `/repo/docs/superpowers/plans/${name}.md`,
     worktree: "/repo",
     branch: "fix/lig-alias-rex",
-    stage,
+    merged: false,
     tasks,
     ...(current === undefined ? {} : { current }),
-    done,
-    total,
-    rulings: 0,
-    minors: 0,
-    fixes: 0,
-    unknown: 0,
-    changedAt: Date.parse("2026-12-07T12:00:00Z") - 2 * 60_000,
+    tasksTicked,
+    steps,
+    stepsTicked,
+    changedAt,
+    kind,
     ...overrides,
   };
 }
