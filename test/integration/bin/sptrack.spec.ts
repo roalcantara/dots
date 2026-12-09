@@ -16,9 +16,44 @@ describe("parse", () => {
   it("reads task headings at levels 2-4 with ids like 12, 3a, A1", () => {
     const p = parsePlan("## Task 1: One\n#### Task 3a: Two\n### Task A1: Three\n### Not a task\n");
     expect(p.tasks).toEqual([
-      { id: "1", name: "One" },
-      { id: "3a", name: "Two" },
-      { id: "A1", name: "Three" },
+      { id: "1", name: "One", line: 1, steps: 0, ticked: 0 },
+      { id: "3a", name: "Two", line: 2, steps: 0, ticked: 0 },
+      { id: "A1", name: "Three", line: 3, steps: 0, ticked: 0 },
+    ]);
+  });
+  it("parsePlan counts steps per task", () => {
+    const p = parsePlan("> Steps use checkbox (`- [ ]`) syntax\n## Task 1: A\n- [x] a\n- [ ] b\n## Task 2: B\n- [X] c\n");
+    expect(p.tasks).toEqual([
+      { id: "1", name: "A", line: 2, steps: 2, ticked: 1 },
+      { id: "2", name: "B", line: 5, steps: 1, ticked: 1 },
+    ]);
+  });
+  it("parsePlan counts box variants and skips fenced code", () => {
+    const p = parsePlan(
+      [
+        "## Task 1: Variants",
+        "* [x] star",
+        "+ [ ] plus",
+        "  - [x] indented",
+        "```md",
+        "- [ ] inside backtick fence",
+        "```",
+        "~~~",
+        "- [x] inside tilde fence",
+        "~~~",
+        "### Subheading inside task",
+        "- [ ] subheading step counts",
+        "## Notes",
+        "- [x] outside task",
+      ].join("\n"),
+    );
+    expect(p.tasks).toEqual([{ id: "1", name: "Variants", line: 1, steps: 4, ticked: 2 }]);
+  });
+  it("parsePlan gives a task with no boxes zero steps", () => {
+    const p = parsePlan("### Task 1: Empty\nJust prose.\n### Task 2: Also empty\n");
+    expect(p.tasks).toEqual([
+      { id: "1", name: "Empty", line: 1, steps: 0, ticked: 0 },
+      { id: "2", name: "Also empty", line: 3, steps: 0, ticked: 0 },
     ]);
   });
   it("reads the spec from **Spec:** (plain or link) and spec:", () => {

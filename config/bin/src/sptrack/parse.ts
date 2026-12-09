@@ -31,7 +31,9 @@ export type TaskState = "done" | "active" | "fixing" | "blocked" | "todo";
 
 export type Phase = { step: "implementing" | "review" | "fixing" | "re-review"; round?: string };
 
-export type PlanFacts = { tasks: { id: string; name: string }[]; spec?: string };
+export type PlanTask = { id: string; name: string; line: number; steps: number; ticked: number };
+
+export type PlanFacts = { tasks: PlanTask[]; spec?: string };
 
 /** `round` looks like `"2/5"`; `line` is the raw ledger line it came from. */
 export type TaskFact = { state: Exclude<TaskState, "todo">; round?: string; phase?: Phase; line: string };
@@ -50,22 +52,69 @@ export type LedgerFacts = {
 const ID = "([A-Za-z]{0,3}\\d+[a-z]?)";
 const ID_RE = new RegExp(`^${ID}$`);
 
-/** `### Task <id>: <name>` headings (levels 2-4), plus the plan's linked spec. */
+const TASK_HEADING_RE = new RegExp(`^(#{2,4})\\s+Task\\s+${ID}\\s*:\\s*(.+?)\\s*$`);
+const ANY_HEADING_RE = /^(#{1,6})\s+/;
+const BOX_RE = /^\s*[-*+]\s+\[([ xX])\]\s/;
+const FENCE_RE = /^\s*(`{3,}|~{3,})/;
+
+/** `### Task <id>: <name>` headings (levels 2-4), their step boxes, plus the plan's linked spec. */
 export function parsePlan(text: string): PlanFacts {
-  const tasks: { id: string; name: string }[] = [];
+  const tasks: PlanTask[] = [];
   const seen = new Set<string>();
   let spec: string | undefined;
+  let current: PlanTask | undefined;
+  let currentLevel = 0;
+  let fence: { ch: string; len: number } | undefined;
 
-  for (const line of text.split(/\r?\n/)) {
-    const heading = new RegExp(`^#{2,4}\\s+Task\\s+${ID}\\s*:\\s*(.+?)\\s*$`).exec(line);
-    if (heading) {
-      const id = heading[1] as string;
-      if (!seen.has(id)) {
-        seen.add(id);
-        tasks.push({ id, name: heading[2] ?? "" });
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    const fenceMatch = FENCE_RE.exec(line);
+    if (fenceMatch) {
+      const marker = fenceMatch[1] as string;
+      if (!fence) {
+        fence = { ch: marker[0] as string, len: marker.length };
+      } else if (marker[0] === fence.ch && marker.length >= fence.len && line.trim() === marker) {
+        fence = undefined;
       }
       continue;
     }
+    if (fence) continue;
+
+    const heading = TASK_HEADING_RE.exec(line);
+    if (heading) {
+      const level = (heading[1] as string).length;
+      const id = heading[2] as string;
+      if (!seen.has(id)) {
+        seen.add(id);
+        const task: PlanTask = { id, name: heading[3] ?? "", line: i + 1, steps: 0, ticked: 0 };
+        tasks.push(task);
+        current = task;
+        currentLevel = level;
+      } else {
+        current = undefined;
+        currentLevel = 0;
+      }
+      continue;
+    }
+
+    const anyHeading = ANY_HEADING_RE.exec(line);
+    if (anyHeading) {
+      if (current && (anyHeading[1] as string).length <= currentLevel) {
+        current = undefined;
+        currentLevel = 0;
+      }
+      continue;
+    }
+
+    if (current) {
+      const box = BOX_RE.exec(line);
+      if (box) {
+        current.steps++;
+        if (box[1] !== " ") current.ticked++;
+      }
+    }
+
     if (spec === undefined) {
       const rest = /^\s*\*\*Spec:\*\*\s*(.+?)\s*$/i.exec(line)?.[1] ?? /^\s*spec:\s*(.+?)\s*$/i.exec(line)?.[1];
       if (rest) spec = specName(rest);
