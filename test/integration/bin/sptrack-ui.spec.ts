@@ -120,6 +120,15 @@ describe("assets", () => {
 });
 
 describe("look", () => {
+  it("drops inline Markdown from the task title", () => {
+    const tasks = [
+      { id: "1", name: "Done", line: 1, steps: 1, ticked: 1, plan: "ticked" as const },
+      { id: "2", name: "The `o` key and **docs**", line: 5, steps: 2, ticked: 1, plan: "partial" as const },
+    ];
+    const look = deriveLook(view(work({ tasks, current: "2" })), { now: Date.now(), ownWorktree: true });
+    expect(look.title).toBe("Task 2 · The o key and docs");
+  });
+
   const now = Date.parse("2026-12-07T12:00:00Z");
   const HOUR = 3_600_000;
   const DAY = 86_400_000;

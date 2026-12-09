@@ -130,8 +130,10 @@ function taskName(task: Task, tone: Tone, bold = false): Span[] {
   return prependPrefix(`${clean(task.id)}. `, inlineSpans(task.name, tone, { bold }), tone, bold);
 }
 
+/** The title is image text, so inline Markdown is dropped to its plain words, as the task rows show them. */
 function taskTitle(task: Task): string {
-  return `Task ${clean(task.id)} · ${clean(task.name)}`;
+  const plain = inlineSpans(task.name, "text").map((s) => s.t).join("");
+  return `Task ${clean(task.id)} · ${plain}`;
 }
 
 function rowLogMark(
