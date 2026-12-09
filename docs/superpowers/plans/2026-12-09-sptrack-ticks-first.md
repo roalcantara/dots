@@ -333,7 +333,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look;
 - [x] **Step 3: Implement** `open.ts`, the `o` key in `live.ts`, the wiring in `config/bin/sptrack`, and the README
   section.
 - [x] **Step 4: Run the quality gate:** `mise run test:specs` and `hk check --all`. Expected: both pass.
-- [ ] **Step 5: Live check in Rex and in Ghostty** (fixture repos under a temp dir, one per case: gallery scenarios
+- [x] **Step 5: Live check in Rex and in Ghostty** (fixture repos under a temp dir, one per case: gallery scenarios
   3 in progress, 6 needs you, 8 plan not ticked with a log at Task 6, 13 done with the log stopped at Task 11):
   the card matches the gallery's layout; `⌥⌘S` hides it in Rex; `o` opens the plan at the current task in a new
   Rex block; drag-select copies text. Record what was checked, and what could not be, in the commit body. Never
