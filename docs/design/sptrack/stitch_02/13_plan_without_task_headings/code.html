@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13 · Plan Without Task Headings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#56D4DD',
+        'on-primary': '#0A0D14',
+        'canvas': '#0A0D14',
+        'surface': '#111520',
+        'on-surface': '#E6EDF3',
+        'surface-raised': '#181D2B',
+        'on-surface-raised': '#E6EDF3',
+        'surface-well': '#0B0E16',
+        'on-surface-well': '#C9D1D9',
+        'border-subtle': '#262D3F',
+        'muted': '#8B949E',
+        'accent': '#56D4DD',
+        'on-accent': '#0A0D14',
+        'heading': '#79C0FF',
+        'on-heading': '#0A0D14',
+        'done': '#3FB950',
+        'on-done': '#0A0D14',
+        'waiting': '#E3B341',
+        'on-waiting': '#0A0D14',
+        'error': '#F85149',
+        'on-error': '#262626',
+        'tint-done': '#12261E',
+        'tint-waiting': '#261F10',
+        'tint-accent': '#10242B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cascadia Code"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Cascadia Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-surface font-body text-body-md m-0 p-0">
+  <main class="min-h-[884px] w-full bg-canvas p-md flex flex-col gap-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Status Card -->
+    <section aria-label="Status card" class="bg-surface border border-border-subtle rounded-md overflow-hidden flex flex-col">
+      <header class="bg-surface-raised px-md py-sm border-b border-border-subtle flex items-center justify-between gap-sm">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-xs min-w-0">
+            <span class="material-symbols-outlined text-heading text-body-md shrink-0" aria-hidden="true">terminal</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-heading truncate">2026-12-07-sptrack-ui</span>
+          </div>
+          <div class="flex items-center gap-xs min-w-0">
+            <span class="material-symbols-outlined text-muted text-body-sm shrink-0" aria-hidden="true">fork_right</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted truncate">fix/lig-alias-rex</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent shrink-0">1m ago</span>
+      </header>
+
+      <div class="px-md py-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-accent truncate">Task 4 · implementing</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Tracking from run log · 3/6 complete</p>
+          </div>
+          <span data-design-text-token="display-lg" class="font-display text-display-lg text-accent tabular-nums shrink-0">3/6</span>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <div class="w-full h-2 bg-surface-well rounded-full overflow-hidden border border-border-subtle" aria-hidden="true">
+            <div class="h-full w-1/2 bg-accent rounded-full"></div>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent tabular-nums shrink-0">50%</span>
+        </div>
+      </div>
+
+      <nav aria-label="Workflow stages" class="bg-surface-well px-sm py-xs border-t border-border-subtle grid grid-cols-5 gap-xs">
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-done">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">spec</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-done">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">plan</span>
+        </div>
+        <div class="bg-tint-accent border border-accent rounded px-xs py-xs flex items-center justify-center gap-xs text-accent">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">progress_activity</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">tasks</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-muted">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">radio_button_unchecked</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">review</span>
+        </div>
+        <div class="rounded px-xs py-xs flex items-center justify-center gap-xs text-muted">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">radio_button_unchecked</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">done</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- 2. Fixed Message + Action Plane -->
+    <section aria-label="Status message and actions" class="bg-surface border border-border-subtle rounded-md overflow-hidden flex flex-col">
+      <div class="bg-tint-accent px-md py-sm flex items-start gap-sm">
+        <span class="material-symbols-outlined text-accent text-title-md shrink-0 mt-xs" aria-hidden="true">info</span>
+        <div class="flex flex-col gap-xs min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Plan has no &#34;Task N:&#34; headings</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Showing active progress from the run log instead of &#34;Ready, not started&#34;.</span>
+        </div>
+      </div>
+
+      <div class="bg-surface-well px-md py-sm border-t border-border-subtle flex items-center justify-between gap-sm">
+        <button type="button" class="bg-surface-raised border border-border-subtle rounded px-md py-xs inline-flex items-center gap-xs text-on-surface">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent">[o]</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Open plan</span>
+        </button>
+        <button type="button" class="px-sm py-xs inline-flex items-center gap-xs text-muted">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">[q]</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Quit</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Tasks Card -->
+    <section aria-label="Tasks" class="bg-surface border border-border-subtle rounded-md overflow-hidden flex flex-col">
+      <header class="bg-surface-raised px-md py-sm border-b border-border-subtle flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">progress_activity</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tasks</h2>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">log · no headings</span>
+      </header>
+
+      <ul class="divide-y divide-border-subtle">
+        <li class="px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">1. Task 1</span>
+          </div>
+          <span class="material-symbols-outlined text-done text-title-md shrink-0" aria-label="Logged done">check</span>
+        </li>
+        <li class="px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">2. Task 2</span>
+          </div>
+          <span class="material-symbols-outlined text-done text-title-md shrink-0" aria-label="Logged done">check</span>
+        </li>
+        <li class="px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">3. Task 3</span>
+          </div>
+          <span class="material-symbols-outlined text-done text-title-md shrink-0" aria-label="Logged done">check</span>
+        </li>
+        <li class="bg-tint-accent px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-accent truncate">4. Task 4</span>
+          </div>
+          <span class="material-symbols-outlined text-accent text-title-md shrink-0" aria-label="Implementing">progress_activity</span>
+        </li>
+        <li class="px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted truncate">5–6. Two queued tasks</span>
+          </div>
+          <span class="material-symbols-outlined text-muted text-title-md shrink-0" aria-label="Todo">remove</span>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+
+</body></html>
