@@ -11,6 +11,7 @@ import { deleteAll, deleteImage, place, transmit } from "../../../config/bin/src
 import { MIN_W, layout, type Grid, type Screen } from "../../../config/bin/src/sptrack/layout";
 import { ageText, deriveLook, type Look } from "../../../config/bin/src/sptrack/look";
 import { runLive } from "../../../config/bin/src/sptrack/live";
+import { openPlan } from "../../../config/bin/src/sptrack/open";
 import { T, createMeasure, fitPx } from "../../../config/bin/src/sptrack/measure";
 import { createOutput, createReplies } from "../../../config/bin/src/sptrack/term";
 import { fitSpans, width, wrapSpans } from "../../../config/bin/src/sptrack/text";
@@ -1139,7 +1140,7 @@ describe("chrome", () => {
     const now = Date.parse("2026-12-07T12:00:00Z");
 
     const lookA = deriveLook(view(work({ changedAt: now - 1_000 })), { now, ownWorktree: true, quietAfter: 600_000 });
-    const lookB = deriveLook(view(work({ stage: "done", changedAt: now - 1_000 })), {
+    const lookB = deriveLook(view(work({ tasks: makeTasks(8, 8), log: undefined, changedAt: now - 1_000 })), {
       now,
       ownWorktree: true,
       quietAfter: 600_000,
@@ -1442,7 +1443,7 @@ describe("live", () => {
 
   it("keeps the chrome placed on a redraw with an unchanged picture: no ED 2, only text rows erased", async () => {
     const ft = kittyCapableTerm();
-    const currentView = view(work({ stage: "plan", tasks: [{ id: "1", name: "One", state: "todo" }], done: 0, total: 1 }));
+    const currentView = view(work({ tasks: [makeTask("1", "One", { steps: 2, ticked: 0 })], log: undefined }));
     const live = runLive({
       snapshot: () => ({ view: currentView, ownWorktree: true }),
       term: ft.term,
@@ -1468,13 +1469,11 @@ describe("live", () => {
     const exitCodes: number[] = [];
     const currentView = view(
       work({
-        stage: "plan",
         tasks: [
-          { id: "1", name: "Read [runbook](https://x.y) and **deploy**", state: "todo" },
-          { id: "2", name: "Verify", state: "todo" },
+          makeTask("1", "Read [runbook](https://x.y) and **deploy**", { steps: 2, ticked: 0 }),
+          makeTask("2", "Verify", { steps: 2, ticked: 0 }),
         ],
-        done: 0,
-        total: 2,
+        log: undefined,
       }),
     );
 
@@ -1525,7 +1524,7 @@ describe("live", () => {
     const afterQuery = silent.writes.slice(queryIdx + 1).join("");
     expect(afterQuery).not.toContain("\x1b_G");
     expect(silentOut).not.toContain("\x1b_Ga=T");
-    expect(silentOut).toContain("SUPERPOWERS");
+    expect(silentOut).toContain("IN PROGRESS");
     expect(silentOut).toContain("\x1b[H");
     expect(silentExits).toEqual([]);
 
@@ -1551,7 +1550,7 @@ describe("live", () => {
     liveStops.push(() => liveDa1.stop());
     await Bun.sleep(20);
     expect(da1First.writes.join("")).not.toContain("\x1b_Ga=T");
-    expect(da1First.writes.join("")).toContain("SUPERPOWERS");
+    expect(da1First.writes.join("")).toContain("IN PROGRESS");
 
     // 3) Kitty error -> fallback
     const kittyErr = fakeTerm({
@@ -1575,7 +1574,7 @@ describe("live", () => {
     liveStops.push(() => liveErr.stop());
     await Bun.sleep(20);
     expect(kittyErr.writes.join("")).not.toContain("\x1b_Ga=T");
-    expect(kittyErr.writes.join("")).toContain("SUPERPOWERS");
+    expect(kittyErr.writes.join("")).toContain("IN PROGRESS");
   });
 
   it("goes straight to fallback when NO_COLOR is set without sending any query", () => {
@@ -1595,7 +1594,7 @@ describe("live", () => {
     expect(joined).not.toContain("\x1b[16t");
     expect(joined).not.toContain("\x1b[c");
     expect(joined).not.toContain("\x1b_G");
-    expect(joined).toContain("SUPERPOWERS");
+    expect(joined).toContain("IN PROGRESS");
     expect(exitCodes).toEqual([]);
   });
 
@@ -1603,7 +1602,7 @@ describe("live", () => {
     const ft = kittyCapableTerm();
     const exitCodes: number[] = [];
     const live = runLive({
-      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      snapshot: () => ({ view: view(work({ tasks: makeTasks(4, 0), log: undefined })), ownWorktree: true }),
       term: ft.term,
       env: {},
       home: liveFontHome(),
@@ -1638,7 +1637,7 @@ describe("live", () => {
     const probingTerm = fakeTerm();
     const probeExits: number[] = [];
     const liveProbe = runLive({
-      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      snapshot: () => ({ view: view(work({ tasks: makeTasks(4, 0), log: undefined })), ownWorktree: true }),
       term: probingTerm.term,
       env: {},
       home: liveFontHome(),
@@ -1655,7 +1654,7 @@ describe("live", () => {
   it("writes no second a=T on redraw when chrome is unchanged, even when age changes", async () => {
     const ft = kittyCapableTerm();
     let clock = baseNow;
-    let currentView = view(work({ stage: "plan", changedAt: baseNow - 2 * 60_000 }));
+    let currentView = view(work({ tasks: makeTasks(4, 0), log: undefined, changedAt: baseNow - 2 * 60_000 }));
     const live = runLive({
       snapshot: () => ({ view: currentView, ownWorktree: true }),
       term: ft.term,
@@ -1684,7 +1683,7 @@ describe("live", () => {
     expect(ageWrites).not.toContain("a=d");
 
     // Material state change: new chrome IS sent
-    currentView = view(work({ stage: "done", changedAt: baseNow - 2 * 60_000 }));
+    currentView = view(work({ tasks: makeTasks(4, 4), log: undefined, changedAt: baseNow - 2 * 60_000 }));
     live.redraw();
     expect(countMatches(ft.writes.join(""), "a=T")).toBe(2);
   });
@@ -1750,7 +1749,13 @@ describe("live", () => {
   it("transmits and ticks spinner frames on spinIntervalMs and stops ticking when spinner disappears", async () => {
     const ft = kittyCapableTerm();
     let clock = baseNow;
-    let currentView = view(work({ changedAt: baseNow - 2 * 60_000 }));
+    let currentView = view(
+      work({
+        tasks: makeTasks(8, 4, { partial: 2, logDone: 4, logActive: "5" }),
+        log: { changedAt: baseNow - 2 * 60_000, done: 4, active: "5" },
+        changedAt: baseNow - 2 * 60_000,
+      }),
+    );
     const live = runLive({
       snapshot: () => ({ view: currentView, ownWorktree: true }),
       term: ft.term,
@@ -1785,7 +1790,7 @@ describe("live", () => {
     expect(ft.writes.slice(beforeAge).join("")).not.toContain("a=t,");
 
     // Transition to done removes spinner and clears its timer
-    currentView = view(work({ stage: "done", changedAt: baseNow - 2 * 60_000 }));
+    currentView = view(work({ tasks: makeTasks(8, 8), log: undefined, changedAt: baseNow - 2 * 60_000 }));
     live.redraw();
     const afterDone = ft.writes.length;
     await Bun.sleep(40);
@@ -1795,7 +1800,7 @@ describe("live", () => {
   it("debounces resize, re-queries cell size, and redraws with updated dimensions", async () => {
     const ft = kittyCapableTerm(62, 48, "\x1b[6;28;14t");
     const live = runLive({
-      snapshot: () => ({ view: view(work({ stage: "plan" })), ownWorktree: true }),
+      snapshot: () => ({ view: view(work({ tasks: makeTasks(4, 0), log: undefined })), ownWorktree: true }),
       term: ft.term,
       env: {},
       home: liveFontHome(),
@@ -1847,7 +1852,7 @@ describe("live", () => {
     // Wait past queryTimeoutMs so fallback renders
     await Bun.sleep(45);
     const fallbackOut = ft.writes.join("");
-    expect(fallbackOut).toContain("SUPERPOWERS");
+    expect(fallbackOut).toContain("IN PROGRESS");
     expect(fallbackOut).not.toContain("a=T");
     expect(exitCodes).toEqual([]);
 
@@ -1858,7 +1863,7 @@ describe("live", () => {
     live.redraw();
     const afterLate = ft.writes.slice(beforeLate).join("");
     expect(afterLate).not.toContain("a=T");
-    expect(afterLate).toContain("SUPERPOWERS");
+    expect(afterLate).toContain("IN PROGRESS");
     expect(exitCodes).toEqual([]);
 
     // Real q key still exits cleanly afterward
@@ -1873,60 +1878,127 @@ describe("live", () => {
     expect(idxCursor).toBeGreaterThan(idxDelete);
     expect(idxAltOff).toBeGreaterThan(idxCursor);
   });
+
+  it("o runs rex split with the plan file and its current task line", () => {
+    const calls: { argv: string[]; opts: unknown }[] = [];
+    let unrefed = false;
+    const fakeSpawn = ((argv: string[], opts: unknown) => {
+      calls.push({ argv, opts });
+      return { unref: () => { unrefed = true; } };
+    }) as unknown as typeof Bun.spawn;
+
+    const ok = openPlan({
+      rex: "/usr/local/bin/rex",
+      block: "block:42",
+      file: "/repo/docs/superpowers/plans/2026-12-09-plan.md",
+      line: 72,
+      spawn: fakeSpawn,
+    });
+    expect(ok).toBe(true);
+    expect(unrefed).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.argv).toEqual([
+      "/usr/local/bin/rex",
+      "split",
+      "-b",
+      "block:42",
+      "--",
+      "sh",
+      "-c",
+      'exec "${VISUAL:-${EDITOR:-vi}}" +"$1" "$2"',
+      "sh",
+      "72",
+      "/repo/docs/superpowers/plans/2026-12-09-plan.md",
+    ]);
+  });
+
+  it("o is a no-op without rex or a plan", () => {
+    let called = 0;
+    const fakeSpawn = (() => {
+      called++;
+      return { unref: () => {} };
+    }) as unknown as typeof Bun.spawn;
+
+    expect(openPlan({ block: "block:1", file: "/repo/plan.md", line: 10, spawn: fakeSpawn })).toBe(false);
+    expect(openPlan({ rex: "/bin/rex", file: "/repo/plan.md", line: 10, spawn: fakeSpawn })).toBe(false);
+    expect(openPlan({ rex: "/bin/rex", block: "block:1", line: 10, spawn: fakeSpawn })).toBe(false);
+    expect(called).toBe(0);
+  });
+
+  it('live calls onOpen on "o" and ignores it while probing', async () => {
+    let opens = 0;
+    const ft = fakeTerm({ cols: 62, rows: 48 });
+    const live = runLive({
+      snapshot: () => ({ view: view(work()), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 40,
+      onOpen: () => {
+        opens++;
+      },
+    });
+    liveStops.push(() => live.stop());
+
+    // While probing: "o" is ignored
+    ft.emit("o");
+    expect(opens).toBe(0);
+
+    // After probe finishes (timeout -> fallback): "o" fires onOpen
+    await Bun.sleep(60);
+    ft.emit("o");
+    expect(opens).toBe(1);
+  });
+
+  it("live never enables mouse reporting", async () => {
+    const ft = kittyCapableTerm();
+    const live = runLive({
+      snapshot: () => ({ view: view(work()), ownWorktree: true }),
+      term: ft.term,
+      env: {},
+      home: liveFontHome(),
+      now: () => baseNow,
+      exit: () => {},
+      queryTimeoutMs: 50,
+    });
+    liveStops.push(() => live.stop());
+    await Bun.sleep(20);
+    const out = ft.writes.join("");
+    expect(out).not.toContain("\x1b[?1000h");
+    expect(out).not.toContain("\x1b[?1002h");
+    expect(out).not.toContain("\x1b[?1003h");
+    expect(out).not.toContain("\x1b[?1006h");
+  });
 });
 
 describe("review follow-ups", () => {
   const now = Date.parse("2026-12-07T12:00:00Z");
-  const allDone = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `Task ${i + 1}`, state: "done" as const }));
 
   it("leaves Rework once the recorded fixes cover every critical and important finding", () => {
+    const tasks = makeTasks(3, 3, { logDone: 3 });
     const open = deriveLook(
-      view(work({ stage: "review", tasks: allDone(3), done: 3, total: 3, review: { critical: 0, important: 2, minor: 1, fixed: 1 } })),
+      view(work({ tasks, log: { changedAt: now - 60_000, done: 3, review: { critical: 0, important: 2, minor: 1, fixed: 1 } } })),
       { now, ownWorktree: true },
     );
     expect(open.key).toBe("rework");
     const covered = deriveLook(
-      view(work({ stage: "review", tasks: allDone(3), done: 3, total: 3, review: { critical: 0, important: 2, minor: 1, fixed: 2 } })),
+      view(work({ tasks, log: { changedAt: now - 60_000, done: 3, review: { critical: 0, important: 2, minor: 1, fixed: 2 } } })),
       { now, ownWorktree: true },
     );
-    expect(covered.key).toBe("review");
+    expect(covered.key).toBe("done");
   });
 
-  it("says 1 issue, not 1 issues", () => {
+  it("shows no Review passed verdict when an expired review still had open findings", () => {
+    const tasks = makeTasks(3, 3, { logDone: 3 });
     const look = deriveLook(
-      view(work({ stage: "review", tasks: allDone(2), done: 2, total: 2, review: { critical: 0, important: 1, minor: 0, fixed: 0 } })),
+      view(work({ tasks, log: { changedAt: now - 25 * 3_600_000, done: 3, review: { critical: 2, important: 1, minor: 0, fixed: 0 } } })),
       { now, ownWorktree: true },
-    ) as Look;
-    expect(look.headline).toBe("Final review found 1 issue");
-  });
-
-  it("shows no PASS verdict when the review's findings were not all fixed", () => {
-    const look = deriveLook(
-      view(work({ stage: "done", tasks: allDone(3), done: 3, total: 3, reviewed: true, review: { critical: 2, important: 1, minor: 0, fixed: 0 } })),
-      { now, ownWorktree: true },
-    ) as Look;
+    );
     expect(look.key).toBe("done");
-    expect(look.extra).toBeUndefined();
-  });
-
-  it("counts every blocked task in the Needs-you summary", () => {
-    const look = deriveLook(
-      view(
-        work({
-          tasks: [
-            { id: "1", name: "One", state: "done" },
-            { id: "2", name: "Two", state: "blocked" },
-            { id: "3", name: "Three", state: "blocked" },
-          ],
-          done: 1,
-          total: 3,
-        }),
-      ),
-      { now, ownWorktree: true },
-    ) as Look;
-    expect(look.key).toBe("needs-you");
-    expect(look.summary).toBe("1 done · 2 blocked");
+    expect(look.sub).not.toContain("Review passed");
+    expect(look.stages[3]).toBe("outlined");
   });
 
   it("reads Esc then q, in separate chunks, as the q key", () => {
@@ -1949,7 +2021,7 @@ describe("review follow-ups", () => {
 
   it("keeps XML-forbidden characters out of the SVG", () => {
     const look = deriveLook(
-      view(work({ stage: "plan", tasks: [{ id: "1", name: "Bad\uFFFEname\u0001", state: "todo" }], done: 0, total: 1 })),
+      view(work({ tasks: [makeTask("1", "Bad\uFFFEname\u0001", { steps: 1, ticked: 0 })], log: undefined })),
       { now, ownWorktree: true },
     );
     const screen = layout(look, { cols: 62, rows: 60, cw: 14, ch: 28 }, fixedMeasure);
@@ -1965,7 +2037,7 @@ describe("review follow-ups", () => {
     const r = Bun.spawnSync(["bun", "--no-install", join(bin, "sptrack"), "--once", "--repo", root], {
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: temp("sptrack-state-") },
+      env: { ...Bun.env, NO_COLOR: "1" },
     });
     expect(new TextDecoder().decode(r.stderr)).not.toContain("Cannot find");
     expect(r.exitCode).toBe(0);

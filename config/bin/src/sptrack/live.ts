@@ -5,7 +5,7 @@ import { fontFiles, MissingFont } from "./assets";
 import type { Chrome } from "./chrome";
 import { createTokenizer } from "./input";
 import { deleteAll, deleteImage, place, transmit } from "./kitty";
-import type { Grid, Line, layout as Layout } from "./layout";
+import type { Grid, Keys, Line, layout as Layout } from "./layout";
 import { deriveLook } from "./look";
 import type { Measure } from "./measure";
 import { render } from "./render";
@@ -24,6 +24,8 @@ export type LiveDeps = {
   home: string;
   now: () => number;
   exit: (code: number) => void;
+  keys?: Keys;
+  onOpen?: () => void;
   stderr?: (s: string) => void;
   queryTimeoutMs?: number;
   resizeDebounceMs?: number;
@@ -118,6 +120,7 @@ export function runLive(deps: LiveDeps): LiveController {
   const queryTimeoutMs = deps.queryTimeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS;
   const resizeDebounceMs = deps.resizeDebounceMs ?? DEFAULT_RESIZE_DEBOUNCE_MS;
   const spinIntervalMs = deps.spinIntervalMs ?? DEFAULT_SPIN_INTERVAL_MS;
+  const keys: Keys = deps.keys ?? { open: false, hide: "quit" };
   const color = colorEnabled(deps.env);
 
   let mode: "probing" | "image" | "fallback" = "probing";
@@ -199,7 +202,7 @@ export function runLive(deps: LiveDeps): LiveController {
       ...(snap.agent === undefined ? {} : { agent: snap.agent }),
       ownWorktree: snap.ownWorktree,
     });
-    const lines = render(look, { width: cols, height: rows, color });
+    const lines = render(look, { width: cols, height: rows, color, keys });
     output.send(`${clearScreen ? "\x1b[2J" : ""}\x1b[H${lines.join("\n")}`);
   };
 
@@ -232,7 +235,7 @@ export function runLive(deps: LiveDeps): LiveController {
       agent: snap.agent,
       ownWorktree: snap.ownWorktree,
     });
-    const screen = layoutFn(look, grid, measure);
+    const screen = layoutFn(look, grid, measure, keys);
     const chromeSeq = chrome.frame(screen, grid);
 
     let seq = "\x1b[?2026h";
@@ -358,6 +361,9 @@ export function runLive(deps: LiveDeps): LiveController {
           stop();
           deps.exit(0);
           return;
+        }
+        if (token.key === "o" && mode !== "probing") {
+          deps.onOpen?.();
         }
       } else {
         replies.feed(token);

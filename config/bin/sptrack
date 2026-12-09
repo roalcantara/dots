@@ -12,12 +12,13 @@ import { parseArgs } from "node:util";
 
 // The script is linked into ~/.local/bin, so its own real path, not the link's, anchors the modules.
 const here = dirname(realpathSync(import.meta.path));
-const [{ loadView }, { deriveLook }, { readAgent, rexBin }, { render }, { runLive }, { colorEnabled }] = await Promise.all([
+const [{ loadView }, { deriveLook }, { readAgent, rexBin }, { render }, { runLive }, { openPlan }, { colorEnabled }] = await Promise.all([
   import(join(here, "src/sptrack/repo.ts")),
   import(join(here, "src/sptrack/look.ts")),
   import(join(here, "src/sptrack/agent.ts")),
   import(join(here, "src/sptrack/render.ts")),
   import(join(here, "src/sptrack/live.ts")),
+  import(join(here, "src/sptrack/open.ts")),
   import(join(here, "src/sptrack/theme.ts")),
 ]);
 
@@ -33,7 +34,7 @@ Usage: sptrack [--repo <path>] [--block <id>] [--width <n>] [--height <n>] [--on
   -h, --help      show this help
 
 Live mode draws on the alternate screen, redraws when the plan, spec or ledger folders change,
-and quits on q or Ctrl+C.`;
+opens the plan in Rex with o (when --block is given), and quits on q or Ctrl+C.`;
 
 let values: {
   repo?: string;
@@ -133,6 +134,7 @@ if (values.help) {
 
 const repo = resolve(values.repo ?? process.cwd());
 const block = values.block === "" ? undefined : values.block;
+const keys = { open: block !== undefined, hide: (block !== undefined ? "rex" : "quit") as "rex" | "quit" };
 const color = colorEnabled(process.env);
 const fixedWidth = parseSize(values.width);
 const fixedHeight = parseSize(values.height);
@@ -164,6 +166,8 @@ function worktreeTop(): string | undefined {
   }
 }
 
+let lastSnap: ReturnType<typeof takeSnapshot> | undefined;
+
 function takeSnapshot() {
   const now = Date.now();
   try {
@@ -171,10 +175,14 @@ function takeSnapshot() {
     const top = worktreeTop();
     const ownWorktree = view.top !== undefined && top !== undefined && view.top.worktree === top;
     const agent = block === undefined ? undefined : readAgent(block, rexBin());
-    return { view, agent, ownWorktree };
+    const snap = { view, agent, ownWorktree };
+    lastSnap = snap;
+    return snap;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return { view: { repo: basename(repo), other: [], error: message }, ownWorktree: false };
+    const snap = { view: { repo: basename(repo), other: [], error: message }, ownWorktree: false };
+    lastSnap = snap;
+    return snap;
   }
 }
 
@@ -191,7 +199,6 @@ if (values.once) {
     agent: snap.agent,
     ownWorktree: snap.ownWorktree,
   });
-  const keys = { open: block !== undefined, hide: (block !== undefined ? "rex" : "quit") as "rex" | "quit" };
   const lines = render(look, { width, height, color, keys });
   process.stdout.write(`${plain(lines).join("\n")}\n`);
   process.exit(0);
@@ -274,6 +281,13 @@ live = runLive({
   env: process.env,
   home: homedir(),
   now: () => Date.now(),
+  keys,
+  onOpen: () => {
+    const top = lastSnap?.view.top;
+    if (!top || top.kind !== "plan") return;
+    const cur = top.current === undefined ? top.tasks[0] : top.tasks.find((t) => t.id === top.current);
+    openPlan({ rex: rexBin(), block, file: top.file, line: cur?.line ?? 1 });
+  },
   exit: (code: number) => {
     cleanup();
     process.exit(code);
