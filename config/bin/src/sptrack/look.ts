@@ -64,6 +64,12 @@ export type DeriveOptions = {
   quietAfter?: number;
 };
 
+/** Whether the card is on a plan `o` can open: not a spec (a spec's Needs you keeps its spec stage current). */
+export function opensPlan(look: Look): boolean {
+  if (look.key === "spec" || look.key === "idle" || look.key === "empty" || look.key === "error") return false;
+  return look.stages[0] !== "current";
+}
+
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
 const DEFAULT_QUIET_AFTER = 15 * 60_000;
@@ -131,7 +137,6 @@ function taskTitle(task: Task): string {
 function rowLogMark(
   task: Task,
   work: Work,
-  allTicked: boolean,
   now: number,
   quietAfter: number,
 ): LogMark | undefined {
@@ -139,7 +144,7 @@ function rowLogMark(
   if (log === undefined) return undefined;
   if (task.log === "done") return "complete";
   if (task.plan === "ticked") {
-    if (task.id === log.active && !allTicked && now - log.changedAt < quietAfter) return "active";
+    if (task.id === log.active && now - log.changedAt < quietAfter) return "active";
     return "stopped";
   }
   if (task.id === log.active) {
@@ -153,13 +158,12 @@ function rowLogMark(
 function buildRows(
   work: Work,
   key: Look["key"],
-  allTicked: boolean,
   now: number,
   quietAfter: number,
 ): Row[] {
   return work.tasks.map((task) => {
     const current = work.current !== undefined && task.id === work.current;
-    const log = rowLogMark(task, work, allTicked, now, quietAfter);
+    const log = rowLogMark(task, work, now, quietAfter);
     const tint: Tone | undefined = !current
       ? undefined
       : key === "in-progress"
@@ -400,7 +404,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
       barTone: hasSteps ? "waiting" : "disabled",
       stages,
       stageTone: "waiting",
-      rows: buildRows(work, "needs-you", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "needs-you", opts.now, quietAfter),
     };
   }
 
@@ -426,7 +430,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
       barTone: "note",
       stages: ["filled", "filled", "filled", "current", "open"],
       stageTone: "note",
-      rows: buildRows(work, "rework", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "rework", opts.now, quietAfter),
     };
   }
 
@@ -451,7 +455,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
       barTone: "accent",
       stages: ["filled", "filled", "filled", "current", "open"],
       stageTone: "accent",
-      rows: buildRows(work, "review", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "review", opts.now, quietAfter),
     };
   }
 
@@ -484,7 +488,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
       barTone: "done",
       stages: ["filled", "filled", "filled", passed ? "filled" : "outlined", "filled"],
       stageTone: "done",
-      rows: buildRows(work, "done", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "done", opts.now, quietAfter),
     };
   }
 
@@ -515,7 +519,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
             ? ["filled", "filled", "open", "open", "open"]
             : ["filled", "open", "open", "open", "open"],
       stageTone: "waiting",
-      rows: buildRows(work, "quiet", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "quiet", opts.now, quietAfter),
     };
   }
 
@@ -542,7 +546,7 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
       barTone: hasSteps ? "accent" : "disabled",
       stages: ["filled", "filled", "current", "open", "open"],
       stageTone: "accent",
-      rows: buildRows(work, "in-progress", allTicked, opts.now, quietAfter),
+      rows: buildRows(work, "in-progress", opts.now, quietAfter),
     };
   }
 
@@ -567,6 +571,6 @@ export function deriveLook(view: View, opts: DeriveOptions): Look {
     barTone: hasSteps ? "muted" : "disabled",
     stages: totalTasks > 0 ? ["filled", "filled", "open", "open", "open"] : ["filled", "open", "open", "open", "open"],
     stageTone: "muted",
-    rows: buildRows(work, "ready", allTicked, opts.now, quietAfter),
+    rows: buildRows(work, "ready", opts.now, quietAfter),
   };
 }

@@ -156,6 +156,7 @@ function worktreeTop(): string | undefined {
   const run = Bun.spawnSync(["git", "-C", repo, "rev-parse", "--show-toplevel"], {
     stdout: "pipe",
     stderr: "ignore",
+    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
   });
   if (run.exitCode !== 0) return undefined;
   const path = new TextDecoder().decode(run.stdout).trim();

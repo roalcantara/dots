@@ -1,6 +1,6 @@
 // Look -> plain-cell fallback column, exactly `height` rows of `width` cells.
 
-import type { Look, Row as LookRow, StageMark } from "./look";
+import { type Look, type Row as LookRow, opensPlan, type StageMark } from "./look";
 import { type Paint, type Slot, type Tone, theme } from "./theme";
 import { clean, fit, width } from "./text";
 
@@ -175,8 +175,7 @@ function stepperRow(look: Look, cells: number, edgeSlot: Slot): CellRow {
 }
 
 function keyRow(look: Look, cells: number, keys: { open: boolean; hide: "rex" | "quit" }, compact: boolean): CellRow {
-  const hasPlan = look.key !== "spec" && look.key !== "idle" && look.key !== "empty" && look.key !== "error";
-  const showOpen = keys.open && hasPlan;
+  const showOpen = keys.open && opensPlan(look);
   const hideText = keys.hide === "rex" ? "⌥⌘S hide" : "q quit";
   const openText = compact ? "o open" : "o open plan";
   const text = showOpen ? `${openText} · ${hideText}` : hideText;

@@ -1,7 +1,7 @@
 // Cell-grid layout: converts a Look into the fixed-shape Stitch chrome SVG, tracked boxes/texts, and terminal Lines.
 
 import { iconPath } from "./assets";
-import type { Look, Row, Span } from "./look";
+import { type Look, opensPlan, type Row, type Span } from "./look";
 import { fitPx, T, type Font, type Measure } from "./measure";
 import { fitSpans, width } from "./text";
 import { STITCH, type Tone } from "./theme";
@@ -469,8 +469,7 @@ function compactCard(ctx: Ctx, look: Look): number {
 }
 
 function keyLine(ctx: Ctx, top: number, look: Look, keys: Keys, compact: boolean): number {
-  const hasPlan = look.key !== "spec" && look.key !== "idle" && look.key !== "empty" && look.key !== "error";
-  const showOpen = keys.open && hasPlan;
+  const showOpen = keys.open && opensPlan(look);
   const hideText = keys.hide === "rex" ? "⌥⌘S hide" : "q quit";
   const openText = compact ? "o open" : "o open plan";
   const text = showOpen ? `${openText} · ${hideText}` : hideText;

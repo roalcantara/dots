@@ -40,22 +40,11 @@ function worktreeRelative(worktreeRoot: string, path: string): string {
 
 /**
  * The newer of the file's last commit time and, only when git reports uncommitted changes
- * (dirty, untracked, or ignored), its mtime; `0` when neither exists.
+ * (dirty, untracked, or ignored), its mtime; `0` when neither exists. One file through the same
+ * path `loadView` uses (`worktreeChangedAt`).
  */
 export function changedAt(worktree: string, path: string, _now: number): number {
-  const root = canonical(worktree);
-  const full = isAbsolute(path) ? path : join(worktree, path);
-  const target = worktreeRelative(root, path);
-
-  const commitOut = git(worktree, "log", "-1", "--format=%ct", "--", target)?.trim();
-  const commitSec = commitOut ? Number(commitOut) : Number.NaN;
-  const commitMs = Number.isFinite(commitSec) ? commitSec * 1000 : 0;
-
-  const status = git(worktree, "status", "--porcelain", "--ignored", "--", target);
-  const dirty = status !== undefined && status.trim().length > 0;
-  const mtime = dirty ? modifiedAt(full) : 0;
-
-  return Math.max(commitMs, mtime);
+  return worktreeChangedAt(worktree, [worktreeRelative(canonical(worktree), path)])(path);
 }
 
 const commitCache = new Map<string, Map<string, number>>();
@@ -178,6 +167,7 @@ export function isMerged(worktree: string, branch: string, base: string): boolea
   const created = entries[entries.length - 1]!;
   if (created.sha === branchTip) return false;
   if (git(worktree, "merge-base", "--is-ancestor", created.sha, branchTip) === undefined) return false;
-  const ffBase = `merge ${base}: Fast-forward`;
-  return entries.slice(0, -1).some((e) => e.msg !== ffBase);
+  // Only entries that made a commit on the branch count; a pull, rebase or reset that just moved it
+  // onto the base's history leaves a fresh branch with no commits of its own.
+  return entries.slice(0, -1).some((e) => /^(commit\b|cherry-pick:|revert:|merge .+: Merge made)/.test(e.msg));
 }

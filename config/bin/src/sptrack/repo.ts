@@ -315,20 +315,33 @@ export function loadView(opts: { cwd: string; now: number }): View {
   const specs = new Map<string, SpecFile>();
   const changedAtByWorktree = new Map<string, (path: string) => number>();
 
+  // A ledger belongs to the same-named plan in its own worktree; failing that, to the newest one of that
+  // name anywhere (the controller may keep its log in another checkout than the one the plan is ticked in).
+  const newer = (map: Map<string, LedgerFile>, ledger: LedgerFile) => {
+    const prev = map.get(ledger.plan);
+    if (prev === undefined || ledger.mtime > prev.mtime) map.set(ledger.plan, ledger);
+  };
+  const ledgersByWorktree = new Map<string, Map<string, LedgerFile>>();
+  const ledgerAnywhere = new Map<string, LedgerFile>();
+  for (const worktree of worktrees) {
+    const own = new Map<string, LedgerFile>();
+    for (const ledger of readLedgers(worktree)) {
+      newer(own, ledger);
+      newer(ledgerAnywhere, ledger);
+    }
+    ledgersByWorktree.set(worktree.path, own);
+  }
+
   for (const worktree of worktrees) {
     const changedAtOf = worktreeChangedAt(worktree.path, ["docs/superpowers/plans", "docs/superpowers/specs"]);
     changedAtByWorktree.set(worktree.path, changedAtOf);
 
-    const ledgerByPlan = new Map<string, LedgerFile>();
-    for (const ledger of readLedgers(worktree)) {
-      const prev = ledgerByPlan.get(ledger.plan);
-      if (prev === undefined || ledger.mtime > prev.mtime) ledgerByPlan.set(ledger.plan, ledger);
-    }
-
+    const ledgerByPlan = ledgersByWorktree.get(worktree.path) ?? new Map<string, LedgerFile>();
     const merged = mergedByWorktree.get(worktree.path) ?? false;
     for (const plan of readPlans(worktree, changedAtOf)) {
       if (plan.facts.spec !== undefined) namedSpecs.add(plan.facts.spec);
-      const work = buildPlanWork(plan, ledgerByPlan.get(plan.name), merged, base);
+      const ledger = ledgerByPlan.get(plan.name) ?? ledgerAnywhere.get(plan.name);
+      const work = buildPlanWork(plan, ledger, merged, base);
       const prev = dedupedPlans.get(plan.name);
       if (prev === undefined || preferPlan(work, prev, toplevel)) {
         dedupedPlans.set(plan.name, work);

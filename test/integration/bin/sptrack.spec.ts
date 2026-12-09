@@ -253,12 +253,12 @@ function ledgerFor(plan: string, body: string): string {
   return `# SDD ledger — plan: docs/superpowers/plans/${plan}.md\n${body}`;
 }
 
-function repoWith(opts: { ledger?: string; plan?: string; mtime?: number } = {}): { root: string; stateDir: string } {
+function repoWith(opts: { ledger?: string; plan?: string; mtime?: number } = {}): { root: string } {
   const root = initRepo("fix/rex-leftovers");
   const plan = opts.plan ?? "2026-12-04-rex-leftovers";
   addPlan(root, plan, read(`plans/${plan}.md`));
   if (opts.ledger) addLedger(root, plan, read(`ledgers/${opts.ledger}.md`), opts.mtime);
-  return { root, stateDir: temp("sptrack-state-") };
+  return { root };
 }
 
 describe("git", () => {
@@ -298,6 +298,17 @@ describe("git", () => {
     git(root, "checkout", "-q", "-b", "feat/fresh");
     expect(defaultBranch(root)).toBe("main");
     expect(isMerged(root, "feat/fresh", "main")).toBe(false);
+  });
+
+  it("isMerged is false for a fresh branch moved onto a newer main", () => {
+    const root = initRepo("main");
+    git(root, "branch", "feat/moved");
+    writeAt(join(root, "main.txt"), "hi\n");
+    git(root, "add", "main.txt");
+    git(root, "commit", "-qm", "main moves on");
+    git(root, "checkout", "-q", "feat/moved");
+    git(root, "rebase", "-q", "main");
+    expect(isMerged(root, "feat/moved", "main")).toBe(false);
   });
 
   it("isMerged is true after the branch's commit is merged into main", () => {
@@ -480,6 +491,22 @@ describe("repo", () => {
     expect(v.top?.tasksTicked).toBe(2);
     expect(v.top?.branch).toBe("feat/work");
     expect(v.other).toEqual([]);
+  });
+
+  it("a ledger kept in another worktree still reaches the most ticked copy", () => {
+    const plan = "2026-12-05-shared";
+    const a = initRepo("main");
+    addPlan(a, plan, "## Task 1: One\n- [ ] a\n## Task 2: Two\n- [ ] b\n", now - DAY);
+    commitAt(a, `docs/superpowers/plans/${plan}.md`, now - DAY, "add plan");
+    addLedger(a, plan, ledgerFor(plan, "Task 1: complete\nTask 2: dispatched\n"), now - 60_000);
+
+    const b = join(temp("sptrack-wt-"), "wt");
+    git(a, "worktree", "add", "-q", "-b", "feat/work", b);
+    addPlan(b, plan, "## Task 1: One\n- [x] a\n## Task 2: Two\n- [ ] b\n", now - 60_000);
+
+    const v = loadView({ cwd: a, now });
+    expect(v.top?.branch).toBe("feat/work");
+    expect(v.top?.log).toMatchObject({ done: 1, active: "2" });
   });
 
   it("main card order follows rules 1 to 6 and sets newest for idle", () => {

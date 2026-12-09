@@ -401,6 +401,17 @@ describe("look", () => {
       }),
     );
     expect(stoppedOnTicked.rows[0]).toMatchObject({ id: "1", plan: "ticked", log: "stopped" });
+
+    const lastTickedUnderReview = lookOf(
+      work({
+        tasks: [
+          makeTask("1", "One", { steps: 2, ticked: 2, log: "done" }),
+          makeTask("2", "Two", { steps: 2, ticked: 2, log: "active", phase: { step: "review" } }),
+        ],
+        log: { changedAt: now - 60_000, done: 1, active: "2" },
+      }),
+    );
+    expect(lastTickedUnderReview.rows[1]).toMatchObject({ id: "2", plan: "ticked", log: "active" });
     expect(stoppedOnTicked.rows[0]?.tint).toBeUndefined();
 
     const ahead = lookOf(
@@ -871,6 +882,14 @@ describe("layout", () => {
     const sNoPlan = layout(empty, grid, fixedMeasure, REX_KEYS);
     expect(sNoPlan.lines.some((l) => l.spans.map((s) => s.t).join("") === "⌥⌘S hide")).toBe(true);
     expect(sNoPlan.lines.some((l) => l.spans.map((s) => s.t).join("").includes("o open"))).toBe(false);
+
+    const specNeedsYou = deriveLook(
+      view(work({ kind: "spec", tasks: [], steps: 0, stepsTicked: 0, tasksTicked: 0 })),
+      { now: Date.parse("2026-12-07T12:00:00Z"), ownWorktree: true, agent: { blocked: true, text: "Which API?" } },
+    );
+    expect(specNeedsYou.key).toBe("needs-you");
+    const sSpec = layout(specNeedsYou, grid, fixedMeasure, REX_KEYS);
+    expect(sSpec.lines.some((l) => l.spans.map((s) => s.t).join("").includes("o open"))).toBe(false);
   });
 
   it('compact card drops only the supporting line and the pill extra; its key line reads "o open · ⌥⌘S hide"', () => {
@@ -1893,6 +1912,7 @@ describe("live", () => {
       file: "/repo/docs/superpowers/plans/2026-12-09-plan.md",
       line: 72,
       spawn: fakeSpawn,
+      env: {},
     });
     expect(ok).toBe(true);
     expect(unrefed).toBe(true);
@@ -1910,6 +1930,16 @@ describe("live", () => {
       "72",
       "/repo/docs/superpowers/plans/2026-12-09-plan.md",
     ]);
+  });
+
+  it("o copies VISUAL and EDITOR into the split when they are set", () => {
+    const calls: string[][] = [];
+    const fakeSpawn = ((argv: string[]) => {
+      calls.push(argv);
+      return { unref: () => {} };
+    }) as unknown as typeof Bun.spawn;
+    openPlan({ rex: "rex", block: "b", file: "/p.md", line: 3, spawn: fakeSpawn, env: { EDITOR: "nvim", VISUAL: "" } });
+    expect(calls[0]!.slice(0, 7)).toEqual(["rex", "split", "-b", "b", "--env", "EDITOR", "--"]);
   });
 
   it("o is a no-op without rex or a plan", () => {
