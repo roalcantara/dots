@@ -25,6 +25,7 @@ and builds reproducible development Docker images under `distros/`.
 1. **Brainstorm & Spec:** Explore requirements and create design specs under `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`.
 2. **Plan:** Draft an implementation plan with step-by-step checkboxes under `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
 3. **Implement:** Work in an isolated worktree. Old specs and plans live in git history only.
+4. **Tick as you go:** when a plan task is complete, tick its steps (`- [x]`) in the plan before moving to the next task. sptrack reads the ticks as the plan's progress.
 
 The repo's next tasks live in the root [`TODO.yaml`](TODO.yaml), managed with `xc` (roalcantara/xcheck, the Brewfile's
 last tier) run from the repo root; the blog's are separate in [`docs/blog/TODO.yaml`](docs/blog/TODO.yaml)
