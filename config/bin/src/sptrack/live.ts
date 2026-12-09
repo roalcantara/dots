@@ -194,14 +194,12 @@ export function runLive(deps: LiveDeps): LiveController {
     if (stopped) return;
     const { cols, rows } = normalizeGridSize(deps.term.size());
     const snap = deps.snapshot();
-    const lines = render(snap.view, {
-      width: cols,
-      height: rows,
-      color,
+    const look = deriveLook(snap.view, {
       now: deps.now(),
-      agent: snap.agent,
+      ...(snap.agent === undefined ? {} : { agent: snap.agent }),
       ownWorktree: snap.ownWorktree,
     });
+    const lines = render(look, { width: cols, height: rows, color });
     output.send(`${clearScreen ? "\x1b[2J" : ""}\x1b[H${lines.join("\n")}`);
   };
 

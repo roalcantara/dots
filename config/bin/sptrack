@@ -12,8 +12,9 @@ import { parseArgs } from "node:util";
 
 // The script is linked into ~/.local/bin, so its own real path, not the link's, anchors the modules.
 const here = dirname(realpathSync(import.meta.path));
-const [{ loadView }, { readAgent, rexBin }, { render }, { runLive }, { colorEnabled }] = await Promise.all([
+const [{ loadView }, { deriveLook }, { readAgent, rexBin }, { render }, { runLive }, { colorEnabled }] = await Promise.all([
   import(join(here, "src/sptrack/repo.ts")),
+  import(join(here, "src/sptrack/look.ts")),
   import(join(here, "src/sptrack/agent.ts")),
   import(join(here, "src/sptrack/render.ts")),
   import(join(here, "src/sptrack/live.ts")),
@@ -185,14 +186,13 @@ function plain(lines: string[]): string[] {
 if (values.once) {
   const { width, height } = dimensions();
   const snap = takeSnapshot();
-  const lines = render(snap.view, {
-    width,
-    height,
-    color,
+  const look = deriveLook(snap.view, {
     now: Date.now(),
     agent: snap.agent,
     ownWorktree: snap.ownWorktree,
   });
+  const keys = { open: block !== undefined, hide: (block !== undefined ? "rex" : "quit") as "rex" | "quit" };
+  const lines = render(look, { width, height, color, keys });
   process.stdout.write(`${plain(lines).join("\n")}\n`);
   process.exit(0);
 }

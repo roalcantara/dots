@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
 import { changedAt, defaultBranch, isMerged } from "../../../config/bin/src/sptrack/git";
+import { deriveLook, type Look } from "../../../config/bin/src/sptrack/look";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
 import { loadView, liveKind, type View, type Work } from "../../../config/bin/src/sptrack/repo";
 import { render } from "../../../config/bin/src/sptrack/render";
@@ -585,154 +586,97 @@ describe("agent", () => {
   });
 });
 
-function sampleView(): View {
+function sampleLook(overrides: Partial<Look> = {}): Look {
   return {
-    repo: "dots",
-    top: {
-      name: "2026-12-04-rex-leftovers",
-      worktree: "/repo",
-      branch: "fix/rex-leftovers",
-      stage: "tasks",
-      tasks: [
-        { id: "1", name: "Leftover lookup + doctor", state: "done" },
-        { id: "2", name: "Open yb term on the focused display", state: "done" },
-        { id: "3", name: "Manual checks", state: "done" },
-        { id: "4", name: "Clean machine, verify login", state: "blocked" },
-        { id: "5", name: "Quality gate", state: "todo" },
-      ],
-      current: "4",
-      done: 3,
-      total: 5,
-      rulings: 5,
-      minors: 3,
-      fixes: 0,
-      unknown: 2,
-      blocked: { task: "4", text: "Task 4: implementer BLOCKED: approve rm?" },
-      changedAt: now - 4 * 60_000,
-    },
-    other: [
-      {
-        name: "2026-11-20-blog-cover",
-        worktree: "/repo",
-        branch: "main",
-        stage: "review",
-        tasks: [],
-        done: 1,
-        total: 1,
-        rulings: 0,
-        minors: 0,
-        fixes: 0,
-        unknown: 0,
-      },
+    key: "done",
+    plan: "2026-12-07-sptrack-ui",
+    branch: "fix/lig-alias-rex",
+    merged: false,
+    age: "updated 5h ago",
+    stroke: "done",
+    pill: { icon: { name: "check_circle", fill: 1 }, word: "DONE", tone: "done", bg: "tintDone", stroke: "done" },
+    count: { done: 11, total: 11, tone: "done" },
+    logCount: 10,
+    title: "All 11 tasks ticked",
+    sub: "No final review recorded",
+    bar: 1,
+    barTone: "done",
+    stages: ["filled", "filled", "filled", "outlined", "filled"],
+    stageTone: "done",
+    rows: [
+      { id: "1", name: [{ t: "1. Ticked complete", tone: "text" }], plan: "ticked", log: "complete", current: false },
+      { id: "2", name: [{ t: "2. Partial active", tone: "accent", bold: true }], plan: "partial", log: "active", current: true, tint: "tintAccent" },
+      { id: "3", name: [{ t: "3. Open quiet", tone: "muted" }], plan: "open", log: "quiet", current: false },
+      { id: "4", name: [{ t: "4. Open blocked", tone: "muted" }], plan: "open", log: "blocked", current: false },
+      { id: "5", name: [{ t: "5. Ticked stopped", tone: "text" }], plan: "ticked", log: "stopped", current: false },
     ],
+    others: [{ name: "2026-12-08-verdict", branch: "feat/verdict", done: 3, total: 5 }],
+    ...overrides,
   };
-}
-
-function viewWithTitle(title: string): View {
-  const v = sampleView();
-  (v.top as Work).tasks[0] = { id: "1", name: title, state: "done" };
-  return v;
-}
-
-function viewWithTasks(count: number, current: number): View {
-  const v = sampleView();
-  v.top = {
-    ...(v.top as Work),
-    tasks: Array.from({ length: count }, (_, i) => ({
-      id: String(i + 1),
-      name: `Task ${i + 1} of the plan`,
-      state: i + 1 === current ? "active" : "done",
-    })),
-    current: String(current),
-    done: count - 1,
-    total: count,
-    blocked: undefined,
-  };
-  v.other = [];
-  return v;
 }
 
 describe("render", () => {
-  const plain = (v: View, w = 40, h = 30, extra: { agent?: AgentState; ownWorktree?: boolean } = {}) =>
-    render(v, { width: w, height: h, color: false, now, ownWorktree: true, ...extra });
+  const defaultKeys = { open: true, hide: "rex" as const };
+  const plain = (look: Look, w = 44, h = 30, keys: { open: boolean; hide: "rex" | "quit" } = defaultKeys) =>
+    render(look, { width: w, height: h, color: false, keys }).map((l) => l.replace(/\x1b\[[0-9;]*m/g, ""));
 
-  it("draws the sections in order at 40 columns", () => {
-    const out = plain(sampleView()).join("\n");
-    for (const s of ["SUPERPOWERS", "TASKS", "4 of 5", "NEEDS YOU", "LEDGER", "OTHER WORK", "⌥⌘S", "hide"])
+  it("render shows pill word, counts, title and sub as text", () => {
+    const out = plain(sampleLook()).join("\n");
+    for (const s of [
+      "2026-12-07-sptrack-ui",
+      "DONE",
+      "10/11 · 11/11",
+      "All 11 tasks ticked",
+      "No final review recorded",
+      "o open plan · ⌥⌘S hide",
+    ]) {
       expect(out).toContain(s);
-    expect(out.indexOf("TASKS")).toBeLessThan(out.indexOf("LEDGER"));
+    }
+  });
+
+  it("rows show plan and log marks as ✓ ◐ ○ and ✓ … ⏸ ⚠", () => {
+    const lines = plain(sampleLook(), 44, 30);
+    const row1 = lines.find((l) => l.includes("1. Ticked complete"))!;
+    const row2 = lines.find((l) => l.includes("2. Partial active"))!;
+    const row3 = lines.find((l) => l.includes("3. Open quiet"))!;
+    const row4 = lines.find((l) => l.includes("4. Open blocked"))!;
+    expect(row1).toContain("✓");
+    expect(row2).toContain("◐");
+    expect(row2).toContain("…");
+    expect(row3).toContain("○");
+    expect(row3).toContain("⏸");
+    expect(row4).toContain("○");
+    expect(row4).toContain("⚠");
   });
 
   it("keeps every line exactly the width, even with hostile titles", () => {
-    const out = plain(viewWithTitle("\x1b[2J日本語👩‍👩‍👧 " + "x".repeat(200)), 40);
+    const hostile = sampleLook({
+      title: "\x1b[2J日本語👩‍👩‍👧 " + "x".repeat(200),
+      rows: [{ id: "1", name: [{ t: "1. \x1b[2J日本語👩‍👩‍👧 " + "y".repeat(200), tone: "text" }], plan: "ticked", current: false }],
+    });
+    const out = plain(hostile, 40, 24);
+    expect(out.length).toBe(24);
     expect(out.every((l) => width(l) === 40)).toBe(true);
     expect(out.join("")).not.toContain("\x1b[2J");
   });
 
-  it("returns exactly height lines and shrinks the task list around the current task", () => {
-    const out = plain(viewWithTasks(30, 17), 40, 20);
+  it("returns exactly height lines and keeps the current task visible when windowed", () => {
+    const rows = Array.from({ length: 30 }, (_, i) => ({
+      id: String(i + 1),
+      name: [{ t: `${i + 1}. Task ${i + 1} of the plan`, tone: "text" as const }],
+      plan: (i < 16 ? "ticked" : i === 16 ? "partial" : "open") as "ticked" | "partial" | "open",
+      current: i === 16,
+    }));
+    const out = plain(sampleLook({ rows, others: [] }), 40, 20);
     expect(out.length).toBe(20);
     expect(out.join("\n")).toContain("… ");
-    expect(out.join("\n")).toContain("17 ");
+    expect(out.join("\n")).toContain("17. Task 17");
   });
 
-  it("prefers the agent's message for NEEDS YOU in its own worktree only", () => {
-    expect(plain(sampleView(), 40, 30, { agent: { blocked: true, text: "Approve rm?" } }).join("\n")).toContain(
-      "Approve rm?",
-    );
-    expect(
-      plain(sampleView(), 40, 30, { agent: { blocked: true, text: "Approve rm?" }, ownWorktree: false }).join("\n"),
-    ).not.toContain("Approve rm?");
-  });
-
-  it("goes compact below 28 columns", () => {
-    const out = plain(sampleView(), 26).join("\n");
-    expect(out).toContain("4 of 5");
-    expect(out).not.toContain("LEDGER");
-  });
-
-  it("draws the empty, error, spec and recorded views", () => {
-    expect(plain({ repo: "dots", other: [] }).join("\n")).toContain("No Superpowers plan in");
-    expect(plain({ repo: "dots", other: [], error: "not a git repository" }).join("\n")).toContain(
-      "✗ not a git repository",
-    );
-
-    const spec = sampleView();
-    spec.top = { ...(spec.top as Work), stage: "spec", tasks: [], current: undefined, done: 0, total: 0, blocked: undefined };
-    expect(plain(spec).join("\n")).toContain("No plan yet");
-
-    const recorded = sampleView();
-    recorded.top = {
-      ...(recorded.top as Work),
-      stage: "done",
-      tasks: [],
-      current: undefined,
-      done: 4,
-      total: 5,
-      recorded: { done: 4, total: 5 },
-      blocked: undefined,
-    };
-    expect(plain(recorded).join("\n")).toContain("4 of 5 recorded");
-  });
-
-  it("keeps every state's symbol without color", () => {
-    const out = plain(sampleView()).join("\n");
-    for (const s of ["✓", "●", "·"]) expect(out).toContain(s);
-  });
-
-  it("never hides the current task behind a '… more' marker, however short the pane", () => {
-    for (let h = 8; h <= 30; h++) {
-      const out = plain(viewWithTasks(10, 5), 40, h).join("\n");
-      if (out.includes(" more")) expect(out).toContain("Task 5 of the plan");
-    }
-  });
-
-  it("does not repeat the task prefix in NEEDS YOU", () => {
-    const v = sampleView();
-    (v.top as Work).blocked = { task: "2", text: "Tasks 2+3: BLOCKED" };
-    const out = plain(v).join("\n");
-    expect(out).toContain("Tasks 2+3: BLOCKED");
-    expect(out).not.toContain("Task 2: Tasks");
+  it("goes compact below 28 columns and drops supporting line", () => {
+    const out = plain(sampleLook(), 26, 20).join("\n");
+    expect(out).toContain("DONE");
+    expect(out).not.toContain("No final review recorded");
   });
 });
 
@@ -763,13 +707,34 @@ describe("cli", () => {
     expect(r.stdout).toContain("sptrack");
   });
 
-  it("draws one frame with --once through a symlink, like ~/.local/bin", () => {
+  it("cli --once prints the ticks-first card for a fixture repo", () => {
     const link = join(temp("sptrack-link-"), "sptrack");
     symlinkSync(scriptPath("sptrack"), link);
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
-    const r = run(["--once", "--repo", root, "--width", "40"], { NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir }, link);
+    const root = initRepo("feat/ticks");
+    const plan = "2026-12-09-fixture";
+    addPlan(
+      root,
+      plan,
+      [
+        "## Task 1: First",
+        "- [x] step a",
+        "- [x] step b",
+        "## Task 2: Second",
+        "- [x] step c",
+        "- [ ] step d",
+        "## Task 3: Third",
+        "- [ ] step e",
+      ].join("\n"),
+      Date.now() - 60_000,
+    );
+    addLedger(root, plan, ledgerFor(plan, "Task 1: complete\nTask 2: dispatched\n"), Date.now() - 30_000);
+
+    const r = run(["--once", "--repo", root, "--width", "44"], { NO_COLOR: "1" }, link);
     expect(r.exitCode).toBe(0);
-    expect(r.stdout).toContain("4 of 5");
+    expect(r.stdout).toContain("IN PROGRESS");
+    expect(r.stdout).toContain("1/3 · 1/3");
+    expect(r.stdout).toContain("Task 2 · Second");
+    expect(r.stdout).toContain("3 of 5 steps ticked");
     expect(r.stdout).not.toContain("\x1b[");
   });
 
@@ -777,18 +742,18 @@ describe("cli", () => {
     const dir = temp("sptrack-nogit-");
     const r = run(["--once", "--repo", dir], { NO_COLOR: "1" });
     expect(r.exitCode).toBe(0);
-    expect(r.stdout).toContain("not a git repository");
+    expect(r.stdout).toContain("Not a git repository");
   });
 
   it("restores the terminal when killed with SIGTERM", async () => {
     const link = join(temp("sptrack-link-"), "sptrack");
     symlinkSync(scriptPath("sptrack"), link);
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const { root } = repoWith({ ledger: "rex-leftovers" });
     const proc = Bun.spawn(["script", "-q", "/dev/null", link, "--repo", root], {
       stdin: "ignore",
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir },
+      env: { ...Bun.env, NO_COLOR: "1" },
     });
     await Bun.sleep(700);
     // `script` runs the tracker as a child; signal it (not `script`) so it restores before the PTY closes.
@@ -805,12 +770,12 @@ describe("cli", () => {
   it("exits 0 quietly with empty stderr when stdout closes with EPIPE", async () => {
     const link = join(temp("sptrack-link-"), "sptrack");
     symlinkSync(scriptPath("sptrack"), link);
-    const { root, stateDir } = repoWith({ ledger: "rex-leftovers" });
+    const { root } = repoWith({ ledger: "rex-leftovers" });
     const proc = Bun.spawn([link, "--repo", root], {
       stdin: "ignore",
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...Bun.env, NO_COLOR: "1", SPTRACK_STATE_DIR: stateDir },
+      env: { ...Bun.env, NO_COLOR: "1" },
     });
     const reader = proc.stdout.getReader();
     await reader.read();
