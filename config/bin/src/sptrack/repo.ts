@@ -1,8 +1,8 @@
 // The repo as the tracker sees it: worktrees, plans, ledgers, specs, and the plan to show on top.
 
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { changedAt, defaultBranch, git, isMerged } from "./git";
+import { defaultBranch, git, isMerged, worktreeChangedAt } from "./git";
 import { type LedgerFacts, parseLedger, parsePlan, type Phase, type PlanFacts, type TaskState } from "./parse";
 import { clean } from "./text";
 
@@ -103,10 +103,14 @@ function readWorktrees(toplevel: string): Worktree[] {
 
   let path: string | undefined;
   let branch: string | undefined;
+  let prunable = false;
   const flush = () => {
-    if (path !== undefined) list.push({ path: canonical(path), branch: branch ?? "detached" });
+    if (path !== undefined && !prunable && existsSync(path)) {
+      list.push({ path: canonical(path), branch: branch ?? "detached" });
+    }
     path = undefined;
     branch = undefined;
+    prunable = false;
   };
   for (const raw of out.split("\n")) {
     const line = raw.trimEnd();
@@ -120,12 +124,13 @@ function readWorktrees(toplevel: string): Worktree[] {
     if (key === "worktree") path = value;
     else if (key === "branch") branch = value.replace(/^refs\/heads\//, "");
     else if (key === "detached") branch = "detached";
+    else if (key === "prunable") prunable = true;
   }
   flush();
   return list.length > 0 ? list : [{ path: toplevel, branch: "detached" }];
 }
 
-function readPlans(worktree: Worktree, now: number): PlanFile[] {
+function readPlans(worktree: Worktree, changedAtOf: (path: string) => number): PlanFile[] {
   const dir = join(worktree.path, "docs/superpowers/plans");
   const plans: PlanFile[] = [];
   for (const entry of entries(dir)) {
@@ -138,23 +143,29 @@ function readPlans(worktree: Worktree, now: number): PlanFile[] {
       file,
       worktree,
       facts: parsePlan(text),
-      changedAt: changedAt(worktree.path, file, now),
+      changedAt: changedAtOf(file),
     });
   }
   return plans;
 }
 
-function readSpecs(worktree: Worktree, now: number): SpecFile[] {
+function readSpecs(
+  worktree: Worktree,
+  namedSpecs: ReadonlySet<string>,
+  changedAtOf: (path: string) => number,
+): SpecFile[] {
   const dir = join(worktree.path, "docs/superpowers/specs");
   const specs: SpecFile[] = [];
   for (const entry of entries(dir)) {
     if (!entry.isFile || !entry.name.endsWith("-design.md")) continue;
+    const name = entry.name.replace(/\.md$/, "");
+    if (namedSpecs.has(name)) continue;
     const file = join(dir, entry.name);
     specs.push({
-      name: entry.name.replace(/\.md$/, ""),
+      name,
       file,
       worktree,
-      changedAt: changedAt(worktree.path, file, now),
+      changedAt: changedAtOf(file),
     });
   }
   return specs;
@@ -302,8 +313,12 @@ export function loadView(opts: { cwd: string; now: number }): View {
   const dedupedPlans = new Map<string, Work>();
   const namedSpecs = new Set<string>();
   const specs = new Map<string, SpecFile>();
+  const changedAtByWorktree = new Map<string, (path: string) => number>();
 
   for (const worktree of worktrees) {
+    const changedAtOf = worktreeChangedAt(worktree.path, ["docs/superpowers/plans", "docs/superpowers/specs"]);
+    changedAtByWorktree.set(worktree.path, changedAtOf);
+
     const ledgerByPlan = new Map<string, LedgerFile>();
     for (const ledger of readLedgers(worktree)) {
       const prev = ledgerByPlan.get(ledger.plan);
@@ -311,7 +326,7 @@ export function loadView(opts: { cwd: string; now: number }): View {
     }
 
     const merged = mergedByWorktree.get(worktree.path) ?? false;
-    for (const plan of readPlans(worktree, now)) {
+    for (const plan of readPlans(worktree, changedAtOf)) {
       if (plan.facts.spec !== undefined) namedSpecs.add(plan.facts.spec);
       const work = buildPlanWork(plan, ledgerByPlan.get(plan.name), merged, base);
       const prev = dedupedPlans.get(plan.name);
@@ -319,8 +334,11 @@ export function loadView(opts: { cwd: string; now: number }): View {
         dedupedPlans.set(plan.name, work);
       }
     }
+  }
 
-    for (const spec of readSpecs(worktree, now)) {
+  for (const worktree of worktrees) {
+    const changedAtOf = changedAtByWorktree.get(worktree.path)!;
+    for (const spec of readSpecs(worktree, namedSpecs, changedAtOf)) {
       const prev = specs.get(spec.name);
       if (
         prev === undefined ||

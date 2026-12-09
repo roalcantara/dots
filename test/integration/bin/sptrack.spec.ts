@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readAgent, type AgentState } from "../../../config/bin/src/sptrack/agent";
-import { changedAt, defaultBranch, isMerged } from "../../../config/bin/src/sptrack/git";
+import { changedAt, defaultBranch, git as gitQuery, isMerged } from "../../../config/bin/src/sptrack/git";
 import { deriveLook, type Look } from "../../../config/bin/src/sptrack/look";
 import { parseLedger, parsePlan } from "../../../config/bin/src/sptrack/parse";
 import { loadView, liveKind, type View, type Work } from "../../../config/bin/src/sptrack/repo";
@@ -328,6 +328,10 @@ describe("git", () => {
     git(root, "commit", "-qm", "open commit");
     expect(isMerged(root, "feat/open", "main")).toBe(false);
   });
+
+  it("git returns undefined when cwd does not exist", () => {
+    expect(gitQuery("/tmp/sptrack-does-not-exist-999999", "status")).toBeUndefined();
+  });
 });
 
 function commitAt(root: string, rel: string, at: number, msg = "commit"): void {
@@ -557,6 +561,56 @@ describe("repo", () => {
     const v = loadView({ cwd: root, now });
     expect(v.top).toBeUndefined();
     expect(v.newest).toBeUndefined();
+  });
+
+  it("skips a deleted prunable worktree and missing cwd without throwing ENOENT", () => {
+    expect(loadView({ cwd: "/tmp/sptrack-missing-cwd-999999", now }).error).toBe("not a git repository");
+
+    const root = initRepo("main");
+    const plan = "2026-12-05-survives";
+    addPlan(root, plan, "## Task 1: One\n- [x] a\n## Task 2: Two\n- [ ] b\n", now - 60_000);
+
+    const holder = temp("sptrack-prunable-");
+    const wt = join(holder, "gone");
+    git(root, "worktree", "add", "-q", "-b", "feat/gone", wt);
+    rmSync(wt, { recursive: true, force: true });
+
+    const v = loadView({ cwd: root, now });
+    expect(v.error).toBeUndefined();
+    expect(v.top?.name).toBe(plan);
+  });
+
+  it("batches git queries per worktree and caches clean commit times by HEAD", () => {
+    const root = initRepo("main");
+    const oldAt = now - 20 * DAY;
+    for (let i = 1; i <= 15; i++) {
+      const name = `2026-11-${String(i).padStart(2, "0")}-p${i}`;
+      const spec = `${name}-design`;
+      addSpec(root, spec, oldAt);
+      addPlan(root, name, `**Spec:** \`docs/superpowers/specs/${spec}.md\`\n## Task 1: A\n- [x] a\n`, oldAt);
+    }
+    const dateStr = `${Math.floor(oldAt / 1000)} +0000`;
+    git(root, "add", "docs");
+    gitEnv(root, { GIT_AUTHOR_DATE: dateStr, GIT_COMMITTER_DATE: dateStr }, "commit", "-qm", "bulk plans");
+
+    // Touch all committed files to now: batched lookup must still use commit time, not mtime
+    for (let i = 1; i <= 15; i++) {
+      const name = `2026-11-${String(i).padStart(2, "0")}-p${i}`;
+      utimesSync(join(root, "docs/superpowers/plans", `${name}.md`), now / 1000, now / 1000);
+    }
+    // Add one dirty plan from today
+    addPlan(root, "2026-12-05-live", "## Task 1: A\n- [x] a\n## Task 2: B\n- [ ] b\n", now - 60_000);
+
+    // Warm once, then measure a refresh tick
+    const v1 = loadView({ cwd: root, now });
+    expect(v1.top?.name).toBe("2026-12-05-live");
+    expect(v1.other).toEqual([]);
+
+    const t0 = performance.now();
+    const v2 = loadView({ cwd: root, now });
+    const elapsedMs = performance.now() - t0;
+    expect(v2.top?.name).toBe("2026-12-05-live");
+    expect(elapsedMs).toBeLessThan(120);
   });
 });
 

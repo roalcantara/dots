@@ -4,13 +4,17 @@ import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
 export function git(cwd: string, ...args: string[]): string | undefined {
-  const r = Bun.spawnSync(["git", ...args], {
-    cwd,
-    stdout: "pipe",
-    stderr: "ignore",
-    env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
-  });
-  return r.exitCode === 0 ? new TextDecoder().decode(r.stdout) : undefined;
+  try {
+    const r = Bun.spawnSync(["git", ...args], {
+      cwd,
+      stdout: "pipe",
+      stderr: "ignore",
+      env: { ...Bun.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+    });
+    return r.exitCode === 0 ? new TextDecoder().decode(r.stdout) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function canonical(path: string): string {
@@ -29,14 +33,19 @@ function modifiedAt(path: string): number {
   }
 }
 
+function worktreeRelative(worktreeRoot: string, path: string): string {
+  const rel = isAbsolute(path) ? relative(worktreeRoot, canonical(path)) : path;
+  return rel && !rel.startsWith("..") ? rel.replace(/\\/g, "/") : path.replace(/\\/g, "/");
+}
+
 /**
  * The newer of the file's last commit time and, only when git reports uncommitted changes
  * (dirty, untracked, or ignored), its mtime; `0` when neither exists.
  */
 export function changedAt(worktree: string, path: string, _now: number): number {
+  const root = canonical(worktree);
   const full = isAbsolute(path) ? path : join(worktree, path);
-  const rel = isAbsolute(path) ? relative(canonical(worktree), canonical(path)) : path;
-  const target = rel && !rel.startsWith("..") ? rel : path;
+  const target = worktreeRelative(root, path);
 
   const commitOut = git(worktree, "log", "-1", "--format=%ct", "--", target)?.trim();
   const commitSec = commitOut ? Number(commitOut) : Number.NaN;
@@ -47,6 +56,74 @@ export function changedAt(worktree: string, path: string, _now: number): number 
   const mtime = dirty ? modifiedAt(full) : 0;
 
   return Math.max(commitMs, mtime);
+}
+
+const commitCache = new Map<string, Map<string, number>>();
+const MAX_CACHE_ENTRIES = 64;
+
+function parseDirtySet(worktree: string, prefixes: string[]): Set<string> {
+  const dirty = new Set<string>();
+  const out = git(worktree, "status", "--porcelain", "-uall", "--ignored", "-z", "--", ...prefixes);
+  if (!out) return dirty;
+  const parts = out.split("\0");
+  for (let i = 0; i < parts.length; i++) {
+    const entry = parts[i];
+    if (!entry || entry.length < 4) continue;
+    const xy = entry.slice(0, 2);
+    const path = entry.slice(3).replace(/\\/g, "/");
+    dirty.add(path);
+    if (xy.includes("R") || xy.includes("C")) i++;
+  }
+  return dirty;
+}
+
+function readCommitTimes(worktree: string, root: string, prefixes: string[]): Map<string, number> {
+  const head = git(worktree, "rev-parse", "--verify", "--quiet", "HEAD")?.trim();
+  if (!head) return new Map();
+
+  const key = `${root}\0${head}\0${prefixes.join("\0")}`;
+  const cached = commitCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const times = new Map<string, number>();
+  const out = git(worktree, "-c", "core.quotepath=false", "log", "--format=%x1e%ct", "--name-only", "--", ...prefixes);
+  if (out) {
+    let currentMs = 0;
+    for (const raw of out.split("\n")) {
+      const line = raw.trimEnd();
+      if (!line) continue;
+      if (line.startsWith("\x1e")) {
+        const sec = Number(line.slice(1));
+        currentMs = Number.isFinite(sec) ? sec * 1000 : 0;
+        continue;
+      }
+      if (currentMs > 0 && !times.has(line)) {
+        times.set(line, currentMs);
+      }
+    }
+  }
+
+  if (commitCache.size >= MAX_CACHE_ENTRIES) commitCache.clear();
+  commitCache.set(key, times);
+  return times;
+}
+
+/**
+ * Batched `changedAt` lookup for one worktree: runs one `git status` per call and caches clean
+ * commit times per `(worktree, HEAD)` so refresh ticks do not spawn git per file.
+ */
+export function worktreeChangedAt(worktree: string, prefixes: string[]): (path: string) => number {
+  const root = canonical(worktree);
+  const dirty = parseDirtySet(worktree, prefixes);
+  const commits = readCommitTimes(worktree, root, prefixes);
+
+  return (path: string): number => {
+    const full = isAbsolute(path) ? path : join(worktree, path);
+    const rel = worktreeRelative(root, path);
+    const commitMs = commits.get(rel) ?? 0;
+    const mtime = dirty.has(rel) ? modifiedAt(full) : 0;
+    return Math.max(commitMs, mtime);
+  };
 }
 
 /** `origin/HEAD`'s target, else `main`, else `master`, whichever resolves. */
