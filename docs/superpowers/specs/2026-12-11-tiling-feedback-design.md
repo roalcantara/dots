@@ -47,12 +47,15 @@ The author chose Raycast HUD (2) and a kb screen (3); the specific shapes above 
 3. **Layout at a glance.** kb reads `yabai -m query --spaces --space` (label, type) when the Hotkeys screen opens
    and shows `<label> · Tiled|Floating|Stack`; on failure it shows nothing extra. The title reflects the space
    focused before Raycast opened.
-4. **Chrome web apps.** Facts so far (2026-12-11): yabai 7.1.25 lists the YouTube app only as `app_mode_loader`
-   #124, the shim at `~/Applications/Chrome Apps.localized/YouTube.app`, with `has-ax-reference: false`,
-   `can-resize: false`, invisible; the real window is not listed under Google Chrome either, so yabai never
-   tiled it and Rex (#132) filled the space alone. yabai has no web-app setting; a rule only helps a window yabai
-   can see. Next: reproduce, check whether the window appears under Chrome's pid after a refocus or space change,
-   and whether yabai's issue tracker has a known cause. Outcome is a fix; failing that, a yabai patch (last resort) or a TILING.md troubleshooting row.
+4. **Chrome web apps.** Found 2026-12-11 (yabai 7.1.25, Chrome web apps under
+   `~/Applications/Chrome Apps.localized`): a web app runs in its own shim process (`app_mode_loader`), which
+   hosts the window for Chrome ([Chromium app_shim README](https://github.com/chromium/chromium/blob/main/chrome/app_shim/README.md)).
+   When Chrome restores its web apps at login, the shim starts with Chrome; yabai registers the process while it
+   is still the bare `app_mode_loader` with no window to reach, keeps that, and never manages the window (listed
+   with `has-ax-reference: false`; `yb log` shows `?` for it). The same app opened later registers under its own
+   name and tiles (checked with the GitHub web app beside Rex). yabai has no web-app setting, and no command makes
+   it look at an app again. Outcome: a TILING.md troubleshooting row (quit the web app and open it again); no
+   automatic fix, since the only ones are restarting yabai or killing the app at login. No yabai patch.
 
 ## Left to the builder
 

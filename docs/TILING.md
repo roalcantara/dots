@@ -358,5 +358,6 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | The menu bar shows "SwiftBar" instead of the strip   | SwiftBar lost its plugin folder (e.g. a branch switch): `osascript -e 'quit app "SwiftBar"' && open -g -a SwiftBar` |
 | The screen froze after changing Accessibility        | yabai was running: kill it, then stop the agent before changing Accessibility (macOS 27 section)                    |
 | Wrong number of spaces, or labels missing            | `yb spaces`, then `yabai -m query --spaces \| jq '.[] \| {index, label, display}'`                                  |
+| A Chrome web app floats over the tiles after login   | Chrome reopened it before yabai could reach its window: quit it (⌘Q) and open it again                              |
 | The menu bar strip is stale or missing               | `open -g 'swiftbar://refreshplugin?name=spaces'`; `yb bar` in a terminal shows what SwiftBar gets                   |
 | yabai stopped                                        | `launchctl kickstart -k gui/$(id -u)/dev.mise.yabai`                                                                |

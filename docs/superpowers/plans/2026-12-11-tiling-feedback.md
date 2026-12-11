@@ -266,19 +266,19 @@ git commit -m "feat(kb): Show the focused space's layout on the hotkeys screen"
 - Modify, per outcome: `config/yabai/yabairc` and `test/integration/bootstrap/tiling-checks.spec.ts`, or
   `docs/TILING.md` § Troubleshooting
 
-- [ ] **Step 1: Reproduce.** `yb log -f` in one pane; open `~/Applications/Chrome Apps.localized/YouTube.app`
+- [x] **Step 1: Reproduce.** `yb log -f` in one pane; open `~/Applications/Chrome Apps.localized/YouTube.app`
   on a space with another tiled window. Record: the `window_created` lines, and
   `yabai -m query --windows | jq '.[] | select(.pid == <Chrome pid> or .app == "app_mode_loader")'`.
-- [ ] **Step 2: Vary once each:** refocus Chrome; move the web-app window to another space and back
+- [x] **Step 2: Vary once each:** refocus Chrome; move the web-app window to another space and back
   (`yb move`); `yabai -m window <id> --toggle float` twice. Note after each whether yabai lists the window.
-- [ ] **Step 3: Search** yabai's issue tracker for `app_mode_loader` / "Chrome PWA" (asmvik/yabai and
+- [x] **Step 3: Search** yabai's issue tracker for `app_mode_loader` / "Chrome PWA" (asmvik/yabai and
   koekeishiya/yabai); note any known cause and workaround with its link.
-- [ ] **Step 4: Decide and record** in the spec's item 4: the cause, and one of — (a) a yabairc rule or signal
+- [x] **Step 4: Decide and record** in the spec's item 4: the cause, and one of — (a) a yabairc rule or signal
   that makes yabai manage it, with a check in `tiling-checks.spec.ts` that the rule/signal is present; (b) a
   TILING.md Troubleshooting row ("A Chrome web app floats over tiled windows" → cause → what to do, e.g. open it
   as a Chrome tab or window); (c) a yabai patch, only after asking the owner.
-- [ ] **Step 5: Verify** the chosen outcome live: the web app tiles beside Rex, or the row matches what happens.
-- [ ] **Step 6: Commit** the touched paths by name: `fix(yabai): …` for (a), `docs(tiling): …` for (b).
+- [x] **Step 5: Verify** the chosen outcome live: the web app tiles beside Rex, or the row matches what happens.
+- [x] **Step 6: Commit** the touched paths by name: `fix(yabai): …` for (a), `docs(tiling): …` for (b).
 
 ### Task 6: Live check and gates
 
