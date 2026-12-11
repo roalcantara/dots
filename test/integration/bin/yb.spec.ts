@@ -1096,7 +1096,8 @@ describe("yb border", () => {
   let pgrep = "";
   beforeAll(() => {
     borders = join(dir, "borders");
-    writeFileSync(borders, '#!/bin/sh\nprintf \'borders %s\\n\' "$*" >> "$YB_STUB_LOG"\n');
+    // Like the real borders: logs the call, and refuses a zero width (exit 1, nothing changed).
+    writeFileSync(borders, '#!/bin/sh\nprintf \'borders %s\\n\' "$*" >> "$YB_STUB_LOG"\ncase " $* " in *" width=0 "*|*" width=0.0 "*) exit 1 ;; esac\n');
     chmodSync(borders, 0o755);
     pgrep = join(dir, "pgrep");
     writeFileSync(pgrep, '#!/bin/sh\necho "${BORDERS_PID:-100}"\n');
@@ -1105,17 +1106,15 @@ describe("yb border", () => {
   const state = () => join(home, ".local/state/dots/border");
   const drawn = (args: string[], query: string, pid = "100") =>
     yb(args, { DOTS_BORDERS: borders, YB_STUB_QUERY: query, BORDERS_PID: pid }).calls.filter((c) => c.startsWith("borders "));
-  const bordersrc = readFileSync(join(import.meta.dir, "../../../config/borders/bordersrc"), "utf8");
-  const W = /width=([\d.]+)/.exec(bordersrc)![1];
   const ZOOMED = '{"has-fullscreen-zoom":true,"has-parent-zoom":false}';
   const FULL = '{"is-native-fullscreen":true,"has-fullscreen-zoom":false,"has-parent-zoom":false}';
   const PLAIN = '{"has-fullscreen-zoom":false,"has-parent-zoom":false}';
 
   it("turns the outline amber while the focused window is zoomed, the gradient otherwise", () => {
     rmSync(state(), { force: true });
-    expect(drawn(["border"], ZOOMED)).toEqual([`borders ${AMBER} width=${W}`]);
+    expect(drawn(["border"], ZOOMED)).toEqual([`borders ${AMBER}`]);
     expect(drawn(["border"], '{"has-parent-zoom":true}')).toEqual([]);
-    expect(drawn(["border"], PLAIN)).toEqual([`borders ${NORMAL} width=${W}`]);
+    expect(drawn(["border"], PLAIN)).toEqual([`borders ${NORMAL}`]);
   });
 
   it("stays silent while the colour is already right (Mission Control floods focus events)", () => {
@@ -1128,33 +1127,39 @@ describe("yb border", () => {
   it("sends the colour again after borders restarts", () => {
     rmSync(state(), { force: true });
     drawn(["border"], PLAIN, "100");
-    expect(drawn(["border"], PLAIN, "200")).toEqual([`borders ${NORMAL} width=${W}`]);
+    expect(drawn(["border"], PLAIN, "200")).toEqual([`borders ${NORMAL}`]);
   });
 
   it("re-checks right after fn + f and fn + ⌥f", () => {
     for (const kind of ["full", "parent"]) {
       rmSync(state(), { force: true });
-      expect(drawn(["zoom", kind], ZOOMED)).toEqual([`borders ${AMBER} width=${W}`]);
+      expect(drawn(["zoom", kind], ZOOMED)).toEqual([`borders ${AMBER}`]);
     }
   });
 
+  const HIDDEN = "active_color=0x00000000";
   it("hides the outline while the focused window is in native fullscreen, and brings it back after", () => {
     rmSync(state(), { force: true });
-    expect(drawn(["border"], FULL)).toEqual([`borders ${NORMAL} width=0`]);
+    expect(drawn(["border"], FULL)).toEqual([`borders ${HIDDEN}`]);
     expect(drawn(["border"], FULL)).toEqual([]);
-    expect(drawn(["border"], PLAIN)).toEqual([`borders ${NORMAL} width=${W}`]);
+    expect(drawn(["border"], PLAIN)).toEqual([`borders ${NORMAL}`]);
   });
 
   it("hides it even when the fullscreen window is zoomed", () => {
     rmSync(state(), { force: true });
-    expect(drawn(["border"], '{"is-native-fullscreen":true,"has-fullscreen-zoom":true}')[0]).toMatch(/ width=0$/);
+    expect(drawn(["border"], '{"is-native-fullscreen":true,"has-fullscreen-zoom":true}')).toEqual([`borders ${HIDDEN}`]);
+  });
+
+  it("hides it with the transparent colour bordersrc gives unfocused windows", () => {
+    const rc = readFileSync(join(import.meta.dir, "../../../config/borders/bordersrc"), "utf8");
+    expect(rc).toContain(`inactive_color=${HIDDEN.split("=")[1]}`);
   });
 
   it("treats a yabai that does not answer as no fullscreen", () => {
     rmSync(state(), { force: true });
     const r = yb(["border"], { DOTS_BORDERS: borders, YB_STUB_FAIL: "query" });
     expect(r.code).toBe(0);
-    expect(r.calls.filter((c) => c.startsWith("borders "))).toEqual([`borders ${NORMAL} width=${W}`]);
+    expect(r.calls.filter((c) => c.startsWith("borders "))).toEqual([`borders ${NORMAL}`]);
   });
 
   it("re-checks on every space change (entering fullscreen moves the window to its own space)", () => {
