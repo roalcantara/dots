@@ -221,7 +221,7 @@ g commit -m "feat(yb): Show a Raycast HUD naming the layout fn + l sets"
 - The screen: `useCommand('yabai', ['-m', 'query', '--spaces', '--space'], { parse: layoutLabel })`
   (`apps/kb/src/shared/exec.ts`); `navigationTitle` = `Yabai Hotkeys · <label>` when it resolves, else unset.
 
-- [ ] **Step 1: Write the failing tests.** `layout.spec.ts`:
+- [x] **Step 1: Write the failing tests.** `layout.spec.ts`:
 
 ```ts
 expect(layoutLabel('{"index":6,"label":"s6","type":"bsp"}')).toBe('s6 · Tiled')
@@ -235,27 +235,27 @@ expect(layoutLabel('{"index":1}')).toBeUndefined()
   → the `List` gets `navigationTitle: 'Yabai Hotkeys · s6 · Tiled'`; the query failing → no `navigationTitle`,
   rows still render.
 
-- [ ] **Step 2: Run to verify they fail**
+- [x] **Step 2: Run to verify they fail**
 
 Run: `bun run test -- layout hotkeys.screen`
 Expected: FAIL, `layoutLabel` not found.
 
-- [ ] **Step 3: Implement** `layoutLabel` (pure, no I/O, like `hotkeys.ts` beside it) and wire it into the
+- [x] **Step 3: Implement** `layoutLabel` (pure, no I/O, like `hotkeys.ts` beside it) and wire it into the
   screen per Interfaces. Leave the screen's comment saying the title shows the space focused before Raycast opened.
 
-- [ ] **Step 4: Run the kb gate**
+- [x] **Step 4: Run the kb gate**
 
 Run (repo root): `bun run typecheck && bun run test && bun run lint:all`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/core/src/yabai/layout.ts packages/core/src/yabai/layout.spec.ts apps/kb/src/hotkeys.screen.tsx apps/kb/src/hotkeys.screen.spec.tsx
 git commit -m "feat(kb): Show the focused space's layout on the hotkeys screen"
 ```
 
-  dots: TILING.md § Layout checklist, add `- [ ] fn + k's title names the space and its layout (s6 · Tiled).`
+  dots: TILING.md § Layout checklist, add `- [x] fn + k's title names the space and its layout (s6 · Tiled).`
   and commit it with `docs(tiling): …`.
 
 ### Task 5: Why Chrome web apps do not tile (dots, diagnosis)

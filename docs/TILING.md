@@ -200,6 +200,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 - [ ] fn + ⇧ + \\ (|) puts the focused window and its neighbour side by side; fn + \\ one above the other.
 - [ ] fn + l toggles tiled ↔ floating, and a Raycast HUD says Tiled or Floating; a space left in the stack
       layout goes back to tiled.
+- [ ] fn + k's title names the space and its layout (s6 · Tiled).
 - [ ] fn + b balances the splits.
 - [ ] fn + ⌥⇧ + → rotates the layout clockwise, fn + ⌥⇧ + ← counter-clockwise; focus stays on the same window.
 - [ ] fn + ⌃ + ← / →: the focused window and its neighbour side by side, focused on the left / right;
