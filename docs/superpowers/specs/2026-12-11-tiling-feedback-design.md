@@ -27,7 +27,7 @@ kb, and then as a fork change recorded in this spec first.
 
 | # | Picked | Dropped, and why |
 | --- | --- | --- |
-| 1 | `yb border` also sets `width=0` when the focused window has `is-native-fullscreen`, and restores `width=5.0` otherwise; the width joins the colour in the cached state so borders is only messaged on change | JankyBorders `blacklist=`: hides an app in every mode. Patching the fork: last resort only (see Non-goals) |
+| 1 | `yb border` sends a transparent colour (`0x00000000`, bordersrc's unfocused colour) when the focused window has `is-native-fullscreen`; the cached colour keeps borders messaged only on change. (Planned as `width=0`; borders refuses a zero width.) | JankyBorders `blacklist=`: hides an app in every mode. Patching the fork: last resort only (see Non-goals) |
 | 2 | A generic no-view kb command `hud` (argument `text`) calling `showHUD`; `yb layout` opens it in the background with `open -g "raycast://extensions/roalcantara/kb/hud?arguments=…"` | `osascript display notification`: corner banner that stays in Notification Center |
 | 3 | The Yabai Hotkeys screen (fn + k) shows the focused space and its layout in its navigation title or first section, e.g. `s6 · Tiled` | A separate `layout.screen`: needs its own hotkey to be easy |
 | 4 | Reproduce first: open the YouTube Chrome app, read `yb log` and `yabai -m query --windows`, then fix (rule or a yb signal) or document as a known limit | — |
@@ -38,8 +38,8 @@ The author chose Raycast HUD (2) and a kb screen (3); the specific shapes above 
 
 1. **Fullscreen borders.** `border()` in `config/bin/yb` already runs on `window_focused` and
    `application_front_switched`. Add `space_changed` to its signals (entering fullscreen moves the window to its own
-   space). Read `is-native-fullscreen` next to the zoom flags; message borders with `width=0` or `width=5.0` and the
-   colour; keep `"<pid> <colour> <width>"` in `~/.local/state/dots/border`. The rule from the existing comment
+   space). Read `is-native-fullscreen` next to the zoom flags; fullscreen wins over zoom and sends the transparent
+   colour; `"<pid> <colour>"` stays in `~/.local/state/dots/border`. The rule from the existing comment
    holds: message borders only when the state changes (Mission Control).
 2. **HUD.** kb: `apps/kb/src/hud.tsx`, `mode: no-view`, one required text argument, `showHUD(text)`; listed in
    `package.json`. dots: `toggle_layout` sends `Tiled` or `Floating` after yabai accepts the change. The HUD is

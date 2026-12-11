@@ -282,9 +282,9 @@ git commit -m "feat(kb): Show the focused space's layout on the hotkeys screen"
 
 ### Task 6: Live check and gates
 
-- [ ] **Step 1: dots gates.** `mise run test:specs`, `hk check --all`, `mise doctor project`. Expected: green.
-- [ ] **Step 2: Reload yabai** (restart its LaunchAgent, `config/mise/conf.d/macos.toml`) and import the kb build
+- [x] **Step 1: dots gates.** `mise run test:specs`, `hk check --all`, `mise doctor project`. Expected: green.
+- [x] **Step 2: Reload yabai** (restart its LaunchAgent, `config/mise/conf.d/macos.toml`) and import the kb build
   in Raycast (`bun run dev` in kb `apps/kb`, then stop it).
-- [ ] **Step 3: Walk the new TILING.md checklist lines:** green-button fullscreen hides the outline and leaving
+- [x] **Step 3: Walk the new TILING.md checklist lines:** green-button fullscreen hides the outline and leaving
   brings it back; fn + l twice shows `Floating`, then `Tiled`; fn + k's title names the space and layout.
-- [ ] **Step 4: Tick this plan** and report; no push or PR unless asked.
+- [x] **Step 4: Tick this plan** and report; no push or PR unless asked.
