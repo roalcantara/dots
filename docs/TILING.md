@@ -104,7 +104,8 @@ cannot do itself.
 2. **Approve Karabiner-Elements** when it asks: its driver extension (System Settings → General → Login Items
    & Extensions) and Input Monitoring. Choose ANSI if it asks for a keyboard type.
 3. **Grant Accessibility to yabai** (System Settings → Privacy & Security → Accessibility).
-4. **Register the kb extension** with Raycast once: `bun install && bun run dev` in `~/Work/kb`.
+4. **Register the kb extension** with Raycast once: `bun install && bun run dev` in `~/Work/kb`. The first
+   fn + l asks Raycast to allow kb's HUD link: tick "Always open".
 5. **Log out once** so the fn setting applies.
 
 ### Another yabai build (macOS 27)
@@ -197,7 +198,8 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 ### Layout
 
 - [ ] fn + ⇧ + \\ (|) puts the focused window and its neighbour side by side; fn + \\ one above the other.
-- [ ] fn + l toggles tiled ↔ floating; a space left in the stack layout goes back to tiled.
+- [ ] fn + l toggles tiled ↔ floating, and a Raycast HUD says Tiled or Floating; a space left in the stack
+      layout goes back to tiled.
 - [ ] fn + b balances the splits.
 - [ ] fn + ⌥⇧ + → rotates the layout clockwise, fn + ⌥⇧ + ← counter-clockwise; focus stays on the same window.
 - [ ] fn + ⌃ + ← / →: the focused window and its neighbour side by side, focused on the left / right;
@@ -312,7 +314,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 |   ✓   | Layout  | fn + ⌃ + →          | Focused and its neighbour side by side, focused on the right         |
 |   ✓   | Layout  | fn + ⌃ + ↑          | Focused and its neighbour one above the other, focused on top        |
 |   ✓   | Layout  | fn + ⌃ + ↓          | Focused and its neighbour one above the other, focused at the bottom |
-|   ✓   | Layout  | fn + l              | Toggle tiled / floating layout                                       |
+|   ✓   | Layout  | fn + l              | Toggle tiled / floating layout (a HUD says which)                    |
 |   ✓   | Layout  | fn + b              | Balance the splits                                                   |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + →      | Rotate the layout clockwise                                          |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + ←      | Rotate the layout counter-clockwise                                  |

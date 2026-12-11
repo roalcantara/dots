@@ -32,7 +32,7 @@ case "$2 $3 $4" in
 esac
 exit 0
 `;
-const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n`;
+const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n[ "\${OPEN_FAIL:-0}" = 1 ] && exit 1\nexit 0\n`;
 // osascript stand-in: answers "is running" from GHOSTTY_RUNNING and records new-window requests.
 const OSASCRIPT = `#!/bin/sh
 case "$*" in
@@ -255,10 +255,26 @@ describe("yb", () => {
   });
 
   describe("layout", () => {
-    it("fn + l toggles tiled and floating, and brings a stacked space back to tiling", () => {
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}' }).calls).toEqual(["-m query --spaces --space", "-m space --layout float"]);
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"float"}' }).calls.at(-1)).toBe("-m space --layout bsp");
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"stack"}' }).calls.at(-1)).toBe("-m space --layout bsp");
+    const HUD = (t: string) =>
+      `open -g raycast://extensions/roalcantara/kb/hud.screen?arguments=${encodeURIComponent(JSON.stringify({ text: t }))}`;
+
+    it("fn + l toggles tiled and floating, brings a stacked space back to tiling, and says which", () => {
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}' }).calls).toEqual(["-m query --spaces --space", "-m space --layout float", HUD("Floating")]);
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"float"}' }).calls.slice(-2)).toEqual(["-m space --layout bsp", HUD("Tiled")]);
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"stack"}' }).calls.slice(-2)).toEqual(["-m space --layout bsp", HUD("Tiled")]);
+    });
+
+    it("shows no HUD when yabai refuses the layout", () => {
+      const r = yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}', YB_STUB_FAIL: "space --layout" });
+      expect(r.calls.some((c) => c.startsWith("open "))).toBe(false);
+    });
+
+    it("still toggles when the HUD cannot open", () => {
+      rmSync(join(home, ".local/state/dots/yb.log"), { force: true });
+      const r = yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}', OPEN_FAIL: "1" });
+      expect(r.code).toBe(0);
+      expect(r.calls).toContain("-m space --layout float");
+      expect(readFileSync(join(home, ".local/state/dots/yb.log"), "utf8")).toContain("hud: open exited 1");
     });
   });
 

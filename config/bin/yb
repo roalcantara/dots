@@ -648,10 +648,22 @@ sync_spaces() {
   return 1
 }
 
+# A Raycast HUD (kb's hud.screen) says what just happened. Best effort: a HUD that cannot open is logged and
+# never fails or undoes the action it reports.
+hud() {
+  local rc
+  open -g "raycast://extensions/roalcantara/kb/hud.screen?arguments=$(jq -rn --arg t "$1" '{text: $t} | tojson | @uri')" && return 0
+  rc=$?
+  log "hud: open exited $rc"
+  return 0
+}
+
 toggle_layout() {
-  local current
+  local current next
   current="$(Y query --spaces --space | jq -r '.type // "bsp"')"
-  Y space --layout "$([[ $current == bsp ]] && print float || print bsp)"
+  next="$([[ $current == bsp ]] && print float || print bsp)"
+  Y space --layout "$next" || return
+  hud "$([[ $next == float ]] && print Floating || print Tiled)"
 }
 
 toggle_pin() {

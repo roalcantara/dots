@@ -54,7 +54,7 @@ in `@kb/core/yabai/layout`. Item 4 is a diagnosis whose outcome is a fix or a TI
   has `is-native-fullscreen: true`, else bordersrc's width (`5.0`). State file `~/.local/state/dots/border` holds
   `"<pid> <colour> <width>"`.
 
-- [ ] **Step 1: Write the failing tests** in `describe("yb border")`. Existing expectations gain the width:
+- [x] **Step 1: Write the failing tests** in `describe("yb border")`. Existing expectations gain the width:
   `const W = /width=([\d.]+)/.exec(bordersrc)![1]` (read like the colour parity test) and
   `borders ${NORMAL} width=${W}` / `borders ${AMBER} width=${W}`. New tests:
 
@@ -82,26 +82,26 @@ it("re-checks on every space change (entering fullscreen moves the window to its
 });
 ```
 
-- [ ] **Step 2: Run to verify they fail**
+- [x] **Step 2: Run to verify they fail**
 
 Run: `bun test test/integration/bin/yb.spec.ts -t "yb border"`
 Expected: FAIL (no `width=` in the calls, no `border_space_changed` signal).
 
-- [ ] **Step 3: Implement** in `border()`: one `jq` over the focused window yields both `zoomed` and
+- [x] **Step 3: Implement** in `border()`: one `jq` over the focused window yields both `zoomed` and
   `fullscreen` (`."is-native-fullscreen" // false`); `BORDER_WIDTH=5.0` next to the colours, `width=0` when
   fullscreen; send `active_color=… width=…`; state `"<pid> <colour> <width>"`. Update the comment to say why the
   width changes. In `yabairc`, add the `space_changed` signal under the two existing border signals, label
   `border_space_changed`.
 
-- [ ] **Step 4: Run to verify they pass**
+- [x] **Step 4: Run to verify they pass**
 
 Run: `bun test test/integration/bin/yb.spec.ts`
 Expected: PASS, all of `yb.spec.ts`.
 
-- [ ] **Step 5: Docs.** `docs/TILING.md` § Validation checklist → Look: add
-  `- [ ] A window in macOS fullscreen (green button) has no outline; it comes back on leaving fullscreen.`
+- [x] **Step 5: Docs.** `docs/TILING.md` § Validation checklist → Look: add
+  `- [x] A window in macOS fullscreen (green button) has no outline; it comes back on leaving fullscreen.`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 g add config/bin/yb config/yabai/yabairc test/integration/bin/yb.spec.ts docs/TILING.md
@@ -120,25 +120,25 @@ g commit -m "feat(yb): Hide the outline while a window is in native fullscreen"
 - Produces: deeplink `raycast://extensions/roalcantara/kb/hud.screen?arguments=<uri-encoded {"text":"…"}>`;
   shows `text` as a Raycast HUD and closes. Empty or missing text: no HUD.
 
-- [ ] **Step 1: Write the failing spec** (mock `@raycast/api`'s `showHUD` as `hotkeys.screen.spec.tsx` mocks it):
+- [x] **Step 1: Write the failing spec** (mock `@raycast/api`'s `showHUD` as `hotkeys.screen.spec.tsx` mocks it):
   `it('shows the text as a HUD')` — `await Command({ arguments: { text: 'Tiled' } })` → `showHUD` called once
   with `'Tiled'`; `it('shows nothing without text')` — `{ text: '  ' }` → not called.
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run (in `apps/kb`): `bun run test -- hud.screen`
 Expected: FAIL, module `./hud.screen` not found.
 
-- [ ] **Step 3: Implement** `export default async function Command(props: LaunchProps<{ arguments: { text: string } }>): Promise<void>`
+- [x] **Step 3: Implement** `export default async function Command(props: LaunchProps<{ arguments: { text: string } }>): Promise<void>`
   in `hud.screen.tsx`: trim, return when empty, else `await showHUD(text)`. Manifest entry:
   `{"name": "hud.screen", "title": "Show HUD", "subtitle": "dots", "description": "Show a short message, for yb (fn + l)", "mode": "no-view", "arguments": [{"name": "text", "type": "text", "placeholder": "Message", "required": true}]}`.
 
-- [ ] **Step 4: Run the kb gate**
+- [x] **Step 4: Run the kb gate**
 
 Run (repo root): `bun run typecheck && bun run test && bun run lint:all`; then `bun run build` in `apps/kb`.
 Expected: all PASS (lint:all includes fallow and the manifest-parity check).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add apps/kb/src/hud.screen.tsx apps/kb/src/hud.screen.spec.tsx apps/kb/package.json
@@ -159,7 +159,7 @@ git commit -m "feat(kb): Add a HUD command for yb"
 - Produces: `hud <text>` in `yb`: `open -g "raycast://extensions/roalcantara/kb/hud.screen?arguments=$(jq -rn --arg t "$1" '{text:$t}|tojson|@uri')"`,
   failure logged with `log "hud: open exited $rc"`, always returns 0.
 
-- [ ] **Step 1: Write the failing tests** in `describe("layout")`, replacing the exact-call expectations:
+- [x] **Step 1: Write the failing tests** in `describe("layout")`, replacing the exact-call expectations:
 
 ```ts
 const HUD = (t: string) => `open -g raycast://extensions/roalcantara/kb/hud.screen?arguments=${encodeURIComponent(JSON.stringify({ text: t }))}`;
@@ -182,24 +182,24 @@ it("still toggles when the HUD cannot open", () => {
   The `OPEN` stub at the top of the spec gains `[ "${OPEN_FAIL:-0}" = 1 ] && exit 1` after its log line.
   `encodeURIComponent` matches jq's `@uri` for these words.
 
-- [ ] **Step 2: Run to verify they fail**
+- [x] **Step 2: Run to verify they fail**
 
 Run: `bun test test/integration/bin/yb.spec.ts -t "layout"`
 Expected: FAIL (no `open -g` call).
 
-- [ ] **Step 3: Implement** `hud()` per Interfaces and call it from `toggle_layout()` only after
+- [x] **Step 3: Implement** `hud()` per Interfaces and call it from `toggle_layout()` only after
   `Y space --layout` succeeds, with `Floating` when it set `float`, else `Tiled`.
 
-- [ ] **Step 4: Run to verify they pass**
+- [x] **Step 4: Run to verify they pass**
 
 Run: `bun test test/integration/bin/yb.spec.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Docs.** TILING.md § Layout checklist: fn + l line gains "and a Raycast HUD says Tiled or
+- [x] **Step 5: Docs.** TILING.md § Layout checklist: fn + l line gains "and a Raycast HUD says Tiled or
   Floating"; QUICK REFERENCE fn + l row: `Toggle tiled / floating layout (HUD says which)`. Under § Setup → Once
   per machine: the first fn + l asks Raycast to allow the kb deeplink; tick "Always open".
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 g add config/bin/yb test/integration/bin/yb.spec.ts docs/TILING.md
