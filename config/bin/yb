@@ -689,20 +689,25 @@ arrange() {
 }
 
 # The outline (JankyBorders, config/borders/bordersrc) turns amber while the focused window is zoomed, so a
-# window covering the others is visible as such. Runs after each zoom and on focus changes (yabairc), but only
-# messages borders when the colour must change: a message while Mission Control has the outlines hidden left
-# them hidden afterwards. The last colour is kept with borders' pid, so a restarted borders gets it again.
+# window covering the others is visible as such, and goes away (width 0) while it is in macOS native fullscreen,
+# where it would only frame the screen. Runs after each zoom, on focus changes and on space changes (entering
+# fullscreen moves the window to its own space; yabairc), but only messages borders when the colour or width must
+# change: a message while Mission Control has the outlines hidden left them hidden afterwards. The last state is
+# kept with borders' pid, so a restarted borders gets it again.
 BORDER_NORMAL='gradient(top_left=0xee33ccff,bottom_right=0xee00ff99)'
 BORDER_ZOOMED='0xffffb000'
+BORDER_WIDTH='5.0'
 border() {
-  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" zoomed colour want state
+  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" flags colour width want state
   [[ -x $borders ]] || return 0
-  zoomed="$("$yabai" -m query --windows --window 2>/dev/null | jq -r '(."has-fullscreen-zoom" // false) or (."has-parent-zoom" // false)' 2>/dev/null)"
-  colour="$([[ $zoomed == true ]] && print -r -- "$BORDER_ZOOMED" || print -r -- "$BORDER_NORMAL")"
+  flags="$("$yabai" -m query --windows --window 2>/dev/null |
+    jq -r '"\((."has-fullscreen-zoom" // false) or (."has-parent-zoom" // false)) \(."is-native-fullscreen" // false)"' 2>/dev/null)"
+  colour="$([[ $flags == true* ]] && print -r -- "$BORDER_ZOOMED" || print -r -- "$BORDER_NORMAL")"
+  width="$([[ $flags == *" true" ]] && print 0 || print -r -- "$BORDER_WIDTH")"
   state="$HOME/.local/state/dots/border"
-  want="$(pgrep -x borders 2>/dev/null | head -n 1) $colour"
+  want="$(pgrep -x borders 2>/dev/null | head -n 1) $colour $width"
   [[ -r $state && "$(<"$state")" == "$want" ]] && return 0
-  "$borders" "active_color=$colour" && mkdir -p "${state:h}" && print -r -- "$want" >"$state"
+  "$borders" "active_color=$colour" "width=$width" && mkdir -p "${state:h}" && print -r -- "$want" >"$state"
 }
 
 resize() {

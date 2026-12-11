@@ -154,6 +154,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 
 - [x] Two tiled windows have a 10-point gap between them and at the screen edges.
 - [o] Only the focused window has an outline: cyan to green, 5 wide; amber while it is zoomed (fn + f / ⌥f).
+- [ ] A window in macOS fullscreen (green button) has no outline; it comes back on leaving fullscreen.
 - [o] A new window splits the focused one instead of covering it.
 - [x] System Settings, Calculator, Raycast and dialogs float above the tiles.
 - [x] A Window shadows are gone
