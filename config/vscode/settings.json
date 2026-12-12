@@ -1603,7 +1603,8 @@
     "/^code --profile Dots --uninstall-extension 0 --help$/": true,
     "/^code --help$/": true,
     "/^osascript -e 'tell application \"Ghostty\" to get version'$/": true,
-    "/^sdef /Applications/Ghostty\\.app$/": true
+    "/^sdef /Applications/Ghostty\\.app$/": true,
+    "'/Applications/Rex.app/Contents/Helpers/Rex": true
   },
   "code-runner.runInTerminal": true,
   "code-runner.executorMap": {
