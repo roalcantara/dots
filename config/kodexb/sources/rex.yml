@@ -92,6 +92,36 @@ bookmarks:
       - **Review what the agent did:** approving edits, reviewing what an agent changed
       - **Rearrange and float panes**
       - **Quit Rex. Nothing stops**
+  https://github.com/beejmaxx/awesome-rex:
+    desc: A curated list of awesome Rex resources, tools, and community contributions
+    tags: [rex, community, resources]
+  https://rawnly.github.io/amber:
+    desc: Amber - A plugin manager for Rex
+    tags: [rex, plugin, workflow]
+    notes:
+      - sh: | #shell
+          # Install Amber via Homebrew
+          brew tap rawnly/amber https://github.com/rawnly/amber
+          brew trust rawnly/amber
+          brew install amber-rex
+
+          # Install Amber via the official install script
+          curl -fsSL https://raw.githubusercontent.com/rawnly/amber/main/install.sh | sh
+
+          # Clones missing plugins. Uses the locked commit when there is one; otherwise records the new commit.
+          amber install
+
+          # Fetches and shows what an update would change. Changes nothing.
+          amber outdated
+
+          # Moves a plugin to the newest commit or version and rewrites its lock entry. Never resets local changes.
+          amber update owner/repo
+
+          # Checks out the locked commits, installing what is missing. Refuses a dirty checkout.
+          amber restore
+
+          # Checks Git, the Rex connection, the library version, the lockfile, leftovers, and every plugin.
+          amber doctor
 commands:
   curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh:
     cmd: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
