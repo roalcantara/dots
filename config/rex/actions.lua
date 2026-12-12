@@ -129,6 +129,57 @@ util.setup({
   ["cmd+\\"] = { action = "client.sidebar.toggle", unbind = "cmd+/" },
 })
 
+rex.action {
+  name  = "kb_layout",
+  title = "Open Kb Layout",
+  run   = function()
+    -- rex new kb -c ~/Work/kb
+    -- rex split -s kb --split=below --ratio 30 --label watcher --focus=false -- npm test -- --watch
+    -- rex split -s kb --split=right --focus=false
+    local cwd = util.expand("~/Work/kb")
+    local session, err = rex.call("session.create", {
+      label = "kb",
+      initial_windows = {
+        {
+          layout = rex.layout.vertical(
+            0.7,
+            rex.layout.horizontal(
+              0.5,
+              rex.layout.block {
+                flavor = util.flavor,
+                options = { cwd = cwd },
+              },
+              rex.layout.block {
+                flavor = util.flavor,
+                options = { cwd = cwd },
+              }
+            ),
+            rex.layout.block {
+              flavor = util.flavor,
+              label = "watcher",
+              options = {
+                cwd = cwd,
+                command = { "npm", "test", "--", "--watch" },
+              },
+            }
+          ),
+        },
+      },
+    })
+    if err ~= nil then error(err, 0) end
+
+    local block_ids = session.initial_windows[1].block_ids
+    return {
+      session_id = session.session_id,
+      main_block_id = block_ids[1],
+      right_block_id = block_ids[2],
+      watcher_block_id = block_ids[3],
+    }
+  end,
+}
+
+rex.bind("alt+cmd+k", "kb_layout")
+
 -- Rex Actions Reference for macOS
 -- https://superlogical.com/rex/docs/reference/mac-actions
 -- actions:

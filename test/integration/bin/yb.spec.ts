@@ -32,7 +32,7 @@ case "$2 $3 $4" in
 esac
 exit 0
 `;
-const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n`;
+const OPEN = `#!/bin/sh\nprintf 'open %s\\n' "$*" >> "$YB_STUB_LOG"\n[ "\${OPEN_FAIL:-0}" = 1 ] && exit 1\nexit 0\n`;
 // osascript stand-in: answers "is running" from GHOSTTY_RUNNING and records new-window requests.
 const OSASCRIPT = `#!/bin/sh
 case "$*" in
@@ -255,10 +255,26 @@ describe("yb", () => {
   });
 
   describe("layout", () => {
-    it("fn + l toggles tiled and floating, and brings a stacked space back to tiling", () => {
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}' }).calls).toEqual(["-m query --spaces --space", "-m space --layout float"]);
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"float"}' }).calls.at(-1)).toBe("-m space --layout bsp");
-      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"stack"}' }).calls.at(-1)).toBe("-m space --layout bsp");
+    const HUD = (t: string) =>
+      `open -g raycast://extensions/roalcantara/kb/hud.screen?arguments=${encodeURIComponent(JSON.stringify({ text: t }))}`;
+
+    it("fn + l toggles tiled and floating, brings a stacked space back to tiling, and says which", () => {
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}' }).calls).toEqual(["-m query --spaces --space", "-m space --layout float", HUD("Floating")]);
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"float"}' }).calls.slice(-2)).toEqual(["-m space --layout bsp", HUD("Tiled")]);
+      expect(yb(["layout"], { YB_STUB_QUERY: '{"type":"stack"}' }).calls.slice(-2)).toEqual(["-m space --layout bsp", HUD("Tiled")]);
+    });
+
+    it("shows no HUD when yabai refuses the layout", () => {
+      const r = yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}', YB_STUB_FAIL: "space --layout" });
+      expect(r.calls.some((c) => c.startsWith("open "))).toBe(false);
+    });
+
+    it("still toggles when the HUD cannot open", () => {
+      rmSync(join(home, ".local/state/dots/yb.log"), { force: true });
+      const r = yb(["layout"], { YB_STUB_QUERY: '{"type":"bsp"}', OPEN_FAIL: "1" });
+      expect(r.code).toBe(0);
+      expect(r.calls).toContain("-m space --layout float");
+      expect(readFileSync(join(home, ".local/state/dots/yb.log"), "utf8")).toContain("hud: open exited 1");
     });
   });
 
@@ -1080,7 +1096,8 @@ describe("yb border", () => {
   let pgrep = "";
   beforeAll(() => {
     borders = join(dir, "borders");
-    writeFileSync(borders, '#!/bin/sh\nprintf \'borders %s\\n\' "$*" >> "$YB_STUB_LOG"\n');
+    // Like the real borders: logs the call, and refuses a zero width (exit 1, nothing changed).
+    writeFileSync(borders, '#!/bin/sh\nprintf \'borders %s\\n\' "$*" >> "$YB_STUB_LOG"\ncase " $* " in *" width=0 "*|*" width=0.0 "*) exit 1 ;; esac\n');
     chmodSync(borders, 0o755);
     pgrep = join(dir, "pgrep");
     writeFileSync(pgrep, '#!/bin/sh\necho "${BORDERS_PID:-100}"\n');
@@ -1090,6 +1107,7 @@ describe("yb border", () => {
   const drawn = (args: string[], query: string, pid = "100") =>
     yb(args, { DOTS_BORDERS: borders, YB_STUB_QUERY: query, BORDERS_PID: pid }).calls.filter((c) => c.startsWith("borders "));
   const ZOOMED = '{"has-fullscreen-zoom":true,"has-parent-zoom":false}';
+  const FULL = '{"is-native-fullscreen":true,"has-fullscreen-zoom":false,"has-parent-zoom":false}';
   const PLAIN = '{"has-fullscreen-zoom":false,"has-parent-zoom":false}';
 
   it("turns the outline amber while the focused window is zoomed, the gradient otherwise", () => {
@@ -1117,6 +1135,36 @@ describe("yb border", () => {
       rmSync(state(), { force: true });
       expect(drawn(["zoom", kind], ZOOMED)).toEqual([`borders ${AMBER}`]);
     }
+  });
+
+  const HIDDEN = "active_color=0x00000000";
+  it("hides the outline while the focused window is in native fullscreen, and brings it back after", () => {
+    rmSync(state(), { force: true });
+    expect(drawn(["border"], FULL)).toEqual([`borders ${HIDDEN}`]);
+    expect(drawn(["border"], FULL)).toEqual([]);
+    expect(drawn(["border"], PLAIN)).toEqual([`borders ${NORMAL}`]);
+  });
+
+  it("hides it even when the fullscreen window is zoomed", () => {
+    rmSync(state(), { force: true });
+    expect(drawn(["border"], '{"is-native-fullscreen":true,"has-fullscreen-zoom":true}')).toEqual([`borders ${HIDDEN}`]);
+  });
+
+  it("hides it with the transparent colour bordersrc gives unfocused windows", () => {
+    const rc = readFileSync(join(import.meta.dir, "../../../config/borders/bordersrc"), "utf8");
+    expect(rc).toContain(`inactive_color=${HIDDEN.split("=")[1]}`);
+  });
+
+  it("treats a yabai that does not answer as no fullscreen", () => {
+    rmSync(state(), { force: true });
+    const r = yb(["border"], { DOTS_BORDERS: borders, YB_STUB_FAIL: "query" });
+    expect(r.code).toBe(0);
+    expect(r.calls.filter((c) => c.startsWith("borders "))).toEqual([`borders ${NORMAL}`]);
+  });
+
+  it("re-checks on every space change (entering fullscreen moves the window to its own space)", () => {
+    const rc = readFileSync(join(import.meta.dir, "../../../config/yabai/yabairc"), "utf8");
+    expect(rc).toMatch(/event=space_changed label=border_space_changed action="\$HOME\/\.local\/bin\/yb border"/);
   });
 
   it("uses the same normal colour as config/borders/bordersrc", () => {

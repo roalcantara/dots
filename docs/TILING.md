@@ -104,7 +104,8 @@ cannot do itself.
 2. **Approve Karabiner-Elements** when it asks: its driver extension (System Settings → General → Login Items
    & Extensions) and Input Monitoring. Choose ANSI if it asks for a keyboard type.
 3. **Grant Accessibility to yabai** (System Settings → Privacy & Security → Accessibility).
-4. **Register the kb extension** with Raycast once: `bun install && bun run dev` in `~/Work/kb`.
+4. **Register the kb extension** with Raycast once: `bun install && bun run dev` in `~/Work/kb`. The first
+   fn + l asks Raycast to allow kb's HUD link: tick "Always open".
 5. **Log out once** so the fn setting applies.
 
 ### Another yabai build (macOS 27)
@@ -154,6 +155,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 
 - [x] Two tiled windows have a 10-point gap between them and at the screen edges.
 - [o] Only the focused window has an outline: cyan to green, 5 wide; amber while it is zoomed (fn + f / ⌥f).
+- [ ] A window in macOS fullscreen (green button) has no outline; it comes back on leaving fullscreen.
 - [o] A new window splits the focused one instead of covering it.
 - [x] System Settings, Calculator, Raycast and dialogs float above the tiles.
 - [x] A Window shadows are gone
@@ -196,7 +198,9 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 ### Layout
 
 - [ ] fn + ⇧ + \\ (|) puts the focused window and its neighbour side by side; fn + \\ one above the other.
-- [ ] fn + l toggles tiled ↔ floating; a space left in the stack layout goes back to tiled.
+- [ ] fn + l toggles tiled ↔ floating, and a Raycast HUD says Tiled or Floating; a space left in the stack
+      layout goes back to tiled.
+- [ ] fn + k's title names the space and its layout (s6 · Tiled).
 - [ ] fn + b balances the splits.
 - [ ] fn + ⌥⇧ + → rotates the layout clockwise, fn + ⌥⇧ + ← counter-clockwise; focus stays on the same window.
 - [ ] fn + ⌃ + ← / →: the focused window and its neighbour side by side, focused on the left / right;
@@ -311,7 +315,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 |   ✓   | Layout  | fn + ⌃ + →          | Focused and its neighbour side by side, focused on the right         |
 |   ✓   | Layout  | fn + ⌃ + ↑          | Focused and its neighbour one above the other, focused on top        |
 |   ✓   | Layout  | fn + ⌃ + ↓          | Focused and its neighbour one above the other, focused at the bottom |
-|   ✓   | Layout  | fn + l              | Toggle tiled / floating layout                                       |
+|   ✓   | Layout  | fn + l              | Toggle tiled / floating layout (a HUD says which)                    |
 |   ✓   | Layout  | fn + b              | Balance the splits                                                   |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + →      | Rotate the layout clockwise                                          |
 |   ✓   | Layout  | fn + ⌥ + ⇧ + ←      | Rotate the layout counter-clockwise                                  |
@@ -354,5 +358,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | The menu bar shows "SwiftBar" instead of the strip   | SwiftBar lost its plugin folder (e.g. a branch switch): `osascript -e 'quit app "SwiftBar"' && open -g -a SwiftBar` |
 | The screen froze after changing Accessibility        | yabai was running: kill it, then stop the agent before changing Accessibility (macOS 27 section)                    |
 | Wrong number of spaces, or labels missing            | `yb spaces`, then `yabai -m query --spaces \| jq '.[] \| {index, label, display}'`                                  |
+| A Chrome web app floats over the tiles after login   | Chrome reopened it before yabai could reach its window: quit it (⌘Q) and open it again                              |
+| No outline on the focused window                     | borders missed a change (e.g. left fullscreen through Mission Control): `rm ~/.local/state/dots/border; yb border`  |
 | The menu bar strip is stale or missing               | `open -g 'swiftbar://refreshplugin?name=spaces'`; `yb bar` in a terminal shows what SwiftBar gets                   |
 | yabai stopped                                        | `launchctl kickstart -k gui/$(id -u)/dev.mise.yabai`                                                                |

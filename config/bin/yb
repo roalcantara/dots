@@ -648,10 +648,22 @@ sync_spaces() {
   return 1
 }
 
+# A Raycast HUD (kb's hud.screen) says what just happened. Best effort: a HUD that cannot open is logged and
+# never fails or undoes the action it reports.
+hud() {
+  local rc
+  open -g "raycast://extensions/roalcantara/kb/hud.screen?arguments=$(jq -rn --arg t "$1" '{text: $t} | tojson | @uri')" && return 0
+  rc=$?
+  log "hud: open exited $rc"
+  return 0
+}
+
 toggle_layout() {
-  local current
+  local current next
   current="$(Y query --spaces --space | jq -r '.type // "bsp"')"
-  Y space --layout "$([[ $current == bsp ]] && print float || print bsp)"
+  next="$([[ $current == bsp ]] && print float || print bsp)"
+  Y space --layout "$next" || return
+  hud "$([[ $next == float ]] && print Floating || print Tiled)"
 }
 
 toggle_pin() {
@@ -689,16 +701,24 @@ arrange() {
 }
 
 # The outline (JankyBorders, config/borders/bordersrc) turns amber while the focused window is zoomed, so a
-# window covering the others is visible as such. Runs after each zoom and on focus changes (yabairc), but only
-# messages borders when the colour must change: a message while Mission Control has the outlines hidden left
-# them hidden afterwards. The last colour is kept with borders' pid, so a restarted borders gets it again.
+# window covering the others is visible as such, and turns transparent (bordersrc's unfocused colour) while it is
+# in macOS native fullscreen, where it would only frame the screen; borders refuses width=0. Runs after each zoom,
+# on focus changes and on space changes (entering fullscreen moves the window to its own space; yabairc), but only
+# messages borders when the colour must change: a message while Mission Control has the outlines hidden left them
+# hidden afterwards. The last colour is kept with borders' pid, so a restarted borders gets it again.
 BORDER_NORMAL='gradient(top_left=0xee33ccff,bottom_right=0xee00ff99)'
 BORDER_ZOOMED='0xffffb000'
+BORDER_HIDDEN='0x00000000'
 border() {
-  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" zoomed colour want state
+  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" flags colour want state
   [[ -x $borders ]] || return 0
-  zoomed="$("$yabai" -m query --windows --window 2>/dev/null | jq -r '(."has-fullscreen-zoom" // false) or (."has-parent-zoom" // false)' 2>/dev/null)"
-  colour="$([[ $zoomed == true ]] && print -r -- "$BORDER_ZOOMED" || print -r -- "$BORDER_NORMAL")"
+  flags="$("$yabai" -m query --windows --window 2>/dev/null |
+    jq -r '"\((."has-fullscreen-zoom" // false) or (."has-parent-zoom" // false)) \(."is-native-fullscreen" // false)"' 2>/dev/null)"
+  case "$flags" in
+    *" true") colour="$BORDER_HIDDEN" ;;
+    "true "*) colour="$BORDER_ZOOMED" ;;
+    *) colour="$BORDER_NORMAL" ;;
+  esac
   state="$HOME/.local/state/dots/border"
   want="$(pgrep -x borders 2>/dev/null | head -n 1) $colour"
   [[ -r $state && "$(<"$state")" == "$want" ]] && return 0
