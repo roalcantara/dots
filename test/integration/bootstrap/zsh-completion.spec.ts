@@ -1,11 +1,58 @@
 #!/usr/bin/env bun
 import { describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { interactiveZsh as styles } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
+const ZSH = Bun.which("zsh") ?? "zsh";
+const ZIMRC = join(import.meta.dir, "../../../config/zsh/.zimrc");
 const FZF_PLUGIN = join(import.meta.dir, "../../../config/zsh/opt/plugins/fzf.zsh");
+
+const zmoduleArgs = (module: string) => {
+  const p = Bun.spawnSync(
+    [ZSH, "-fc", `zmodule() { [[ $1 != "$MODULE" ]] || print -rl -- "$@"; }; source ${JSON.stringify(ZIMRC)}`],
+    { env: { ...process.env, MODULE: module }, stdout: "pipe", stderr: "pipe" },
+  );
+  expect(p.exitCode).toBe(0);
+  expect(p.stderr.toString()).toBe("");
+  return p.stdout.toString().trimEnd().split("\n");
+};
+
+describe.skipIf(!Bun.which("zsh"))("zim module conditions", () => {
+  it("uses a single condition option per module", () => {
+    for (const line of readFileSync(ZIMRC, "utf8").split("\n").filter((line) => /^\s*zmodule\s/.test(line))) {
+      expect((line.match(/(?:^|\s)--if(?:-command|-ostype)?(?=\s)/g) ?? []).length, line).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("loads fzf only when both fzf and a TTY are available", () => {
+    const args = zmoduleArgs("fzf");
+    const conditionIndex = args.indexOf("--if");
+    expect(args.filter((arg) => arg.startsWith("--if"))).toEqual(["--if"]);
+    expect(conditionIndex).toBeGreaterThan(-1);
+
+    const condition = args[conditionIndex + 1];
+    const t = mkdtempSync(join(tmpdir(), "zim-conditions-"));
+    try {
+      writeFileSync(join(t, "fzf"), "#!/bin/sh\nexit 0\n");
+      chmodSync(join(t, "fzf"), 0o755);
+      const evaluates = (path: string, tty: string) =>
+        Bun.spawnSync(
+          [ZSH, "-fc", `TTY="$TEST_TTY"; if eval "$TEST_CONDITION"; then print yes; else print no; fi`],
+          { env: { PATH: path, TEST_TTY: tty, TEST_CONDITION: condition }, stdout: "pipe", stderr: "pipe" },
+        ).stdout.toString().trim();
+
+      expect(evaluates(t, "/dev/ttys001")).toBe("yes");
+      expect(evaluates(t, "")).toBe("no");
+      expect(evaluates(join(t, "missing"), "/dev/ttys001")).toBe("no");
+      expect(evaluates(join(t, "missing"), "")).toBe("no");
+    } finally {
+      rmSync(t, { recursive: true, force: true });
+    }
+  });
+});
 
 // laCmd: `la`'s command from opt/aliases/ls.zsh, which Ctrl-T's preview inlines and which loads before fzf.zsh.
 const pluginValue = (varName: string, editor: string, laCmd: string) => {
