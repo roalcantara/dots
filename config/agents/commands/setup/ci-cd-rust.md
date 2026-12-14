@@ -21,13 +21,14 @@ Read the repository before proposing changes:
 - Conventions and docs (`AGENTS.md`, `README.md`, `CONTRIBUTING.md`, ADR directory if any).
 - Task runner and hooks (`mise.toml`, `Makefile`, `justfile`, `hk.pkl`, `.git/hooks`).
 - Existing workflows (`.github/workflows/`), git tags (`git tag -l`), and `.gitignore`.
-- Rust metadata (`Cargo.toml`, `Cargo.lock`, `rust-toolchain*`, declared `rust-version`, `publish` setting, and how the binary prints `--version`).
+- Rust metadata (`Cargo.toml`, `Cargo.lock`, `rust-toolchain*`, declared `rust-version`, `publish` setting, whether the repo is a single crate or a Cargo workspace, and how the binary prints `--version`).
+- Baseline check health: verify whether the project's existing gate task (such as `mise run gate`) currently passes, and note any pre-existing failures (such as dependency advisories in `Cargo.lock`).
 - Repository settings and credentials (`gh repo view`, merge methods, rulesets, and `gh auth status` scopes).
 
 Check the prerequisites that block setup until resolved:
 
 - **Tool lock file:** when CI installs tools with `--locked` (for example `mise.lock`), the lock file must exist and cover every CI platform.
-- **Conventional Commits:** commit messages must be enforced by a hook or a check.
+- **Conventional Commits:** commit messages must be enforced by an installed hook (a hook defined in config only counts once installed in `.git/hooks`) or a CI check.
 - **Merge policy:** commit types must survive merges — either squash merging is off, or pull request titles are checked for Conventional Commits.
 - **Workflow push scope:** the push credential must carry the `workflow` scope; without it GitHub rejects workflow file changes.
 
@@ -42,7 +43,7 @@ Check two conditions that change the design instead of blocking:
 
 Present a concise proposal with defaults derived from Step 1 and wait for the owner's approval before editing files:
 
-- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. Omit `msrv` when `rust-version` equals the pinned Rust toolchain.
+- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. If the repo has `gate` but no `audit`, add an `audit` task extending `gate` with deeper release/security checks (such as full-history secret scans, workflow security linting, and coverage) without duplicating steps. Omit `msrv` when `rust-version` matches the pinned Rust toolchain (treat two-component `1.99` as matching `1.99.0`).
 - **Release targets:** include only the platforms the owner wants to ship (default candidates: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-musl`).
 - **Releasing commit types:** default to `feat` (minor), `fix` and `perf` (patch), with breaking changes releasing a minor version before `1.0.0`.
 - **Trial run:** `--version` plus one command that needs no network, account, or terminal (for an interactive program, `--version` and `--help`).
@@ -53,11 +54,13 @@ Present a concise proposal with defaults derived from Step 1 and wait for the ow
 
 Adapt the templates in `<templates>` and the repository files:
 
-- Replace every placeholder (`__BIN__`, `__CRATE__`, `__VERSION_VAR__`, `__REPO__`, `__TRIAL__`) and leave none behind.
-- Pin every GitHub Action in `.github/workflows/ci.yml` to its full commit SHA using `pinact run` (or by resolving the tag via the GitHub API), keeping the version tag as a trailing comment.
-- Whenever a job is omitted (such as `msrv` or `macos`), remove it from `.github/workflows/ci.yml`, `ready.needs`, and `required=(...)` in `.github/ready.sh` together so all three match.
+- Replace every placeholder (`__BIN__`, `__CRATE__`, `__VERSION_VAR__`, `__REPO__`, `__TRIAL__`) and leave none behind. Name `__VERSION_VAR__` as `<UPPER_BIN>_VERSION` (for example `DEMO_VERSION`).
+- Pin every GitHub Action in `.github/workflows/ci.yml` to its full commit SHA using `pinact run --verify-comment` (passing `GITHUB_TOKEN` to avoid API rate limits, or resolving tags via the GitHub API), keeping the version tag as a trailing comment.
+- Whenever a job is omitted (such as `msrv` or `macos`), remove it from `.github/workflows/ci.yml`, `ready.needs`, and `required=(...)` in `.github/ready.sh` together so all three match. When no `*-musl` target is shipped, also remove the `Install musl tools` step from `build`.
 - When an existing workflow is already present, keep it alongside the new workflow until the new one has passed on a pull request, then remove the old workflow.
-- Wire build-time versioning (`src/version.rs`), keep `Cargo.toml` at `0.0.0`, generate `.github/release/package-lock.json` (`npm install --package-lock-only --prefix .github/release`), ignore `dist/` in `.gitignore`, add the `release` task (using the project's own runner if not `mise`), add tests for `.github/ready.sh` and Dependabot config in the project's style, update project documentation, and add an ADR if the project keeps ADRs.
+- Wire build-time versioning (`src/version.rs`, or `crates/<bin-crate>/src/version.rs` in a Cargo workspace), set `version = "0.0.0"` in `Cargo.toml` (or `[workspace.package]`), run `cargo update --workspace` to sync `Cargo.lock`, and pass `--path crates/<bin-crate>` to `cargo install` in a workspace.
+- Generate `.github/release/package-lock.json` (`npm install --package-lock-only --prefix .github/release`), ignore both `dist/` and `.github/release/node_modules/` in `.gitignore`, and exclude generated/CI paths (`.github/release/package-lock.json`, `.github/release/node_modules/`, `dist/`, `.mise/locks/`) from existing formatters, linters, and layout guards (`hk.pkl`, `dprint`, `typos`, `taplo`, `ls-lint`, etc.).
+- Add the `release` task (using the project's own runner if not `mise`), add `.github/dependabot.yml` (weekly schedule, `cooldown: default-days: 7` so `zizmor` passes, covering `cargo` at `/`, `github-actions` at `/`, and `npm` at `/.github/release` ignoring semver-major updates to `conventional-changelog-conventionalcommits`), add integration tests for `.github/ready.sh` (covering all-success, allowed skipped `build` on `main`, blocked skipped `build` on PR, failed/cancelled/skipped/extra/missing/unreadable results, and verifying `required=(...)` matches `ready.needs`), update project docs (`README.md`, `AGENTS.md`, respecting any doc schema linter), and add an ADR if the project keeps ADRs.
 
 **Done when:** Every check from step 1 still runs; no placeholder is left.
 
@@ -66,15 +69,16 @@ Adapt the templates in `<templates>` and the repository files:
 Run every verification locally and show the command outputs:
 
 1. Run the project's check tasks (for example `mise run gate` and `mise run audit`).
-2. Run the packaging script for the host target: `TARGET=<host-target> VERSION=0.0.0-ci bash .github/package.sh` (then remove `dist/`).
+2. Run the packaging script for the host target (`rustc -vV | awk '/host:/ {print $2}'`): `TARGET=<host-target> VERSION=0.0.0-ci bash .github/package.sh` (then remove `dist/`).
 3. Run the ready-rule tests covering all-success, allowed skipped build on `main`, and blocking on failed, cancelled, skipped, missing, or unreadable job results.
-4. Run workflow and script linters: `actionlint`, `zizmor .github` (when installed), and `shellcheck` on every `.github/*.sh` script.
+4. Run workflow and script linters: `actionlint` (or `jactionlint`), `zizmor .github` (when installed), and `shellcheck` on every `.github/*.sh` script.
 5. Run a release dry run in a throwaway clone on `main`:
-   - Clone the repository into a temporary folder and check out the branch as `main`.
-   - If no `v*` tag exists yet, create a local `v0.0.1` tag on the first commit.
-   - Add two empty commits: `feat: Probe` and `docs: Probe`.
-   - Run the `release` task with `--dry-run --no-ci` (setting `MISE_TRUSTED_CONFIG_PATHS="$PWD"` when using mise).
-   - Confirm the computed next version is right (for example `0.1.0` after `v0.0.1`) and the generated notes include `feat: Probe` and exclude `docs: Probe`.
+   - Clone the repository into a temporary folder and check out the branch as `main`. If changes are not yet committed, copy `.releaserc.yml`, `.github/release/`, `mise.toml`, and `mise.lock` into the clone and commit them there.
+   - Point `origin` at the GitHub URL (`git remote set-url origin https://github.com/__REPO__.git`) so `@semantic-release/github` accepts the remote.
+   - If no `v*` tag exists yet, create a local `v0.0.1` tag on the first commit with `-c tag.gpgSign=false -c tag.forceSignAnnotated=false` so host signing settings do not prompt.
+   - Add two empty commits with `-c commit.gpgSign=false`: `feat: Probe` and `docs: Probe`.
+   - Run the `release` task with `--dry-run --no-ci`, exporting `GITHUB_TOKEN="$(gh auth token)"`, `GITHUB_OUTPUT=<temp-file>`, and `MISE_TRUSTED_CONFIG_PATHS="$PWD"` (when using mise).
+   - Confirm the computed next version is right (for example `0.1.0` after `v0.0.1`), `GITHUB_OUTPUT` receives `version=<next>`, and the generated notes include `feat: Probe` and exclude `docs: Probe`.
 
 **Done when:** Each has passed, with its output shown.
 
@@ -85,7 +89,7 @@ Give the owner the ordered list of actions that require their approval or direct
 1. Resolve any lock file or credential blockers identified in Step 1.
 2. Push the branch.
 3. Open the pull request (and remove any superseded workflow only after the new workflow passes on the pull request).
-4. Create and push the baseline tag `v0.0.1` on the first commit, if no `v*` tag exists yet.
+4. Create and push the baseline tag `v0.0.1` on the first commit (`git tag -a -m "Baseline tag for semantic-release" v0.0.1 <first-commit> && git push origin v0.0.1`), without creating a GitHub Release, if no `v*` tag exists yet.
 5. Turn squash merging off (or enable Conventional Commit checks on pull request titles).
 6. Add or update the ruleset on `main` to require the `Ready to merge` status check.
 7. Merge the pull request.
@@ -229,8 +233,12 @@ jobs:
             rustup toolchain install stable --profile minimal
           fi
       - uses: jdx/mise-action@v3
+        with:
+          install_args: --locked
       - uses: Swatinem/rust-cache@v2
       - name: Run full audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise run audit
 
   # Platform gate checks on macOS; ready waits for this job.
@@ -252,8 +260,12 @@ jobs:
             rustup toolchain install stable --profile minimal
           fi
       - uses: jdx/mise-action@v3
+        with:
+          install_args: --locked
       - uses: Swatinem/rust-cache@v2
       - name: Run gate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise run gate
 
   # Verify compilation and tests on the manifest's declared rust-version; ready waits for this job.
@@ -295,6 +307,7 @@ jobs:
           fi
       - name: Install and check version
         run: |
+          # In a Cargo workspace, replace `.` with the binary crate path (for example `crates/__BIN__`).
           __VERSION_VAR__=0.0.0-ci cargo install --path . --locked --root "$RUNNER_TEMP/install"
           actual="$("$RUNNER_TEMP/install/bin/__BIN__" --version)"
           echo "$actual"
@@ -307,6 +320,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      # @semantic-release/github checks push access in verifyConditions even during --dry-run.
       contents: write
     outputs:
       version: ${{ steps.plan.outputs.version }}
@@ -316,6 +330,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@v3
+        with:
+          install_args: --locked node
       - id: plan
         name: Compute next version
         env:
@@ -333,6 +349,7 @@ jobs:
         include:
           - target: aarch64-apple-darwin
             os: macos-latest
+          # Cross-compiled on ARM64 macOS and trial-run via Rosetta 2.
           - target: x86_64-apple-darwin
             os: macos-latest
           - target: x86_64-unknown-linux-musl
@@ -412,6 +429,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@v3
+        with:
+          install_args: --locked node
       - name: Download release archives
         uses: actions/download-artifact@v4
         with:
@@ -562,7 +581,7 @@ plugins:
           - type: revert
             hidden: true
   - - "@semantic-release/exec"
-    - verifyReleaseCmd: 'test -z "${GITHUB_OUTPUT:-}" || printf "version=%s\n" "${nextRelease.version}" >> "$GITHUB_OUTPUT"'
+    - verifyReleaseCmd: 'test -z "$GITHUB_OUTPUT" || printf "version=%s\n" "${nextRelease.version}" >> "$GITHUB_OUTPUT"'
   - - "@semantic-release/github"
     - assets:
         - path: "dist/*.tar.gz"

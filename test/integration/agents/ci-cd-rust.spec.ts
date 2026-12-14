@@ -194,6 +194,18 @@ describe("ready rule and workflow templates", () => {
     expect(writers.sort()).toEqual(["plan", "release"]);
   });
 
+  it("installs mise tools with --locked and narrows plan/release to node", () => {
+    type Step = { uses?: string; with?: Record<string, string> };
+    const ci = Bun.YAML.parse(template(".github/workflows/ci.yml")) as {
+      jobs: Record<string, { steps: Step[] }>;
+    };
+    const miseStep = (job: string) => ci.jobs[job].steps.find((s) => s.uses?.startsWith("jdx/mise-action@"));
+    expect(miseStep("linux")?.with?.install_args).toBe("--locked");
+    expect(miseStep("macos")?.with?.install_args).toBe("--locked");
+    expect(miseStep("plan")?.with?.install_args).toBe("--locked node");
+    expect(miseStep("release")?.with?.install_args).toBe("--locked node");
+  });
+
   it.skipIf(!Bun.which("shellcheck"))("every script passes shellcheck", () => {
     const scripts = [...templates().keys()].filter((p) => p.endsWith(".sh"));
     expect(scripts.length).toBeGreaterThan(0);
@@ -475,6 +487,17 @@ describe("release configuration templates", () => {
 
   it("commits nothing back", () => {
     expect(template(".releaserc.yml")).not.toMatch(/semantic-release\/(git|changelog)\b/);
+  });
+
+  it("verifyReleaseCmd uses no bash brace expansion that breaks Lodash templates", () => {
+    const cfg = Bun.YAML.parse(template(".releaserc.yml")) as ReleaseConfig;
+    const execEntry = cfg.plugins.find(
+      (p): p is [string, Record<string, unknown>] => Array.isArray(p) && p[0] === "@semantic-release/exec",
+    );
+    expect(execEntry).toBeDefined();
+    const cmd = String(execEntry?.[1].verifyReleaseCmd ?? "");
+    const braceVars = [...cmd.matchAll(/\$\{([^}]+)\}/g)].map((m) => m[1]);
+    expect(braceVars).toEqual(["nextRelease.version"]);
   });
 
   it("hides every type that does not release", () => {
