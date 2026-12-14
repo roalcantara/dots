@@ -27,7 +27,7 @@ Read the repository before proposing changes:
 
 Check the prerequisites that block setup until resolved:
 
-- **Tool lock file:** when CI installs tools with `--locked` (for example `mise.lock`), the lock file must exist and cover every CI platform.
+- **Tool lock file:** when CI installs tools with `--locked` (for example `mise.lock`), the lock file must exist and cover every CI platform. When `plan` and `release` install `node` via `jdx/mise-action` (`install_args: --locked node`), `node` must be declared in `mise.toml` and locked in `mise.lock` for CI (or installed with `actions/setup-node` when not managed by `mise`).
 - **Conventional Commits:** commit messages must be enforced by an installed hook (a hook defined in config only counts once installed in `.git/hooks`) or a CI check.
 - **Merge policy:** commit types must survive merges — either squash merging is off, or pull request titles are checked for Conventional Commits.
 - **Workflow push scope:** the push credential must carry the `workflow` scope; without it GitHub rejects workflow file changes.
@@ -43,7 +43,7 @@ Check two conditions that change the design instead of blocking:
 
 Present a concise proposal with defaults derived from Step 1 and wait for the owner's approval before editing files:
 
-- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. If the repo has `gate` but no `audit`, add an `audit` task extending `gate` with deeper release/security checks (such as full-history secret scans, workflow security linting, and coverage) without duplicating steps. Omit `msrv` when `rust-version` matches the pinned Rust toolchain (treat two-component `1.99` as matching `1.99.0`).
+- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. If the repo has `gate` but no `audit`, add an `audit` task extending `gate` with deeper release/security checks (such as full-history secret scans, workflow security linting, and coverage) without duplicating steps. Omit `msrv` when no `rust-version` is declared or when it matches the pinned Rust toolchain (treat two-component `1.99` as matching `1.99.0`).
 - **Release targets:** include only the platforms the owner wants to ship (default candidates: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-musl`).
 - **Releasing commit types:** default to `feat` (minor), `fix` and `perf` (patch), with breaking changes releasing a minor version before `1.0.0`.
 - **Trial run:** `--version` plus one command that needs no network, account, or terminal (for an interactive program, `--version` and `--help`).
@@ -69,7 +69,7 @@ Adapt the templates in `<templates>` and the repository files:
 Run every verification locally and show the command outputs:
 
 1. Run the project's check tasks (for example `mise run gate` and `mise run audit`).
-2. Run the packaging script for the host target (`rustc -vV | awk '/host:/ {print $2}'`): `TARGET=<host-target> VERSION=0.0.0-ci bash .github/package.sh` (then remove `dist/`).
+2. Run the packaging script for the host target (`rustc -vV | sed -n 's/^host: //p'`): `TARGET=<host-target> VERSION=0.0.0-ci bash .github/package.sh` (then remove `dist/`).
 3. Run the ready-rule tests covering all-success, allowed skipped build on `main`, and blocking on failed, cancelled, skipped, missing, or unreadable job results.
 4. Run workflow and script linters: `actionlint` (or `jactionlint`), `zizmor .github` (when installed), and `shellcheck` on every `.github/*.sh` script.
 5. Run a release dry run in a throwaway clone on `main`:

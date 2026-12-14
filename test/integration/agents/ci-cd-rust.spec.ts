@@ -127,6 +127,16 @@ describe("setup:ci-cd-rust command structure", () => {
     }
   });
 
+  it("command holds no positional argument Claude Code replaces", () => {
+    expect(command).not.toMatch(/\$\{?\d/);
+    expect(command.match(/\$ARGUMENTS/g)).toHaveLength(1);
+  });
+
+  it("covers omitted rust-version and locked node prerequisites", () => {
+    expect(command).toMatch(/no `rust-version` is declared/i);
+    expect(command).toMatch(/`node`.*`mise\.toml`.*`mise\.lock`/i);
+  });
+
   it("runs no shell command while loading", () => {
     expect(command).not.toContain("!`");
   });
@@ -316,6 +326,7 @@ function pack({ target, version, program, cwdSubdir }: PackOptions) {
     const res = Bun.spawnSync(["bash", scriptPath], {
       cwd: runCwd,
       env,
+      stdin: new TextEncoder().encode("unexpected\n"),
       timeout: 5000,
     });
     const distDir = join(dir, "dist");
@@ -389,7 +400,7 @@ describe("packaging script and version source templates", () => {
       "#!/usr/bin/env bash",
       'case "${1:-}" in',
       '  --version) echo "demo __BAKED_VERSION__" ;;',
-      '  list) cat; echo "done" ;;',
+      '  list) data="$(cat)"; [ -z "$data" ] || exit 1; echo "done" ;;',
       "esac",
       "",
     ].join("\n");
