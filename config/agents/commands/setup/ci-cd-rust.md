@@ -134,4 +134,301 @@ Once the first release publishes on GitHub, download its files as a user would a
 
 <templates>
 Replace these placeholders across all templates: `__BIN__` (binary name), `__CRATE__` (Cargo package name), `__VERSION_VAR__` (build-time version environment variable), `__REPO__` (`owner/name`), and `__TRIAL__` (arguments for the trial run).
+
+### `.github/ready.sh`
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Keep this list identical to jobs.ready.needs in .github/workflows/ci.yml.
+required=(linux macos msrv install build)
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "jq is required" >&2
+  exit 1
+fi
+
+if ! printf '%s' "${NEEDS:-}" | jq -e 'type == "object"' >/dev/null 2>&1; then
+  echo "NEEDS must be a JSON object" >&2
+  exit 1
+fi
+
+build_optional="${BUILD_OPTIONAL:-false}"
+blocked=0
+
+check_job() {
+  local result
+  result="$(printf '%s' "$NEEDS" | jq -r --arg job "$job" 'if has($job) then (if (.[$job] | type) == "object" then (.[$job].result // "null") else "invalid" end) else "missing" end')"
+  if [[ "$result" == "success" ]]; then
+    return 0
+  fi
+  if [[ "$job" == "build" && "$result" == "skipped" && "$build_optional" == "true" ]]; then
+    return 0
+  fi
+  echo "$job: $result" >&2
+  blocked=1
+}
+
+for job in "${required[@]}"; do
+  check_job
+done
+
+while IFS= read -r job; do
+  [[ -z "$job" ]] && continue
+  seen=0
+  for req in "${required[@]}"; do
+    if [[ "$req" == "$job" ]]; then
+      seen=1
+      break
+    fi
+  done
+  if [[ "$seen" -eq 0 ]]; then
+    check_job
+  fi
+done < <(printf '%s' "$NEEDS" | jq -r 'keys[]')
+
+exit "$blocked"
+```
+
+### `.github/workflows/ci.yml`
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Full audit suite on Linux; ready waits for this job.
+  linux:
+    name: Full checks (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Rust toolchain
+        run: |
+          if [ -f rust-toolchain.toml ]; then
+            rustup show active-toolchain
+          else
+            rustup toolchain install stable --profile minimal
+          fi
+      - uses: jdx/mise-action@v3
+      - uses: Swatinem/rust-cache@v2
+      - name: Run full audit
+        run: mise run audit
+
+  # Platform gate checks on macOS; ready waits for this job.
+  macos:
+    name: Checks (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust toolchain
+        run: |
+          if [ -f rust-toolchain.toml ]; then
+            rustup show active-toolchain
+          else
+            rustup toolchain install stable --profile minimal
+          fi
+      - uses: jdx/mise-action@v3
+      - uses: Swatinem/rust-cache@v2
+      - name: Run gate
+        run: mise run gate
+
+  # Verify compilation and tests on the manifest's declared rust-version; ready waits for this job.
+  msrv:
+    name: Oldest supported Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check and test on MSRV
+        run: |
+          msrv="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "__CRATE__") | .rust_version')"
+          test -n "$msrv" && test "$msrv" != "null"
+          rustup toolchain install "$msrv" --profile minimal
+          cargo +"$msrv" check --locked --all-targets
+          cargo +"$msrv" test --locked
+
+  # Verify clean installation from source with the CI version; ready waits for this job.
+  install:
+    name: Install from source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust toolchain
+        run: |
+          if [ -f rust-toolchain.toml ]; then
+            rustup show active-toolchain
+          else
+            rustup toolchain install stable --profile minimal
+          fi
+      - name: Install and check version
+        run: |
+          __VERSION_VAR__=0.0.0-ci cargo install --path . --locked --root "$RUNNER_TEMP/install"
+          actual="$("$RUNNER_TEMP/install/bin/__BIN__" --version)"
+          echo "$actual"
+          test "$actual" = "__BIN__ 0.0.0-ci"
+
+  # Compute the next release version on main; build and release wait for this job.
+  plan:
+    name: Plan the version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@v3
+      - id: plan
+        name: Compute next version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mise run release -- --dry-run
+
+  # Package, unpack, and trial-run release archives; ready and release wait for this job.
+  build:
+    name: Build and try
+    needs: plan
+    if: "!cancelled() && (github.ref != 'refs/heads/main' || needs.plan.outputs.version != '')"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust toolchain and target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -f rust-toolchain.toml ]; then
+            rustup show active-toolchain
+          else
+            rustup toolchain install stable --profile minimal
+          fi
+          rustup target add "$TARGET"
+      - name: Install musl tools
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+      - name: Package and verify archive
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ github.ref == 'refs/heads/main' && needs.plan.outputs.version || '0.0.0-ci' }}
+        run: bash .github/package.sh
+      - name: Upload release archives
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  # Fail-closed merge gate required by the main ruleset; release waits for this job.
+  ready:
+    name: Ready to merge
+    needs: [linux, macos, msrv, install, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Evaluate required jobs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          BUILD_OPTIONAL: ${{ github.ref == 'refs/heads/main' }}
+        run: bash .github/ready.sh
+
+  # Verify previous tags, attest archives, then publish the GitHub Release on main.
+  release:
+    name: Publish the release
+    needs: [ready, plan, build]
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@v3
+      - name: Download release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: Verify previous tags have releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/check-releases.sh
+      - name: Attest release archives
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*.tar.gz
+      - name: Publish release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mise run release
+```
 </templates>
