@@ -176,7 +176,7 @@ brew "zizmor"  # GitHub Actions security linter (kb repo gates)
 brew "biome"  # TypeScript formatter and linter (kb repo gates)
 brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
 brew "container-structure-test" # Validate the structure of your container images
-cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.0.1"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
+cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.1.0"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 # DEVTOOLS: Python tools
 uv "code-review-graph"
 uv "graphifyy"

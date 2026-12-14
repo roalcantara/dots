@@ -5,6 +5,8 @@
 # File tasks live in .mise/tasks/<topic>/ (mise's default folder).
 [task_config]
 includes = [".mise/tasks", "*/tasks.toml", "config/*/tasks.toml"]
+# The repo is Unix-only: name mise's default Unix shell, so `mise tasks validate` skips its Windows (cmd) warnings.
+shell = "sh -o errexit -c"
 
 [settings]
 # Pushes tools' bin-paths to the front of PATH instead of allowing modifications of PATH after activation to take precedence.

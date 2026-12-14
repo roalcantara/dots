@@ -1,0 +1,102 @@
+bookmarks:
+  https://github.com/drshajul/zsh-ai:
+    desc: Transform natural language into shell commands instantly. No dependencies, no complex setup - just type what you want and get the command you need.
+    tags: [shell, ai, zsh]
+  https://github.com/matheusml/zsh-ai:
+    desc: "zsh-ai | Type `# request`, press Enter and the shell command replaces the line"
+    tags: [shell, ai, zsh]
+  https://github.com/hex/zsh-ai-prompt:
+    desc: zsh-ai-prompt | Inline AI mode on the zsh line that turns a request into a shell command
+    tags: [shell, ai, zsh]
+  https://github.com/championswimmer/zsh-llm-assist:
+    desc: zsh-llm-assist | Suggest or explain shell commands through installed AI CLIs (claude, gemini, codex, copilot…)
+    tags: [shell, ai, zsh]
+  https://github.com/cenzwong/zphrase:
+    desc: zphrase | Local-first zsh plugin that turns natural language into commands with Apple Foundation Models
+    tags: [shell, ai, zsh]
+  https://github.com/oguzbilgic/aish:
+    desc: aish | Warp-style inline AI command suggestions for zsh in ~300 lines of shell
+    tags: [shell, ai, zsh]
+  https://github.com/hokupod/zshguy:
+    desc: zshguy | zsh widget that writes commands from plain English with LM Studio, Ollama or an OpenAI-compatible API
+    tags: [shell, ai, zsh]
+  https://github.com/skymoore/vibe-zsh:
+    desc: vibe-zsh | Natural language to shell commands with any OpenAI-compatible API
+    tags: [shell, ai, go]
+    links:
+      - http://vibe-zsh.dev
+  https://github.com/shanemcd/ai-cmd:
+    desc: ai-cmd | zsh plugin that generates shell commands with local LLMs through Ollama
+    tags: [shell, ai, zsh]
+  https://github.com/m5d215/zsh-ask-llm:
+    desc: zsh-ask-llm | ZLE widget that asks Claude or Ollama to complete the command at the cursor
+    tags: [shell, ai, zsh]
+  https://github.com/tott/zsh-ai-complete:
+    desc: "zsh-ai-complete | Type `AI <request>` and press Tab to replace the line with a shell command"
+    tags: [shell, ai, zsh]
+  https://github.com/Myzel394/zsh-copilot:
+    desc: zsh-copilot | Type a thought, press ⌃Z and get the command or its completion
+    tags: [shell, ai, zsh]
+    links:
+      - https://git.myzel394.app/Myzel394/zsh-copilot
+  https://github.com/tom-doerr/zsh_codex:
+    desc: zsh_codex | zsh plugin that completes the command line with AI models
+    tags: [shell, ai, py]
+  https://github.com/stefanheule/zsh-llm-suggestions:
+    desc: zsh-llm-suggestions | ChatGPT or GitHub Copilot suggestions in the zsh prompt
+    tags: [shell, ai, zsh]
+  https://github.com/yetone/smart-suggestion:
+    desc: smart-suggestion | Predicts the next zsh command from the shell context
+    tags: [shell, ai, go]
+  https://github.com/lacymorrow/lacy:
+    desc: Lacy Shell | Talk to your shell - commands run, questions go to AI, no prefixes
+    tags: [shell, ai, zsh]
+    links:
+      - https://lacy.sh
+  https://github.com/atuinsh/atuin-ai:
+    desc: Atuin AI | Self-hosted, terminal-first AI agent that suggests and runs shell commands
+    hint: Low-maintenance mode; there is no managed server, so you host your own
+    tags: [shell, ai, rust]
+    links:
+      - https://docs.atuin.sh/latest/ai/introduction/
+  https://github.com/sigoden/aichat:
+    desc: AIChat | All-in-one LLM CLI with shell assistant, chat REPL, RAG, tools and agents
+    tags: [shell, ai, rust]
+  https://github.com/Deltik/shell-ai:
+    desc: shell-ai (shai) | Describe a task to get shell commands, or explain confusing ones
+    tags: [shell, ai, rust]
+  https://github.com/sorchk/shellmate:
+    desc: ShellMate | Natural language to shell commands, with a safety check that blocks dangerous ones
+    tags: [shell, ai, rust]
+  https://github.com/simonw/llm-cmd:
+    desc: llm-cmd | Plugin for llm that generates a shell command to review, edit and run
+    tags: [shell, ai, py]
+  https://github.com/es617/hunch:
+    desc: hunch | On-device shell command generator for macOS, with few-shot examples from 21k tldr entries
+    tags: [shell, ai, py]
+    links:
+      - https://es617.dev/2026/04/08/apple-on-device-llm-shell.html
+  https://github.com/statico/llmac:
+    desc: llmac | Apple's on-device Foundation Models from the command line
+    hint: Archived
+    tags: [shell, ai, swift]
+  https://github.com/warpdotdev/warp:
+    desc: Warp | Agentic development environment, born out of the terminal
+    tags: [shell, ai, rust]
+    links:
+      - https://warp.dev
+  https://github.com/tailcallhq/forgecode:
+    desc: ForgeCode | AI pair programmer for the terminal with 300+ models
+    tags: [shell, ai, rust]
+    links:
+      - https://forgecode.dev
+  https://github.com/alvinunreal/tmuxai:
+    desc: TmuxAI | Non-intrusive AI terminal assistant that works inside tmux
+    tags: [shell, ai, go]
+    links:
+      - https://tmuxai.dev
+  https://github.com/bakks/butterfish:
+    desc: Butterfish | A shell with AI superpowers
+    tags: [shell, ai, go]
+    links:
+      - https://butterfi.sh
