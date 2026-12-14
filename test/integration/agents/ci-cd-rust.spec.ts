@@ -402,3 +402,116 @@ describe("packaging script and version source templates", () => {
     expect(src).toContain('env!("CARGO_PKG_VERSION")');
   });
 });
+
+function checkReleases(tags: string[], released: string[], ghFail = false): number {
+  const script = template(".github/check-releases.sh");
+  return withTempDir("check-releases-", (dir) => {
+    const binDir = join(dir, "fake-bin");
+    const ghDir = join(dir, ".github");
+    mkdirSync(binDir, { recursive: true });
+    mkdirSync(ghDir, { recursive: true });
+
+    const scriptPath = join(ghDir, "check-releases.sh");
+    writeFileSync(scriptPath, script, "utf8");
+
+    const releasesFile = join(binDir, "releases.txt");
+    writeFileSync(releasesFile, released.map((r) => `${r}\n`).join(""), "utf8");
+    const fakeGh = ghFail
+      ? "#!/usr/bin/env bash\necho 'gh error' >&2\nexit 1\n"
+      : `#!/usr/bin/env bash\ncat "${releasesFile}"\n`;
+    const ghPath = join(binDir, "gh");
+    writeFileSync(ghPath, fakeGh, "utf8");
+    chmodSync(ghPath, 0o755);
+
+    const gitEnv = {
+      ...process.env,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "test",
+      GIT_AUTHOR_EMAIL: "test@local",
+      GIT_COMMITTER_NAME: "test",
+      GIT_COMMITTER_EMAIL: "test@local",
+    };
+    const git = (...args: string[]) => {
+      const r = Bun.spawnSync(["git", "-c", "filter.sops.clean=cat", "-c", "filter.sops.smudge=cat", ...args], {
+        cwd: dir,
+        env: gitEnv,
+      });
+      if (r.exitCode !== 0) {
+        throw new Error(`git ${args.join(" ")} failed: ${r.stderr.toString()}`);
+      }
+    };
+
+    git("init", "-q", "-b", "main");
+    git("commit", "-q", "--allow-empty", "-m", "chore: Init");
+    for (const tag of tags) {
+      git("tag", tag);
+    }
+
+    const res = Bun.spawnSync(["bash", scriptPath], {
+      cwd: dir,
+      env: {
+        ...process.env,
+        PATH: `${binDir}:${process.env.PATH ?? ""}`,
+      },
+    });
+    return res.exitCode;
+  });
+}
+
+type ReleaseConfig = {
+  branches: string[];
+  plugins: (string | [string, Record<string, unknown>])[];
+};
+
+describe("release configuration templates", () => {
+  it("pins the tested release tools", () => {
+    expect(JSON.parse(template(".github/release/package.json")).dependencies).toEqual({
+      "@semantic-release/exec": "7.1.0",
+      "conventional-changelog-conventionalcommits": "9.3.1",
+      "semantic-release": "25.0.9",
+    });
+  });
+
+  it("commits nothing back", () => {
+    expect(template(".releaserc.yml")).not.toMatch(/semantic-release\/(git|changelog)\b/);
+  });
+
+  it("hides every type that does not release", () => {
+    const cfg = Bun.YAML.parse(template(".releaserc.yml")) as ReleaseConfig;
+    const notesEntry = cfg.plugins.find(
+      (p): p is [string, Record<string, unknown>] => Array.isArray(p) && p[0] === "@semantic-release/release-notes-generator",
+    );
+    expect(notesEntry).toBeDefined();
+    const presetConfig = notesEntry?.[1].presetConfig as { types: Array<{ type: string; section?: string; hidden?: boolean }> };
+    const byType = new Map(presetConfig.types.map((t) => [t.type, t]));
+    for (const hiddenType of ["ref", "refactor", "docs", "chore", "test", "ci", "build", "style", "revert"]) {
+      expect(byType.get(hiddenType)?.hidden).toBe(true);
+    }
+    expect(byType.get("feat")).toEqual({ type: "feat", section: "Features" });
+    expect(byType.get("fix")).toEqual({ type: "fix", section: "Bug Fixes" });
+    expect(byType.get("perf")).toEqual({ type: "perf", section: "Performance" });
+  });
+
+  it("the baseline tag needs no release", () => {
+    expect(checkReleases(["v0.0.1"], [])).toBe(0);
+  });
+
+  it("a later tag without a release blocks", () => {
+    expect(checkReleases(["v0.0.1", "v0.1.0"], [])).toBe(1);
+  });
+
+  it("tags that all have releases pass", () => {
+    expect(checkReleases(["v0.0.1", "v0.1.0"], ["v0.1.0"])).toBe(0);
+  });
+
+  it("an unreadable release list blocks", () => {
+    expect(checkReleases(["v0.0.1", "v0.1.0"], [], true)).toBe(1);
+  });
+
+  it("provides the mise release task", () => {
+    const miseTask = template("mise.toml");
+    expect(miseTask).toContain("npm ci --ignore-scripts --prefix .github/release");
+    expect(miseTask).toContain(".github/release/node_modules/.bin/semantic-release");
+  });
+});

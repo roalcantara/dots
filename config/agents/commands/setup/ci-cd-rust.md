@@ -514,4 +514,125 @@ pub const VERSION: &str = match option_env!("__VERSION_VAR__") {
 ```
 
 Keep `version = "0.0.0"` in `Cargo.toml` and pass `VERSION` to the argument parser. A crate published to crates.io cannot use this pattern because crates.io reads the published version from `Cargo.toml`.
+
+### `.releaserc.yml`
+
+```yaml
+branches:
+  - main
+plugins:
+  - - "@semantic-release/commit-analyzer"
+    - preset: conventionalcommits
+      releaseRules:
+        # Pre-1.0 rule: change to major when ready for 1.0.0.
+        - breaking: true
+          release: minor
+        - type: feat
+          release: minor
+        - type: fix
+          release: patch
+        - type: perf
+          release: patch
+  - - "@semantic-release/release-notes-generator"
+    - preset: conventionalcommits
+      presetConfig:
+        types:
+          - type: feat
+            section: Features
+          - type: fix
+            section: Bug Fixes
+          - type: perf
+            section: Performance
+          - type: ref
+            hidden: true
+          - type: refactor
+            hidden: true
+          - type: docs
+            hidden: true
+          - type: chore
+            hidden: true
+          - type: test
+            hidden: true
+          - type: ci
+            hidden: true
+          - type: build
+            hidden: true
+          - type: style
+            hidden: true
+          - type: revert
+            hidden: true
+  - - "@semantic-release/exec"
+    - verifyReleaseCmd: 'test -z "${GITHUB_OUTPUT:-}" || printf "version=%s\n" "${nextRelease.version}" >> "$GITHUB_OUTPUT"'
+  - - "@semantic-release/github"
+    - assets:
+        - path: "dist/*.tar.gz"
+        - path: "dist/*.sha256"
+      successComment: false
+      failComment: false
+      failTitle: false
+      releasedLabels: false
+      labels: false
+```
+
+### `.github/release/package.json`
+
+```json
+{
+  "name": "__CRATE__-release",
+  "private": true,
+  "dependencies": {
+    "@semantic-release/exec": "7.1.0",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}
+```
+
+### `.github/check-releases.sh`
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v gh >/dev/null 2>&1; then
+  echo "gh is required" >&2
+  exit 1
+fi
+
+if ! releases="$(gh release list --repo __REPO__ --limit 1000 --json tagName --jq '.[].tagName')"; then
+  echo "failed to list GitHub Releases for __REPO__" >&2
+  exit 1
+fi
+
+missing=0
+while IFS= read -r tag; do
+  [[ -z "$tag" ]] && continue
+  if [[ "$tag" == "v0.0.1" ]]; then
+    continue
+  fi
+  if ! grep -Fxq -- "$tag" <<<"$releases"; then
+    echo "missing GitHub Release for tag $tag" >&2
+    echo "repair with:" >&2
+    echo "  gh release create $tag --repo __REPO__ --verify-tag --title $tag --notes-file <notes> dist/*.tar.gz dist/*.sha256" >&2
+    missing=1
+  fi
+done < <(git tag -l 'v*')
+
+exit "$missing"
+```
+
+### `mise.toml`
+
+```toml
+[tasks.release]
+description = "Run semantic-release using the locked toolchain in .github/release"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+npm ci --ignore-scripts --prefix .github/release
+.github/release/node_modules/.bin/semantic-release "$@"
+"""
+```
+
+If the project uses another task runner (such as `just` or `make`), add the equivalent `release` target there instead of creating a `mise.toml`.
 </templates>
