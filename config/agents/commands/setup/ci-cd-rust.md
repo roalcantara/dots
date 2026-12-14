@@ -431,4 +431,87 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise run release
 ```
+
+### `.github/package.sh`
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${TARGET:?TARGET is required}"
+: "${VERSION:?VERSION is required}"
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+__VERSION_VAR__="$VERSION" cargo build --package __CRATE__ --release --locked --target "$TARGET"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+stem="__BIN__-v${VERSION}-${TARGET}"
+stage="$work/stage/$stem"
+mkdir -p "$stage" dist
+
+cp "target/$TARGET/release/__BIN__" README.md LICENSE "$stage/"
+COPYFILE_DISABLE=1 tar -czf "dist/${stem}.tar.gz" -C "$work/stage" "$stem"
+
+(
+  cd dist
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "${stem}.tar.gz" >"${stem}.tar.gz.sha256"
+    sha256sum -c "${stem}.tar.gz.sha256"
+  else
+    shasum -a 256 "${stem}.tar.gz" >"${stem}.tar.gz.sha256"
+    shasum -a 256 -c "${stem}.tar.gz.sha256"
+  fi
+)
+
+unpack="$work/unpack"
+mkdir -p "$unpack"
+tar -xzf "dist/${stem}.tar.gz" -C "$unpack"
+bin="$unpack/$stem/__BIN__"
+
+case "$TARGET" in
+  *-musl)
+    info="$(file -b "$bin")"
+    case "$info" in
+      *"static-pie linked"* | *"statically linked"*) ;;
+      *)
+        echo "musl binary is not statically linked: $info" >&2
+        exit 1
+        ;;
+    esac
+    ;;
+esac
+
+actual="$("$bin" --version </dev/null)"
+expected="__BIN__ $VERSION"
+if [[ "$actual" != "$expected" ]]; then
+  echo "wrong version: got '$actual', expected '$expected'" >&2
+  exit 1
+fi
+
+trial=(__TRIAL__)
+if ! trial_out="$("$bin" "${trial[@]}" </dev/null)"; then
+  echo "trial run failed" >&2
+  exit 1
+fi
+if [[ -z "$trial_out" ]]; then
+  echo "trial run produced no output" >&2
+  exit 1
+fi
+```
+
+### `src/version.rs`
+
+```rust
+/// Release builds set `__VERSION_VAR__`; every other build reports the manifest's version.
+pub const VERSION: &str = match option_env!("__VERSION_VAR__") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+```
+
+Keep `version = "0.0.0"` in `Cargo.toml` and pass `VERSION` to the argument parser. A crate published to crates.io cannot use this pattern because crates.io reads the published version from `Cargo.toml`.
 </templates>

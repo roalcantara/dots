@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -220,5 +220,185 @@ describe("ready rule and workflow templates", () => {
         throw new Error(`actionlint failed:\n${res.stdout.toString()}\n${res.stderr.toString()}`);
       }
     });
+  });
+});
+
+type PackOptions = {
+  target?: string;
+  version?: string;
+  program?: string;
+  cwdSubdir?: string;
+};
+
+function pack({ target, version, program, cwdSubdir }: PackOptions) {
+  const script = template(".github/package.sh");
+  return withTempDir("package-sh-", (dir) => {
+    const ghDir = join(dir, ".github");
+    const binDir = join(dir, "fake-bin");
+    mkdirSync(ghDir, { recursive: true });
+    mkdirSync(binDir, { recursive: true });
+
+    writeFileSync(join(dir, "README.md"), "# Demo\n", "utf8");
+    writeFileSync(join(dir, "LICENSE"), "MIT\n", "utf8");
+    const scriptPath = join(ghDir, "package.sh");
+    writeFileSync(scriptPath, script, "utf8");
+
+    const defaultProgram = [
+      "#!/usr/bin/env bash",
+      'case "${1:-}" in',
+      '  --version) echo "demo __BAKED_VERSION__" ;;',
+      '  list) echo "one task" ;;',
+      "  *) exit 2 ;;",
+      "esac",
+      "",
+    ].join("\n");
+
+    const programSource = program ?? defaultProgram;
+    const templateBin = join(binDir, "program.tmpl");
+    writeFileSync(templateBin, programSource, "utf8");
+
+    const fakeCargo = [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      'target=""',
+      'while [ "$#" -gt 0 ]; do',
+      '  if [ "$1" = "--target" ]; then',
+      '    target="$2"',
+      "    shift 2",
+      "  else",
+      "    shift",
+      "  fi",
+      "done",
+      'out_dir="target/$target/release"',
+      'mkdir -p "$out_dir"',
+      `baked="\${DEMO_VERSION:-0.0.0}"`,
+      `sed "s/__BAKED_VERSION__/$baked/g" "${templateBin}" > "$out_dir/demo"`,
+      'chmod +x "$out_dir/demo"',
+      "",
+    ].join("\n");
+    const cargoPath = join(binDir, "cargo");
+    writeFileSync(cargoPath, fakeCargo, "utf8");
+    chmodSync(cargoPath, 0o755);
+
+    const env: Record<string, string | undefined> = {
+      ...process.env,
+      PATH: `${binDir}:${process.env.PATH ?? ""}`,
+    };
+    if (target === undefined) {
+      delete env.TARGET;
+    } else {
+      env.TARGET = target;
+    }
+    if (version === undefined) {
+      delete env.VERSION;
+    } else {
+      env.VERSION = version;
+    }
+
+    let runCwd = dir;
+    if (cwdSubdir) {
+      runCwd = join(dir, cwdSubdir);
+      mkdirSync(runCwd, { recursive: true });
+    }
+
+    const res = Bun.spawnSync(["bash", scriptPath], {
+      cwd: runCwd,
+      env,
+      timeout: 5000,
+    });
+    const distDir = join(dir, "dist");
+    const files = existsSync(distDir) ? readdirSync(distDir).sort() : [];
+    const output = `${res.stdout.toString()}${res.stderr.toString()}`;
+    return { code: res.exitCode, output, files };
+  });
+}
+
+describe("packaging script and version source templates", () => {
+  it("packages a program that works", () => {
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3" });
+    expect(run.code).toBe(0);
+    expect(run.files).toEqual([
+      "demo-v1.2.3-aarch64-apple-darwin.tar.gz",
+      "demo-v1.2.3-aarch64-apple-darwin.tar.gz.sha256",
+    ]);
+  });
+
+  it("works when invoked from a subdirectory", () => {
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3", cwdSubdir: "nested/dir" });
+    expect(run.code).toBe(0);
+    expect(run.files).toEqual([
+      "demo-v1.2.3-aarch64-apple-darwin.tar.gz",
+      "demo-v1.2.3-aarch64-apple-darwin.tar.gz.sha256",
+    ]);
+  });
+
+  it("a wrong version fails", () => {
+    const program = [
+      "#!/usr/bin/env bash",
+      'case "${1:-}" in',
+      '  --version) echo "demo 0.0.0" ;;',
+      '  list) echo "one task" ;;',
+      "esac",
+      "",
+    ].join("\n");
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3", program });
+    expect(run.code).toBe(1);
+    expect(run.output).toContain("expected 'demo 1.2.3'");
+  });
+
+  it("a silent trial run fails", () => {
+    const program = [
+      "#!/usr/bin/env bash",
+      'case "${1:-}" in',
+      '  --version) echo "demo __BAKED_VERSION__" ;;',
+      "  list) exit 0 ;;",
+      "esac",
+      "",
+    ].join("\n");
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3", program });
+    expect(run.code).toBe(1);
+  });
+
+  it("a failing trial run fails", () => {
+    const program = [
+      "#!/usr/bin/env bash",
+      'case "${1:-}" in',
+      '  --version) echo "demo __BAKED_VERSION__" ;;',
+      "  list) echo 'boom'; exit 3 ;;",
+      "esac",
+      "",
+    ].join("\n");
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3", program });
+    expect(run.code).toBe(1);
+  });
+
+  it("the trial run gets no input", () => {
+    const program = [
+      "#!/usr/bin/env bash",
+      'case "${1:-}" in',
+      '  --version) echo "demo __BAKED_VERSION__" ;;',
+      '  list) cat; echo "done" ;;',
+      "esac",
+      "",
+    ].join("\n");
+    const run = pack({ target: "aarch64-apple-darwin", version: "1.2.3", program });
+    expect(run.code).toBe(0);
+  });
+
+  it("a musl program must be static", () => {
+    const run = pack({ target: "x86_64-unknown-linux-musl", version: "1.2.3" });
+    expect(run.code).toBe(1);
+    expect(run.output).toContain("not statically linked");
+  });
+
+  it("needs a target and a version", () => {
+    expect(pack({ version: "1.2.3" }).code).not.toBe(0);
+    expect(pack({ target: "aarch64-apple-darwin" }).code).not.toBe(0);
+  });
+
+  it("provides the build-time version source", () => {
+    const src = template("src/version.rs");
+    expect(src).toContain('option_env!("DEMO_VERSION")');
+    expect(src).toContain('env!("CARGO_PKG_VERSION")');
   });
 });
