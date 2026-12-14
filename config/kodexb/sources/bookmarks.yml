@@ -2282,7 +2282,7 @@ bookmarks:
       - Limits: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-limits.html
       - FAQ: https://aws.amazon.com/sqs/faqs
   https://atuin.sh:
-    tags: [coding]
+    tags: [coding, shell, rust]
     desc: Sync, fuzzy search and backup shell history
     links:
       - https://docs.atuin.sh
@@ -2444,9 +2444,9 @@ bookmarks:
     tags: [stripe]
   https://github.com/BuilderIO/ai-shell:
     desc: AI Shell | AI-powered shell for developers
-    tags: [gpt]
+    tags: [gpt, shell, ai, ts]
   https://github.com/TheR1D/shell_gpt:
-    tags: [bookmarks, git]
+    tags: [bookmarks, git, shell, ai, py]
     desc: Shell GPT | A command-line productivity tool powered by AI large language models like GPT-4, will help you accomplish your tasks faster and more efficiently.
   https://platform.openai.com/api-keys:
     desc: OpenAI API Keys | Get your OpenAI API keys
