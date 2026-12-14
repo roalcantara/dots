@@ -102,8 +102,8 @@ plan (main only) ─ build and try ────────────┘      
   `--version` and `--help`.
 - **Ready to merge:** always runs. A needed job that failed, was cancelled, was skipped or is missing blocks. The one
   exception is a skipped build on `main`, when no release is due.
-- **Release:** check that every existing tag has a release, sign the archives, then let semantic-release tag and
-  publish. Signing comes first so that its failure leaves no tag.
+- **Release:** check that every `v*` tag except the baseline `v0.0.1` has a release, sign the archives, then let
+  semantic-release tag and publish. The baseline never gets a release. Signing comes first so that its failure leaves no tag.
 - **Runs on `main`** are never cancelled. GitHub keeps one waiting run and replaces it with the newest, which loses
   nothing because semantic-release reads every commit since the last tag.
 - **Permissions:** none by default, then the least each job needs. Actions are pinned by commit.
