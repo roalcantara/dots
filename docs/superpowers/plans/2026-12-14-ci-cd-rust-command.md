@@ -56,7 +56,7 @@ tables hold the rules this plan does not repeat.
   `__BIN__`=`demo`, `__CRATE__`=`demo-cli`, `__VERSION_VAR__`=`DEMO_VERSION`, `__REPO__`=`o/demo`, `__TRIAL__`=`list`).
 - Produces, in the command: `<templates>` as the last section; later tasks add their blocks there.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("starts with its frontmatter", () => expect(command).toMatch(/^---\ndescription: .+\nargument-hint: .+\n---\n/));
@@ -73,12 +73,12 @@ it("leaves no unknown placeholder", () => {
 });
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: FAIL on the steps, the results and the argument hint's position if it moved.
 
-- [ ] **Step 3: Write the command's text**
+- [x] **Step 3: Write the command's text**
 
 Sections, in order: `<task>` (one paragraph, then `Constraints from the user: $ARGUMENTS`), `<approval>`, the five
 `## Step N: Name` sections, `<rules>`, `<templates>` (empty for now). Content comes from the spec:
@@ -97,12 +97,12 @@ Sections, in order: `<task>` (one paragraph, then `Constraints from the user: $A
   commit, squash merging off, the ruleset requiring `Ready to merge`, merge. Then the proof after the first release.
 - `<rules>`: the spec's Pipeline bullets, Release tooling and Recovery table, each once.
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 g add config/agents/commands/setup/ci-cd-rust.md test/integration/agents/ci-cd-rust.spec.ts
@@ -124,7 +124,7 @@ g commit -m "ref(agents): Rewrite the Rust CI/CD command as five checked steps"
 - Calls files from later tasks: `.github/package.sh` with `TARGET` and `VERSION` in its environment; the `release` task;
   `.github/check-releases.sh`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `rule(results, optional?)` writes `ready.sh` to a temporary folder, runs it with `bash` and returns the exit code.
 `ok` is every required job with `{ result: "success" }`.
@@ -160,18 +160,18 @@ it.skipIf(!Bun.which("shellcheck"))("every script passes shellcheck", …); // a
 it.skipIf(!Bun.which("actionlint"))("the workflow passes actionlint", …);
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: FAIL with the missing template `.github/ready.sh`.
 
-- [ ] **Step 3: Write `.github/ready.sh`**
+- [x] **Step 3: Write `.github/ready.sh`**
 
 Every job in `NEEDS` and every job in `required` must have the result `success`; `build` may be `skipped` only when
 `BUILD_OPTIONAL` is exactly `true`. Print each blocking job as `<job>: <result>`; exit 1 when any blocks, when `jq` is
 missing or when `NEEDS` is not a JSON object.
 
-- [ ] **Step 4: Write `.github/workflows/ci.yml`**
+- [x] **Step 4: Write `.github/workflows/ci.yml`**
 
 | Job | Name | Runs | Notes |
 | --- | --- | --- | --- |
@@ -189,12 +189,12 @@ set `persist-credentials: false`; `linux`, `plan` and `release` set `fetch-depth
 written in each job (`rustup toolchain install`, then `jdx/mise-action`), so there is no separate action file. Comments
 give each job's purpose and what waits for it.
 
-- [ ] **Step 5: Run the tests**
+- [x] **Step 5: Run the tests**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: PASS, with ShellCheck and actionlint not skipped on this Mac.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 g add config/agents/commands/setup/ci-cd-rust.md test/integration/agents/ci-cd-rust.spec.ts
@@ -213,7 +213,7 @@ g commit -m "feat(agents): Add a tested workflow and ready rule to the Rust CI/C
   folder; writes `dist/__BIN__-v<version>-<target>.tar.gz` and its `.sha256`. Template `src/version.rs`, holding
   `VERSION`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `pack({ target, version, program })` creates a temporary project with `README.md`, `LICENSE` and the script, puts a fake
 `cargo` first on `PATH` that writes `program` (a shell script) to `target/<target>/release/demo`, runs the script and
@@ -234,12 +234,12 @@ it("a musl program must be static", …);       // target x86_64-unknown-linux-m
 it("needs a target and a version", …);        // each missing in turn; code not 0
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: FAIL with the missing template `.github/package.sh`.
 
-- [ ] **Step 3: Write `.github/package.sh`**
+- [x] **Step 3: Write `.github/package.sh`**
 
 In order: build with `__VERSION_VAR__=$VERSION cargo build --package __CRATE__ --release --locked --target "$TARGET"`;
 archive the program with `README.md` and `LICENSE` in a folder named like the archive; write and check the SHA-256; unpack
@@ -247,7 +247,7 @@ into a temporary folder; for `*-musl`, require `static-pie linked` or `staticall
 `--version` to print exactly `__BIN__ $VERSION`; run `__BIN__ __TRIAL__` with input from `/dev/null` and require exit 0 and
 some output.
 
-- [ ] **Step 4: Write `src/version.rs`**
+- [x] **Step 4: Write `src/version.rs`**
 
 ```rust
 /// Release builds set `__VERSION_VAR__`; every other build reports the manifest's version.
@@ -260,13 +260,13 @@ pub const VERSION: &str = match option_env!("__VERSION_VAR__") {
 Beside it, say that the manifest stays at `0.0.0`, the argument parser gets `VERSION`, and a crate published to
 crates.io cannot use this.
 
-- [ ] **Step 5: Run the tests**
+- [x] **Step 5: Run the tests**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`, then the same with `PATH=/bin:$PATH` so the scripts run on
 macOS's Bash 3.2.
 Expected: PASS both times.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 g add config/agents/commands/setup/ci-cd-rust.md test/integration/agents/ci-cd-rust.spec.ts
@@ -284,7 +284,7 @@ g commit -m "feat(agents): Add tested packaging to the Rust CI/CD command"
 - Produces: templates `.releaserc.yml`, `.github/release/package.json`, `.github/check-releases.sh` and `mise.toml` (the
   `release` task only). `verifyReleaseCmd` writes `version=<next>` to `$GITHUB_OUTPUT` when it is set.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `checkReleases(tags, released)` runs the script in a temporary Git repository holding `tags`, with a fake `gh` on `PATH`
 that prints `released`, one per line.
@@ -302,12 +302,12 @@ it("tags that all have releases pass", () => expect(checkReleases(["v0.0.1", "v0
 it("an unreadable release list blocks", …);       // the fake gh exits 1
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: FAIL with the missing template `.releaserc.yml`.
 
-- [ ] **Step 3: Write the four templates**
+- [x] **Step 3: Write the four templates**
 
 - `.releaserc.yml`: branch `main`; plugins in order commit-analyzer, release-notes-generator, exec, github; preset
   `conventionalcommits`; `feat` as Features, `fix` as Bug Fixes, `perf` as Performance; assets `dist/*.tar.gz` and
@@ -317,18 +317,18 @@ Expected: FAIL with the missing template `.releaserc.yml`.
 - `mise.toml` `release` task: `npm ci --ignore-scripts --prefix .github/release`, then the locked `semantic-release` with
   the arguments passed on as `"$@"`. The surrounding text says to use the project's own runner when it has another.
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 Run: `bun test test/integration/agents/ci-cd-rust.spec.ts`
 Expected: PASS
 
-- [ ] **Step 5: Check the real notes**
+- [x] **Step 5: Check the real notes**
 
 In a temporary folder, install the template `package.json` and call `generateNotes` from
 `@semantic-release/release-notes-generator` with the template's options and the commits `feat: A`, `docs: B`, `ci: C`.
 Expected: the notes contain `A` under Features, and neither `B` nor `C`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 g add config/agents/commands/setup/ci-cd-rust.md test/integration/agents/ci-cd-rust.spec.ts
@@ -342,19 +342,19 @@ g commit -m "feat(agents): Add tested release configuration to the Rust CI/CD co
 - Create: `docs/adr/0004-rust-ci-cd-command.md`
 - Modify: `docs/adr/README.md` (index row)
 
-- [ ] **Step 1: Write the ADR**
+- [x] **Step 1: Write the ADR**
 
 Title "One self-contained command for Rust CI/CD", status accepted, in the README's format. Context: the spec's "What is
 wrong today" evidence and the v0.1.0 notes defect. Decision: the pipeline order, nothing committed back (link ADR 0001),
 the pinned release tools, approach A, and why B and C lost. Consequences: long file, tests as the guard against stale
 templates, and upgrades of the release tools need a check of the notes.
 
-- [ ] **Step 2: Run every gate**
+- [x] **Step 2: Run every gate**
 
 Run: `mise run test:specs` and `hk check --all`
 Expected: both exit 0. Compare any failure with `main` before calling it old.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 g add docs/adr/0004-rust-ci-cd-command.md docs/adr/README.md
@@ -368,29 +368,29 @@ g commit -m "docs(adr): Record the Rust CI/CD command's decisions"
 - In `~/Work/toma`, on a new worktree and branch `feat/ci-pipeline`: whatever the command calls for.
 - In dots: `config/agents/commands/setup/ci-cd-rust.md` and its spec, for each gap found.
 
-- [ ] **Step 1: Run the command with fresh eyes**
+- [x] **Step 1: Run the command with fresh eyes**
 
 A fresh agent gets only the command file, the toma worktree and these owner choices: checks on Linux and macOS; release
 targets `aarch64-apple-darwin` and `x86_64-apple-darwin`; trial run `init zsh`. It gets neither this plan nor the spec. It
 follows steps 1 to 4, stops before step 5's owner actions, and lists everything it had to guess.
 
-- [ ] **Step 2: Check its claims**
+- [x] **Step 2: Check its claims**
 
 Run in the toma worktree, and expect exit 0 from each: `mise run gate`, `mise run audit`, `actionlint`,
 `zizmor .github`, `TARGET=aarch64-apple-darwin VERSION=0.0.0-ci bash .github/package.sh`, then the dry run from step 4 of
 the command. Also check that `mise.lock` covers `linux-x64` and `macos-arm64`, every action has a commit, no `__NAME__`
 placeholder is left, and every check `gate` ran before still runs.
 
-- [ ] **Step 3: Fix each gap in the command first**
+- [x] **Step 3: Fix each gap in the command first**
 
 For each guess or failure: add a failing test when a template was wrong, correct the command, then carry the correction
 to toma. Passes when no guess is left that the command should have answered.
 
-- [ ] **Step 4: Commit in each repository**
+- [x] **Step 4: Commit in each repository**
 
 Dots: `fix(agents): Close the gaps the first Rust CI/CD trial found`. Toma: Conventional Commits of its own, on its branch.
 
-- [ ] **Step 5: Run dots' gates again and hand over**
+- [x] **Step 5: Run dots' gates again and hand over**
 
 Run: `mise run test:specs` and `hk check --all`
 Expected: both exit 0. Report to the owner: the gaps found, toma's list of owner actions, and both branches ready to push.
