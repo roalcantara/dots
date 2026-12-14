@@ -59,6 +59,7 @@ zmodule zsh-users/zsh-autosuggestions --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
 zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
+zmodule roalcantara/toma --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'  # ⌃X⌃X: plain English to a shell command. Loads the hook only: the Brewfile installs toma, and without it this does nothing
 zmodule MichaelAquilina/zsh-history-filter
 # Alt+←/→ back/forward through visited directories, Alt+↑ parent (Oh My Zsh's dirhistory; needs nothing else from OMZ).
 # It picks its key sequences by TERM_PROGRAM, and in Ghostty also takes ^[b/^[f: opt/keybindings/dir-navigation.zsh
