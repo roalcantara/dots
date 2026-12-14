@@ -35,10 +35,10 @@ It creates no user and sets no timezone. A second run changes nothing.
 | `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                  |
 | `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted           |
 
-| Profile     | For            | Skips                                                                                                             |
-| ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Profile     | For            | Skips                                                                                                                        |
+| ----------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `desktop`   | A real machine | The Brewfile's last tier (below); moves an existing `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` aside first |
-| `container` | Docker images  | The login shell; replaces the image's dotfiles                                                                    |
+| `container` | Docker images  | The login shell; replaces the image's dotfiles                                                                               |
 
 `install` sets up **desktop**: the shell, secrets, browsers, terminal, fonts and everyday apps. The rest of the
 Brewfile (development tools, language servers, linters) comes from a plain `brew bundle`, from any folder:
@@ -48,11 +48,11 @@ brew bundle install --no-upgrade   # every Brewfile entry: no profile means the 
 mise run skills:restore            # the agent skills in config/agents/skill-lock.json
 ```
 
-| Profile     | Brewfile                                   | Bootstrap task adds                               |
-| ----------- | ------------------------------------------ | ------------------------------------------------- |
-| `container` | the minimal group                          | git filters only                                  |
-| `desktop`   | minimal + everything above `# DEVTOOLS`    | hooks, gopass store, Neovim providers and plugins |
-| (none)      | the whole file (plain `brew bundle`)       | —                                                 |
+| Profile     | Brewfile                                | Bootstrap task adds                               |
+| ----------- | --------------------------------------- | ------------------------------------------------- |
+| `container` | the minimal group                       | git filters only                                  |
+| `desktop`   | minimal + everything above `# DEVTOOLS` | hooks, gopass store, Neovim providers and plugins |
+| (none)      | the whole file (plain `brew bundle`)    | —                                                 |
 
 `install` records the profile in `config/mise/miserc.local.toml`. Later, to apply config changes: `mise bootstrap`
 (it uses the recorded profile).
@@ -65,7 +65,7 @@ mise run skills:restore            # the agent skills in config/agents/skill-loc
 | File                                                                     | Holds                                                                                                                                                            |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`config/mise/config.toml`](config/mise/config.toml)                     | Settings (`dotfiles.root`) and the encrypted history (`[dotfiles]` track entries)                                                                                |
-| [`config/homebrew/Brewfile`](config/homebrew/Brewfile)                   | Every user package: formulae, casks, taps, `uv` tools, Flatpak apps. `HOMEBREW_DOTS_PROFILE=container`/`desktop` cut it for the bootstrap; unset is everything |
+| [`config/homebrew/Brewfile`](config/homebrew/Brewfile)                   | Every user package: formulae, casks, taps, `uv` tools, Flatpak apps. `HOMEBREW_DOTS_PROFILE=container`/`desktop` cut it for the bootstrap; unset is everything   |
 | [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting                                                                               |
 | [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | apt packages Homebrew needs on Linux                                                                                                                             |
 | [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the four bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
@@ -291,12 +291,13 @@ mise run blog:report [--write]                # every post's metadata; --write r
 mise run blog:todo                            # the blog's own roadmap (docs/blog/TODO.yaml)
 
 # ── Homebrew: packages (config/homebrew/Brewfile) ─────────────────────────────────────────────────
-brew search <text> | brew info <name>         # find a formula or cask, show one
-brew bundle add <name> [--cask]               # declare it in the Brewfile, then: brew bundle install
-brew bundle remove <name> [--cask]            # drop it from the Brewfile, then: brew bundle cleanup --force
-brew bundle install                           # install what the Brewfile declares and is missing
-brew bundle check --verbose                   # what the Brewfile wants but is missing
-brew bundle cleanup [--force]                 # list (--force: remove) packages the Brewfile does not declare
+brew search <text> | brew info <name>                           # find a formula or cask, show one
+brew bundle add <name> [--cask]                                 # declare it in the Brewfile, then: brew bundle install
+brew bundle remove <name> [--cask]                              # drop it from the Brewfile, then: brew bundle cleanup --force
+brew bundle install                                             # install what the Brewfile declares and is missing
+brew bundle upgrade --upgrade --zap --force --force-cleanup     # upgrade all packages, with cleanup
+brew bundle check --verbose                                     # what the Brewfile wants but is missing
+brew bundle cleanup [--force]                                   # list (--force: remove) packages the Brewfile does not declare
 
 # ── Next tasks (xc, TODO.yaml; run from the repo root) ────────────────────────────────────────────
 xc list | xc next                             # all tasks, or open ones by urgency
