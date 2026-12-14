@@ -23,6 +23,7 @@ Read the repository before proposing changes:
 - Existing workflows (`.github/workflows/`), git tags (`git tag -l`), and `.gitignore`.
 - Rust metadata (`Cargo.toml`, `Cargo.lock`, `rust-toolchain*`, declared `rust-version`, `publish` setting, whether the repo is a single crate or a Cargo workspace, and how the binary prints `--version`).
 - Baseline check health: verify whether the project's existing gate task (such as `mise run gate`) currently passes, and note any pre-existing failures (such as dependency advisories in `Cargo.lock`).
+- Programs the tests start (a shell such as `zsh`, `git`, a terminal tool): check the runner image's software list for each CI system, because a program on the owner's machine may be missing there (`ubuntu-latest` has no `zsh`).
 - Repository settings and credentials (`gh repo view`, merge methods, rulesets, and `gh auth status` scopes).
 
 Check the prerequisites that block setup until resolved:
@@ -34,7 +35,7 @@ Check the prerequisites that block setup until resolved:
 
 Check two conditions that change the design instead of blocking:
 
-- **Private repository:** omit artifact attestation signing unless the owner's GitHub plan includes it, and state that explicitly.
+- **Private repository:** unless the owner's GitHub plan includes attestations, omit the attest step and the `id-token` and `attestations` permissions, and say so.
 - **Published to crates.io** (`publish` is not `false` in `Cargo.toml`): stop and ask the owner before continuing, because crates.io requires the real version in `Cargo.toml` instead of a build-time version variable.
 
 **Done when:** A table lists every check, which task runs it and on which system; each prerequisite is met or named as a blocker.
@@ -43,10 +44,10 @@ Check two conditions that change the design instead of blocking:
 
 Present a concise proposal with defaults derived from Step 1 and wait for the owner's approval before editing files:
 
-- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. If the repo has `gate` but no `audit`, add an `audit` task extending `gate` with deeper release/security checks (such as full-history secret scans, workflow security linting, and coverage) without duplicating steps. Omit `msrv` when no `rust-version` is declared or when it matches the pinned Rust toolchain (treat two-component `1.99` as matching `1.99.0`).
+- **Platforms and checks per system:** checks run on Linux and on every system the project ships. Reuse the project's existing tasks (`gate`, `audit`, or equivalents), add only what is missing, and never drop an existing check. If the repo has `gate` but no `audit`, add an `audit` task extending `gate` with deeper release/security checks (such as full-history secret scans, workflow security linting, and coverage) without duplicating steps. Run each check once per system, and leave out a job that has nothing to prove: omit `msrv` when no `rust-version` is declared or when it matches the pinned Rust toolchain (treat two-component `1.99` as matching `1.99.0`).
 - **Release targets:** include only the platforms the owner wants to ship (default candidates: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-musl`).
 - **Releasing commit types:** default to `feat` (minor), `fix` and `perf` (patch), with breaking changes releasing a minor version before `1.0.0`.
-- **Trial run:** `--version` plus one command that needs no network, account, or terminal (for an interactive program, `--version` and `--help`).
+- **Trial run:** `--version` plus one command that needs no network, account, or terminal (for an interactive program, `--version` and `--help`). It gets no input, so a program that waits for some cannot hang CI.
 
 **Done when:** The owner has approved the choices.
 
@@ -54,9 +55,11 @@ Present a concise proposal with defaults derived from Step 1 and wait for the ow
 
 Adapt the templates in `<templates>` and the repository files:
 
-- Replace every placeholder (`__BIN__`, `__CRATE__`, `__VERSION_VAR__`, `__REPO__`, `__TRIAL__`) and leave none behind. Name `__VERSION_VAR__` as `<UPPER_BIN>_VERSION` (for example `DEMO_VERSION`).
-- Pin every GitHub Action in `.github/workflows/ci.yml` to its full commit SHA using `pinact run --verify-comment` (passing `GITHUB_TOKEN` to avoid API rate limits, or resolving tags via the GitHub API), keeping the version tag as a trailing comment.
+- Replace every placeholder (`__BIN__`, `__CRATE__`, `__VERSION_VAR__`, `__REPO__`, `__TRIAL__`) and leave none behind. Name `__VERSION_VAR__` as the binary name in capitals plus `_VERSION`, with `-` written as `_` (`my-tool` gives `MY_TOOL_VERSION`).
+- Move every GitHub Action in `.github/workflows/ci.yml` to its latest release (the template's versions age; old majors run on retired Node versions), then pin it to its full commit SHA using `pinact run --verify-comment` (passing `GITHUB_TOKEN` to avoid API rate limits, or resolving tags via the GitHub API), keeping the version tag as a trailing comment.
 - Whenever a job is omitted (such as `msrv` or `macos`), remove it from `.github/workflows/ci.yml`, `ready.needs`, and `required=(...)` in `.github/ready.sh` together so all three match. When no `*-musl` target is shipped, also remove the `Install musl tools` step from `build`.
+- Add a step that installs each test program the runner lacks to every job that runs the tests (`linux`, `macos`, `msrv`).
+- Use the project's real licence file names in `.github/package.sh` (for example `LICENSE-MIT LICENSE-APACHE`).
 - When an existing workflow is already present, keep it alongside the new workflow until the new one has passed on a pull request, then remove the old workflow.
 - Wire build-time versioning (`src/version.rs`, or `crates/<bin-crate>/src/version.rs` in a Cargo workspace), set `version = "0.0.0"` in `Cargo.toml` (or `[workspace.package]`), run `cargo update --workspace` to sync `Cargo.lock`, and pass `--path crates/<bin-crate>` to `cargo install` in a workspace.
 - Generate `.github/release/package-lock.json` (`npm install --package-lock-only --prefix .github/release`), ignore both `dist/` and `.github/release/node_modules/` in `.gitignore`, and exclude generated/CI paths (`.github/release/package-lock.json`, `.github/release/node_modules/`, `dist/`, `.mise/locks/`) from existing formatters, linters, and layout guards (`hk.pkl`, `dprint`, `typos`, `taplo`, `ls-lint`, etc.).
@@ -89,7 +92,7 @@ Give the owner the ordered list of actions that require their approval or direct
 1. Resolve any lock file or credential blockers identified in Step 1.
 2. Push the branch.
 3. Open the pull request (and remove any superseded workflow only after the new workflow passes on the pull request).
-4. Create and push the baseline tag `v0.0.1` on the first commit (`git tag -a -m "Baseline tag for semantic-release" v0.0.1 <first-commit> && git push origin v0.0.1`), without creating a GitHub Release, if no `v*` tag exists yet.
+4. Create and push the baseline tag `v0.0.1` on the first commit (`git tag -a -m "Baseline tag for semantic-release" v0.0.1 <first-commit> && git push origin v0.0.1`), without creating a GitHub Release, if no `v*` tag exists yet. This must happen before the merge: with no tag, semantic-release publishes `v1.0.0`.
 5. Turn squash merging off (or enable Conventional Commit checks on pull request titles).
 6. Add or update the ruleset on `main` to require the `Ready to merge` status check.
 7. Merge the pull request.
@@ -110,14 +113,10 @@ Once the first release publishes on GitHub, download its files as a user would a
 <rules>
 ### Pipeline
 
-- **Checks:** run each check once per system. Leave out a job when the project gives it nothing to prove (for example, `msrv` when the declared minimum Rust equals the pinned toolchain) so CI does not pay for duplicate signal.
-- **Platforms:** run checks on Linux and on every system the project ships; build release archives only for the targets the owner supports.
 - **Parallel start:** `plan` and `build` start immediately alongside the checks, and only `release` waits for `ready`, because neither `plan` nor `build` publishes anything.
 - **Build and try:** pull requests build with version `0.0.0-ci` so packaging and execution are tested before merge; Linux binaries use static musl builds (verified by the script) for portable distribution; release builds use no Cargo cache for clean provenance; archives are uploaded only on `main`.
-- **Trial run:** run `--version` plus one command that needs no network, account, or terminal (`--version` and `--help` for an interactive program) with stdin from `/dev/null` so waiting for input cannot hang CI.
 - **Ready to merge:** `ready` always runs and fails closed. Any needed job that failed, was cancelled, was skipped, or is missing blocks; the single exception is a skipped `build` on `main` when no release is due.
 - **Nothing committed back:** GitHub Releases are the changelog and the version is set at build time. Committing back to `main` clashes with required checks and causes duplicate releases if a tag push fails after the commit lands.
-- **Baseline tag:** place `v0.0.1` on the first commit with no GitHub Release so the first `feat` releases `v0.1.0`.
 - **Release order:** check that every `v*` tag except `v0.0.1` has a release, attest the archives, then let semantic-release tag and publish; signing runs before tagging so a signing failure leaves no orphan tag.
 - **Main concurrency:** never cancel runs on `main` (`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`). GitHub keeps one queued run and replaces it with the newest, losing nothing because semantic-release reads every commit since the last tag.
 - **Permissions and pinning:** grant `permissions: {}` at workflow level, give each job the minimum it needs, set `persist-credentials: false` on checkouts, and pin actions by commit SHA.
@@ -125,7 +124,6 @@ Once the first release publishes on GitHub, download its files as a user would a
 ### Release tooling
 
 - Pin `semantic-release` `25.0.9`, `conventional-changelog-conventionalcommits` `9.3.1`, and `@semantic-release/exec` `7.1.0` behind `.github/release/package-lock.json`, installed with `npm ci --ignore-scripts`.
-- Default release rules: `feat` is minor, `fix` and `perf` are patch, and breaking changes are minor before `1.0.0`.
 - With this pinned set, `hidden: true` keeps non-releasing commit types out of the release notes; newer preset majors (`10.x`) ignore `hidden: true` and leak every commit into the notes. Upgrading to a newer set is fine once a dry run with both a `feat` and a `docs` commit produces clean notes.
 
 ### Recovery
@@ -133,7 +131,7 @@ Once the first release publishes on GitHub, download its files as a user would a
 | Failure | What to do |
 | --- | --- |
 | Before the tag is pushed | Fix the cause and rerun; nothing was published |
-| After the tag is pushed, before the release exists | A rerun does nothing because existing tags are skipped. Create the release by hand with `gh release create`, using the notes from the failed run's log, and attach the built archives and `.sha256` files |
+| After the tag is pushed, before the release exists | A rerun does nothing because existing tags are skipped. Create the release by hand with `gh release create`, using the notes from the failed run's log, and attach the archives and `.sha256` files from the failed run's artifacts, which are kept for 7 days |
 </rules>
 
 <templates>
@@ -208,6 +206,9 @@ on:
 
 permissions: {}
 
+env:
+  MISE_LOCKED: "true" # tools come only from mise.lock
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -227,15 +228,15 @@ jobs:
           persist-credentials: false
       - name: Install Rust toolchain
         run: |
-          if [ -f rust-toolchain.toml ]; then
-            rustup show active-toolchain
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            rustup toolchain install
           else
             rustup toolchain install stable --profile minimal
           fi
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5.6.1
         with:
           install_args: --locked
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - name: Run full audit
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -254,15 +255,15 @@ jobs:
           persist-credentials: false
       - name: Install Rust toolchain
         run: |
-          if [ -f rust-toolchain.toml ]; then
-            rustup show active-toolchain
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            rustup toolchain install
           else
             rustup toolchain install stable --profile minimal
           fi
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5.6.1
         with:
           install_args: --locked
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - name: Run gate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -284,8 +285,8 @@ jobs:
           msrv="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "__CRATE__") | .rust_version')"
           test -n "$msrv" && test "$msrv" != "null"
           rustup toolchain install "$msrv" --profile minimal
-          cargo +"$msrv" check --locked --all-targets
-          cargo +"$msrv" test --locked
+          cargo +"$msrv" check --workspace --locked --all-targets
+          cargo +"$msrv" test --workspace --locked
 
   # Verify clean installation from source with the CI version; ready waits for this job.
   install:
@@ -300,8 +301,8 @@ jobs:
           persist-credentials: false
       - name: Install Rust toolchain
         run: |
-          if [ -f rust-toolchain.toml ]; then
-            rustup show active-toolchain
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            rustup toolchain install
           else
             rustup toolchain install stable --profile minimal
           fi
@@ -319,8 +320,11 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # `mise run` installs every missing tool in mise.toml; these jobs need only node.
+      MISE_ENABLE_TOOLS: node
     permissions:
-      # @semantic-release/github checks push access in verifyConditions even during --dry-run.
+      # semantic-release checks that it could push, even during --dry-run.
       contents: write
     outputs:
       version: ${{ steps.plan.outputs.version }}
@@ -329,7 +333,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5.6.1
         with:
           install_args: --locked node
       - id: plan
@@ -366,8 +370,8 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          if [ -f rust-toolchain.toml ]; then
-            rustup show active-toolchain
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            rustup toolchain install
           else
             rustup toolchain install stable --profile minimal
           fi
@@ -384,14 +388,14 @@ jobs:
         run: bash .github/package.sh
       - name: Upload release archives
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-${{ matrix.target }}
           path: |
             dist/*.tar.gz
             dist/*.sha256
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7 # long enough to repair a half-finished release by hand
 
   # Fail-closed merge gate required by the main ruleset; release waits for this job.
   ready:
@@ -419,6 +423,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && needs.plan.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # `mise run` installs every missing tool in mise.toml; these jobs need only node.
+      MISE_ENABLE_TOOLS: node
     permissions:
       contents: write
       id-token: write
@@ -428,11 +435,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5.6.1
         with:
           install_args: --locked node
       - name: Download release archives
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: dist-*
           path: dist
@@ -442,7 +449,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash .github/check-releases.sh
       - name: Attest release archives
-        uses: actions/attest@v4
+        uses: actions/attest@v4.2.2
         with:
           subject-path: dist/*.tar.gz
       - name: Publish release

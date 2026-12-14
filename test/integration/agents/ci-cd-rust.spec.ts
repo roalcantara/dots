@@ -216,6 +216,35 @@ describe("ready rule and workflow templates", () => {
     expect(miseStep("release")?.with?.install_args).toBe("--locked node");
   });
 
+  it("names an exact release of every action, for the agent to update and pin", () => {
+    const uses = [...template(".github/workflows/ci.yml").matchAll(/uses: (\S+)/g)].map((m) => m[1]);
+    expect(uses.length).toBeGreaterThan(0);
+    for (const action of uses) expect(action).toMatch(/@v\d+\.\d+\.\d+$/);
+  });
+
+  it("keeps mise run from installing every other tool in plan and release", () => {
+    const ci = Bun.YAML.parse(template(".github/workflows/ci.yml")) as {
+      env?: Record<string, string>;
+      jobs: Record<string, { env?: Record<string, string> }>;
+    };
+    expect(ci.env?.MISE_LOCKED).toBe("true");
+    expect(ci.jobs.plan.env?.MISE_ENABLE_TOOLS).toBe("node");
+    expect(ci.jobs.release.env?.MISE_ENABLE_TOOLS).toBe("node");
+  });
+
+  it("installs the toolchain explicitly, not through rustup's deprecated auto-install", () => {
+    expect(template(".github/workflows/ci.yml")).not.toContain("rustup show");
+  });
+
+  it("keeps the archives long enough to repair a release by hand", () => {
+    const days = template(".github/workflows/ci.yml").match(/retention-days: (\d+)/);
+    expect(Number(days?.[1])).toBeGreaterThanOrEqual(7);
+  });
+
+  it("asks for the programs the tests need on a runner", () => {
+    expect(command).toMatch(/programs the tests start/i);
+  });
+
   it.skipIf(!Bun.which("shellcheck"))("every script passes shellcheck", () => {
     const scripts = [...templates().keys()].filter((p) => p.endsWith(".sh"));
     expect(scripts.length).toBeGreaterThan(0);
