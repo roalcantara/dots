@@ -46,16 +46,16 @@ zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload l
 # Their fpath entries are emitted at the top of init.zsh regardless of order.
 zmodule joke/zim-mise --if-command mise                                                       # Sets up mise Zsh shell integration (https://github.com/joke/zim-mise)
 # A terminal, not stdin: p10k's instant prompt puts stdin on /dev/null while .zshrc runs, so `-t 0` is false in every
-# tab; a container run without -t has no TTY and still skips it.
-zmodule fzf --if-command fzf --if '[[ -n $TTY ]]'                                               # Fuzzy finder (https://github.com/zimfw/fzf)
+# tab; a container run without -t has no TTY and still skips it. Zim keeps only the last `--if*`, so combine both.
+zmodule fzf --if '(( ${+commands[fzf]} )) && [[ -n $TTY ]]'                                      # Fuzzy finder (https://github.com/zimfw/fzf)
 
 # MUST be sourced after completion. Skip in Warp Terminal as it has native syntax highlighting
 # zmodule zdharma-continuum/fast-syntax-highlighting --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
-zmodule michel-kraemer/zsh-patina --cmd 'eval "$(zsh-patina activate)"' --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]' --if-command zsh-patina
+zmodule michel-kraemer/zsh-patina --cmd 'eval "$(zsh-patina activate)"' --if '(( ${+commands[zsh-patina]} )) && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 
 # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has AI-powered suggestions
 zmodule zsh-users/zsh-autosuggestions --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
-# zmodule Giammarco-Ferranti/deja --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]' --on-pull 'deja import && deja daemon --restart &' --if-command deja
+# zmodule Giammarco-Ferranti/deja --if '(( ${+commands[deja]} )) && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]' --on-pull 'deja import && deja daemon --restart &'
 
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
 zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
