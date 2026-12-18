@@ -5,7 +5,7 @@ description: Omarchy-style tiling on macOS with yabai, ten labelled spaces, and 
 
 # Tiling and the fn layer
 
-> Last reviewed: 2026-11-07
+> Last reviewed: 2026-12-15
 
 The Mac tiles windows the way [Omarchy](https://omarchy.org/manual/hotkeys/) does on Linux, with **fn** in the
 role of Super: ⌘ keeps copy, paste and app shortcuts, and every window, space and layout action is fn plus a key.
@@ -123,6 +123,26 @@ binary `yb use` chose on this machine (`~/.local/state/dots/yabai-bin`), so swit
    `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.mise.yabai.plist` and `killall Dock`.
 5. Check `/usr/bin/log show --last 5m --style compact --predicate 'process == "Dock" AND eventMessage CONTAINS "[yabai-sa]"'`
    shows "Detected Golden Gate" and every target found.
+
+**macOS 27.3: windows stay put on fn + ⇧ + 1…0**
+
+Since 27.3, WindowManager rejects the call yabai moves windows with, and yabai still exits 0
+([asmvik/yabai#2853](https://github.com/asmvik/yabai/issues/2853)). To check:
+
+```sh
+/usr/bin/log show --last 5m --style compact --predicate \
+  'process == "WindowManager" AND eventMessage CONTAINS "Rejecting bridged window management operation"'
+```
+
+The Dock may still move windows, so the build must ask the scripting addition first: in `src/space_manager.c`,
+`space_manager_move_window_to_space` and `space_manager_move_window_list_to_space` call their `scripting_addition_…`
+counterpart and return when it succeeds. The build in use is
+[AhsanFazal/yabai](https://github.com/AhsanFazal/yabai) at `ad8d5ad` plus that patch, kept in
+`~/.local/share/yabai-fork-27.3/` next to the binary. Build it for arm64 only and sign it
+(`lipo -thin arm64`, `codesign -fs - -i yabai`), or macOS may not honour the Accessibility grant.
+
+Even then a window cannot go straight to a hidden space on the other screen. `yb move` sends it through that
+screen's visible space, and logs "did not reach" to `yb.log` when the window is not where it should be.
 
 **To go back to Homebrew's yabai**
 
@@ -354,6 +374,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | A fn key does nothing                                | `~/.local/state/dots/yb.log` has the failed yabai call; `yb space 1` in a terminal shows the error                  |
 | fn + E opens emoji, or fn + F goes native fullscreen | Karabiner is not running or the `dots` profile is not selected (Karabiner-Elements → Profiles)                      |
 | Spaces still slide, or the scratchpad does nothing   | The scripting addition is not loaded: `yb load-sa`; if it fails, run `yb sa` (or see the macOS 27 section)          |
+| fn + ⇧ + 1…0 leaves the window where it was          | `yb.log` says "did not reach": macOS refused the move (see the macOS 27.3 note above)                               |
 | Spaces out of order on a screen                      | `yb spaces` moves them back into label order (needs the scripting addition)                                         |
 | The menu bar shows "SwiftBar" instead of the strip   | SwiftBar lost its plugin folder (e.g. a branch switch): `osascript -e 'quit app "SwiftBar"' && open -g -a SwiftBar` |
 | The screen froze after changing Accessibility        | yabai was running: kill it, then stop the agent before changing Accessibility (macOS 27 section)                    |

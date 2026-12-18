@@ -5,11 +5,14 @@
 // Every mutating call is appended to state.calls. Destroying a space that holds windows fails, like
 // losing them would. FAKE_NO_SA=1 refuses what needs the scripting addition (create, destroy, move a
 // space to a screen or within one). A space with fullscreen: true is a native-fullscreen app's space; ids in state.sticky are
-// sticky windows, which yabai lists on every space of their screen.
+// sticky windows, which yabai lists on every space of their screen. state.focused is the focused window and
+// state.floating the floating ones. Windows move as on macOS 27.3: a window cannot go straight to a hidden
+// space on another screen (yabai exits 0 and it stays). FAKE_REJECT_MOVES=1 ignores every window move that way,
+// like a yabai that still uses the call 27.3 rejects.
 import { readFileSync, writeFileSync } from "node:fs";
 
 export interface FakeSpace { id: number; label: string; display: number; windows: number[]; fullscreen?: boolean; focus?: boolean; visible?: boolean }
-export interface FakeState { displays: { id: number; index: number }[]; spaces: FakeSpace[]; nextId: number; calls: string[]; sticky?: number[]; apps?: Record<string, string> }
+export interface FakeState { displays: { id: number; index: number }[]; spaces: FakeSpace[]; nextId: number; calls: string[]; sticky?: number[]; focused?: number; floating?: number[]; apps?: Record<string, string> }
 
 const [statePath, , domain, ...rest] = process.argv.slice(2);
 const state: FakeState = JSON.parse(readFileSync(statePath!, "utf8"));
@@ -48,11 +51,18 @@ const done = () => {
 
 if (domain === "query") {
   if (rest[0] === "--displays") {
-    console.log(JSON.stringify(state.displays.map((d) => ({ id: d.id, index: d.index, spaces: ordered().filter((s) => s.display === d.index).map(indexOf) }))));
+    console.log(JSON.stringify(state.displays.map((d) => ({ id: d.id, index: d.index, frame: { x: (d.index - 1) * 1000, y: 0, w: 1000, h: 800 }, spaces: ordered().filter((s) => s.display === d.index).map(indexOf) }))));
   } else if (rest[0] === "--spaces") {
     console.log(JSON.stringify(ordered().map((s) => ({ id: s.id, index: indexOf(s), label: s.label, display: s.display, windows: s.windows, "is-native-fullscreen": s.fullscreen ?? false, "has-focus": s.focus ?? false, "is-visible": s.visible ?? s.focus ?? false }))));
   } else if (rest[0] === "--windows") {
     const ids = [...new Set(state.spaces.flatMap((s) => s.windows))];
+    if (rest[1] === "--window") {
+      const id = rest[2] ? Number(rest[2]) : state.focused;
+      const on = state.spaces.find((s) => s.windows.includes(id!));
+      if (!on) fail("could not locate the window to act on!");
+      console.log(JSON.stringify({ id, space: indexOf(on!), display: on!.display, "is-floating": (state.floating ?? []).includes(id!) }));
+      process.exit(0);
+    }
     console.log(JSON.stringify(ids.map((id) => ({ id, app: state.apps?.[String(id)] ?? "App", "is-sticky": (state.sticky ?? []).includes(id) }))));
   } else fail(`unsupported query ${rest.join(" ")}`);
   process.exit(0);
@@ -101,8 +111,30 @@ if (domain === "window" && rest[1] === "--space") {
   const from = state.spaces.find((s) => s.windows.includes(id));
   if (!from) fail(`could not locate window ${id}`);
   const to = space(rest[2]!);
+  const snapsBack = to.display !== from!.display && !(to.visible ?? to.focus);
+  if (process.env.FAKE_REJECT_MOVES === "1" || snapsBack) done();
+  // Crossing screens relies on tiling to reposition the window; a floating one stays where it is.
+  if (to.display !== from!.display && (state.floating ?? []).includes(id)) done();
   from!.windows = from!.windows.filter((w) => w !== id);
   to.windows.push(id);
+  done();
+}
+// --move abs:x:y puts a floating window on the visible space of the screen at that point.
+if (domain === "window" && rest[1] === "--move") {
+  const id = Number(rest[0]);
+  if (!(state.floating ?? []).includes(id)) fail("cannot move a managed window.");
+  const screen = Math.floor(Number(rest[2]!.split(":")[1]) / 1000) + 1;
+  const to = state.spaces.find((s) => s.display === screen && (s.visible ?? s.focus));
+  for (const s of state.spaces) s.windows = s.windows.filter((w) => w !== id);
+  to!.windows.push(id);
+  done();
+}
+if (domain === "space" && rest[0] === "--focus") {
+  const to = space(rest[1]!);
+  for (const s of state.spaces) {
+    s.focus = s === to;
+    if (s.display === to.display) s.visible = s === to;
+  }
   done();
 }
 fail(`unsupported: ${[domain, ...rest].join(" ")}`);

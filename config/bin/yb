@@ -725,6 +725,44 @@ border() {
   "$borders" "active_color=$colour" && mkdir -p "${state:h}" && print -r -- "$want" >"$state"
 }
 
+# Whether window $1 is on space $2 (an index), waiting a moment for it to land.
+window_on() {
+  local step
+  for step in {1..${YB_WAIT_STEPS:-20}}; do
+    [[ "$(Yq query --windows --window "$1" | jq -r '.space // empty')" == "$2" ]] && return 0
+    sleep 0.05
+  done
+  return 1
+}
+
+# Sends the focused window to the space labelled $1. yabai exits 0 for moves macOS refused, so this checks
+# where the window went. Since macOS 27.3 a window cannot go straight to a hidden space on another screen, so
+# it first lands on that screen's visible space: tiling takes a tiled window there, --move a floating one.
+# The id is read first because yabai focuses the next window as soon as this one leaves.
+move_window() {
+  local window spaces displays id to via point
+  window="$(Y query --windows --window)" && spaces="$(Y query --spaces)" && displays="$(Y query --displays)" || return
+  read -r id to via point <<<"$(jq -nr --arg label "$1" --argjson w "$window" --argjson s "$spaces" --argjson d "$displays" '
+    ($s | map(select(.label == $label)) | first // empty) as $t
+    | ($s | map(select(.display == $t.display and ."is-visible")) | first.index // 0) as $visible
+    | ($d | map(select(.index == $t.display)) | first.frame) as $f
+    | [$w.id, $t.index, (if $t.display == $w.display then 0 else $visible end),
+       (if $w."is-floating" then "abs:\($f.x + 100 | floor):\($f.y + 100 | floor)" else "" end)]
+    | map(tostring) | join(" ")')"
+  if [[ -z ${to:-} ]]; then
+    log "no space labelled $1; run yb spaces"
+    return 1
+  fi
+  if ((via)); then
+    if [[ -n $point ]]; then Y window "$id" --move "$point"; else Y window "$id" --space "$via"; fi || return
+    window_on "$id" "$via" || log "window $id did not reach the other screen"
+  fi
+  if ((via != to)); then Y window "$id" --space "$to" || return; fi
+  window_on "$id" "$to" && return 0
+  log "window $id did not reach $1 (macOS refused the move? see docs/TILING.md)"
+  return 1
+}
+
 resize() {
   local far near
   case "$1" in
@@ -747,7 +785,7 @@ main() {
       esac
       ;;
     move)
-      Y window --space "s$usage_n" || return
+      move_window "s$usage_n" || return
       [[ ${usage_stay:-false} == true ]] || Y space --focus "s$usage_n"
       ;;
     focus) Yq window --focus "$usage_dir" || Y display --focus "$usage_dir" ;;
