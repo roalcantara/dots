@@ -87,3 +87,58 @@ bookmarks:
   https://refactoring.guru:
     desc: Refactoring & Design Patterns
     tags: [patterns]
+
+  https://en.wikipedia.org/wiki/Generation:
+    desc: Generational cohorts based on birth years and cultural shifts
+    tags: [concepts]
+    links:
+      - https://mccrindle.com.au/article/topic/demographics/the-generations-defined/
+      - https://parents.com/parenting/better-parenting/style/generation-names-and-years-a-cheat-sheet-for-parents
+    notes:
+      - md: | #markdown
+          ## Generations
+
+          Generations are age cohorts grouped by shared birth years and formative historical,
+          cultural, or tech shifts—most commonly using **Pew Research Center**'s ranges
+          for Gen X through Gen Z and McCrindle's 15-year blocks for Alpha and Beta.
+
+          ### Generation X
+
+          - **Typical Birth Years:** 1965-1980
+          - **Ages (2026):** 46-61
+          - **Quick Definition:** The "latchkey" / bridge cohort between analog and early digital life
+          - **Vibe:** pragmatic and independent
+
+          ### Generation Y (Millennials)
+
+          - **Typical Birth Years:** 1981-1996
+          - **Ages (2026):** 30-45
+          - **Quick Definition:** Came of age around the turn of the millennium
+          - **Vibe:** remembers life both before and after the internet
+
+          ### Generation Z
+
+          - **Typical Birth Years:** 1997-2012
+          - **Ages (2026):** 14-29
+          - **Quick Definition:** First true smartphone/social-media natives
+          - **Vibe:** often nicknamed "Zoomers" or iGen
+
+          ### Generation Alpha
+
+          - **Typical Birth Years:** ~2010/2013-2024
+          - **Ages (2026):** ~2-16
+          - **Quick Definition:** Born into tablets, algorithms, and 21st-century connectivity
+          - **Vibe:** often called the "iPad generation"
+
+          ### Generation Beta
+
+          - **Typical Birth Years:** 2025-2039
+          - **Ages (2026):** 0-1
+          - **Quick Definition:** Fresh Greek-letter cycle; AI-native
+          - **Vibe:** tbd
+
+          ## Caveats
+
+          - **No official cutoffs:** Demographers don't agree on a single global rule—some researchers shift boundaries by 1-3 years (for example, McCrindle uses 1965-1979 for X, 1980-1994 for Y, and 1995-2009 for Z).
+          - **Cusps exist:** People born right on the seam (like Xennials around the late '70s/early '80s) often relate to both neighbors more than stereotypes suggest.
+          - **Why "Beta" after "Alpha"?** Once the Latin alphabet ran out at Z, naming shifted to the Greek alphabet.

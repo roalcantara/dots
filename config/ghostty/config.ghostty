@@ -232,6 +232,8 @@ keybind = super+alt+left=unbind
 keybind = super+alt+right=unbind
 keybind = super+right_bracket=unbind
 keybind = super+left_bracket=unbind
+keybind = super+]=unbind
+keybind = super+[=unbind
 # BIND: SPLITS: GOTO (FOCUS) ---------------------------------------------------
 keybind = super+ctrl+alt+up=unbind
 keybind = super+ctrl+alt+left=unbind

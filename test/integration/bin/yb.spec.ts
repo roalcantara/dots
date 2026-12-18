@@ -118,11 +118,6 @@ describe("yb", () => {
       }
     });
 
-    it("moves the window and follows, or stays with --stay", () => {
-      expect(yb(["move", "6"]).calls).toEqual(["-m window --space s6", "-m space --focus s6"]);
-      expect(yb(["move", "6", "--stay"]).calls).toEqual(["-m window --space s6"]);
-    });
-
     it("steps to the next, previous and last space, wrapping on this screen", () => {
       expect(yb(["space", "next"]).calls).toEqual(["-m space --focus next"]);
       expect(yb(["space", "recent"]).calls).toEqual(["-m space --focus recent"]);
@@ -1170,5 +1165,69 @@ describe("yb border", () => {
   it("uses the same normal colour as config/borders/bordersrc", () => {
     const rc = readFileSync(join(import.meta.dir, "../../../config/borders/bordersrc"), "utf8");
     expect(rc).toContain('active_color="gradient(top_left=0xee33ccff,bottom_right=0xee00ff99)"');
+  });
+});
+
+// macOS 27.3: yabai exits 0 for window moves that did nothing (docs/TILING.md, "Another yabai build").
+describe("yb move", () => {
+  const FAKE = join(import.meta.dir, "support/fake-yabai.ts");
+  let dir = "", state = "", shim = "", home = "";
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), "yb-move-"));
+    state = join(dir, "state.json");
+    home = join(dir, "home");
+    shim = join(dir, "fake-yabai");
+    writeFileSync(shim, `#!/bin/sh\nexec "${process.execPath}" "${FAKE}" "$FAKE_STATE" "$@"\n`);
+    chmodSync(shim, 0o755);
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  // s1-s5 on screen 1 (s1 visible), s6-s10 on screen 2 (s6 visible); window 7 is focused, on `from`.
+  function move(from: string, args: string[], env: Record<string, string> = {}, floating: number[] = []) {
+    writeFileSync(state, JSON.stringify({
+      displays: [{ id: 1, index: 1 }, { id: 2, index: 2 }],
+      spaces: Array.from({ length: 10 }, (_, i) => ({
+        id: 100 + i, label: `s${i + 1}`, display: i < 5 ? 1 : 2, visible: i === 0 || i === 5,
+        focus: `s${i + 1}` === from, windows: `s${i + 1}` === from ? [7] : [],
+      })),
+      nextId: 500, calls: [], focused: 7, floating,
+    }));
+    const r = Bun.spawnSync([script, "move", ...args], {
+      stdout: "pipe",
+      stderr: "pipe",
+      env: {
+        PATH: `${realUsageDir()}:${dirname(findRealBin("jq"))}:/usr/bin:/bin`,
+        HOME: home, DOTS_YABAI: shim, FAKE_STATE: state, YB_TRACE_WHERE: "0", YB_WAIT_STEPS: "2", ...env,
+      },
+    });
+    const s = JSON.parse(readFileSync(state, "utf8"));
+    const label = (pick: (x: { windows: number[]; focus?: boolean }) => boolean | undefined) => s.spaces.find(pick)?.label;
+    return { code: r.exitCode, err: r.stderr.toString(), on: label((x) => x.windows.includes(7)), focus: label((x) => x.focus), calls: s.calls as string[] };
+  }
+
+  it("moves the window to a hidden space on the same screen and follows it", () => {
+    expect(move("s6", ["9"])).toMatchObject({ code: 0, on: "s9", focus: "s9" });
+  });
+
+  it("stays on this space with --stay", () => {
+    expect(move("s6", ["9", "--stay"])).toMatchObject({ code: 0, on: "s9", focus: "s6" });
+  });
+
+  it("reaches a hidden space on the other screen, tiled or floating", () => {
+    expect(move("s1", ["9"])).toMatchObject({ code: 0, on: "s9", focus: "s9" });
+    expect(move("s6", ["3"])).toMatchObject({ code: 0, on: "s3", focus: "s3" });
+    expect(move("s1", ["9"], {}, [7])).toMatchObject({ code: 0, on: "s9", focus: "s9" });
+  });
+
+  it("reaches the visible space of the other screen, tiled or floating", () => {
+    expect(move("s1", ["6"])).toMatchObject({ code: 0, on: "s6", focus: "s6" });
+    expect(move("s1", ["6"], {}, [7])).toMatchObject({ code: 0, on: "s6", focus: "s6" });
+  });
+
+  it("fails, logs it and stays put when yabai says ok but the window did not move", () => {
+    const r = move("s6", ["9"], { FAKE_REJECT_MOVES: "1" });
+    expect(r).toMatchObject({ on: "s6", focus: "s6" });
+    expect(r.code).not.toBe(0);
+    expect(readFileSync(join(home, ".local/state/dots/yb.log"), "utf8")).toContain("window 7 did not reach s9");
   });
 });
