@@ -415,9 +415,9 @@ commands:
     hint: -B resets an existing branch to <base>; a remote base like origin/main becomes the upstream
     tags: [git, worktree]
     links: [https://git-scm.com/docs/git-worktree]
-  git worktree add -d, --detach <dir> [<commit-ish>]:
+  git worktree add --detach <dir> [<commit-ish>]:
     desc: Create a throwaway worktree with a detached HEAD, on no branch
-    hint: Defaults to the current commit; pass a tag or commit to reproduce a release
+    hint: -d is an alias for --detach; defaults to the current commit; pass a tag or commit to reproduce a release
     tags: [git, worktree]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree add --orphan -b <branch> <dir>:
