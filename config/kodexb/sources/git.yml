@@ -727,7 +727,7 @@ cheats:
       - bash: |
           wt=../app-topic
           # B: keep them uncommitted (the stash is shared by every worktree)
-          git -C "$wt" stash push -m topic-wip
+          git -C "$wt" stash push -u -m topic-wip
           git worktree remove "$wt"
           git switch topic
           git stash pop
