@@ -15,7 +15,7 @@ The design and its trade-offs are in the
 | Part                 | What it does                                                    | Where                                                                             |
 | -------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | yabai                | Tiles windows (bsp), keeps ten labelled spaces                  | [`config/yabai/yabairc`](../config/yabai/yabairc)                                 |
-| `yb`                 | The yabai actions every fn key calls (`yb --help`)              | [`config/bin/yb`](../config/bin/yb)                                               |
+| `yb`                 | The yabai actions every fn key calls (`yb --help`)              | [roalcantara/yb](https://github.com/roalcantara/yb), linked to `~/.local/bin/yb` |
 | Karabiner-Elements   | Turns fn combinations into `yb` calls, before macOS sees them   | [`config/karabiner/src/bindings.ts`](../config/karabiner/src/bindings.ts)         |
 | JankyBorders         | Outlines the focused window (qeesung's fork, built from source) | [`config/borders/bordersrc`](../config/borders/bordersrc)                         |
 | SwiftBar             | The space strip in the menu bar (`yb bar`)                      | [`config/swiftbar/plugins/spaces.sh`](../config/swiftbar/plugins/spaces.sh)       |
@@ -95,6 +95,23 @@ Packages, links, the fn key, SwiftBar, JankyBorders and the yabai scripting addi
 and their up-to-date checks are in [BOOTSTRAP.md](BOOTSTRAP.md#steps). The manual steps below are what bootstrap
 cannot do itself.
 
+### `yb`, the Rust binary
+
+`yb` is a native binary from [roalcantara/yb](https://github.com/roalcantara/yb), built by the Brewfile's
+`cargo "yb"` line into `$CARGO_HOME/bin/yb`; `bootstrap:yabai:yb-link` links `~/.local/bin/yb` to it, the path
+Karabiner, yabai, SwiftBar and Raycast call. It needs neither `usage` nor `jq` at run time, and `yb --version` prints
+`0.0.0` because it is built from source (only the release archives carry their version).
+
+- **Update:** change the tag on the Brewfile line, then `brew bundle --file config/homebrew/Brewfile`.
+- **Roll back to the zsh script** (one step, from the dots checkout):
+
+  ```bash
+  g show "$(g rev-list -n 1 HEAD -- config/bin/yb)^:config/bin/yb" > config/bin/yb && chmod +x config/bin/yb && ln -sfn ~/.local/share/dots/config/bin/yb ~/.local/bin/yb
+  ```
+
+  The script needs `usage` and `jq` on PATH (both in the Brewfile). Undo it with `rm config/bin/yb` and
+  `mise run bootstrap:yabai:yb-link`.
+
 ### Once per machine, by hand
 
 1. **Partly disable SIP** for the scripting addition (instant space switching, scratchpad, pinning, creating
@@ -112,7 +129,7 @@ cannot do itself.
 
 yabai 7.1.25 rejects macOS 27, so its scripting addition loads and does nothing. Until a release supports
 it, a fork can stand in ([asmvik/yabai#2802](https://github.com/asmvik/yabai/issues/2802) lists the offsets;
-read the fork's diff before building it). The agent runs `yb run` and yabairc `yb load-sa`, and both use the
+read the fork's diff before building it). The agent and yabairc's `yb load-sa` both use the
 binary `yb use` chose on this machine (`~/.local/state/dots/yabai-bin`), so switching is:
 
 1. Build the fork outside the repo and copy `bin/yabai` somewhere that lasts, e.g. `~/.local/share/yabai-fork/`.
@@ -383,3 +400,4 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | No outline on the focused window                     | borders missed a change (e.g. left fullscreen through Mission Control): `rm ~/.local/state/dots/border; yb border`  |
 | The menu bar strip is stale or missing               | `open -g 'swiftbar://refreshplugin?name=spaces'`; `yb bar` in a terminal shows what SwiftBar gets                   |
 | yabai stopped                                        | `launchctl kickstart -k gui/$(id -u)/dev.mise.yabai`                                                                |
+| yabai quits at every start                           | Accessibility refused: `log show --last 5m --predicate 'process == "yabai"' \| grep event=trusted` shows `result=0`; `src` must be yabai's own pid (the agent must exec it, not run it under usage) |

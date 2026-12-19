@@ -1,6 +1,6 @@
 // The fn layer: one entry per key combination (docs/superpowers/specs/2026-11-07-yabai-omarchy-design.md,
 // "Key layout"). fn is always required and is not listed in `mods`. An entry either runs `yb <args>`
-// (config/bin/yb) or sends a key (`key`). build.ts turns this table into Karabiner rules and hotkeys.json.
+// (~/.local/bin/yb, github.com/roalcantara/yb) or sends a key (`key`). build.ts turns this table into Karabiner rules and hotkeys.json.
 // Each entry also carries what the kb Hotkeys command shows: a description and, for most, a picture spec,
 // which kb draws (kb: specs/006-hotkey-pictures/spec.md; the kinds below are the contract between the repos).
 

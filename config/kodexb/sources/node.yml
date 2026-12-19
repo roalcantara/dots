@@ -308,7 +308,7 @@ cheats:
 
   Cluster Module | Node.js:
     desc: Aproveite ao máximo os sistemas multi-core
-    tags: [avn, node, cluster]
+    tags: [avn, node]
     notes: |
       ## Cluster Module
 
@@ -516,13 +516,13 @@ commands:
     tags: [npm]
   npm install -g remark-reference-links remark-cli:
     desc: Install remark cli
-    tags: [markdown]
+    tags: [md]
   npx remark <PATH> --use remark-reference-links --output:
     desc: Transform all the inline links in <PATH> to numerically-ascending reference-style links
-    tags: [remark, markdown]
+    tags: [remark, md]
   npx -p @storybook/cli sb init:
     desc: Add Storybook to project's root
-    tags: [npm, init]
+    tags: [npm]
   npm i -D p5 @types/p5 p5-server:
     desc: Add p5 packages
     tags: [npm, p5]

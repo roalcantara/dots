@@ -400,7 +400,7 @@ bookmarks:
             - Replaces messy markdown plans with persistent, dependency-aware graph in [Dolt](https://www.dolthub.com/docs/introduction/what-is-dolt/)
   https://youtu.be/m6g0aWggdUQ:
     desc: This video explores the challenges of managing *Kubernetes* manifests and introduces *CUE (Configure, Unify, Execute)* as a superior alternative to tools like *Helm*, *Kustomize*, *Carvel ytt*, and *cdk8s*.
-    tags: [k8s, cue, config, manifests]
+    tags: [k8s, cue, config]
     notes:
       - md: | #markdown
           # CUE: A Better Way to Manage Kubernetes Manifests
@@ -453,7 +453,7 @@ _speckit:
       - /speckit.converge Evaluate ONLY the MVP first strategy implementation: Checks the codebase against the spec, plan, and tasks for the MVP first strategy implementation.
   specify extension add agent-context:
     desc: Manages coding agent context/instruction files (e.g., CLAUDE.md, copilot-instructions.md) with project-specific plan references and configurable markers
-    tags: [speckit, extension]
+    tags: [speckit, browser]
     notes:
       - md: | #markdown
           # Agent Context Extension
@@ -468,7 +468,7 @@ _speckit:
 
   specify extension add assess:
     desc: Assess an idea before Spec-Driven Development via intake, research, define, shape, and decide. A go verdict hands off to /speckit.specify; a kill closes it. Lives under .specify/assessments/<slug>/
-    tags: [speckit, extension]
+    tags: [speckit, browser]
     notes:
       - md: | #markdown
           # Assess Extension
@@ -509,14 +509,14 @@ _speckit:
     links: [https://github.github.com/spec-kit/reference/agentic-assessment.html]
   specify extension add bug:
     desc: Assess, fix, and validate bug reports against the codebase with per-bug reports stored under .specify/bugs/<slug>/
-    tags: [speckit, extension]
+    tags: [speckit, browser]
     commands:
       - speckit.bug.assess: Assess a bug report (pasted text or URL) against the codebase and produce an assessment with possible remediation
       - speckit.bug.fix: Apply the remediation from a bug assessment and record what was changed
       - speckit.bug.test: Validate that a previously fixed bug is resolved and record the verification report
   specify extension add git:
     desc: Feature branch creation, numbering (sequential/timestamp), validation, and Git remote detection
-    tags: [speckit, extension]
+    tags: [speckit, browser]
     commands:
       - speckit.git.feature: Create a feature branch with sequential or timestamp numbering and optional templates
       - speckit.git.validate: Validate current branch follows feature branch naming conventions

@@ -27,7 +27,7 @@ cheats:
           A resposta é 2, porque 5^2=25.
   Cynefin Framework:
     desc: Navigating complexity in decision-making. Simple for clear problems, Complicated for expert-solved issues, Complex for adaptive challenges, Chaotic for urgent crises, and Disorder when the path is unclear. A guide to understanding context and response in business.
-    tags: [decision-making]
+    tags: [decisions]
     links:
       - Cynefin Framework: https://en.wikipedia.org/wiki/Cynefin_framework
       - Cynefin Framework: https://youtube.com/watch?v=N7oz366X0-8
@@ -121,12 +121,12 @@ cheats:
           In all domains, a key to better software estimation is recognizing the nature of the problem space and choosing estimation techniques that are best suited for that domain's challenges.
   In Coordinate System x-axis is horizontal and y-axis is vertical:
     desc: A coordinate system is a two-dimensional number line, for example, two perpendicular number lines or axes
-    tags: [coordinate-system, math]
+    tags: [math]
     links:
       - Coordinate system and ordered pairs: https://mathplanet.com/education/pre-algebra/introducing-algebra/coordinate-system-and-ordered-pairs
   Keyboard Shortcuts writting order and best practices:
     desc: Keyboard Shortcuts writting order and best practices
-    tags: [keyboard, shortcuts]
+    tags: [kbd, shortcuts]
     notes:
       - md: |
           ## Conventional order that's typically followed
@@ -232,7 +232,7 @@ cheats:
             - Ferramentas de depuração e diagnóstico.
   Google Spreadsheet Charts Explained with Simple Examples:
     desc: Breakdown of each chart available, along with a simple example. Choosing the right chart depends on your data and how you want to present it
-    tags: [sheet]
+    tags: [charts, sheets]
     notes:
       - markdown: | #markdown
           **Line Chart:**
@@ -457,7 +457,7 @@ cheats:
       - _.groupBy: https://underscorejs.org/#groupBy
   GitFlow:
     desc: Ideal para projetos com lançamentos periódicos e que precisam de um processo de revisão mais formal
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes:
       md: |
         ## Overview
@@ -472,7 +472,7 @@ cheats:
         - Projetos onde a integração contínua não é uma prática central
   GitHub Flow:
     desc: Simplicity and agility with a single branch. Ideal for CI/CD and quick releases!
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes: |
       Simplicity and agility with a single branch. Ideal for CI/CD and quick releases!
 
@@ -548,7 +548,7 @@ cheats:
             - Equipes que desejam combinar a flexibilidade do GitFlow com a simplicidade do GitHub Flow.
   Feature Branch Workflow:
     desc: Isolamento e foco para desenvolvimento de funcionalidades, perfeito para revisões detalhadas de código
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes:
       - yaml: |
           Fluxo:
@@ -568,7 +568,7 @@ cheats:
             - Projetos onde a revisão de código é essencial antes da integração de novas funcionalidades.
   Release Flow (Adopted by Microsoft):
     desc: A abordagem da Microsoft para gerenciamento robusto de releases em grandes projetos. Estrutura e controle são as chaves.
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes:
       - yaml: |
           Fluxo:
@@ -588,14 +588,14 @@ cheats:
             - Organizações que necessitam de um controle rigoroso sobre o que é lançado e quando é lançado.
   Top Git Workflows:
     desc: GitFlow x GitHub Flow x GitLab Flow x Trunk-Based x Feature Branch x Release Flow
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes:
       - img: https://mermaid.ink/img/pako:eNqFk01u2zAQha9CcB2je6NIUcd24tQ_aZO2C9mLMTm2iVCkMiJdpLIPU3QRZJFV0RPoYhlZsKWgi2pFiDPfvPdIFlJ5jbIrV9b_UBugIO76cyf4-5iMXPmijF-ITudc9IoxuPIJUnTB5yIjvyZIQfv8_ZLOlU_FFikv_2IuNK6MMxryD_sa1asIu1uT7sRFMQEXymcuL3-RgfzUVmEwrcA6lk_lb_-2e8p_dmJU3BAEo4CHZNY_CuWZ9uKiP6qwbZUrwofISzxJuWik9JNLE4bse9HequcMisFDNBkKNuk0HuFpNBVWeQtLT2yeGvKgIQ-TL2gRchQt_KCFv0yGCCESih7z1UZ893S_ampHDeu6-AbWk_kJwrAR1nMI55CWYGuEa8hPMTSZj1rjpsXXYGyFYMdjWNbNnAwdGslb5DwFKMxzL6g6PvZ2JF03Yj4ldxTdfafH3rTo4xatz6qsF-3Seui4ivcqLtsZTBvUJKm1_Ltdt8-OJ5AdjhDepeWzNlBLz1gjcnqEW3O8c0KVf7RZn2TPmlk3_4l71pr7-Y1seSZTpBSM5jdSVNVzGTaY4lx2eck3HaINczl3ey6FGPzto1OyGyjimYyZhoB9A9VTkd0V2Jz_ouZLRJP63R2e3_4VAPxCbw?type=png&bgColor=fff
     links:
       - Live Editor: https://mermaid.live/edit#pako:eNqFk01u2zAQha9CcB2je6NIUcd24tQ_aZO2C9mLMTm2iVCkMiJdpLIPU3QRZJFV0RPoYhlZsKWgi2pFiDPfvPdIFlJ5jbIrV9b_UBugIO76cyf4-5iMXPmijF-ITudc9IoxuPIJUnTB5yIjvyZIQfv8_ZLOlU_FFikv_2IuNK6MMxryD_sa1asIu1uT7sRFMQEXymcuL3-RgfzUVmEwrcA6lk_lb_-2e8p_dmJU3BAEo4CHZNY_CuWZ9uKiP6qwbZUrwofISzxJuWik9JNLE4bse9HequcMisFDNBkKNuk0HuFpNBVWeQtLT2yeGvKgIQ-TL2gRchQt_KCFv0yGCCESih7z1UZ893S_ampHDeu6-AbWk_kJwrAR1nMI55CWYGuEa8hPMTSZj1rjpsXXYGyFYMdjWNbNnAwdGslb5DwFKMxzL6g6PvZ2JF03Yj4ldxTdfafH3rTo4xatz6qsF-3Seui4ivcqLtsZTBvUJKm1_Ltdt8-OJ5AdjhDepeWzNlBLz1gjcnqEW3O8c0KVf7RZn2TPmlk3_4l71pr7-Y1seSZTpBSM5jdSVNVzGTaY4lx2eck3HaINczl3ey6FGPzto1OyGyjimYyZhoB9A9VTkd0V2Jz_ouZLRJP63R2e3_4VAPxCbw
   HTTP Status Codes:
     desc: Common HTTP status codes and their meanings (table)
-    tags: [status-code]
+    tags: [http]
     notes:
       - md: |
           # HTTP Status Codes
@@ -724,7 +724,7 @@ cheats:
           #### G) The disturbance is not due to general medical or genetic conditions.
   Interceptors | NestJS:
     desc: Classes that can manipulate requests/responses, add extra logic before/after method execution, and modify method return values
-    tags: [nestjs, interceptor]
+    tags: [nestjs, patterns]
     notes:
       - md: |
           ### Interceptors in NestJS
@@ -879,7 +879,7 @@ cheats:
             - **LoggingInterceptor** for detailed execution time and response logging.
   CEFR [Common European Framework of Reference for Languages] Levels:
     desc: The Common European Framework of Reference for Languages (CEFR) is an international standard for describing language ability. It describes language ability on a six-point scale, from A1 for beginners, up to C2 for those who have mastered a language.
-    tags: [lang, english]
+    tags: [learn, en]
     notes:
       - md: |
           > Language proficiency is commonly categorized using the Common European Framework of Reference for Languages (CEFR), which is a widely accepted standard for describing language ability.
@@ -1214,7 +1214,7 @@ cheats:
               PRODUCT ||--o{ ORDER-ITEM : "ordered in"
   mermaid/flowchart:
     desc: Flowchart
-    tags: [diagram]
+    tags: [charts]
     notes:
       - mermaid: | #mermaid
           graph TD;
@@ -1258,7 +1258,7 @@ cheats:
           - Respostas a promoções
   Trunk-Based Development:
     desc: Ideal para equipes que vivem na vanguarda da integração contínua e entregas frequentes
-    tags: [git, workflow]
+    tags: [git, workflows]
     notes:
       - yaml: |
           Fluxo:

@@ -515,7 +515,7 @@ cheats:
       - ZSH Options [16.2.5] Initialisation: https://zsh.sourceforge.io/Doc/Release/Options.html#Initialisation
   Changing Directories Options:
     desc: 16.2.1 Changing Directories
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.1] Changing-Directories: https://zsh.sourceforge.io/Doc/Release/Options.html#Changing-Directories
     notes:
@@ -537,7 +537,7 @@ cheats:
           | PUSHD_TO_HOME     | `pushd` with no argument goes to `~`        |
   Completion Options:
     desc: 16.2.2 Completion
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.2] Completion: https://zsh.sourceforge.io/Doc/Release/Options.html#Completion-4
     notes:
@@ -640,7 +640,7 @@ cheats:
           ```
   Expansion and Globbing Options:
     desc: 16.2.3 Expansion and Globbing
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.3] Expansion-and-Globbing: https://zsh.sourceforge.io/Doc/Release/Options.html#Expansion-and-Globbing
     notes:
@@ -682,7 +682,7 @@ cheats:
           | WARN_NESTED_VAR     | Warn when a nested function var violates scope |
   History Options:
     desc: 16.2.4 History
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.4] History: https://zsh.sourceforge.io/Doc/Release/Options.html#History
     notes:
@@ -714,7 +714,7 @@ cheats:
           | SHARE_HISTORY           | Save and restore history per line                |
   Initialization Options:
     desc: 16.2.5 Initialization
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.5] Initialisation: https://zsh.sourceforge.io/Doc/Release/Options.html#Initialisation
     notes:
@@ -729,7 +729,7 @@ cheats:
           | RCS\*           | Run startup files                   |
   Input/Output Options:
     desc: 16.2.6 Input/Output
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.6] Input_002fOutput: https://zsh.sourceforge.io/Doc/Release/Options.html#Input_002fOutput
     notes:
@@ -759,7 +759,7 @@ cheats:
           | SUN_KEYBOARD_HACK    | Unmatched `` ` `` at end of line ignored |
   Job Control Options:
     desc: 16.2.7 Job Control
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.7] Job-Control: https://zsh.sourceforge.io/Doc/Release/Options.html#Job-Control
     notes:
@@ -778,7 +778,7 @@ cheats:
           | NOTIFY\*       | Asynchronous job control messages  |
   Prompting Options:
     desc: 16.2.8 Prompting
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.8] Prompting: https://zsh.sourceforge.io/Doc/Release/Options.html#Prompting
     notes:
@@ -794,7 +794,7 @@ cheats:
           | TRANSIENT_RPROMPT | Right prompt goes away after edit  |
   Scripts and Functions Options:
     desc: 16.2.9 Scripts and Functions
-    tags: [shell, zsh, option]
+    tags: [shell, zsh, config]
     links:
       - ZSH Options [16.2.9] Scripts-and-Functions: https://zsh.sourceforge.io/Doc/Release/Options.html#Scripts-and-Functions
     notes:
@@ -818,7 +818,7 @@ cheats:
           | XTRACE             | Show trace of execution with `$PS4`   |
   Shell Emulation Options:
     desc: 16.2.10 Shell Emulation
-    tags: [zsh, option]
+    tags: [zsh, config]
     links:
       - ZSH Options [16.2.10] Shell-Emulation: https://zsh.sourceforge.io/Doc/Release/Options.html#Shell-Emulation
     notes:
@@ -844,7 +844,7 @@ cheats:
           | TRAPS_ASYNC        | Traps may run when `wait`ing         |
   Shell State Options:
     desc: 16.2.11 Shell State
-    tags: [zsh, option]
+    tags: [zsh, config]
     links:
       - ZSH Options [16.2.11] Shell-State: https://zsh.sourceforge.io/Doc/Release/Options.html#Shell-State
     notes:
@@ -861,7 +861,7 @@ cheats:
           | SINGLE_COMMAND | Execute one command then exit      |
   ZLE Options:
     desc: 16.2.11 Zle
-    tags: [zsh, option]
+    tags: [zsh, config]
     links:
       - ZSH Options [16.2.12] Zle: https://zsh.sourceforge.io/Doc/Release/Options.html#Zle
     notes:
@@ -968,7 +968,7 @@ cheats:
               ```
   Case Statement Pattern Matching Guide:
     desc: Comprehensive guide for ZSH case statement pattern matching syntax and best practices
-    tags: [shell, conditional]
+    tags: [shell]
     notes:
       - md: |
           ## Overview
@@ -1007,7 +1007,7 @@ cheats:
       - http://zsh.sourceforge.net/Doc/Release/Pattern-Matching.html
   Scripting conditionals:
     desc: Shell script conditionals
-    tags: [shell, conditional]
+    tags: [shell]
     notes:
       - sh: |
           #!/bin/bash
@@ -1226,7 +1226,7 @@ commands:
           HELLO
   'command | tee file':
     desc: Send command output to both the terminal and a file
-    tags: [shell, redirection, pipe]
+    tags: [shell, redirection, pipes]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1238,7 +1238,7 @@ commands:
           ...
   command > /dev/null:
     desc: Discard standard output by sending it to /dev/null; use when you want quiet success output, such as background jobs, installs, or scripts where the result is not needed.
-    tags: [shell, redirection, devnull]
+    tags: [shell, redirection]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1246,7 +1246,7 @@ commands:
           $ ls /tmp > /dev/null
   command 2> /dev/null:
     desc: Discard standard error by sending it to /dev/null; use when you intentionally ignore warnings or permission errors and only care about the command result.
-    tags: [shell, redirection, devnull]
+    tags: [shell, redirection]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1254,7 +1254,7 @@ commands:
           $ grep "missing" config.txt 2> /dev/null
   command > /dev/null 2>&1:
     desc: Silently discard both standard output and standard error; use in cron jobs, installers, or scripts where you want no noisy output and only the exit status matters.
-    tags: [shell, redirection, devnull]
+    tags: [shell, redirection]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1262,7 +1262,7 @@ commands:
           $ command >/dev/null 2>&1
   command &> /dev/null:
     desc: Redirect both stdout and stderr to /dev/null in a compact form; use for quiet commands, background tasks, or scripts that should stay completely silent.
-    tags: [shell, redirection, devnull]
+    tags: [shell, redirection]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1270,7 +1270,7 @@ commands:
           $ some_script.sh &> /dev/null
   command 2>/dev/null | command:
     desc: Discard stderr while still piping stdout to the next command; use when you want to keep useful output but ignore noisy errors from a pipeline.
-    tags: [shell, redirection, pipe, devnull]
+    tags: [shell, redirection, pipes]
     links: [How to manipulate files with shell redirection and pipelines in Linux: https://redhat.com/en/blog/linux-shell-redirection-pipelining]
     notes:
       - sh: | #shell
@@ -1442,7 +1442,7 @@ commands:
     tags: [zsh]
   dots stats --pretty:
     desc: Run time 10x and prints - pretty
-    tags: [zsh, dot]
+    tags: [zsh, dots]
   dots prof:
     desc: Run dots' zsh prof
     tags: [zsh]
@@ -1460,7 +1460,7 @@ commands:
     tags: [zsh]
   dots zsh --recompile:
     desc: recomplie zsh completions
-    tags: [dot]
+    tags: [dots]
   breew installl zimfw:
     desc: The Zsh configuration framework with blazing speed and modular extensions.
     tags: [zim]
@@ -1573,7 +1573,7 @@ commands:
     tags: [shell]
   case "$variable" in pattern):
     desc: Basic case statement syntax for pattern matching in ZSH
-    tags: [conditional, regex, shell]
+    tags: [regex, shell]
     notes:
       - sh: |
 

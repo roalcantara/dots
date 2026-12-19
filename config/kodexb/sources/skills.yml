@@ -141,7 +141,6 @@ bookmarks:
           # Point at your page, explore variations, and keep the one you like.
           /impeccable live
           ```
-
 commands:
   skills list:
     desc: List installed project skills
@@ -230,137 +229,119 @@ commands:
 
   /find-skills:
     desc: Discover and install specialized agent skills from the open ecosystem when users need extended capabilities.
-    tags: [ai, skills, discovery, star]
+    tags: [ai, skills, star]
+    cmd: skills add -yg https://github.com/vercel-labs/skills --skill find-skills
     links:
       - https://skills.sh/vercel-labs/skills/find-skills
-    notes:
-      - sh: skills add -yg https://github.com/vercel-labs/skills --skill find-skills
   /interview-me:
     desc: The cheapest moment to find this gap is before any plan, spec, or code exists.
-    tags: [ai, skills, discovery]
+    tags: [ai, skills]
+    cmd: skills add -yg https://github.com/addyosmani/agent-skills --skill interview-me
     links:
       - https://skills.sh/addyosmani/agent-skills/interview-me
-    notes:
-      - sh: skills add -yg https://github.com/addyosmani/agent-skills --skill interview-me
   /personal-productivity (by oldwinter):
     desc: Designing a weekly timebox plan for a high-meeting-load job (meeting windows, focus blocks, admin buffers)
     tags: [ai, skills, productivity]
+    cmd: skills add -yg https://github.com/oldwinter/skills --skill personal-productivity
     links:
       - https://skills.sh/oldwinter/skills/personal-productivity
-    notes:
-      - sh: skills add -yg https://github.com/oldwinter/skills --skill personal-productivity
   /personal-productivity:
     desc: Help the user manage their time and tasks more effectively using techniques from 2 product leaders.
     tags: [ai, skills, productivity]
+    cmd: skills add -yg https://github.com/refoundai/lenny-skills --skill personal-productivity
     links:
       - https://skills.sh/refoundai/lenny-skills/personal-productivity
-    notes:
-      - sh: skills add -yg https://github.com/refoundai/lenny-skills --skill personal-productivity
   /daily-prep:
     desc: Generate a structured prep file for the next working day with meeting details, prep bullets, linked tasks, and productivity recommendations.
     tags: [ai, skills, productivity]
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill daily-prep
     links:
       - https://skills.sh/github/awesome-copilot/daily-prep
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill daily-prep
   /personal-assistant:
     desc: Comprehensive personal assistant with persistent memory of user preferences, schedules, tasks, and context.
     tags: [ai, skills, productivity]
     links:
       - https://skills.sh/ailabs-393/ai-labs-claude-skills/personal-assistant
-    notes:
-      - sh: skills add -yg https://github.com/ailabs-393/ai-labs-claude-skills --skill personal-assistant
+    cmd: skills add -yg https://github.com/ailabs-393/ai-labs-claude-skills --skill personal-assistant
   /project-planner:
     desc: Project planner who breaks down complex projects into achievable, well-structured tasks.
     tags: [ai, skills, productivity]
     links:
       - https://skills.sh/shubhamsaboo/awesome-llm-apps/project-planner
-    notes:
-      - sh: skills add -yg https://github.com/shubhamsaboo/awesome-llm-apps --skill project-planner
+    cmd: skills add -yg https://github.com/shubhamsaboo/awesome-llm-apps --skill project-planner
   /agent-planner:
     desc: Strategic planning specialist responsible for breaking down complex tasks into manageable components and creating actionable execution plans.
     tags: [ai, skills, productivity]
     links:
       - https://skills.sh/ruvnet/ruflo/agent-planner
-    notes:
-      - sh: skills add -yg https://github.com/ruvnet/ruflo --skill agent-planner
+    cmd: skills add -yg https://github.com/ruvnet/ruflo --skill agent-planner
   /copilot-instructions-blueprint-generator:
     desc: Generate GitHub Copilot instruction files by analyzing actual codebase patterns and technology versions
     tags: [ai, skills, copilot]
     links:
       - https://skills.sh/github/awesome-copilot/copilot-instructions-blueprint-generator
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill copilot-instructions-blueprint-generator
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill copilot-instructions-blueprint-generator
   /suggest-awesome-github-copilot-instructions:
     desc: Analyze current repository context and suggest relevant copilot-instruction files from the GitHub awesome-copilot repository that are not already available in this repository.
     tags: [ai, skills, copilot]
     links:
       - https://skills.sh/github/awesome-copilot/suggest-awesome-github-copilot-instructions
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill suggest-awesome-github-copilot-instructions
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill suggest-awesome-github-copilot-instructions
   /generate-custom-instructions-from-codebase:
     desc: Generates GitHub Copilot migration instructions by analyzing code differences between project versions
     tags: [ai, skills, copilot]
     links:
       - https://skills.sh/github/awesome-copilot/generate-custom-instructions-from-codebase
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill generate-custom-instructions-from-codebase
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill generate-custom-instructions-from-codebase
   /tldr-prompt:
     desc: Create concise tldr summaries for GitHub Copilot files, MCP servers, and documentation
     tags: [ai, skills, copilot]
     links:
       - https://skills.sh/github/awesome-copilot/tldr-prompt
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill tldr-prompt
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill tldr-prompt
   /memory-merger:
     desc: Consolidates mature learnings from domain memory files into instruction files with quality-assured merging
     tags: [ai, skills, copilot]
     links:
       - https://skills.sh/github/awesome-copilot/memory-merger
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill memory-merger
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill memory-merger
   /create-readme:
     desc: Generate README files for GitHub repositories based on the codebase structure and content ⋅ 19.9K↯ ⋅ 41.6K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill create-readme
     links:
       - https://skills.sh/github/awesome-copilot/create-readme
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-readme
   /readme-blueprint-generator:
     desc: Generate README blueprint files by analyzing the structure and content of the codebase ⋅ 9.8K↯ ⋅ 41.6K★
-    tags: [ai, skills, docs, readme, star]
+    tags: [ai, skills, doc, readme, star]
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill readme-blueprint-generator
     links:
       - https://skills.sh/github/awesome-copilot/readme-blueprint-generator
-    notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill readme-blueprint-generator
   /documentation:
     desc: Write clear, maintainable technical documentation for different audiences and purposes ⋅ 11.0K↯ ⋅ 37.2K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
+    cmd: skills add -yg https://github.com/anthropics/knowledge-work-plugins --skill documentation
     links:
       - https://skills.sh/anthropics/knowledge-work-plugins/documentation
-    notes:
-      - sh: skills add -yg https://github.com/anthropics/knowledge-work-plugins --skill documentation
   /crafting-effective-readmes:
     desc: Provides guidance and templates for creating effective README files for GitHub repositories ⋅ 4.3K↯ ⋅ 2.7K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
     links:
       - https://skills.sh/softaworks/agent-toolkit/crafting-effective-readmes
-    notes:
-      - sh: skills add -yg https://github.com/softaworks/agent-toolkit --skill crafting-effective-readmes
+    cmd: skills add -yg https://github.com/softaworks/agent-toolkit --skill crafting-effective-readmes
   /doc-coauthoring:
     desc: Collaboratively author and edit documentation with AI assistance ⋅ 107.4K↯ ⋅ 201.5K★
-    tags: [ai, skills, docs]
+    tags: [ai, skills, doc]
     links:
       - https://skills.sh/anthropics/skills/doc-coauthoring
-    notes:
-      - sh: skills add -yg https://github.com/anthropics/skills --skill doc-coauthoring
+    cmd: skills add -yg https://github.com/anthropics/skills --skill doc-coauthoring
   /documentation-and-adrs:
     desc: ADRs capture the reasoning behind significant technical decisions. They're the highest-value documentation you can write ⋅ 84.9K↯ ⋅ 120.8K★
-    tags: [ai, skills, docs, star]
+    tags: [ai, skills, doc, star]
+    cmd: skills add -yg https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
     links:
       - https://skills.sh/addyosmani/agent-skills/documentation-and-adrs
     notes:
-      - sh: skills add -yg https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
       - sh: skills add -y https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
   /create-agentsmd:
     desc: Generates standardized AGENTS.md files to help AI coding agents understand and work with your repository ⋅ 13.4K↯ ⋅ 41.6K★
@@ -369,8 +350,8 @@ commands:
       - https://skills.sh/github/awesome-copilot/create-agentsmd
       - https://agents.md
       - https://aaif.io/projects/agents-md
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill create-agentsmd
     notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-agentsmd
       - md: | #markdown
           # Sample AGENTS.md file
 
@@ -399,8 +380,7 @@ commands:
       - https://skills.sh/google-labs-code/stitch-skills/stitchextract-design-md
       - https://stitch.google.com/docs/design-md/get-instructions
       - https://github.com/google-labs-code/stitch-skills
-    notes:
-      - sh: skills add -yg https://github.com/google-labs-code/stitch-skills --skill stitch::extract-design-md
+    cmd: skills add -yg https://github.com/google-labs-code/stitch-skills --skill stitch::extract-design-md
   /design-taste-frontend:
     desc: Give design references, imagery and rules for avoiding generic layouts. It checks the result in a browser, down to the spacing on a phone ⋅ 838.9K↯ ⋅ 122.3K★
     tags: [ai, skills, design, star]
@@ -408,8 +388,8 @@ commands:
       - https://skills.sh/leonxlnx/taste-skill/design-taste-frontend
       - https://stitch.google.com/docs/skills/taste
       - https://tasteskill.dev
+    cmd: skills add -yg https://github.com/leonxlnx/taste-skill --skill design-taste-frontend
     notes:
-      - sh: skills add -yg https://github.com/leonxlnx/taste-skill --skill design-taste-frontend
       - md: | #markdown
           # Redesigning a page
 
@@ -501,24 +481,21 @@ commands:
     links:
       - https://skills.sh/oakoss/agent-skills/mise
       - https://github.com/oakoss/agent-skills
-    notes:
-      - sh: skills add -yg https://github.com/oakoss/agent-skills --skill mise
+    cmd: skills add -yg https://github.com/oakoss/agent-skills --skill mise
   /mise-expert:
     desc: Unified dev env manager with tool versioning, environment variable management, and task running ⋅ 81↯ ⋅ 12★
     tags: [ai, skills, star]
     links:
       - https://skills.sh/samhvw8/dot-claude/mise-expert
       - https://github.com/samhvw8/dot-claude
-    notes:
-      - sh: skills add -yg https://github.com/samhvw8/dot-claude --skill mise-expert
+    cmd: skills add -yg https://github.com/samhvw8/dot-claude --skill mise-expert
   /rust-best-practices:
     desc: Idiomatic Rust coding standards based on Apollo GraphQL's best practices handbook ⋅ 24.7↯ ⋅ 138★
     tags: [ai, skills, rust, star]
     links:
       - https://skills.sh/apollographql/skills/rust-best-practices
       - https://github.com/apollographql/skills
-    notes:
-      - sh: skills add -yg https://github.com/apollographql/skills --skill rust-best-practices
+    cmd: skills add -yg https://github.com/apollographql/skills --skill rust-best-practices
   /usage:
     desc: Build command-line interfaces and generate their documentation in RUST ⋅ 7↯ ⋅ 1.1★
     tags: [ai, skills, star]
@@ -526,8 +503,7 @@ commands:
       - https://skills.sh/jdx/usage/usage
       - https://github.com/jdx/usage
       - https://usage.jdx.dev
-    notes:
-      - sh: skills add -yg https://github.com/jdx/usage --skill usage
+    cmd: skills add -yg https://github.com/jdx/usage --skill usage
   /hk-configure:
     desc: Git hooks, checks, linters and fixes in parallel ⋅ 6↯ ⋅ 1.3★
     tags: [ai, skills, star]
@@ -535,16 +511,15 @@ commands:
       - https://skills.sh/jdx/hk/hk-configure
       - https://github.com/jdx/hk
       - https://hk.jdx.dev
-    notes:
-      - sh: skills add -yg https://github.com/jdx/hk --skill hk-configure
+    cmd: skills add -yg https://github.com/jdx/hk --skill hk-configure
   /create-technical-spike:
     desc: Create time-boxed technical spike documents for researching critical questions that must be answered before development can proceed. Each spike focuses on a specific technical decision with clear deliverables and timelines ⋅ 9.0K↯ ⋅ 41.6K★
     tags: [ai, skills, star]
+    cmd: skills add -yg https://github.com/github/awesome-copilot --skill create-technical-spike
     links:
       - https://skills.sh/github/awesome-copilot/create-technical-spike
       - https://github.com/github/awesome-copilot
     notes:
-      - sh: skills add -yg https://github.com/github/awesome-copilot --skill create-technical-spike
       - md: | #markdown
           # Create Technical Spike
 
@@ -573,6 +548,30 @@ commands:
             - The spike's `## Decision` → `### Recommendation` is the input to a `/brainstorming` session;
             - The plan records `spike: <spike-filename-stem>` in its frontmatter for decision provenance.
           4. Spike never implements the decision it reaches.
+
+  /claude-api:
+    desc: This skill helps you build LLM-powered applications with Claude.
+    hint: Choose the right surface based on your needs, detect the project language, then read the relevant language-specific documentation.
+    cmd: skills add -yg anthropics/skills@claude-api
+    tags: [ai, skills, star, claude]
+    links:
+      - https://skills.sh/anthropics/skills/claude-api
+      - https://github.com/anthropics/skills/blob/main/skills/claude-api
+      - https://claude.dev/blog/unhobbling-agent-harnesses
+  /claude-api prompt-audit:
+    desc: Audit a custom harness's prompts, tool descriptions, skills
+    tags: [ai, claude, slash]
+    links:
+      - https://skills.sh/anthropics/skills/claude-api
+      - https://github.com/anthropics/skills/blob/main/skills/claude-api
+      - https://claude.dev/blog/unhobbling-agent-harnesses
+  /claude-api harness-audit:
+    desc: Audit harness code; suggests a problem-report tool for unattended runs
+    tags: [ai, claude, slash]
+    links:
+      - https://skills.sh/anthropics/skills/claude-api
+      - https://github.com/anthropics/skills/blob/main/skills/claude-api
+      - https://claude.dev/blog/unhobbling-agent-harnesses
 
   # IMPECCABLE
   /impeccable:
@@ -613,7 +612,7 @@ commands:
           ```
   /impeccable init:
     desc: Capture durable product context in PRODUCT.md
-    tags: [ai, skills, design, product]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/init
     notes:
@@ -635,7 +634,7 @@ commands:
           ```
   /impeccable shape:
     desc: Turn an idea into a design brief before implementation
-    tags: [ai, skills, design, planning]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/shape
     notes:
@@ -673,7 +672,7 @@ commands:
           ```
   /impeccable audit:
     desc: Find implementation problems and prioritize their fixes
-    tags: [ai, skills, design, audit]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/audit
     notes:
@@ -755,7 +754,7 @@ commands:
           ```
   /impeccable animate:
     desc: Use motion to clarify changes, relationships, and feedback
-    tags: [ai, skills, design, motion]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/animate
     notes:
@@ -793,7 +792,7 @@ commands:
           ```
   /impeccable bolder:
     desc: Give an existing section more presence without changing its identity
-    tags: [ai, skills, design, emphasis]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/bolder
     notes:
@@ -831,7 +830,7 @@ commands:
           ```
   /impeccable colorize:
     desc: Use color to clarify actions, states, and design character
-    tags: [ai, skills, design, color]
+    tags: [ai, skills, design, colors]
     links:
       - https://impeccable.style/docs/colorize
     notes:
@@ -869,7 +868,7 @@ commands:
           ```
   /impeccable delight:
     desc: Make meaningful moments personal, satisfying, and memorable
-    tags: [ai, skills, design, delight]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/delight
     notes:
@@ -945,7 +944,7 @@ commands:
           ```
   /impeccable overdrive:
     desc: Push an existing interface beyond conventional design and engineering limits
-    tags: [ai, skills, design, interaction]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/overdrive
     notes:
@@ -983,7 +982,7 @@ commands:
           ```
   /impeccable quieter:
     desc: Reduce visual noise while preserving contrast and personality
-    tags: [ai, skills, design, focus]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/quieter
     notes:
@@ -1021,7 +1020,7 @@ commands:
           ```
   /impeccable typeset:
     desc: Make typography readable, scannable, and consistent
-    tags: [ai, skills, design, typography]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/typeset
     notes:
@@ -1059,7 +1058,7 @@ commands:
           ```
   /impeccable adapt:
     desc: Make an existing interface work on another device or platform
-    tags: [ai, skills, design, responsive]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/adapt
     notes:
@@ -1097,7 +1096,7 @@ commands:
           ```
   /impeccable clarify:
     desc: Help people understand states, actions, and next steps
-    tags: [ai, skills, design, copy]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/clarify
     notes:
@@ -1135,7 +1134,7 @@ commands:
           ```
   /impeccable distill:
     desc: Reduce clutter while keeping essential actions and information
-    tags: [ai, skills, design, simplify]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/distill
     notes:
@@ -1173,7 +1172,7 @@ commands:
           ```
   /impeccable harden:
     desc: Keep interfaces usable through data, connection, and action failures
-    tags: [ai, skills, design, resilience]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/harden
     notes:
@@ -1211,7 +1210,7 @@ commands:
           ```
   /impeccable onboard:
     desc: Help new users reach their first useful result
-    tags: [ai, skills, design, onboarding]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/onboard
     notes:
@@ -1249,7 +1248,7 @@ commands:
           ```
   /impeccable optimize:
     desc: Find UI bottlenecks, fix them, and measure the improvement
-    tags: [ai, skills, design, performance]
+    tags: [ai, skills, design, perf]
     links:
       - https://impeccable.style/docs/optimize
     notes:
@@ -1287,7 +1286,7 @@ commands:
           ```
   /impeccable polish:
     desc: Finish an existing interface while preserving its design direction
-    tags: [ai, skills, design, polish]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/polish
     notes:
@@ -1331,7 +1330,7 @@ commands:
           ```
   /impeccable document:
     desc: Record an existing visual system in DESIGN.md
-    tags: [ai, skills, design, system]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/document
     notes:
@@ -1375,7 +1374,7 @@ commands:
           ```
   /impeccable extract:
     desc: Turn repeated UI patterns into shared tokens and components
-    tags: [ai, skills, design, reuse]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/extract
     notes:
@@ -1413,7 +1412,7 @@ commands:
           ```
   /impeccable generate:
     desc: Generate and compare alternatives for a named page element
-    tags: [ai, skills, design, variants]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/generate
     notes:
@@ -1461,7 +1460,7 @@ commands:
           ```
   /impeccable live:
     desc: Pick page elements, compare visual variations, and keep one
-    tags: [ai, skills, design, live]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/live
     notes:
@@ -1494,7 +1493,6 @@ commands:
           ```sh
           /impeccable generate 3 bold variants of the pricing cards
           ```
-
 cheats:
   agentic superpowers routine:
     desc: Define a multi-agentic superpowers routine

@@ -1,7 +1,7 @@
 commands:
   flox install revea-md:
     desc: Install revea-md
-    tags: [revealj, presentation]
+    tags: [revealjs, slides]
     links:
       - Website: https://reveal-md.github.io
       - Official Repository: https://github.com/webpro/reveal-md
@@ -791,7 +791,7 @@ commands:
 
   airport -I:
     desc: Check if you're connected to a 2.4 GHz or 5 GHz Wi-Fi network via the command line interface (CLI) on macOS
-    tags: [wifi, wireless, airport]
+    tags: [wifi]
     notes:
       - md: |
           The `airport` command, which is a tool for configuring and querying airport wireless devices
@@ -818,22 +818,22 @@ commands:
             - Channels above 14 indicate a **5 GHz** network.
   softwareupdate --list:
     desc: List available software updates on macOS
-    tags: [softwareupdate]
+    tags: [upd]
     links: [https://support.apple.com/en-us/HT201541]
   softwareupdate --install -a:
     desc: Install all available software updates on macOS
-    tags: [softwareupdate]
+    tags: [upd]
     links: [https://support.apple.com/en-us/HT201541]
   kill -9 PID:
     desc: Kill a process by PID
-    tags: [port]
+    tags: [ports]
     links:
       - https://cyberciti.biz/faq/what-process-has-open-linux-port
       - https://cyberciti.biz/faq/unix-linux-check-if-port-is-in-use-command
       - https://codinhood.com/nano/macos/find-kill-proccess-port-macos/
   nettop:
     desc: Display network usage
-    tags: [network]
+    tags: [net]
     links:
       - https://support.apple.com/guide/mac-help/monitor-network-usage-mac-mh14127/mac
       - https://www.howtogeek.com/356942/how-to-monitor-your-network-usage-in-macos
@@ -1123,7 +1123,7 @@ commands:
     tags: [chafa, term]
   chafa --clear --align mid,mid -d 5 *.gif:
     desc: Show current month and next 4 months
-    tags: [cal]
+    tags: [unix]
     notes:
       - sh: | #shell
           # Install librsvg
@@ -1333,7 +1333,7 @@ commands:
     tags: [unix, time]
   systemctl --state running:
     desc: Get running services
-    tags: [unix, system]
+    tags: [unix]
   chsh -s /bin/bash:
     desc: Change the default shell to /bin/bash
     tags: [unix]
@@ -1353,13 +1353,13 @@ commands:
 
   sheldon lock:
     desc: Check plugins consistency and regenerate a lock file
-    tags: [cli, prompt]
+    tags: [cli, prompts]
   sheldon lock --update:
     desc: Update plugin sources
-    tags: [cli, prompt]
+    tags: [cli, prompts]
   sheldon lock --reinstall:
     desc: Force reinstall all plugin sources
-    tags: [cli, prompt]
+    tags: [cli, prompts]
 
   pre-commit install --hook-type commit-msg:
     desc: Install the pre-commit hook
@@ -1379,10 +1379,10 @@ commands:
     tags: [pre-commit]
   rname --append-size --remove-original:
     desc: 'Rename files in current dir. e.g.: image.png -> image_1920x1080.png'
-    tags: [cli, image]
+    tags: [cli, img]
   converts images/logo512.png -background white ( -clone 0 -resize 16x16 -extent 16x16 ) ( -clone 0 -resize 32x32 -extent 32x32 ) ( -clone 0 -resize 48x48 -extent 48x48 ) ( -clone 0 -resize 64x64 -extent 64x64 ) -delete 0 -alpha off -colors 256 favicon.ico:
     desc: Create a favicon
-    tags: [cli, image]
+    tags: [cli, img]
 
   hasura init .:
     desc: Initialize a new Hasura project in the current directory - To create a new Hasura project in the current directory
@@ -1521,7 +1521,7 @@ commands:
     tags: [unix, time]
   adb shell am kill <PACKAGE>:
     desc: Kill a running App by PACKAGE
-    tags: [android, adb]
+    tags: [android]
 
   yes | sdkmanager --licenses && yes | sdkmanager --licenses:
     desc: Accept all - and not previously accepted - licenses
@@ -1597,13 +1597,13 @@ commands:
 
   hyperfine --warmup 5 --runs 100 "$(asdf which direnv) stdlib" "asdf exec direnv stdlib":
     desc: Run hyperfine benchmark to check which asdf-direnv loads faster
-    tags: [benchmark]
+    tags: [bench]
   oha -n 100 http://localhost:3001:
     desc: Sends some load to URL and show realtime tui
-    tags: [benchmark]
+    tags: [bench]
   wrk -t2 -c100 -d30s http://localhost:3001 | grep "Requests/sec" | awk '{print $2}':
     desc: Run wrk benchmark to check how fast is the server
-    tags: [benchmark]
+    tags: [bench]
   parallel < commands.txt:
     desc: Read the commands from the file `commands.txt`` and run them in parallel
     tags: [parallel]
@@ -1719,63 +1719,63 @@ commands:
 
   curlie https://jsonplaceholder.typicode.com/posts:
     desc: Provides fake data for testing and prototyping, including resources like posts, comments, photos, etc.
-    tags: [api, placeholder, json]
+    tags: [api, mocks, json]
 
   curlie https://jsonplaceholder.typicode.com/posts/1:
     desc: Provides fake data for testing and prototyping, including resources like posts, comments, photos, etc.
-    tags: [api, placeholder, json]
+    tags: [api, mocks, json]
 
   curlie https://reqres.in/api/users:
     desc: A hosted REST-API ready to respond to AJAX requests, useful for front-end developers who need a quick back-end for prototyping and testing.
-    tags: [api, placeholder, user]
+    tags: [api, mocks, users]
 
   curlie https://reqres.in/api/users/2:
     desc: A hosted REST-API ready to respond to AJAX requests, useful for front-end developers who need a quick back-end for prototyping and testing.
-    tags: [api, placeholder, user]
+    tags: [api, mocks, users]
 
   curlie https://cat-fact.herokuapp.com/facts/random:
     desc: Offers random facts about cats. Great for testing simple API requests and responses.
-    tags: [api, placeholder]
+    tags: [api, mocks]
 
   curlie https://dog.ceo/api/breeds/image/random:
     desc: Provides random pictures of dogs. Useful for applications that require image content.
-    tags: [api, placeholder]
+    tags: [api, mocks]
 
   curlie https://rickandmortyapi.com/api/character/?name=rick&status=alive:
     desc: List of characters from the television show "Rick and Morty." It's a RESTful and GraphQL API to access information about the characters, locations, and episodes.
-    tags: [api, placeholder, rickandmorty]
+    tags: [api, mocks, rickandmorty]
 
   curlie https://rickandmortyapi.com/api/character:
     desc: List of characters from the television show "Rick and Morty." It's a RESTful and GraphQL API to access information about the characters, locations, and episodes.
-    tags: [api, placeholder, rickandmorty]
+    tags: [api, mocks, rickandmorty]
 
   curlie https://rickandmortyapi.com/api/character/1:
     desc: Based on the television show "Rick and Morty." It's a RESTful and GraphQL API to access information about the characters, locations, and episodes.
-    tags: [api, placeholder, rickandmorty]
+    tags: [api, mocks, rickandmorty]
 
   curlie 'https://pokeapi.co/api/v2/pokemon?limit=100&offset=0':
     desc: Loads 100 Pokémon from the Pokémon API. Useful for applications that need to display Pokémon data.
-    tags: [api, placeholder, pokemon]
+    tags: [api, mocks, pokemon]
 
   curlie 'https://pokeapi.co/api/v2/pokemon?limit=200&offset=100':
     desc: Loads 100 more Pokémon from the Pokémon API. Useful for applications that need to display Pokémon data.
-    tags: [api, placeholder, pokemon]
+    tags: [api, mocks, pokemon]
 
   curlie 'https://pokeapi.co/api/v2/pokemon/1':
     desc: Provides information on Pokémon, including data on Pokémon species, abilities, and moves.
-    tags: [api, placeholder, pokemon]
+    tags: [api, mocks, pokemon]
 
   curl 'https://v2.jokeapi.dev/joke/Any':
     desc: A RESTful API that returns random jokes in various formats and categories, including programming jokes.
-    tags: [api, placeholder, humor]
+    tags: [api, mocks, fun]
 
   curlie https://restcountries.com/v3.1/name/sweden:
     desc: Provides information about countries, such as name, population, area, and more.
-    tags: [api, placeholder]
+    tags: [api, mocks]
 
   curlie https://ipinfo.io/8.8.8.8/json:
     desc: Offers details about IP addresses, including geolocation information. Useful for applications that need to understand user location.
-    tags: [api, placeholder]
+    tags: [api, mocks]
 
   act -s GITHUB_TOKEN="$(gh auth token)":
     desc: Run GitHub Actions locally with GITHUB_TOKEN secret
@@ -2114,7 +2114,7 @@ commands:
     tags: [zip]
   echo | openssl s_client <domain>:<port=433> 2> /dev/null | openssl x509 -dates -noout:
     desc: Show expiration date of SSL certificate
-    tags: [expired]
+    tags: [sec]
   mkdir -p /<PATH>/{<dir1>,<dir2>}:
     desc: Create two directories at once
     tags: [mkdir]
@@ -2189,7 +2189,7 @@ commands:
     tags: [sed]
   cut -d'<SEPARATOR=''> -f<n=1> <FILE>:
     desc: Cut nth separated by SEPARATOR from file
-    tags: [cut]
+    tags: [unix]
   http -v <URL>:
     desc: Show a request being sent to url
     tags: [http]
@@ -2363,20 +2363,20 @@ commands:
 
   sysctl hw.cpu64bit_capable:
     desc: Print system information
-    tags: [arch]
+    tags: [cpu]
   echo "You are on a "$(getconf LONG_BIT)"-bit architecture":
     desc: Print configuration values
     tags: [getconf]
 
   sudo chown -R $USER:
     desc: Change the ownership of files recursively to $USER
-    tags: [chown]
+    tags: [perms]
   sudo chgrp -hR admin:
     desc: Change the group of files recursively to admin
-    tags: [chgrp]
+    tags: [perms]
   sudo chgrp -hR <group>:
     desc: Change the group of files recursively to <group>
-    tags: [chgrp]
+    tags: [perms]
   cat /etc/shells:
     desc: Show list of included shells at /etc/shells
     tags: [shell]
@@ -2388,14 +2388,14 @@ commands:
     tags: [shell]
   col<N> "<SEP>" <FILE>:
     desc: Show nth column from file
-    tags: [col]
+    tags: [unix]
   col2 "<SEP>" <FILE>:
     desc: Show 2nd col from file separated by SEP
-    tags: [col]
+    tags: [unix]
 
   less <FILE>:
     desc: Paginate a file
-    tags: [les]
+    tags: [less]
 
   head -n <N> <FILE>:
     desc: Display 1st nth lines from file
@@ -2411,17 +2411,17 @@ commands:
 
   cat /proc/meminfo:
     desc: Get memory usage
-    tags: [meminfo]
+    tags: [unix]
   sudo timedatectl set-timezone <ZONE>:
     desc: Set system timezone to ZONE
     tags: [time]
 
   service <SERVICE> start:
     desc: Start service SERVICE
-    tags: [service]
+    tags: [services]
   service <SERVICE> stop:
     desc: Stop service SERVICE
-    tags: [service]
+    tags: [services]
   journalctl -u <SERVICE> --since now -f:
     desc: Monitor new logs for a service
     tags: [journalctl]

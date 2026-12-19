@@ -59,7 +59,7 @@ bookmarks:
     tags: [term, rex, api, doc]
   https://superlogical.com/rex/docs/build/program-resume:
     desc: Program Resume Protocol (OSC 7577) spec — let programs declare how a terminal should resume them after restart
-    tags: [term, rex, restore, api, doc]
+    tags: [term, rex, api, doc]
   https://superlogical.com/rex/docs/linux/remote-access:
     desc: Rex remote access and server modes — SSH, built-in Tailscale, Tailscale Serve, VPN, and Linux/FreeBSD/Windows servers
     tags: [term, rex, linux, ssh, doc]
@@ -80,7 +80,7 @@ bookmarks:
       - Setup Guide: https://superlogical.com/rex/docs/community/community-mcp
   https://youtu.be/iL4agQaiBXk:
     desc: Rex Terminal Tutorial - Run Multiple Claude Code Agents
-    tags: [rex, basics]
+    tags: [rex]
     notes: | #markdown
       # A full Rex walkthrough, start to finish, with three real Claude Code agents
 
@@ -94,10 +94,10 @@ bookmarks:
       - **Quit Rex. Nothing stops**
   https://github.com/beejmaxx/awesome-rex:
     desc: A curated list of awesome Rex resources, tools, and community contributions
-    tags: [rex, community, resources]
+    tags: [rex]
   https://rawnly.github.io/amber:
     desc: Amber - A plugin manager for Rex
-    tags: [rex, plugin, workflow]
+    tags: [rex, plugins, workflows]
     notes:
       - sh: | #shell
           # Install Amber via Homebrew
@@ -160,59 +160,59 @@ commands:
   'rex kill <session...>':
     cmd: rex kill api
     desc: Close one or more sessions and all their tabs and panes
-    tags: [term, rex, cli, process]
+    tags: [term, rex, cli, proc]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   rex window ls|new|rename|close:
     cmd: rex window new logs -c ~/src/api --focus=false --json
     desc: List, open, rename, or close windows (tabs) in a session
     hint: Supports --keep-open and -- CMD...; pass -s "$REX_BLOCK" to pin your current session
-    tags: [term, rex, cli, window, tab]
+    tags: [term, rex, cli]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex run -- <cmd...>':
     cmd: rex run -c ~/src/api --label tests --focus=false --keep-open --json -- sh -c 'make test'
     desc: Run a command in a new tab (or split with --split=right|left|above|below)
     hint: Add --wait to block for exit code, --shell=none to exec directly; never pass secrets via --env (it is persisted)
-    tags: [term, rex, cli, process]
+    tags: [term, rex, cli, proc]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex split [--split=dir] [-- cmd...]':
     cmd: rex split -b "$REX_BLOCK" --split=below --ratio 30 --focus=false --json -- sh -c 'make test'
     desc: Split a pane (right|left|above|below; default right) and run a shell or command
     hint: Use --keep-open for one-shot output; for restartable dev servers open a shell and send the command instead
-    tags: [term, rex, cli, layout, pane]
+    tags: [term, rex, cli, layout, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   rex block ls|inspect|call|close|types:
     cmd: rex block call -b "$REX_BLOCK" process
     desc: List, inspect, call methods on, close, or list creators/flavors for blocks (panes)
     hint: Useful block methods — process (running + last_exit), modes (screen=alternate), format, pwd, program_resume_records
-    tags: [term, rex, cli, pane]
+    tags: [term, rex, cli, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex focus <target>':
     cmd: rex focus 2
     desc: Focus a window by ID or 1-based tab index (or focus a block)
-    tags: [term, rex, cli, window, pane]
+    tags: [term, rex, cli, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex zoom [block] [--on|--off]':
     cmd: rex zoom -b "$REX_BLOCK" --on
     desc: Maximize (--on), restore (--off), or toggle pane zoom to fill its window
-    tags: [term, rex, cli, layout, pane]
+    tags: [term, rex, cli, layout, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex move <block> <dir> <target>':
     cmd: rex move "$src_block" right "$dst_block" --ratio 40
     desc: Move a pane next to another block (works across tabs in the same session, preserving its process)
-    tags: [term, rex, cli, layout, pane]
+    tags: [term, rex, cli, layout, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex swap <block> <other>':
     cmd: rex swap "$block_a" "$block_b"
     desc: Swap two panes in place (works across tabs in the same session)
-    tags: [term, rex, cli, layout, pane]
+    tags: [term, rex, cli, layout, panes]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex send [-b <block>] <text>':
@@ -226,7 +226,7 @@ commands:
     cmd: rex send-key -b "$block" enter
     desc: Send a key press to a terminal (enter, ctrl+c, shift+g, shift+left, escape)
     hint: Letter names are case-insensitive — send shift+g for uppercase G (or use rex send)
-    tags: [term, rex, cli, key, automation]
+    tags: [term, rex, cli, automation]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex capture [-b <block>]':
@@ -240,21 +240,21 @@ commands:
     cmd: rex open http://localhost:3000/callback
     desc: Open URLs (auto-forwarding localhost) or files on the user's Rex client machine
     hint: Requires Remote Control enabled in the client app; Rex sets BROWSER=rex-open automatically (disable with REX_BROWSER=off)
-    tags: [term, rex, cli, tunnel]
+    tags: [term, rex, cli, tunnels]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex cp [-r] <src...> <dst>':
     cmd: rex cp -r --progress ./dist build:/var/www/
     desc: Copy files, directories, and symlinks between local and one remote Rex host
     hint: For unlabeled ssh:// hosts use `rex -S ssh://host cp :remote/path .`; quote remote globs (*, ?, [...])
-    tags: [term, rex, cli, ssh, file, copy]
+    tags: [term, rex, cli, ssh, files]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   rex forward, fwd open|share|new|ls|close|ssh-agent:
     cmd: rex -S build forward open logs
     desc: Forward TCP ports, Unix sockets, detected block ports, or local SSH agent across a Rex host
     hint: Use --url-only to print without opening browser; `forward new -L l:r -R r:l` supports absolute or quoted ~/... socket paths
-    tags: [term, rex, cli, ssh, tunnel, port, sockets]
+    tags: [term, rex, cli, ssh, tunnels, ports, sockets]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   'rex wait <target> [--for <dur>]':
@@ -268,7 +268,7 @@ commands:
     cmd: rex events -s "$REX_BLOCK" --json
     desc: Stream live server or session events as NDJSON
     hint: Spans every session unless -s is passed
-    tags: [term, rex, cli, event, automation]
+    tags: [term, rex, cli, eda, automation]
     links:
       - https://superlogical.com/rex/docs/reference/cli
   rex actions:
@@ -303,7 +303,7 @@ commands:
     cmd: rex server tailscale pair
     desc: Control built-in Tailscale (tsnet) live on a running Rex server or show a pairing QR code
     hint: 'Or start with `rex server start --tailscale` (flags: --tailscale-hostname, --tailscale-auth-key-file, --tailscale-control-url)'
-    tags: [term, rex, cli, tunnel]
+    tags: [term, rex, cli, tunnels]
     links:
       - https://superlogical.com/rex/docs/linux/remote-access
   'rex hosts [add|edit|remove|check]':
@@ -330,7 +330,7 @@ commands:
   rex keymap:
     cmd: rex keymap
     desc: Show the merged active keybindings and key modes loaded by the server with file:line origins
-    tags: [term, rex, cli, shortcuts, key]
+    tags: [term, rex, cli, shortcuts]
     links:
       - https://superlogical.com/rex/docs/customize/keyboard-shortcuts
   rex skill setup|status|remove|show:
@@ -414,7 +414,7 @@ cheats:
   'Rex tmux-style prefix: key sequences with > in init.lua':
     desc: Chain multi-key prefix shortcuts in init.lua using > inside a single string
     hint: Never pass a Lua table for sequences; Escape cancels mid-sequence; newer binding wins if a key conflicts with a sequence start
-    tags: [term, rex, config, lua, shortcuts, key]
+    tags: [term, rex, config, lua, shortcuts]
     content:
       - lua: |
           -- ~/.config/rex/init.lua — tmux-style Ctrl+B prefix sequences
@@ -500,7 +500,7 @@ cheats:
   'Rex Lua automation: rex do scripts and rex.on event watchers':
     desc: Run Lua 5.1 automation scripts against a Rex server and react to terminal/session events
     hint: io.popen and os.execute are disabled (use rex.exec); rex.on only works in scripts (not init.lua) and must register at top level
-    tags: [term, rex, lua, automation, event]
+    tags: [term, rex, lua, automation, eda]
     content:
       - bash: |
           # Invoke Lua scripts via file, inline -e, stdin -, or server-wide --all
@@ -527,7 +527,7 @@ cheats:
   'Rex shell scripting: build layouts, capture IDs, send, wait, and events':
     desc: End-to-end shell patterns for creating sessions, splitting panes, running dev servers, capturing output, and waiting
     hint: Always save full IDs from --json instead of relying on labels; use exec on the final command in sh -c so tabs take its name
-    tags: [term, rex, cli, shell, workflow, automation]
+    tags: [term, rex, cli, shell, workflows, automation]
     content:
       bash: |
         # 1. Create a session + split and save full block ID
@@ -552,7 +552,7 @@ cheats:
   'Rex targeting and env vars: global flags, IDs, and critical gotchas':
     desc: Targeting precedence, environment variables, and traps to avoid in scripts and agent automation
     hint: Global flags -S HOST and -C CLIENT must precede the subcommand; -S requires the exact full host label
-    tags: [term, rex, cli, patterns, troubleshooting]
+    tags: [term, rex, cli, patterns, debug]
     content:
       - md: |
           **Critical gotchas:**
@@ -574,7 +574,7 @@ cheats:
   'Rex session restore and resume rules: built-in agents and init.lua trust':
     desc: How Rex restores sessions across client/server restarts and how to configure opt-in resume rules
     hint: Client restart restores scrollback as-is; server restart replays OSC 7577 or detect=true rules (plain-text snapshot at ~/Library/Application Support/rex)
-    tags: [term, rex, config, lua, restore, agents]
+    tags: [term, rex, config, lua, agents]
     content:
       - md: |
           **Built-in resume support:** Claude Code (via hook from `rex skill setup`, `claude --resume <uuid>`) and Pi (native) resume today; Codex, OpenCode, Gemini CLI, Copilot CLI, and Crush have built-in trust rules ready for when they emit OSC 7577.
@@ -607,7 +607,7 @@ cheats:
   'Rex remote access and servers: SSH, Tailscale, hosts, and server modes':
     desc: Connect to remote Rex servers over SSH or Tailscale and choose personal, shared, or login server mode
     hint: Never wrap `ssh host rex ...` or manual `ssh -L` tunnels — use `rex -S` and `rex forward`; shared server needs `usermod --shell /bin/bash rex`
-    tags: [term, rex, linux, ssh, tunnel, config]
+    tags: [term, rex, linux, ssh, tunnels, config]
     content:
       - bash: |
           # 1. SSH (recommended default — uses local ssh config/keys; non-interactive, no TTY prompts)
@@ -661,7 +661,7 @@ cheats:
   'Rex Program Resume Protocol (OSC 7577): let programs declare resume commands':
     desc: Emit authenticated OSC 7577 reports so terminals can safely restore a running program after server restart
     hint: Detect support via $OSC7577_TOKEN; unset OSC7577_TOKEN before spawning ssh, containers, or untrusted children
-    tags: [term, rex, restore, api]
+    tags: [term, rex, api]
     content:
       - bash: |
           # Format: OSC 7577 ; pair(:pair)*:mac=<64-hex> ST

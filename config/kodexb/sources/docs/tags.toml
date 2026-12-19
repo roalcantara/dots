@@ -17,33 +17,10 @@ aliases = ["binary_search"]
 ["check-in"]
 aliases = ["check_in"]
 
-# cloud_function (1) → convention: underscore or space: use a hyphen
-["cloud-function"]
-aliases = ["cloud_function"]
-
-# code_review (2) → convention: underscore or space: use a hyphen
-["code-review"]
-aliases = ["code_review"]
-
-# coordinate_system (1) → convention: underscore or space: use a hyphen
-["coordinate-system"]
-aliases = ["coordinate_system"]
-
-# data_science (1) → convention: underscore or space: use a hyphen
-["data-science"]
-aliases = ["data_science"]
-
-# data_structure (1) → convention: underscore or space: use a hyphen
-["data-structure"]
-aliases = ["data_structure"]
-
-# decision_making (1) → convention: underscore or space: use a hyphen
-["decision-making"]
-aliases = ["decision_making"]
-
 # design_system (14) → convention: underscore or space: use a hyphen
 ["design-system"]
 aliases = ["design_system"]
+broader = ["design"]
 
 # full_stack (2) → convention: underscore or space: use a hyphen
 ["full-stack"]
@@ -56,6 +33,7 @@ aliases = ["http_server"]
 # linked_list (11) → convention: underscore or space: use a hyphen
 ["linked-list"]
 aliases = ["linked_list"]
+broader = ["dsa"]
 
 # no_code (1) → convention: underscore or space: use a hyphen
 ["no-code"]
@@ -65,21 +43,10 @@ aliases = ["no_code"]
 ["notes"]
 aliases = ["note"]
 
-# open_telemetry (1) → convention: underscore or space: use a hyphen
-["open-telemetry"]
-aliases = ["open_telemetry"]
-
 # pre_commit (3) → convention: underscore or space: use a hyphen
 ["pre-commit"]
 aliases = ["pre_commit"]
-
-# project structure (1) → convention: underscore or space: use a hyphen
-["project-structure"]
-aliases = ["project structure"]
-
-# pubsub (2) → fingerprint: spelled pub-sub, pubsub
-["pub-sub"]
-aliases = ["pubsub"]
+broader = ["git"]
 
 # semantic_release (1) → fingerprint: spelled semantic-release, semantic_release
 ["semantic-release"]
@@ -87,44 +54,71 @@ aliases = ["semantic_release"]
 
 # serverles (3) → similar: 1 edit(s) from serverless
 ["serverless"]
-aliases = ["serverles"]
+aliases = ["serverles", "cloud_function", "cloud-function"]
+broader = ["cloud"]
 
 # sliding_window (6) → convention: underscore or space: use a hyphen
 ["sliding-window"]
 aliases = ["sliding_window"]
 
-# status_code (1) → convention: underscore or space: use a hyphen
-["status-code"]
-aliases = ["status_code"]
-
-# system_design (4) → convention: underscore or space: use a hyphen
-["system-design"]
-aliases = ["system_design"]
-
-# text_to_speech (1) → convention: underscore or space: use a hyphen
-["text-to-speech"]
-aliases = ["text_to_speech"]
-
 # two_pointer (7) → convention: underscore or space: use a hyphen
 ["two-pointer"]
 aliases = ["two_pointer"]
-
-# use_case (1) → convention: underscore or space: use a hyphen
-["use-case"]
-aliases = ["use_case"]
 
 # ---- Accepted on 2026-10-12. Rejected below: Stack Overflow master tags longer than the tag in use (aws, cli,
 # auth, py…), names that are not the same thing (xp, nx, gpt, lsp, career), amazon/google, which tag the
 # companies asking a LeetCode problem, and sheet, trick, visualizer, quickstart, checked against their entries.
 
 ["-"]
-aliases = ["general", "common", "overview", "info", "definition", "help"]
+aliases = [
+  "general",
+  "common",
+  "overview",
+  "info",
+  "definition",
+  "help",
+  "basics",
+  "community",
+  "concepts",
+  "demo",
+  "embedded",
+  "enterprise",
+  "init",
+  "random",
+  "range",
+  "resources",
+  "router",
+  "retro",
+  "state",
+  "tab",
+  "undo",
+  "use_case",
+  "use-case",
+  "discovery",
+  "plan",
+  "streaming",
+  "system",
+  "tech",
+  "window",
+  "apps",
+  "command",
+  "copy",
+  "conditional",
+  "restore",
+  "usage",
+  "key",
+  "robot",
+  "devnull",
+  "profile",
+  "complex",
+]
 
 ["github"]
 aliases = ["github-actions"]
+broader = ["git"]
 
 ["agile"]
-aliases = ["scrum", "retro", "team_building"]
+aliases = ["scrum", "team_building"]
 
 ["ai"]
 aliases = ["ia"]
@@ -132,23 +126,23 @@ aliases = ["ia"]
 ["analytics"]
 aliases = ["analytic"]
 
-["architecture"]
-aliases = ["architect", "software_architect"]
-
 ["arrays"]
 aliases = ["arrays_hashing"]
+broader = ["dsa"]
 
 ["art"]
 aliases = ["pixelart", "popart", "digitalart"]
 
 ["azure"]
 aliases = ["azure_devop"]
+broader = ["cloud"]
 
 ["devops"]
-aliases = ["devop", "azure_devop"]
+aliases = ["devop", "azure_devop", "infrastructure"]
 
 ["bits"]
 aliases = ["bit_manipulation"]
+broader = ["dsa"]
 
 ["blogs"]
 aliases = ["blog"]
@@ -157,10 +151,10 @@ aliases = ["blog"]
 aliases = ["bookmark"]
 
 ["career"]
-aliases = ["resume", "cover letter", "job application"]
+aliases = ["resume", "cover letter", "job application", "application"]
 
 ["charts"]
-aliases = ["visualization", "chart"]
+aliases = ["visualization", "chart", "sheet", "diagram"]
 
 ["cheat"]
 aliases = ["cheatsheet"]
@@ -169,61 +163,83 @@ aliases = ["cheatsheet"]
 aliases = ["coding_pattern"]
 
 ["config"]
-aliases = ["configuration"]
+aliases = ["configuration", "manifests", "option"]
 
 ["crypto"]
 aliases = ["crypt"]
 
 ["db"]
-aliases = ["database", "rdbms"]
+aliases = [
+  "database",
+  "rdbms",
+  "geospatial",
+  "query-language",
+  "timeseries",
+  "vector",
+]
 
 ["dev"]
 aliases = ["developer", "devexp"]
-
-["diagnostics"]
-aliases = ["diagnostic"]
 
 ["disk"]
 aliases = ["diskutil"]
 
 ["doc"]
-aliases = ["documentation"]
+aliases = ["documentation", "docs"]
 
 ["dp"]
 aliases = ["1d_dynamic_programming", "2d_dynamic_programming"]
+broader = ["dsa"]
 
 ["eda"]
-aliases = ["eventbu"]
-
-["english"]
-aliases = ["vocabulary", "cefr"]
+aliases = ["eventbu", "bus", "event"]
 
 ["filter"]
 aliases = ["filtering"]
-
-["finance"]
-aliases = ["budget"]
 
 ["format"]
 aliases = ["formatter", "formatting"]
 
 ["gcp"]
 aliases = ["gcloud"]
+broader = ["cloud"]
 
 ["gitops"]
 aliases = ["gitop"]
+broader = ["devops"]
 
 ["graph"]
 aliases = ["advanced_graph"]
+broader = ["dsa"]
 
 ["gum"]
-aliases = ["choose", "confirm"]
+aliases = [
+  "choose",
+  "confirm",
+  "join",
+  "input",
+  "menu",
+  "multiline",
+  "magic",
+  "pager",
+  "picker",
+  "progress",
+  "spin",
+  "stage",
+  "style",
+  "table",
+  "templating",
+  "trick",
+  "value",
+  "version",
+  "write",
+  "interactive",
+  "output",
+]
 
 ["heap"]
 aliases = ["heap_priority_queue"]
-
-["image"]
-aliases = ["photo"]
+broader = ["dsa"]
 
 ["intervals"]
 aliases = ["interval"]
@@ -242,9 +258,10 @@ aliases = ["kube", "kubernetes", "kubernete"]
 
 ["lambda"]
 aliases = ["aws_lambda"]
+broader = ["aws", "serverless"]
 
 ["learn"]
-aliases = ["tutorial", "codelab", "guide"]
+aliases = ["codelab", "guide", "lang"]
 
 ["leetcode"]
 aliases = ["neetcode"]
@@ -256,13 +273,16 @@ aliases = ["linter", "megalinter"]
 aliases = ["maco"]
 
 ["math"]
-aliases = ["math_geometry", "geometry"]
+aliases = [
+  "math_geometry",
+  "geometry",
+  "coordinate_system",
+  "coordinate-system",
+]
 
 ["node"]
-aliases = ["nodejs"]
-
-["notifications"]
-aliases = ["notification"]
+aliases = ["nodejs", "cluster"]
+broader = ["js"]
 
 ["patterns"]
 aliases = [
@@ -276,13 +296,16 @@ aliases = [
   "structural",
   "solid",
   "coding_pattern",
+  "interceptor",
+  "naming",
 ]
 
 ["perf"]
-aliases = ["performance"]
+aliases = ["performance", "size"]
 
 ["postgres"]
 aliases = ["postgresql", "postgre"]
+broader = ["db"]
 
 ["psy"]
 aliases = ["personality", "dsm_5"]
@@ -293,6 +316,7 @@ aliases = ["wisdom"]
 
 ["rails"]
 aliases = ["rail"]
+broader = ["rb"]
 
 ["rb"]
 aliases = ["ruby"]
@@ -302,15 +326,17 @@ aliases = ["pattern_matching"]
 
 ["rg"]
 aliases = ["ripgrep"]
+broader = ["cli"]
 
 ["scraping"]
 aliases = ["scrapping"]
 
 ["secrets"]
-aliases = ["secret"]
+aliases = ["secret", "secretsmanager"]
 
 ["sha"]
 aliases = ["sha1sum"]
+broader = ["crypto"]
 
 ["shell"]
 aliases = ["shells"]
@@ -319,10 +345,21 @@ aliases = ["shells"]
 aliases = ["socket"]
 
 ["speckit"]
-aliases = ["specify", "constitution", "taskstoissues"]
+aliases = [
+  "specify",
+  "constitution",
+  "taskstoissues",
+  "assessment",
+  "guardrails",
+  "idea",
+  "quickstart",
+  "production",
+  "domain-specific",
+]
+broader = ["sdd"]
 
 ["support"]
-aliases = ["customer_succes"]
+aliases = ["customer_succes", "bug", "report"]
 
 ["term"]
 aliases = ["terminal"]
@@ -334,7 +371,7 @@ aliases = ["testing"]
 aliases = ["timezones", "utc", "gmt", "timedatectl"]
 
 ["tools"]
-aliases = ["tool", "tooling", "devtool"]
+aliases = ["tool", "tooling", "devtool", "toolkit"]
 
 ["tracking"]
 aliases = ["acompanhamento", "tracker"]
@@ -343,10 +380,8 @@ aliases = ["acompanhamento", "tracker"]
 aliases = ["window-manager", "tiling", "virtual-desktops"]
 
 ["vim"]
-aliases = ["neovim", "vi"]
-
-["wireless"]
-aliases = ["wireles"]
+aliases = ["neovim", "vi", "colorscheme"]
+broader = ["ide"]
 
 ["yaml"]
 aliases = ["yml"]
@@ -355,7 +390,1095 @@ aliases = ["yml"]
 aliases = ["yoututbe"]
 
 ["agents"]
-aliases = ["agentic governance"]
+aliases = ["agentic governance", "agent"]
+broader = ["ai"]
+
+# ---- Accepted on 2026-12-18 by /kb:tags --all: fewest, shortest tags; one word for a compound.
+
+["archive"]
+
+["bash"]
+broader = ["shell"]
+
+["chat"]
+
+["complexity"]
+
+["css"]
+
+["cue"]
+broader = ["config"]
+
+["ddd"]
+broader = ["arch"]
+
+["deno"]
+broader = ["js"]
+
+["docusign"]
+
+["android"]
+aliases = ["adb"]
+
+["design"]
+aliases = [
+  "audit",
+  "delight",
+  "emphasis",
+  "focus",
+  "interaction",
+  "live",
+  "motion",
+  "onboarding",
+  "planning",
+  "polish",
+  "product",
+  "resilience",
+  "responsive",
+  "reuse",
+  "simplify",
+  "transition",
+  "typography",
+  "variants",
+]
+
+["cli"]
+aliases = ["cmd"]
+
+["git"]
+aliases = ["commit"]
+
+["unix"]
+aliases = ["cal", "cut", "meminfo", "col"]
+
+["gel"]
+aliases = ["edgedb", "edgeql"]
+broader = ["db"]
+
+["js"]
+aliases = ["esmodule"]
+
+["browser"]
+aliases = ["extension", "flag"]
+broader = ["web"]
+
+["aws"]
+broader = ["cloud"]
+
+["sec"]
+aliases = ["security", "expired"]
+
+["perms"]
+aliases = ["permissions", "chown", "chgrp"]
+
+["wifi"]
+aliases = ["wireles", "wireless", "airport"]
+broader = ["net"]
+
+["money"]
+aliases = ["budget", "finance", "diy", "billing"]
+
+["data"]
+aliases = ["data_science", "data-science"]
+
+["dsa"]
+aliases = ["data_structure", "data-structure", "visualizer", "algorithm"]
+
+["decisions"]
+aliases = ["decision_making", "decision-making"]
+
+# ---- Accepted on 2026-12-19 by /kb:tags --all: names kept as their makers write them; one tag per concept.
+
+["editorconfig"]
+broader = ["config"]
+reason = "Reversal: a name, kept as its makers write it (was an alias of config)"
+
+["cosmiconfig"]
+broader = ["config"]
+reason = "Reversal: a name, kept as its makers write it (was an alias of config)"
+
+["fargate"]
+broader = ["aws"]
+reason = "Reversal: an AWS product name, kept like kinesis (was an alias of aws)"
+
+["demography"]
+aliases = ["demographics"]
+
+["colors"]
+aliases = ["color", "colorscheme"]
+broader = ["design"]
+
+["getconf"]
+broader = ["unix"]
+
+["head"]
+broader = ["unix"]
+
+["id"]
+broader = ["unix"]
+
+["journalctl"]
+broader = ["unix"]
+
+["locate"]
+broader = ["unix"]
+
+["ls"]
+broader = ["unix"]
+
+["mkdir"]
+broader = ["unix"]
+
+["netstat"]
+broader = ["unix"]
+
+["less"]
+aliases = ["les"]
+broader = ["unix"]
+
+["gitlab"]
+broader = ["git"]
+
+["jest"]
+broader = ["test"]
+
+["mysql"]
+broader = ["db"]
+
+["mermaid"]
+broader = ["charts"]
+
+["kinesis"]
+broader = ["aws"]
+
+["kind"]
+broader = ["k8s"]
+
+["glances"]
+broader = ["cli"]
+
+["gpg"]
+broader = ["crypto"]
+
+["huh"]
+
+["json2md"]
+
+["mojo"]
+
+["gif"]
+broader = ["img"]
+
+["http"]
+aliases = ["status_code", "status-code"]
+
+["iac"]
+broader = ["devops"]
+
+["jtbd"]
+broader = ["agile"]
+
+["nlp"]
+broader = ["ai"]
+
+["launcher"]
+broader = ["tools"]
+
+["hacks"]
+
+
+["monorepo"]
+
+["music"]
+
+["arch"]
+aliases = [
+  "architecture",
+  "architect",
+  "software_architect",
+  "project structure",
+  "project-structure",
+  "system_design",
+  "system-design",
+]
+reason = "Reversal: arch is the rulebook's short form for architecture"
+
+["tts"]
+aliases = ["text_to_speech", "text-to-speech"]
+
+["diag"]
+aliases = ["diagnostic", "diagnostics"]
+
+["mgmt"]
+aliases = ["management"]
+
+["alerts"]
+aliases = ["notification", "notifications"]
+
+["o11y"]
+aliases = ["observability"]
+
+["otel"]
+aliases = ["open_telemetry", "open-telemetry", "opentelemetry"]
+broader = ["o11y"]
+
+["omarchy"]
+
+["php"]
+
+["sap"]
+
+["speedtest"]
+broader = ["cli"]
+
+["snapchat"]
+
+["pwa"]
+
+["omp"]
+broader = ["agents"]
+
+["orca"]
+broader = ["agents"]
+
+["openapi"]
+
+["p5"]
+broader = ["js"]
+
+["pip"]
+
+["powertools"]
+broader = ["lambda"]
+
+["requestbin"]
+
+["sheldon"]
+broader = ["shell"]
+
+["shtab"]
+broader = ["shell"]
+
+["skate"]
+
+["pii"]
+broader = ["sec"]
+
+["revealjs"]
+aliases = ["revealj"]
+
+["scripts"]
+aliases = ["script"]
+
+["complaints"]
+aliases = ["reclamacao"]
+
+["sheets"]
+aliases = ["sheet"]
+
+["url"]
+aliases = ["shortener"]
+
+["en"]
+aliases = ["english", "vocabulary", "cefr"]
+reason = "Reversal: languages take their shortest BCP 47 locale (en, sv, pt-br)"
+
+["se"]
+aliases = ["sv", "sweden"]
+reason = "Countries take their ISO 3166 alpha-2 code"
+
+["au"]
+reason = "Countries take their ISO 3166 alpha-2 code"
+
+["tv"]
+
+["tree-sitter"]
+aliases = ["treesitter"]
+
+["telescope"]
+broader = ["vim"]
+
+["top"]
+broader = ["unix"]
+
+["webhooks"]
+aliases = ["webhook"]
+
+["webinars"]
+aliases = ["webinar"]
+
+["sqs"]
+broader = ["aws", "mq"]
+
+["storybook"]
+broader = ["js"]
+
+["swift"]
+
+["twitter"]
+
+["ubuntu"]
+broader = ["linux"]
+
+["unicode"]
+
+["yabai"]
+broader = ["twm"]
+
+["angular"]
+broader = ["js"]
+
+["bitbucket"]
+broader = ["git"]
+
+["bigquery"]
+broader = ["gcp"]
+
+["adk"]
+broader = ["agents"]
+
+["amethyst"]
+broader = ["twm"]
+
+["trie"]
+broader = ["dsa"]
+
+["cpu"]
+
+["web3"]
+
+["awe"]
+
+["backend"]
+
+["review"]
+aliases = ["code_review", "code-review"]
+
+["mq"]
+aliases = ["queue", "amqp", "messaging", "message"]
+broader = ["eda"]
+reason = "Reversal of queue: one short tag for message queues and brokers"
+
+["slides"]
+aliases = ["presentation"]
+
+["dots"]
+aliases = ["dot"]
+
+["pipes"]
+aliases = ["pipe"]
+broader = ["shell"]
+
+["ports"]
+aliases = ["port"]
+
+["mssql"]
+aliases = ["sqlserver"]
+broader = ["db"]
+
+["kbd"]
+aliases = ["keyboard"]
+
+["upd"]
+aliases = ["update", "softwareupdate"]
+reason = "A utility named only for its job (softwareupdate) merges into the job's tag"
+
+["ssh"]
+aliases = ["keygen", "fingerprint"]
+broader = ["net"]
+
+["kafka"]
+broader = ["eda"]
+
+["cdc"]
+broader = ["test"]
+
+["lsp"]
+
+["rag"]
+broader = ["ai"]
+
+["gdoc"]
+
+["search"]
+
+["chafa"]
+broader = ["img"]
+
+["cwebp"]
+broader = ["img"]
+
+["dall-e"]
+broader = ["ai"]
+
+["dive"]
+broader = ["docker"]
+
+["dock"]
+broader = ["macos"]
+
+["spaces"]
+broader = ["macos"]
+
+["grep"]
+broader = ["unix"]
+
+["mv"]
+broader = ["unix"]
+
+["freshdesk"]
+broader = ["support"]
+
+["gleam"]
+
+["gomplate"]
+
+["healthygamergg"]
+broader = ["psy"]
+
+["npkill"]
+broader = ["node"]
+
+["pnpm"]
+broader = ["node"]
+
+["redis"]
+broader = ["db"]
+
+["net"]
+aliases = ["network"]
+
+["py"]
+aliases = ["python"]
+
+["debug"]
+aliases = ["troubleshooting"]
+
+["users"]
+aliases = ["user", "group"]
+
+["bench"]
+aliases = ["benchmark"]
+broader = ["perf"]
+
+["venv"]
+broader = ["py"]
+
+["tail"]
+broader = ["unix"]
+
+["uname"]
+broader = ["unix"]
+
+["lsof"]
+broader = ["unix"]
+
+["echo"]
+broader = ["unix"]
+
+["c4"]
+broader = ["arch"]
+
+["ui"]
+broader = ["design"]
+
+["gov"]
+
+["bcb"]
+broader = ["gov"]
+
+["atlassian"]
+
+["dotnet"]
+
+["gemini"]
+broader = ["ai"]
+
+["nestjs"]
+broader = ["node"]
+
+["wezterm"]
+broader = ["term"]
+
+["keychain"]
+broader = ["macos"]
+
+["rds"]
+broader = ["aws", "db"]
+
+["age"]
+broader = ["crypto"]
+
+["asdf"]
+
+["assetcache"]
+broader = ["macos", "cache"]
+
+["superpowers"]
+broader = ["agents"]
+
+["rickandmorty"]
+
+["underscore"]
+broader = ["js"]
+
+["xdg"]
+
+["video"]
+
+["visa"]
+
+["tute"]
+aliases = ["tutorial"]
+broader = ["learn"]
+reason = "Reversal: tutorials narrow out of learn"
+
+["img"]
+aliases = ["image", "photo"]
+reason = "Reversal: img is the established short form of image"
+
+["pubsub"]
+aliases = ["pub-sub"]
+broader = ["mq"]
+reason = "Reversal: the shorter spelling is preferred"
+
+["paladin"]
+reason = "Reversal: a Hero Wars class, with tank, healer, mage, marksman and control"
+broader = ["heroes"]
+
+["tank"]
+broader = ["heroes"]
+
+["healer"]
+broader = ["heroes"]
+
+["mage"]
+broader = ["heroes"]
+
+["marksman"]
+broader = ["heroes"]
+
+["control"]
+broader = ["heroes"]
+
+["fun"]
+aliases = ["humor"]
+
+["files"]
+aliases = ["file", "file-manager"]
+
+["gadgets"]
+aliases = ["gadget"]
+
+["logs"]
+aliases = ["log"]
+broader = ["debug"]
+
+["tunnels"]
+aliases = ["tunnel"]
+broader = ["net"]
+
+["playbooks"]
+aliases = ["playbook"]
+
+["sops"]
+aliases = ["sop"]
+broader = ["secrets"]
+
+["hostname"]
+broader = ["net"]
+
+["sys"]
+broader = ["unix"]
+
+["wc"]
+broader = ["unix"]
+
+["finder"]
+broader = ["macos"]
+
+["gradle"]
+broader = ["java"]
+
+["ktlint"]
+broader = ["lint"]
+
+["openai"]
+broader = ["ai"]
+
+["openspec"]
+broader = ["sdd"]
+
+["stripe"]
+broader = ["money"]
+
+["png"]
+broader = ["img"]
+
+["svg"]
+broader = ["img"]
+
+["readme"]
+broader = ["doc"]
+
+["wip"]
+broader = ["agents"]
+
+["zed"]
+broader = ["ide"]
+
+["biome"]
+broader = ["format"]
+
+["firebase"]
+broader = ["gcp"]
+
+["firestore"]
+broader = ["firebase"]
+
+["gem"]
+broader = ["rb"]
+
+["jupyter"]
+broader = ["py"]
+
+["jwt"]
+broader = ["sec"]
+
+["kb"]
+
+["cloud"]
+
+["web"]
+
+["philosophy"]
+
+["vibe"]
+broader = ["ai"]
+
+["gcs"]
+broader = ["gcp"]
+
+["calc"]
+aliases = ["calculator", "conversion"]
+
+["cfn"]
+aliases = ["cloudformation"]
+broader = ["aws"]
+
+["deploy"]
+aliases = ["deployment"]
+broader = ["devops"]
+
+["proc"]
+aliases = ["process"]
+broader = ["unix"]
+
+["movies"]
+aliases = ["movie"]
+broader = ["video"]
+
+["books"]
+aliases = ["book"]
+
+["libs"]
+aliases = ["lib"]
+
+["panes"]
+aliases = ["pane"]
+broader = ["term"]
+
+["hydra"]
+broader = ["heroes"]
+
+["warrior"]
+broader = ["heroes"]
+
+["stack"]
+broader = ["dsa"]
+
+["os"]
+broader = ["unix"]
+
+["tree"]
+broader = ["unix"]
+
+["fzf"]
+broader = ["cli"]
+
+["nosql"]
+broader = ["db"]
+
+["seo"]
+broader = ["web"]
+
+["productivity"]
+
+["science"]
+
+["sinek"]
+
+["copilot"]
+broader = ["ai"]
+
+["pastebin"]
+
+["springboot"]
+broader = ["java"]
+
+["elixir"]
+
+["yarn"]
+broader = ["node"]
+
+["s3"]
+broader = ["aws"]
+
+["dynamodb"]
+broader = ["aws", "db"]
+
+["transcrypt"]
+broader = ["secrets"]
+
+["plugins"]
+aliases = ["plugin", "mod"]
+
+["ide"]
+aliases = ["editor"]
+
+["one-liners"]
+aliases = ["oneliner"]
+broader = ["cli"]
+
+["cache"]
+
+["setup"]
+
+["sdd"]
+
+["greedy"]
+broader = ["dsa"]
+
+["backtracking"]
+broader = ["dsa"]
+
+["hard"]
+broader = ["leetcode"]
+
+["sql"]
+broader = ["db"]
+
+["cicd"]
+broader = ["devops"]
+
+["iam"]
+broader = ["sec"]
+
+["oop"]
+broader = ["patterns"]
+
+["memory"]
+broader = ["ai"]
+
+["gpt"]
+broader = ["openai"]
+
+["app-server"]
+broader = ["codex"]
+
+["parallel"]
+
+["screenplay"]
+broader = ["test"]
+
+["social"]
+
+["soundproof"]
+
+["star"]
+
+["jira"]
+broader = ["atlassian"]
+
+["rust"]
+
+["cucumber"]
+broader = ["test"]
+
+["express"]
+broader = ["node"]
+
+["mas"]
+broader = ["macos"]
+
+["maven"]
+broader = ["java"]
+
+["lua"]
+
+["zim"]
+broader = ["zsh"]
+
+["debian"]
+broader = ["linux"]
+
+["grails"]
+broader = ["java"]
+
+["lig"]
+broader = ["shell"]
+
+["repl"]
+aliases = ["playground"]
+reason = "Online code playgrounds; playground folded in (same entries)"
+
+["mocks"]
+aliases = ["placeholder"]
+broader = ["test"]
+
+["nav"]
+aliases = ["navigation"]
+
+["ms"]
+aliases = ["microsoft"]
+
+["prompts"]
+aliases = ["prompt"]
+broader = ["ai"]
+
+["workflows"]
+aliases = ["workflow"]
+broader = ["git"]
+
+["devenv"]
+broader = ["dev"]
+
+["devcontainer"]
+broader = ["devenv"]
+
+["zip"]
+broader = ["archive"]
+
+["storage"]
+
+["redirection"]
+broader = ["shell"]
+
+["completion"]
+broader = ["shell"]
+
+["automation"]
+
+["harness"]
+broader = ["agents"]
+
+["hooks"]
+
+["shortcuts"]
+broader = ["kbd"]
+
+["easy"]
+broader = ["leetcode"]
+
+["pokemon"]
+
+["fm"]
+broader = ["ai"]
+
+["ghostty"]
+broader = ["term"]
+
+["hasura"]
+
+["kotlin"]
+
+["mdv"]
+broader = ["md"]
+
+["glow"]
+broader = ["md"]
+
+["react"]
+broader = ["js"]
+
+["sed"]
+broader = ["unix"]
+
+["curl"]
+broader = ["http"]
+
+["vscode"]
+broader = ["ide"]
+
+["mongodb"]
+broader = ["db"]
+
+["sqlite"]
+broader = ["db"]
+
+["launchd"]
+broader = ["macos"]
+
+["remark"]
+broader = ["md"]
+
+["md"]
+aliases = ["markdown"]
+
+["pkg"]
+aliases = ["package-manager"]
+
+["worktrees"]
+aliases = ["worktree"]
+broader = ["git"]
+
+["sessions"]
+aliases = ["session"]
+
+["services"]
+aliases = ["service"]
+
+["amazon"]
+
+["facebook"]
+
+["google"]
+
+["medium"]
+broader = ["leetcode"]
+
+["bdd"]
+broader = ["test"]
+
+["make"]
+
+["bun"]
+broader = ["js"]
+
+["nu"]
+broader = ["shell"]
+
+["ts"]
+broader = ["js"]
+
+["gh"]
+broader = ["github"]
+
+["todo"]
+
+["tui"]
+broader = ["term"]
+
+["zle"]
+broader = ["zsh"]
+
+["layout"]
+
+["flox"]
+broader = ["pkg"]
+
+["nix"]
+broader = ["pkg"]
+
+["npm"]
+broader = ["node"]
+
+["json"]
+
+["mcp"]
+broader = ["ai"]
+
+["acp"]
+broader = ["agents"]
+
+["raycast"]
+
+["uv"]
+broader = ["py"]
+
+["motivation"]
+broader = ["psy"]
+
+["games"]
+
+["heroes"]
+broader = ["games"]
+
+["pass"]
+broader = ["secrets"]
+
+["auth"]
+broader = ["sec"]
+
+["avn"]
+
+["brew"]
+broader = ["pkg"]
+
+["go"]
+
+["slash"]
+
+["find"]
+broader = ["cli"]
+
+["sam"]
+broader = ["aws", "serverless"]
+
+["schedule"]
+
+["localstack"]
+broader = ["aws"]
+
+["nx"]
+broader = ["monorepo"]
+
+["rex"]
+broader = ["term"]
+
+["api"]
+
+["bootstrap"]
+broader = ["mise"]
+
+["tw"]
+
+["linux"]
+broader = ["unix"]
+
+["skills"]
+broader = ["agents"]
+
+["herdr"]
+
+["opencode"]
+broader = ["agents"]
+
+["antigravity"]
+broader = ["agents"]
+
+["codex"]
+broader = ["agents"]
+
+["claude"]
+broader = ["agents"]
+
+["fabric"]
+broader = ["ai"]
+
+["docker"]
+
+["headless"]
+broader = ["automation"]
+
+["zsh"]
+broader = ["shell"]
+
+["mise"]
+broader = ["pkg"]
+
+["vite"]
+broader = ["js"]
 
 # ---- Suggestions: signals that read meaning, which only you can confirm. Uncomment a table to accept it.
 
@@ -658,10 +1781,6 @@ aliases = ["agentic governance"]
 # vscode (19) → stackoverflow: Stack Overflow's master tag for vscode
 # ["vs-code"]
 # aliases = ["vscode"]
-
-# xp (53) → stackoverflow: Stack Overflow's master tag for xp
-# ["windows-xp"]
-# aliases = ["xp"]
 
 # ---- Used once, with no proposal: keep if it names something real, else add it as an alias above.
 #   adb

@@ -2791,7 +2791,7 @@ bookmarks:
     links: [https://youtu.be/d4zLyf32e3I]
   https://leetcode.com/problems/count-good-nodes-in-binary-tree:
     desc: Count Good Nodes In Binary Tree
-    tags: [leetcode, microsoft, medium]
+    tags: [leetcode, ms, medium]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -2834,7 +2834,7 @@ bookmarks:
     # Tries
   https://leetcode.com/problems/implement-trie-prefix-tree:
     desc: Implement Trie Prefix Tree
-    tags: [leetcode, microsoft, medium]
+    tags: [leetcode, ms, medium]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -2877,7 +2877,7 @@ bookmarks:
     links: [https://youtu.be/rI2EBUEMfTk]
   https://leetcode.com/problems/kth-largest-element-in-an-array:
     desc: Kth Largest Element In An Array
-    tags: [leetcode, heap, microsoft]
+    tags: [leetcode, heap, ms]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -2898,7 +2898,7 @@ bookmarks:
     links: [https://youtu.be/pNichitDD2E]
   https://leetcode.com/problems/find-median-from-data-stream:
     desc: Find Median From Data Stream
-    tags: [leetcode, heap, microsoft]
+    tags: [leetcode, heap, ms]
     attrs:
       difficulty: HARD
       status: PENDING
@@ -2906,28 +2906,28 @@ bookmarks:
     # Intervals
   https://leetcode.com/problems/insert-interval:
     desc: Insert Interval
-    tags: [leetcode, microsoft, medium]
+    tags: [leetcode, ms, medium]
     attrs:
       difficulty: MEDIUM
       status: PENDING
     links: [https://youtu.be/A8NUOmlwOlM]
   https://leetcode.com/problems/merge-intervals:
     desc: Merge Intervals
-    tags: [leetcode, microsoft, medium]
+    tags: [leetcode, ms, medium]
     attrs:
       difficulty: MEDIUM
       status: PENDING
     links: [https://youtu.be/44H3cEC2fFM]
   https://leetcode.com/problems/non-overlapping-intervals:
     desc: Non Overlapping Intervals
-    tags: [leetcode, microsoft, medium]
+    tags: [leetcode, ms, medium]
     attrs:
       difficulty: MEDIUM
       status: PENDING
     links: [https://youtu.be/nONCGxWoUfM]
   https://leetcode.com/problems/meeting-rooms:
     desc: Meeting Rooms
-    tags: [leetcode, microsoft]
+    tags: [leetcode, ms]
     attrs:
       difficulty: EASY
       status: PENDING
@@ -2941,7 +2941,7 @@ bookmarks:
     links: [https://youtu.be/FdzJmTCVyJU]
   https://leetcode.com/problems/minimum-interval-to-include-each-query:
     desc: Minimum Interval to Include Each Query
-    tags: [leetcode, microsoft, hard]
+    tags: [leetcode, ms, hard]
     attrs:
       difficulty: HARD
       status: PENDING
@@ -3403,7 +3403,7 @@ bookmarks:
     links: [https://youtu.be/WnPLSRLSANE]
   https://leetcode.com/problems/sum-of-two-integers:
     desc: Sum of Two Integers
-    tags: [leetcode, bits, microsoft]
+    tags: [leetcode, bits, ms]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -3418,14 +3418,14 @@ bookmarks:
     # Math & Geometry
   https://leetcode.com/problems/rotate-image:
     desc: Rotate Image
-    tags: [leetcode, math, microsoft]
+    tags: [leetcode, math, ms]
     attrs:
       difficulty: MEDIUM
       status: PENDING
     links: [https://youtu.be/fMSJSS7eO1w]
   https://leetcode.com/problems/spiral-matrix:
     desc: Spiral Matrix
-    tags: [leetcode, math, microsoft]
+    tags: [leetcode, math, ms]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -3446,7 +3446,7 @@ bookmarks:
     links: [https://youtu.be/ljz85bxOYJ0]
   https://leetcode.com/problems/plus-one:
     desc: Plus One
-    tags: [leetcode, math, microsoft]
+    tags: [leetcode, math, ms]
     attrs:
       difficulty: EASY
       status: PENDING
@@ -3460,7 +3460,7 @@ bookmarks:
     links: [https://youtu.be/g9YQyYi4IQQ]
   https://leetcode.com/problems/multiply-strings:
     desc: Multiply Strings
-    tags: [leetcode, math, microsoft]
+    tags: [leetcode, math, ms]
     attrs:
       difficulty: MEDIUM
       status: PENDING
@@ -3965,31 +3965,31 @@ cheats:
           The sequence is still from simpler to more complex topics, ensuring a smooth learning curve.
   Geohash:
     desc: Location Based Services | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Quadtree:
     desc: Spatial Indexing | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Consistent Hashing:
     desc: Balance a load within a cluster of services | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Leaky bucket:
     desc: Rate Limiting | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Token Bucket:
     desc: Rate Limiting | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Trie:
     desc: Search Autocomplete | Efficient retrieval of keys in a dataset | Priority => 5
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Rsync:
     desc: File transfers/synchronization | Priority => 3
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Raft/Paxos:
     desc: Consensus Algorithm | Priority => 3
@@ -3997,15 +3997,15 @@ cheats:
 
   Bloom Filter:
     desc: Eliminate costly lookups | Priority => 3
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Markle tree:
     desc: Identify inconsistencies between nodes | Efficiently verify the integrity of data | Priority => 3
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   HyperLogLog:
     desc: Count Unique Values Fast | Probabilistic Data Structure for Cardinality Estimation | Priority => 1
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Count-min sketch:
     desc: Estimate items frequencies | Probabilistic Data Structure for Frequency Estimation | Priority => 2
@@ -4013,11 +4013,11 @@ cheats:
 
   Hierarchical Timing Wheel:
     desc: Job scheduler | Efficiently manage and schedule a large number of timers | Priority => 1
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
   Operational transformation:
     desc: Collaborative editing | Efficiently manage changes in a distributed environment | Priority => 2
-    tags: [leetcode, design-system, algorithm]
+    tags: [leetcode, design-system, dsa]
 
 commands:
   Two-Pointers | Tech Interview Pattern:
@@ -4255,7 +4255,7 @@ commands:
           ```
   What Does A Software Architect Do? | Career:
     desc: A Software Architect plays a critical role in the field of software development, acting as a key decision-maker and strategist in the creation and evolution of software systems.
-    tags: [architecture, career]
+    tags: [arch, career]
     links:
       - What Does A Software Architect Do? | Career: https://www.careerexplorer.com/careers/software-architect/
     notes:
@@ -4309,7 +4309,7 @@ commands:
           Their role often evolves with the lifecycle of the software project, requiring them to adapt to new challenges and changes in technology and business environments.
   Transitioning from a Senior Software Developer to a Software Architect | Career:
     desc: involves broadening one's technical expertise, gaining a deeper understanding of system-wide concerns, and developing strong leadership and communication skills
-    tags: [architecture, career]
+    tags: [arch, career]
     links:
       - What Does A Software Architect Do?: https://youtu.be/x0souHGurm8
     notes:

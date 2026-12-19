@@ -26,7 +26,7 @@ bookmarks:
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/maaslalani/slides:
     desc: slides | A terminal based presentation tool
-    tags: [tools, tui, presentation]
+    tags: [tools, tui, slides]
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/orhun/gpg-tui:
     desc: gpg-tui | A terminal user interface for GPG operations
@@ -38,7 +38,7 @@ bookmarks:
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/imsnif/bandwhich:
     desc: bandwhich | A terminal bandwidth utilization tool
-    tags: [tools, tui, network]
+    tags: [tools, tui, net]
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/Rigellute/spotify-tui:
     desc: spotify-tui | A terminal user interface for Spotify
@@ -46,7 +46,7 @@ bookmarks:
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/nore-dev/fman:
     desc: Awesome TUI File Manager written in GO
-    tags: [tools, tui, file-manager]
+    tags: [tools, tui, files]
     links: [https://linuxlinks.com/100-awesome-must-have-tui-linux-apps]
   https://github.com/mrusme/reader:
     desc: Lightweight tool offering better readability of web pages on the CLI
@@ -175,7 +175,7 @@ bookmarks:
           brew install bagels
   https://github.com/jarun/nnn:
     desc: The unorthodox terminal file manager
-    tags: [tools, tui, file-manager]
+    tags: [tools, tui, files]
     links: [https://github.com/jarun/nnn/wiki/Usage]
   https://gh-dash.dev:
     desc: A rich terminal UI for GitHub that doesn't break your flow
@@ -239,7 +239,7 @@ bookmarks:
           | SELECTED PR  |       X        | Reopen PR                   |
   https://yazi-rs.github.io:
     desc: Blazing fast terminal file manager written in Rust, based on async I/O
-    tags: [tools, tui, file-manager]
+    tags: [tools, tui, files]
     links: [https://yazi-rs.github.io/docs, https://yazi-rs.github.io/features, https://github.com/sxyazi/yazi]
     notes:
       - md: | #markdown
@@ -266,7 +266,7 @@ bookmarks:
           yazi
   https://midnight-commander.org:
     desc: Midnight Commander | A visual file manager, licensed under GNU General Public License and therefore qualifies as Free Software
-    tags: [tools, tui, file-manager]
+    tags: [tools, tui, files]
     links: [https://skins.midnight-commander.org]
     notes:
       - sh: | #shell

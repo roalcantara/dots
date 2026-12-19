@@ -424,82 +424,82 @@ cheats:
 commands:
   time in nyc | Raycast:
     desc: Show time in New York
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   time in nyc+6h | Raycast:
     desc: Show time + 6 hours in New York
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   12% of $321 | Raycast:
     desc: Calculate 12% of $321 (USD)
-    tags: [raycast, calculator, math]
+    tags: [raycast, calc, math]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   12% of $321 in BRL | Raycast:
     desc: Calculate 12% of $321 (in BRL)
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   monday in 3 weeks | Raycast:
     desc: What day is Monday in 3 weeks?
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   5pm ldn in sf | Raycast:
     desc: What time is 5pm in London in San Francisco?
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   time in Dubai | Raycast:
     desc: What time is it in Dubai?
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   days until 25 Dec | Raycast:
     desc: How many days until Christmas?
-    tags: [raycast, calculator, time]
+    tags: [raycast, calc, time]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   workdays until 25 Dec | Raycast:
     desc: How many workdays until Christmas?
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   35 days ago | Raycast:
     desc: What day was it 35 days ago?
-    tags: [raycast, calculator]
+    tags: [raycast, calc]
     links:
       - Calculator: https://raycast.com/extensions/calculator
   10 usd in gbp | Raycast:
     desc: How much is 10 USD in GBP?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   45 jpy to inr | Raycast:
     desc: How much is 45 JPY in INR?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   23C to F | Raycast:
     desc: How much is 23 Celsius in Fahrenheit?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   29 inches to cm | Raycast:
     desc: How much is 29 inches in centimeters?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   4 feet to cm | Raycast:
     desc: How much is 4 feet in centimeters?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   3 teaspoon in ml | Raycast:
     desc: How much is 3 teaspoon in milliliters?
-    tags: [raycast, conversion]
+    tags: [raycast, calc]
     links:
       - The non-nerd's guide to Raycast: https://youtu.be/xg2TQJyBEYc
   60 + 74 | Raycast:

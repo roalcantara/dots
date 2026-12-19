@@ -28,6 +28,7 @@ const EXPECTED_STEPS = [
   "bootstrap:brew:install",
   "bootstrap:brew:config-link",
   "bootstrap:brew:bundle",
+  "bootstrap:yabai:yb-link",
   "bootstrap:yabai:scripting-addition",
   "bootstrap:dotfiles:move-aside",
   "bootstrap:vscode:settings-sync",

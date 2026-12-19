@@ -1,7 +1,7 @@
 bookmarks:
   https://support.apple.com/en-gb/guide/terminal/apdc6c1077b-5d5d-4d35-9c19-60f2397b2369/mac:
     desc: launchctl command official docs
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/Introduction.html#//apple_ref/doc/uid/10000172i-SW1-SW1]
     notes:
       - md: | #markdown
@@ -37,7 +37,7 @@ bookmarks:
           - More resilient across macOS updates
   https://launchd.info:
     desc: Comprehensive reference about launchd and launchctl
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
   https://glidewm.org:
     desc: GlideWM is a lightweight tiling window manager for macOS; no CLI support.
     tags: [macos, twm]
@@ -46,7 +46,7 @@ bookmarks:
     tags: [macos, twm]
   https://vorssaint.com:
     desc: Free and open-source macOS menu bar toolkit
-    tags: [macos, toolkit]
+    tags: [macos, tools]
     links:
       - https://youtu.be/MnK7N1Mkzgg
       - https://github.com/vorssaint/vorssaint-utils
@@ -55,7 +55,7 @@ bookmarks:
       - sh: brew bundle add --cask vorssaint
   https://youtu.be/npxlJdxSv4A:
     desc: Your Mac Is Missing All of These (AntiNote, FluxMarkdown, Monocle, Alcove, Shottr, MiddleDrag, LinearMouse)
-    tags: [macos, toolkit]
+    tags: [macos, tools]
     links:
       - Cotypist: https://cotypist.app/
       - Folder Peek: https://apps.apple.com/us/app/folder-peek/id1615988943?mt=12
@@ -71,13 +71,13 @@ bookmarks:
       - LinearMouse: https://linearmouse.app/
   https://github.com/xykong/flux-markdown:
     desc: Markdown previews in Finder QuickLook with diagrams and math
-    tags: [macos, toolkit]
+    tags: [macos, tools]
     notes:
       - sh: brew install --cask xykong/tap/flux-markdown
       - sh: brew bundle add --cask xykong/tap/flux-markdown
   https://github.com/tw93/Mole:
     desc: Deep clean and optimize your Mac
-    tags: [macos, toolkit]
+    tags: [macos, tools]
     notes:
       - sh: brew install mole
       - sh: brew bundle add mole
@@ -201,37 +201,37 @@ commands:
   # User ID and group ID commands
   command id:
     desc: Show the current user ID and group ID
-    tags: [macos, user, id]
+    tags: [macos, users, id]
   command id -Gn:
     desc: Show the current user's group names
-    tags: [macos, user, group]
+    tags: [macos, users]
 
   # Network management commands
   networksetup -getairportnetwork en0 2>/dev/null | awk -F':' '{print $2}':
     desc: Get the current Wi-Fi network name
-    tags: [macos, network, wifi]
+    tags: [macos, net, wifi]
 
   # User shell and group information commands
   dscl . -read "/Users/$USER" UserShell 2>/dev/null | awk '{print $2}':
     desc: Check the user's shell (as used by the current login session)
-    tags: [macos, user, shell]
+    tags: [macos, users, shell]
   dscl . -read /Groups/"wheel" &>/dev/null:
     desc: Check if the wheel group exists
-    tags: [macos, user, group]
+    tags: [macos, users]
   dscl /Search read /Groups/"$GROUP" 1>/dev/null 2>&1:
     desc: Check if a specific group exists in the system
-    tags: [macos, user, group]
+    tags: [macos, users]
 
   # User group management commands
   dseditgroup -o checkmember -m "$USER" "$GROUP":
     desc: Check if the current user is a member of a specific group
-    tags: [macos, user, group]
+    tags: [macos, users]
   dseditgroup -o edit -d "$USER" "$GROUP":
     desc: Remove the current user from a specific group
-    tags: [macos, user, group]
+    tags: [macos, users]
   dseditgroup -o edit -a "$USER" "$GROUP":
     desc: Add the current user to a specific group
-    tags: [macos, user, group]
+    tags: [macos, users]
 
   # AssetCache service management commands
   sudo -u _assetcache defaults write /Library/Preferences/com.apple.AssetCache.plist CacheLimit -int 1073741824:
@@ -362,19 +362,19 @@ commands:
   ## AGENTS ==> Services launched for the logged-in user
   ls -la ~/Library/LaunchAgents:
     desc: User's Agents are plist files placed in ~/Library/LaunchAgents
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl list:
     desc: List all loaded Agents
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl list | grep ssh:
     desc: List all loaded Agents related to ssh
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl enable gui/$(id -u)/com.example.task:
     desc: Set Service Agents to start on login (10.15+) with full user context. PERSISTS across reboots (auto-starts)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - md: | #markdown
@@ -395,71 +395,71 @@ commands:
           - Adheres to best practices for service management on macOS
   launchctl stop gui/$(id -u)/com.example.task:
     desc: Stop running Service Agents
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl start gui/$(id -u)/com.example.task:
     desc: Manually triggers Service Agents right now
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.task.plist:
     desc: Load and start immediately Service Agents from plist files into ~/Library/LaunchAgents/.
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.example.task.plist:
     desc: Stop and remove immediately Service Agents. Does NOT delete the plist file from ~/Library/LaunchAgents/.
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl disable gui/$(id -u)/com.example.task:
     desc: Disable Service Agents. PREVENTS auto-start on reboot!
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl unload ~/Library/LaunchAgents/com.example.task.plist:
     desc: (DEPRECATED! Use bootout!) Stops Service Agents immediately. Does NOT prevent auto-start on reboot!
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl load ~/Library/LaunchAgents/com.example.task.plist:
     desc: (DEPRECATED! Use bootstrap!) Load and start Service Agents immediately. Does NOT persist across reboots!
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.locate.plist 2>/dev/null || true:
     desc: Enable the locate service to update the system's locate database
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
 
   # Viewing launchd logs
   launchctl print-disabled user/$(id -u):
     desc: List all disabled Service Agents
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   log stream --predicate 'process == "launchd"' --level debug:
     desc: View launchd logs in real-time
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   log show --predicate 'process == "launchd" and eventMessage contains "com.example.task"' --last 1h:
     desc: View logs for a specific service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   cat ~/Library/Logs/com.example.task.log:
     desc: Check stderr/stdout logs (if configured)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
 
   # Environment Variables for launchd and its services
   launchctl getenv PATH:
     desc: Get launchd's Environment Variables' values
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl unsetenv CUSTOM_VAR:
     desc: Unset the specified env vars for all services within the domain
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl setenv PATH "/usr/local/bin:/usr/bin:/bin":
     desc: Set Environment Variable for launchd and all its children
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   launchctl enable gui/$(id -u)/setenv.local:
     desc: Set GLOBAL Environment Variable that all launchd services inherit. PERSISTS across reboots (auto-starts)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - xml: | #xml
@@ -485,82 +485,82 @@ commands:
   ## DAEMONS ==> System-wide services launched by the OS
   sudo launchctl list:
     desc: List all system-wide loaded daemons
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl list | grep ssh:
     desc: List all system-wide loaded agents related to ssh
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl list com.openssh.sshd:
     desc: View details of the sshd service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl enable system/com.openssh.sshd:
     desc: Enable dev.dotfiles.setup service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl stop system/com.openssh.sshd:
     desc: Enable dev.dotfiles.setup service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl start system/com.openssh.sshd:
     desc: Start the sshd service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl disabled system/com.openssh.sshd:
     desc: Enable dev.dotfiles.setup service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
   sudo launchctl stop system/com.openssh.sshd && sudo launchctl start system/com.openssh.sshd:
     desc: Restart the sshd service
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info, https://rakhesh.com/mac/macos-launchctl-commands]
 
   # Viewing launchd logs
   sudo launchctl print-disabled system/$(id -u):
     desc: List all disabled Service Daemons
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
   sudo launchctl print-disabled user/$(id -u):
     desc: List all disabled Service Agents
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
 
   ### security | Keychain management
   security add-generic-password -a bitwarden_client_id -s Bitwarden -w "$CLIENT_ID" -U:
     desc: Add a secret on the account"bitwarden_client_id" for the service "Bitwarden" with the account "bitwarden_client_id" to the keychain. The -U flag is the key detail - without it, running the command twice creates duplicates. With it, it just updates the existing entry.
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://bitwarden.com]
   security add-generic-password -a bitwarden_client_secret -s Bitwarden -w "$CLIENT_SECRET" -U:
     desc: Add a secret on the account"bitwarden_client_secret" for the service "Bitwarden" with the account "bitwarden_client_secret" to the keychain. The -U flag is the key detail - without it, running the command twice creates duplicates. With it, it just updates the existing entry.
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://bitwarden.com]
   security find-generic-password -w -a bitwarden_client_id -s Bitwarden:
     desc: Find a secret on the account"bitwarden_client_id" for the service "Bitwarden" with the account "bitwarden_client_id" in the keychain
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://bitwarden.com]
   security find-generic-password -w -a bitwarden_client_secret -s Bitwarden:
     desc: Find a secret on the account"bitwarden_client_secret" for the service "Bitwarden" with the account "bitwarden_client_secret" in the keychain
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://bitwarden.com]
   security delete-generic-password -s "$KEYRING_SERVICE" -a "$key":
     desc: Delete generic password
-    tags: [macos, security]
+    tags: [macos, sec]
   security dump-keychain | grep -A 1 "svce.*$KEYRING_SERVICE" | grep "acct" | sed 's/.*"acct"<blob>="\(.*\)".*/\1/' | sort:
     desc: Listing keys on Linux requires iteration through possible keys
-    tags: [macos, security]
+    tags: [macos, sec]
 
   secret-tool lookup service "$KEYRING_SERVICE" account "$key":
     desc: Look up a secret in the keyring for the given service and account
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://wiki.gnome.org/Projects/SecretTool]
   secret-tool store --label="$LABEL" service "$KEYRING_SERVICE" account "$key":
     desc: Store a secret in the keyring for the given service and account
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://wiki.gnome.org/Projects/SecretTool]
   secret-tool clear service "$KEYRING_SERVICE" account "$key":
     desc: Remove a secret from the keyring for the given service and account
-    tags: [macos, security]
+    tags: [macos, sec]
     links: [https://wiki.gnome.org/Projects/SecretTool]
 
   diskutil list:
@@ -581,7 +581,7 @@ commands:
 cheats:
   launchctl | Services:
     desc: Tool used to control launchd services (Agents and Daemons)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - md: | #markdown
@@ -602,7 +602,7 @@ cheats:
           ```
   launchctl | Types of services > AGENTS:
     desc: Tool used to control launchd services (Agents and Daemons)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - md: | #markdown
@@ -666,7 +666,7 @@ cheats:
               ```
   launchctl | Types of services > DAEMONS:
     desc: Tool used to control launchd services (Agents and Daemons)
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - md: | #markdown
@@ -693,7 +693,7 @@ cheats:
           - Background services (e.g., indexing, logging)
   launchctl commands:
     desc: Common launchctl commands for managing macOS services
-    tags: [macos, schedule, service]
+    tags: [macos, schedule, services]
     links: [https://launchd.info]
     notes:
       - md: | #markdown
@@ -735,7 +735,7 @@ cheats:
 
   Uses Fundation Model Python API:
     desc: This section demonstrates how to use the Foundation Model (fm) Python API to triage files into "final" and "draft" categories.
-    tags: [macos, fm, python]
+    tags: [macos, fm, py]
     links: [https://developer.apple.com/videos/play/wwdc2026/334/]
     notes:
       - py: | #python
@@ -779,7 +779,7 @@ cheats:
 
   Uses fm to triage files:
     desc: This script uses an AI model to categorize a list of files into "final" or "draft" versions and then moves them into their respective storage directories.
-    tags: [macos, fm, script]
+    tags: [macos, fm, scripts]
     links: [https://developer.apple.com/videos/play/wwdc2026/334/]
     notes:
       - sh: | #shell

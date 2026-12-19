@@ -40,7 +40,7 @@ bookmarks:
     tags: [git]
   https://learngitbranching.js.org:
     desc: Learn Git Branching
-    tags: [git, xp]
+    tags: [git, learn]
   https://cli.github.com/manual:
     tags: [coding]
     desc: GitHub CLI | Manual
@@ -166,14 +166,14 @@ bookmarks:
     tags: [git, auth]
   https://git-scm.com/docs/git-worktree:
     desc: git-worktree manual
-    tags: [git, worktree]
+    tags: [git, worktrees]
   https://devhints.io/git-worktrees:
     desc: Git worktrees cheatsheet (devhints)
-    tags: [git, worktree]
+    tags: [git, worktrees]
   https://agentastic.dev/blog/git-worktree-cheat-sheet:
     desc: 'Git Worktree Cheat Sheet: Commands, Examples, and Pitfalls'
     hint: Also compares worktree vs branch, stash and clone, and how agent tools use worktrees
-    tags: [git, worktree, agents]
+    tags: [git, worktrees, agents]
 
 commands:
   git config --local commit.gpgsign false:
@@ -403,87 +403,87 @@ commands:
   git worktree add <dir>:
     desc: Create a worktree on a branch named after the folder
     hint: Creates the branch from HEAD, or checks it out if it exists and is free
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree add <dir> <branch>:
     desc: Check out an existing branch in a new folder
     hint: Refused if another worktree has it; a branch only on one remote gets a local tracking branch (fetch first)
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree add -b <new-branch> <dir> <base>:
     desc: Create a worktree on a new branch from a base commit or branch
     hint: -B resets an existing branch to <base>; a remote base like origin/main becomes the upstream
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree add --detach <dir> [<commit-ish>]:
     desc: Create a throwaway worktree with a detached HEAD, on no branch
     hint: -d is an alias for --detach; defaults to the current commit; pass a tag or commit to reproduce a release
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree add --orphan -b <branch> <dir>:
     desc: Create a worktree on a new unborn branch with an empty index
     hint: Git 2.42+; e.g. a gh-pages branch with no history
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree list:
     desc: List worktrees, main first, with commit, branch, locked and prunable
     hint: -v prints lock and prune reasons; --porcelain -z for scripts
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree move <old-dir> <new-dir>:
     desc: Move a worktree and update Git's links to it
     hint: Not for the main worktree or ones with submodules; locked needs --force twice
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree repair:
     desc: Reconnect worktrees after a worktree or the main repo was moved by hand
     hint: Run inside the moved worktree, or from the main one with each new <path>
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree lock --reason "<note>" <dir>:
     desc: Lock a worktree so prune, move and remove leave it alone
     hint: For removable or network drives; add --lock --reason locks at creation without a race
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree unlock <dir>:
     desc: Unlock a worktree so it can be pruned, moved or removed
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree remove <dir>:
     desc: Delete a clean worktree's folder and its metadata
     hint: --force for changes or untracked files, twice if locked; the branch stays (git branch -d)
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git worktree prune:
     desc: Remove metadata of worktrees whose folders were deleted by hand
     hint: -n -v previews; gc also expires them after gc.worktreePruneExpire (3 months)
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
   git config --worktree <key> <value>:
     desc: Set config for the current worktree only
     hint: Needs `git config extensions.worktreeConfig true` first; config is shared by default
-    tags: [git, worktree, config]
+    tags: [git, worktrees, config]
     links: [https://git-scm.com/docs/git-worktree#_configuration_file]
   # Git log comparisons between main and a branch
   git log --oneline main..<branch>:
     desc: Show commits on the branch `<branch>` that are not in `main`
     hint: A branch is a ref every worktree sees, so this works from main
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-log]
   git log --oneline <branch>..main:
     desc: Show commits on the branch `main` that are not in `<branch>`
     hint: A branch is a ref every worktree sees, so this works from main
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-log]
   git log --oneline --left-right --cherry-mark main...<branch>:
     desc: Show commits that are in `main` or `<branch>` but not in both
     hint: '`<` marks a commit only on main, `>` one only on the branch, and `=` the same change on both sides.'
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-log]
   git -C /path/to/worktree merge --ff-only main:
     desc: Bring main's commits into the branch
     hint: "Git won't let a branch be checked out in two places, so run this in the branch's own worktree with `-C`"
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-merge]
 
 cheats:
@@ -549,7 +549,7 @@ cheats:
   'Git worktree: many checkouts of one repo, each with its own branch, HEAD and index':
     desc: Check out several branches at once in separate folders that share one repository
     hint: Day to day you need add, list, remove and prune
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links:
       - https://git-scm.com/docs/git-worktree
       - https://devhints.io/git-worktrees
@@ -587,7 +587,7 @@ cheats:
           A linked worktree's `.git` is a file pointing to `.git/worktrees/<id>` in the main repository.
   'Git worktree pitfalls: one branch per worktree, ignored files are not copied, remove keeps the branch':
     desc: The usual git worktree surprises and their fixes
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://agentastic.dev/blog/git-worktree-cheat-sheet]
     content:
       - md: |
@@ -601,7 +601,7 @@ cheats:
           - **Worktree inside the repo** → shows as untracked; use a sibling folder or `.gitignore` it.
   'Git worktree hotfix: branch from origin/main in a sibling folder, push, then remove it':
     desc: Ship a hotfix without stashing or disturbing your feature checkout
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree#_examples]
     content:
       - sh: | #sh
@@ -613,7 +613,7 @@ cheats:
           cd - && git worktree remove ../app-hotfix
   'Git worktree PR review: fetch pull/<n>/head into a branch, check it out in its own folder':
     desc: Review a GitHub pull request without touching your current checkout
-    tags: [git, worktree, github, review]
+    tags: [git, worktrees, github, review]
     links: [https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/checking-out-pull-requests-locally]
     content:
       - sh: | #sh
@@ -625,7 +625,7 @@ cheats:
   'Git worktree per agent: one -b branch per agent from origin/main, never two agents on one branch':
     desc: Give each coding agent an isolated checkout of the same repository
     hint: Ports, databases and global caches are still shared; worktrees isolate files only
-    tags: [git, worktree, agents, parallel]
+    tags: [git, worktrees, agents, parallel]
     links: [https://agentastic.dev/blog/git-worktree-cheat-sheet]
     content:
       - sh: | #sh
@@ -639,7 +639,7 @@ cheats:
   'Git bare repo hub: clone --bare, restore the fetch refspec, add every branch as a sibling worktree':
     desc: Keep every branch, including main, as a worktree next to a bare repository
     hint: Without the refspec, a bare clone's git fetch does not maintain origin/*
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---bare]
     content:
       - sh: | #sh
@@ -650,7 +650,7 @@ cheats:
           git worktree add ../main main
   'Worktree vs stash vs clone: worktree for parallel work, stash for short interruptions, clone for separate config':
     desc: Pick between switching one folder and keeping several open
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://agentastic.dev/blog/git-worktree-cheat-sheet]
     content:
       - md: |
@@ -666,7 +666,7 @@ cheats:
   'Git compare branches: main..topic is what topic adds, main...topic --left-right shows both sides':
     desc: List the commits one branch has that another does not
     hint: Two dots = reachable from the right side but not the left; works from any worktree
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/gitrevisions#_dotted_range_notations]
     content:
       - bash: |
@@ -677,7 +677,7 @@ cheats:
   'Git update a worktree branch from main: ff-only if it has no commits, rebase --autostash if it does':
     desc: Bring main's new commits into a branch checked out in another worktree
     hint: A branch checked out elsewhere can't be updated from here; target its worktree with git -C
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-rebase]
     content:
       - bash: |
@@ -690,7 +690,7 @@ cheats:
   'Git squash a branch before review: reset --soft to the merge-base, then commit once':
     desc: Collapse every commit on a branch into a single commit
     hint: Already pushed? Follow with git push --force-with-lease
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-reset#Documentation/git-reset.txt---soft]
     content:
       - bash: |
@@ -703,7 +703,7 @@ cheats:
   'Git clean up after a merge: remove the worktree, delete the branch, prune gone remotes':
     desc: Tidy a finished branch locally and on the remote
     hint: After a squash merge, git branch -d refuses because the commits aren't in main; check, then use -D
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-branch]
     content:
       - bash: |
@@ -715,7 +715,7 @@ cheats:
   'Git move a branch out of its worktree: save changes, remove the worktree, then switch':
     desc: Check out a worktree's branch in the main folder and drop the worktree
     hint: Remove before switching; a branch can't be checked out in two worktrees
-    tags: [git, worktree]
+    tags: [git, worktrees]
     links: [https://git-scm.com/docs/git-worktree]
     content:
       - bash: |

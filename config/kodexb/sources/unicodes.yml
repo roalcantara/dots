@@ -42,25 +42,25 @@ _legacy:
   zsh:
     ⌥ c:
       desc: Fuzzy find directory
-      tags: [search, file, fzf]
+      tags: [search, files, fzf]
     ⌃ r:
       desc: Reverse search history
       tags: [search, history, fzf]
     ⌃ t:
       desc: Fuzzy find file
-      tags: [search, file, fzf]
+      tags: [search, files, fzf]
     ⌥ f:
       desc: Move cursor to next word (forward)
-      tags: [navigation]
+      tags: [nav]
     ⌥ b:
       desc: Move cursor to previous word (backwards)
-      tags: [navigation]
+      tags: [nav]
     ⌃ xx:
       desc: Toggle between the start of the line and the current cursor position
-      tags: [navigation]
+      tags: [nav]
     ⌃ x,e:
       desc: Open the current command line in your default editor
-      tags: [editing, command]
+      tags: [editing]
     ⌃ k:
       desc: Cut (delete) text from the current cursor position until the end of the line
       tags: [editing, delete]
@@ -87,40 +87,40 @@ _legacy:
       tags: [editing, delete]
     ⌥ .:
       desc: Previous command's last argument
-      tags: [history, command, term]
+      tags: [history, term]
     \!$:
       desc: retrieves the last argument from the previous command
-      tags: [history, command, term]
+      tags: [history, term]
     \!*:
       desc: retrieves all arguments from the previous command
-      tags: [history, command, term]
+      tags: [history, term]
     ⌥ t:
       desc: Swap the last two characters before the cursor (typo)
       tags: [editing, text]
     ⌥ r:
       desc: Undo all changes made to the current command line
-      tags: [editing, undo, term]
+      tags: [editing, term]
     ⌃ l:
       desc: Clear screen
       tags: [term, ui]
     ⌃ c:
       desc: Send an Interrupt/Kill signal to the currently running command
-      tags: [process, term, control]
+      tags: [proc, term, control]
     ⌃ d:
       desc: Close Current Shell
-      tags: [term, process, control]
+      tags: [term, proc, control]
     ⌃ z:
       desc: Suspends the currently running foreground job and moves it to the background
-      tags: [process, term, control]
+      tags: [proc, term, control]
     fg:
       desc: Bring the most recent background job to the foreground
-      tags: [process, term, control]
+      tags: [proc, term, control]
     ⌃ s:
       desc: Retrieves the next most recent command from your history
-      tags: [history, command, term]
+      tags: [history, term]
     ^abc^def:
       desc: Replaces the first occurrence of "abc" in the previous command with "def"
-      tags: [history, command, substitution]
+      tags: [history, substitution]
     ⌃ x,v:
       desc: Switch to vi mode in Zsh
       tags: [vi-mode, term]
@@ -129,44 +129,44 @@ _legacy:
       tags: [vi-mode, term]
     cd ↵:
       desc: Go to HOME
-      tags: [navigation, directory]
+      tags: [nav, directory]
     cd ⇥:
       desc: Fuzzy find directory
       tags: [search, directory, fzf]
   neovim:
     ⌘ p:
       desc: Search files by name
-      tags: [search, file, navigation]
+      tags: [search, files, nav]
     ⇧ ⌘ p:
       desc: Show command palette
-      tags: [command, ui, palette]
+      tags: [ui, palette]
     ⌘ \:
       desc: Toggle left side bar
       tags: [ui, view, sidebar]
     ⌥ ⌘ ←:
       desc: Move to buffer at left
-      tags: [navigation, buffer, window]
+      tags: [nav, buffer]
     ⌥ ⌘ →:
       desc: Move to buffer at right
-      tags: [navigation, buffer, window]
+      tags: [nav, buffer]
     ⌘ a:
       desc: Select All
       tags: [selection, text]
     ⌘ n:
       desc: New File
-      tags: [file, create]
+      tags: [files, create]
     ⌘ ↑:
       desc: Go to the top of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌘ ↓:
       desc: Go to the bottom of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌃ a:
       desc: Move to beginning of line
-      tags: [navigation]
+      tags: [nav]
     ⌃ e:
       desc: Move to end of line
-      tags: [navigation]
+      tags: [nav]
     ⌘ x:
       desc: Cut selection to clipboard
       tags: [editing, clipboard, text]
@@ -178,7 +178,7 @@ _legacy:
       tags: [editing, clipboard, text]
     ⌘ z:
       desc: Undo the previous command
-      tags: [editing, undo]
+      tags: [editing]
     ⌘ y:
       desc: Redo the previous command
       tags: [editing, redo]
@@ -190,13 +190,13 @@ _legacy:
       tags: [editing, move]
     ⌘ ←:
       desc: Move to BOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ →:
       desc: Move to EOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ f:
       desc: Find in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ ⇧ f:
       desc: Find in project
       tags: [search, project]
@@ -205,28 +205,28 @@ _legacy:
       tags: [lsp, code, actions]
     ⌘ d:
       desc: Toggle Diagnostics
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⇧ ⌘ e:
       desc: Toggle Errors
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⌘ i:
       desc: Go to Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ i:
       desc: Go to Implementation
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ d:
       desc: Go to Declaration
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ t:
       desc: Go to Type Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ w:
       desc: Go to Workspace Symbols
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ T:
       desc: Go to Symbol in File
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ ⇧ K:
       desc: Show Hover Information
       tags: [lsp, ui]
@@ -244,10 +244,10 @@ _legacy:
       tags: [editing, format, code]
     ⌘ ⇧ ]:
       desc: Next Diagnostic
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ ⇧ [:
       desc: Previous Diagnostic
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ [:
       desc: Fold
       tags: [view, folding, code]
@@ -265,44 +265,44 @@ _legacy:
       tags: [editing, comment, code]
     ⌘ w:
       desc: Close Editor
-      tags: [window, ui]
+      tags: [ui]
   vscode:
     ⌥ m:
       desc: Toggle Main Menu
-      tags: [ui, menu]
+      tags: [ui, gum]
     ⇧ ⌘ p:
       desc: Show command palette
-      tags: [command, ui, palette]
+      tags: [ui, palette]
     ⌘ \:
       desc: Toggle left side bar
       tags: [ui, view, sidebar]
     ⌥ ⌘ ←:
       desc: Go to tab at left
-      tags: [navigation, tab, window]
+      tags: [nav]
     ⌥ ⌘ →:
       desc: Go to tab at right
-      tags: [navigation, tab, window]
+      tags: [nav]
     ⌘ p:
       desc: Search files by name
-      tags: [search, file, navigation]
+      tags: [search, files, nav]
     ⌘ a:
       desc: Select all
       tags: [selection, text]
     ⌘ n:
       desc: New File
-      tags: [file, create]
+      tags: [files, create]
     ⌘ ↑:
       desc: Go to the top of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌘ ↓:
       desc: Go to the bottom of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌃ a:
       desc: Move to beginning of line
-      tags: [navigation]
+      tags: [nav]
     ⌃ e:
       desc: Move to end of line
-      tags: [navigation]
+      tags: [nav]
     ⌘ x:
       desc: Cut selection to clipboard
       tags: [editing, clipboard, text]
@@ -314,7 +314,7 @@ _legacy:
       tags: [editing, clipboard, text]
     ⌘ z:
       desc: Undo
-      tags: [editing, undo]
+      tags: [editing]
     ⌘ y:
       desc: Redo
       tags: [editing, redo]
@@ -326,40 +326,40 @@ _legacy:
       tags: [editing, move]
     ⌘ ←:
       desc: Move to BOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ →:
       desc: Move to EOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ f:
       desc: Find in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ ⇧ f:
       desc: Search in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ .:
       desc: Code actions
       tags: [lsp, code, actions]
     ⌘ d:
       desc: Toggle Problems
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⌘ i:
       desc: Go to Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ i:
       desc: Go to Implementation
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ d:
       desc: Go to Declaration
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ t:
       desc: Go to Type Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ w:
       desc: Go to Workspace Symbols
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ T:
       desc: Go to Symbol in File
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ ⇧ K:
       desc: Show Hover Information
       tags: [lsp, ui]
@@ -377,10 +377,10 @@ _legacy:
       tags: [editing, format, code]
     ⌘ ⇧ ]:
       desc: Next Diagnostic Problem
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ ⇧ [:
       desc: Previous Diagnostic Problem
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ [:
       desc: Fold
       tags: [view, folding, code]
@@ -407,7 +407,7 @@ _legacy:
       tags: [editing, comment, code]
     ⌘ w:
       desc: Close Editor
-      tags: [window, ui]
+      tags: [ui]
   ghostty:
     # Ghostty Hyper2 layer (Karabiner): hold F3
     'F3 ←': 'Change focus to pane left'
@@ -450,7 +450,7 @@ _shortcuts:
   cursor: # ← entry.key AND app slug for all bindings inside
     desc: 'Cursor keymap'
     platform: any # default for all bindings
-    tags: [editor, ide]
+    tags: [ide]
     links:
       - VS Code Keybindings docs: https://code.visualstudio.com/docs/getstarted/keybindings
     bindings:
@@ -474,7 +474,7 @@ _shortcuts:
 cheats:
   List of keyboard unicode symbols:
     desc: List of keyboard unicode symbols
-    tags: [keyboard, unicode]
+    tags: [kbd, unicode]
     notes:
       - md: |
           | Modifier     | Keys produced                                             | Level |

@@ -290,7 +290,7 @@ cheats:
 
   Never memorize something that you can look up:
     desc: Albert Einstein
-    tags: [quote, humor, science]
+    tags: [quote, fun, science]
     notes: |
       > "Never memorize something that you can look up."
       >
@@ -298,7 +298,7 @@ cheats:
 
   If we knew what it was we were doing, it would not be called research, would it?:
     desc: Albert Einstein
-    tags: [quote, humor, science]
+    tags: [quote, fun, science]
     notes: |
       > "If we knew what it was we were doing, it would not be called research, would it?"
       >
@@ -306,7 +306,7 @@ cheats:
 
   I'm sure the universe is full of intelligent life. It's just been too intelligent to come here:
     desc: Arthur C. Clarke
-    tags: [quote, humor, science]
+    tags: [quote, fun, science]
     notes: |
       > "I'm sure the universe is full of intelligent life. It's just been too intelligent to come here."
       >
@@ -410,7 +410,7 @@ cheats:
 
   Say hello to my little friend!:
     desc: Scarface, 1983
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "Say hello to my little friend!"
       >
@@ -418,7 +418,7 @@ cheats:
 
   I'm the king of the world!:
     desc: Titanic, 1997
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "I'm the king of the world!"
       >
@@ -426,7 +426,7 @@ cheats:
 
   They may take our lives, but they'll never take our freedom!:
     desc: Braveheart, 1995
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "They may take our lives, but they'll never take our freedom!"
       >
@@ -434,7 +434,7 @@ cheats:
 
   If you let my daughter go now, that'll be the end of it.:
     desc: Taken, 2008
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "If you let my daughter go now, that'll be the end of it. I will not look for you, I will not pursue you. But if you don't, I will look for you, I will find you, and I will kill you."
       >
@@ -442,7 +442,7 @@ cheats:
 
   It's alive! It's alive!:
     desc: Frankenstein, 1931
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "It's alive! It's alive!"
       >
@@ -450,7 +450,7 @@ cheats:
 
   Pay no attention to that man behind the curtain!:
     desc: The Wizard of Oz, 1939
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "Pay no attention to that man behind the curtain!"
       >
@@ -458,7 +458,7 @@ cheats:
 
   Just keep swimming:
     desc: Finding Nemo, 2003
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "Just keep swimming.."
       >
@@ -466,7 +466,7 @@ cheats:
 
   I feel the need - the need for speed!:
     desc: Top Gun
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "I feel the need - the need for speed!"
       >
@@ -474,7 +474,7 @@ cheats:
 
   You're gonna need a bigger boat:
     desc: Jaws
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "You're gonna need a bigger boat"
       >
@@ -482,7 +482,7 @@ cheats:
 
   The greatest teacher, failure is.:
     desc: Episode V - The Empire Strikes Back (1980) | Star Wars
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "The greatest teacher, failure is"
       >
@@ -490,7 +490,7 @@ cheats:
 
   The past can hurt. But the way I see it, you can either run from it or learn from it:
     desc: The Lion King
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "The past can hurt. But the way I see it, you can either run from it or learn from it."
       >
@@ -498,7 +498,7 @@ cheats:
 
   All those moments will be lost in time, like tears in rain:
     desc: Blade Runner
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "All those moments will be lost in time, like tears in rain."
       >
@@ -506,7 +506,7 @@ cheats:
 
   You think darkness is your ally?:
     desc: The Dark Knight Rises
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "Oh, you think darkness is your ally. But you merely adopted the dark; I was born in it, moulded by it. I didn't see the light until I was already a man, by then it was nothing to me but BLINDING! The shadows betray you, because they belong to me!"
       >
@@ -514,7 +514,7 @@ cheats:
 
   And I am Iron Man:
     desc: Avengers | Endgame
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "And I am Iron Man"
       >
@@ -522,7 +522,7 @@ cheats:
 
   I am inevitable:
     desc: Avengers | Endgame
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "I am inevitable"
       >
@@ -530,7 +530,7 @@ cheats:
 
   I have come here to chew bubblegum and kick ass...:
     desc: They Live, 1988
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "I have come here to chew bubblegum and kick ass... and I'm all out of bubblegum."
       >
@@ -538,7 +538,7 @@ cheats:
     links: [https://youtu.be/Wp_K8prLfso]
   You shall not pass!:
     desc: The Fellowship of the Ring | The Lord of the Rings
-    tags: [quote, movie]
+    tags: [quote, movies]
     notes: |
       > "You shall not pass!"
       >

@@ -19,7 +19,7 @@ commands:
   # gum
   gum input --placeholder "What's your name?":
     desc: Prompt for short text input, including password and default-value patterns
-    tags: [gum, input, interactive]
+    tags: [gum]
     notes:
       - sh: |
           # Basic text prompt
@@ -37,7 +37,7 @@ commands:
           Use this command for short live prompting in scripts, onboarding flows, and secret entry.
   gum write --placeholder "Enter description":
     desc: Prompt for multi-line text, notes, or pasted content
-    tags: [gum, write, multiline]
+    tags: [gum]
     notes:
       - sh: |
           # Open a multiline editor in the terminal
@@ -55,7 +55,7 @@ commands:
           This is the Gum equivalent of a mini text editor for longer-form answers and notes.
   gum choose "option1" "option2" "option3":
     desc: Choose one option from a list, with single or multi-select support
-    tags: [gum, menu]
+    tags: [gum]
     notes:
       - sh: |
           # Single-select prompt
@@ -73,7 +73,7 @@ commands:
           Great for interactive menus, environment selection, deployment targets, and guided task routing.
   gum confirm "Are you sure?":
     desc: Ask a yes/no confirmation and capture the result in shell scripts
-    tags: [gum, interactive]
+    tags: [gum]
     notes:
       - sh: |
           # Standard confirmation prompt
@@ -95,7 +95,7 @@ commands:
           This is ideal for destructive commands, deployment steps, and safety prompts in scripts.
   gum file .:
     desc: Pick a file or directory interactively from a folder
-    tags: [gum, file, picker]
+    tags: [gum, files]
     notes:
       - sh: |
           # Pick a file from the current directory
@@ -134,7 +134,7 @@ commands:
           This is a great choice for interactive search from pipelines, quick navigation, and choice filtering.
   gum format:
     desc: Render a Go template over a string, JSON, or structured input from stdin
-    tags: [gum, format, templating]
+    tags: [gum, format]
     notes:
       - sh: |
           # Basic template formatting
@@ -152,7 +152,7 @@ commands:
           Use Gum format for clean, templated terminal output and lightweight dynamic messaging.
   gum join:
     desc: Join multiple strings either vertically or horizontally for output layout
-    tags: [gum, join, layout]
+    tags: [gum, layout]
     notes:
       - sh: |
           # Join several text items horizontally
@@ -176,7 +176,7 @@ commands:
     links: [https://github.com/charmbracelet/gum]
   gum spin:
     desc: Show a spinner while a command is running and optionally stream output
-    tags: [gum, spin, progress]
+    tags: [gum]
     notes:
       - sh: |
           # Spin while running a shell command
@@ -194,7 +194,7 @@ commands:
           This is a standard progress pattern for long-running shell work in developer tooling and scripts.
   gum style:
     desc: Apply colors, borders, spacing, alignment, and styling to terminal text
-    tags: [gum, style, format]
+    tags: [gum, format]
     notes:
       - sh: |
           # Simple colored text
@@ -215,7 +215,7 @@ commands:
           Use this to build polished CLI output, status boxes, warnings, banners, and nicer shell prompts.
   gum table:
     desc: Render tabular output for CSV, TSV, or piped data
-    tags: [gum, table, ui]
+    tags: [gum, ui]
     notes:
       - sh: |
           # Basic CSV table
@@ -233,7 +233,7 @@ commands:
           Perfect for quick terminal dashboards, status summaries, and structured CLI output.
   gum pager:
     desc: Scroll through long output with a pager interface
-    tags: [gum, pager, output]
+    tags: [gum]
     notes:
       - sh: |
           # Page a log stream
@@ -251,7 +251,7 @@ commands:
           Use this for long output that is easier to read in a scrollable terminal buffer than a stream of raw lines.
   gum log:
     desc: Print structured log lines with levels and prefixes
-    tags: [gum, log, output]
+    tags: [gum, logs]
     notes:
       - sh: |
           # Info log
@@ -269,7 +269,7 @@ commands:
           Good for scripts that need readable status output without abandoning shell-native logging patterns.
   gum version-check:
     desc: Check whether the local Gum version matches the latest release or is behind
-    tags: [gum, version, tools]
+    tags: [gum, tools]
     notes:
       - sh: |
           # Check current version status
@@ -287,7 +287,7 @@ commands:
 cheats:
   gum | write a conventional commit message:
     desc: Use gum to write a conventional commit message
-    tags: [gum, git, commit]
+    tags: [gum, git]
     links: [https://github.com/charmbracelet/gum/blob/main/examples/commit.sh]
     notes:
       - sh: | #shell
@@ -321,7 +321,7 @@ cheats:
           gum confirm "Commit changes?" && git commit -m "$SUMMARY" -m "$DESCRIPTION"
   gum | git stage:
     desc: Use gum to stage changes in git
-    tags: [gum, git, stage]
+    tags: [gum, git]
     links: [https://github.com/charmbracelet/gum/blob/main/examples/git-stage.sh]
     notes:
       - sh: | #shell
@@ -360,7 +360,7 @@ cheats:
           gum spin --title "Converting to GIF" -- ffmpeg -i "$INPUT" -vf "fps=$FRAMERATE,scale=$WIDTH:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=$MAXCOLORS[p];[s1][p]paletteuse" "$BASENAME.gif"
   gum | full demo:
     desc: Use gum to run a full demo
-    tags: [gum, demo]
+    tags: [gum]
     links: [https://github.com/charmbracelet/gum/tree/main/examples]
     notes:
       - sh: | #shell
@@ -413,7 +413,7 @@ cheats:
           gum join --horizontal "$NICE_MEETING_YOU" "$CHEW_BUBBLE_GUM"
   gum | embedded in ruby scripts:
     desc: Use gum embedded in ruby scripts
-    tags: [gum, rb, embedded]
+    tags: [gum, rb]
     links: [https://github.com/charmbracelet/gum/blob/main/examples/gum.rb]
     notes:
       - ruby: | #ruby
@@ -449,7 +449,7 @@ cheats:
           end
   gum | Add example of magic trick:
     desc: Use gum to perform a magic trick
-    tags: [gum, magic, trick]
+    tags: [gum]
     links: [https://github.com/charmbracelet/gum/blob/main/examples/magic.sh]
     notes:
       - sh: | #shell
@@ -558,7 +558,7 @@ cheats:
           gum file
   gum | show usage with skate:
     desc: Show usage of gum with skate
-    tags: [gum, skate, usage]
+    tags: [gum, skate]
     links: [https://github.com/charmbracelet/gum/blob/main/examples/skate.sh]
     notes:
       - sh: | #shell
@@ -571,7 +571,7 @@ cheats:
           skate list --keys-only "$DATABASE" | gum filter | xargs -I {} skate get {}"$DATABASE"
   gum | filter key value:
     desc: Use gum to filter key value pairs
-    tags: [gum, filter, key, value]
+    tags: [gum, filter]
     links: [https://github.com/charmbracelet/gum/tree/main/examples]
     notes:
       - sh: | #shell

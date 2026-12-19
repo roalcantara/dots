@@ -26,7 +26,7 @@ bookmarks:
     desc: Weekly newsletter about the development of Neovim
   https://youtu.be/zHTeCSVAFNY:
     desc: From 0 to IDE in NEOVIM from scratch | FREE COURSE // EP 1
-    tags: [colorscheme, telescope, treesitter]
+    tags: [vim, colors, telescope, tree-sitter]
   https://youtu.be/4zyZ3sw_ulc:
     tags: [ide, vim]
     desc: A BEAUTIFUL neovim config with Lazy | FREE COURSE // EP 2

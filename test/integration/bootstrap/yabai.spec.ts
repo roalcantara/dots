@@ -72,9 +72,9 @@ describe("scripting addition step", () => {
   function run(os: string, ybExits = 0) {
     const t = mkdtempSync(join(tmpdir(), "yabai-sa-step-"));
     try {
-      mkdirSync(join(t, "config", "bin"), { recursive: true });
-      writeFileSync(join(t, "config", "bin", "yb"), `#!/bin/sh\necho "$@" >> "${t}/yb.calls"\nexit ${ybExits}\n`);
-      chmodSync(join(t, "config", "bin", "yb"), 0o755);
+      mkdirSync(join(t, ".local", "bin"), { recursive: true });
+      writeFileSync(join(t, ".local", "bin", "yb"), `#!/bin/sh\necho "$@" >> "${t}/yb.calls"\nexit ${ybExits}\n`);
+      chmodSync(join(t, ".local", "bin", "yb"), 0o755);
       const r = runStep("yabai/scripting-addition.sh", {
         PATH: `${t}:/usr/bin:/bin`,
         HOME: t,
@@ -88,7 +88,7 @@ describe("scripting addition step", () => {
     }
   }
 
-  it("runs the repo's yb sa on macOS, and never fails the bootstrap", () => {
+  it("runs the linked ~/.local/bin/yb sa on macOS, and never fails the bootstrap", () => {
     const r = run("Darwin", 1);
     expect(r.code).toBe(0);
     expect(r.calls.trim()).toBe("sa");

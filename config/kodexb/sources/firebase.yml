@@ -4,7 +4,7 @@ bookmarks:
     desc: Firebase Extensions Hub | Find extensions to build an app quickly and easily
   https://youtu.be/2u6Zb36OQjM:
     desc: Getting started with Cloud Functions
-    tags: [firebase, cloud-function]
+    tags: [firebase, serverless]
   https://youtu.be/ORrvrVEHJz4:
     tags: [firebase, coding]
     desc: Firebase Predictions
@@ -299,12 +299,12 @@ commands:
 
   curl -X PUT localhost:4400/functions/disableBackgroundTriggers:
     desc: Disable background triggers (e.g. pub/sub, firestore, auth) in Emulator Suite
-    tags: [firebase, pub-sub, firestore, auth]
+    tags: [firebase, pubsub, firestore, auth]
     links:
       - Firebase Local Emulator Suite: https://firebase.google.com/docs/emulator-suite/install_and_configure
   curl -X PUT localhost:4400/functions/enableBackgroundTriggers:
     desc: Enable background triggers (e.g. pub/sub, firestore, auth) in Emulator Suite
-    tags: [firebase, pub-sub, firestore, auth]
+    tags: [firebase, pubsub, firestore, auth]
     links:
       - Firebase Local Emulator Suite: https://firebase.google.com/docs/emulator-suite/install_and_configure
 
@@ -334,15 +334,15 @@ commands:
 
   gsutil cp my-file.txt gs://consorciei-p2p.appspot.com/clients/rodobens/shares_upload:
     desc: Upload a local file named my-file.txt to a bucket named consorciei-p2p.appspot.com
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
 
   gsutil ls gs://://consorciei-p2p.appspot.com:
     desc: List files in a bucket named consorciei-p2p.appspot.com
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
 
   gsutil cp gs://://consorciei-p2p.appspot.com my-downloaded-file.txt:
     desc: Download a file named my-file.txt from a bucket named consorciei-p2p.appspot.com to the local machine with the name my-downloaded-file.txt
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
 cheats:
   firestore/queries/OR:
     desc: Firestore Query OR

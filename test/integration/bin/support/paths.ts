@@ -9,8 +9,15 @@ export const repoRoot = resolve(here, "../../../..");
 export const binRoot = join(repoRoot, "config/bin");
 export const fixturesDir = join(here, "..", "fixtures");
 
+/**
+ * The script under test: `XC_<NAME>` if set, else config/bin/<name>, else ~/.local/bin/<name> for a tool that left
+ * config/bin for its own repository (yb: github.com/roalcantara/yb, installed by the Brewfile).
+ */
 export function scriptPath(name: string): string {
-  return Bun.env[`XC_${name.toUpperCase().replace(/-/g, "_")}`] ?? join(binRoot, name);
+  const fromEnv = Bun.env[`XC_${name.toUpperCase().replace(/-/g, "_")}`];
+  if (fromEnv) return fromEnv;
+  const inRepo = join(binRoot, name);
+  return existsSync(inRepo) ? inRepo : join(homedir(), ".local/bin", name);
 }
 
 /** Reads a fixture below `fixtures/sptrack`. */
