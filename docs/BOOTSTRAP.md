@@ -112,6 +112,7 @@ does, when it skips, and whether it can ask for input.
 | `brew` | `bootstrap:brew:install` | post-packages | all, when brew is missing | Installs Homebrew | `skip_if`: any brew on PATH or in a prefix | yes (sudo) |
 | `brew` | `bootstrap:brew:config-link` | post-packages | all | Links `~/.config/homebrew` into the repo for brew's trust store | `skip_if`: the path exists | no |
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
+| `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
 | `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | macOS | Moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated | — | no |
 | `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
@@ -135,7 +136,7 @@ does, when it skips, and whether it can ask for input.
 | `nvim` | `bootstrap:nvim:plugins` | `bootstrap` task | desktop | `nvim --headless "+Lazy! restore"` | `sources`: `config/nvim/lazy-lock.json` | no |
 | _(always last)_ | `bootstrap:brew:remind` | `bootstrap` task | all | Repeats the `brew-bundle.failed` warning | — | no |
 
-Tiling is covered by `bootstrap:yabai:scripting-addition`, `bootstrap:borders:build`, and the LaunchAgents in
+Tiling is covered by `bootstrap:yabai:yb-link`, `bootstrap:yabai:scripting-addition`, `bootstrap:borders:build`, and the LaunchAgents in
 `config/mise/conf.d/macos.toml` (packages, links, the fn key, the SwiftBar login item); [`docs/TILING.md`](TILING.md)
 has the manual steps that follow.
 

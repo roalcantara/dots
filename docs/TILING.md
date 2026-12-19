@@ -15,7 +15,7 @@ The design and its trade-offs are in the
 | Part                 | What it does                                                    | Where                                                                             |
 | -------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | yabai                | Tiles windows (bsp), keeps ten labelled spaces                  | [`config/yabai/yabairc`](../config/yabai/yabairc)                                 |
-| `yb`                 | The yabai actions every fn key calls (`yb --help`)              | [`config/bin/yb`](../config/bin/yb)                                               |
+| `yb`                 | The yabai actions every fn key calls (`yb --help`)              | [roalcantara/yb](https://github.com/roalcantara/yb), linked to `~/.local/bin/yb` |
 | Karabiner-Elements   | Turns fn combinations into `yb` calls, before macOS sees them   | [`config/karabiner/src/bindings.ts`](../config/karabiner/src/bindings.ts)         |
 | JankyBorders         | Outlines the focused window (qeesung's fork, built from source) | [`config/borders/bordersrc`](../config/borders/bordersrc)                         |
 | SwiftBar             | The space strip in the menu bar (`yb bar`)                      | [`config/swiftbar/plugins/spaces.sh`](../config/swiftbar/plugins/spaces.sh)       |
@@ -94,6 +94,23 @@ To add one:
 Packages, links, the fn key, SwiftBar, JankyBorders and the yabai scripting addition are bootstrap steps; the list
 and their up-to-date checks are in [BOOTSTRAP.md](BOOTSTRAP.md#steps). The manual steps below are what bootstrap
 cannot do itself.
+
+### `yb`, the Rust binary
+
+`yb` is a native binary from [roalcantara/yb](https://github.com/roalcantara/yb), built by the Brewfile's
+`cargo "yb"` line into `$CARGO_HOME/bin/yb`; `bootstrap:yabai:yb-link` links `~/.local/bin/yb` to it, the path
+Karabiner, yabai, SwiftBar and Raycast call. It needs neither `usage` nor `jq` at run time, and `yb --version` prints
+`0.0.0` because it is built from source (only the release archives carry their version).
+
+- **Update:** change the tag on the Brewfile line, then `brew bundle --file config/homebrew/Brewfile`.
+- **Roll back to the zsh script** (one step, from the dots checkout):
+
+  ```bash
+  g show "$(g rev-list -n 1 HEAD -- config/bin/yb)^:config/bin/yb" > config/bin/yb && chmod +x config/bin/yb && ln -sfn ~/.local/share/dots/config/bin/yb ~/.local/bin/yb
+  ```
+
+  The script needs `usage` and `jq` on PATH (both in the Brewfile). Undo it with `rm config/bin/yb` and
+  `mise run bootstrap:yabai:yb-link`.
 
 ### Once per machine, by hand
 

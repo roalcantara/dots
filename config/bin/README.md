@@ -25,7 +25,6 @@ During `mise bootstrap`, all executable scripts in `config/bin/` are symlinked i
 | [`gitx`](gitx) | Interactive Git rebase and history dispatcher | `gitx fzl` |
 | [`psc`](psc) / [`pss`](pss) | Gopass secret copier (`psc`) and revealer (`pss`) | `psc github/token` |
 | [`zsys`](zsys) | Path, environment, and system diagnostics | `zsys --help` |
-| [`yb`](yb) | macOS Yabai tiling manager helper | `yb --help` |
 | [`sptrack`](sptrack) | Superpowers plan tracker column for Rex (⌥⌘S) | `sptrack --once` |
 
 ## Authoring conventions
