@@ -2363,7 +2363,7 @@ commands:
 
   sysctl hw.cpu64bit_capable:
     desc: Print system information
-    tags: [arch]
+    tags: [cpu]
   echo "You are on a "$(getconf LONG_BIT)"-bit architecture":
     desc: Print configuration values
     tags: [getconf]
