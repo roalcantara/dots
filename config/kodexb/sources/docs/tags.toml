@@ -17,29 +17,9 @@ aliases = ["binary_search"]
 ["check-in"]
 aliases = ["check_in"]
 
-# cloud_function (1) → convention: underscore or space: use a hyphen
-["cloud-function"]
-aliases = ["cloud_function"]
-
 # code_review (2) → convention: underscore or space: use a hyphen
 ["code-review"]
 aliases = ["code_review"]
-
-# coordinate_system (1) → convention: underscore or space: use a hyphen
-["coordinate-system"]
-aliases = ["coordinate_system"]
-
-# data_science (1) → convention: underscore or space: use a hyphen
-["data-science"]
-aliases = ["data_science"]
-
-# data_structure (1) → convention: underscore or space: use a hyphen
-["data-structure"]
-aliases = ["data_structure"]
-
-# decision_making (1) → convention: underscore or space: use a hyphen
-["decision-making"]
-aliases = ["decision_making"]
 
 # design_system (14) → convention: underscore or space: use a hyphen
 ["design-system"]
@@ -87,7 +67,7 @@ aliases = ["semantic_release"]
 
 # serverles (3) → similar: 1 edit(s) from serverless
 ["serverless"]
-aliases = ["serverles"]
+aliases = ["serverles", "cloud_function", "cloud-function"]
 
 # sliding_window (6) → convention: underscore or space: use a hyphen
 ["sliding-window"]
@@ -118,7 +98,20 @@ aliases = ["use_case"]
 # companies asking a LeetCode problem, and sheet, trick, visualizer, quickstart, checked against their entries.
 
 ["-"]
-aliases = ["general", "common", "overview", "info", "definition", "help"]
+aliases = [
+  "general",
+  "common",
+  "overview",
+  "info",
+  "definition",
+  "help",
+  "basics",
+  "community",
+  "concepts",
+  "demo",
+  "embedded",
+  "enterprise",
+]
 
 ["github"]
 aliases = ["github-actions"]
@@ -157,7 +150,7 @@ aliases = ["blog"]
 aliases = ["bookmark"]
 
 ["career"]
-aliases = ["resume", "cover letter", "job application"]
+aliases = ["resume", "cover letter", "job application", "application"]
 
 ["charts"]
 aliases = ["visualization", "chart"]
@@ -169,13 +162,13 @@ aliases = ["cheatsheet"]
 aliases = ["coding_pattern"]
 
 ["config"]
-aliases = ["configuration"]
+aliases = ["configuration", "cosmiconfig", "editorconfig"]
 
 ["crypto"]
 aliases = ["crypt"]
 
 ["db"]
-aliases = ["database", "rdbms"]
+aliases = ["database", "rdbms", "geospatial"]
 
 ["dev"]
 aliases = ["developer", "devexp"]
@@ -193,16 +186,13 @@ aliases = ["documentation"]
 aliases = ["1d_dynamic_programming", "2d_dynamic_programming"]
 
 ["eda"]
-aliases = ["eventbu"]
+aliases = ["eventbu", "bus"]
 
 ["english"]
 aliases = ["vocabulary", "cefr"]
 
 ["filter"]
 aliases = ["filtering"]
-
-["finance"]
-aliases = ["budget"]
 
 ["format"]
 aliases = ["formatter", "formatting"]
@@ -256,10 +246,15 @@ aliases = ["linter", "megalinter"]
 aliases = ["maco"]
 
 ["math"]
-aliases = ["math_geometry", "geometry"]
+aliases = [
+  "math_geometry",
+  "geometry",
+  "coordinate_system",
+  "coordinate-system",
+]
 
 ["node"]
-aliases = ["nodejs"]
+aliases = ["nodejs", "cluster"]
 
 ["notifications"]
 aliases = ["notification"]
@@ -319,10 +314,10 @@ aliases = ["shells"]
 aliases = ["socket"]
 
 ["speckit"]
-aliases = ["specify", "constitution", "taskstoissues"]
+aliases = ["specify", "constitution", "taskstoissues", "assessment"]
 
 ["support"]
-aliases = ["customer_succes"]
+aliases = ["customer_succes", "bug"]
 
 ["term"]
 aliases = ["terminal"]
@@ -343,10 +338,7 @@ aliases = ["acompanhamento", "tracker"]
 aliases = ["window-manager", "tiling", "virtual-desktops"]
 
 ["vim"]
-aliases = ["neovim", "vi"]
-
-["wireless"]
-aliases = ["wireles"]
+aliases = ["neovim", "vi", "colorscheme"]
 
 ["yaml"]
 aliases = ["yml"]
@@ -356,6 +348,77 @@ aliases = ["yoututbe"]
 
 ["agents"]
 aliases = ["agentic governance"]
+
+# ---- Accepted on 2026-12-18 by /kb:tags --all: fewest, shortest tags; one word for a compound.
+
+["archive"]
+
+["bash"]
+
+["chat"]
+
+["complexity"]
+
+["css"]
+
+["cue"]
+
+["ddd"]
+
+["deno"]
+
+["docusign"]
+
+["android"]
+aliases = ["adb"]
+
+["queue"]
+aliases = ["amqp"]
+
+["design"]
+aliases = ["audit", "delight", "emphasis", "focus"]
+
+["cli"]
+aliases = ["cmd"]
+
+["git"]
+aliases = ["commit"]
+
+["unix"]
+aliases = ["cal", "cut"]
+
+["gel"]
+aliases = ["edgedb", "edgeql"]
+
+["js"]
+aliases = ["esmodule"]
+
+["browser"]
+aliases = ["extension"]
+
+["aws"]
+aliases = ["fargate"]
+
+["sec"]
+aliases = ["security", "expired"]
+
+["perms"]
+aliases = ["permissions", "chown"]
+
+["wifi"]
+aliases = ["wireles", "wireless", "airport"]
+
+["money"]
+aliases = ["budget", "finance", "diy"]
+
+["data"]
+aliases = ["data_science", "data-science"]
+
+["dsa"]
+aliases = ["data_structure", "data-structure"]
+
+["decisions"]
+aliases = ["decision_making", "decision-making"]
 
 # ---- Suggestions: signals that read meaning, which only you can confirm. Uncomment a table to accept it.
 
