@@ -114,6 +114,10 @@
 #USAGE example "yb focus west"
 
 setopt no_unset pipe_fail
+# Builtins instead of date, stat and mkdir processes: yabai's signals run yb several times per focus change.
+zmodload zsh/datetime
+zmodload -F zsh/stat b:zstat
+zmodload -F zsh/files b:zf_mkdir
 
 binfile="$HOME/.local/state/dots/yabai-bin"
 yabai="${DOTS_YABAI:-}"
@@ -123,8 +127,17 @@ logfile="$HOME/.local/state/dots/yb.log"
 args="$*"
 
 log() {
-  mkdir -p "${logfile:h}"
-  print -r -- "$(date '+%F %T') yb $args: $*" >>"$logfile"
+  local now
+  zf_mkdir -p "${logfile:h}"
+  strftime -s now '%F %T' "$EPOCHSECONDS"
+  print -r -- "$now yb $args: $*" >>"$logfile"
+}
+
+# Reads one field of a yabai reply into REPLY without starting jq: a string's text, or a number or boolean as is.
+jfield() {
+  REPLY=""
+  [[ $1 =~ "\"$2\":[[:space:]]*(\"([^\"]*)\"|[^,}[:space:]]+)" ]] || return 1
+  if [[ ${match[1]} == \"* ]]; then REPLY="${match[2]}"; else REPLY="${match[1]}"; fi
 }
 
 # Y runs a yabai command and logs a failure; Yq is for first attempts that have a fallback.
@@ -153,25 +166,39 @@ kb() { open "raycast://extensions/roalcantara/kb/$1"; }
 # can be read back in order with `yb log`. Kept under ~512 KB.
 tracefile="$HOME/.local/state/dots/tiling.log"
 trace() {
-  mkdir -p "${tracefile:h}"
-  print -r -- "[$(date '+%F %T')] $*" >>"$tracefile"
-  if [[ $(stat -f %z "$tracefile" 2>/dev/null || echo 0) -gt 524288 ]]; then
+  local now size
+  zf_mkdir -p "${tracefile:h}"
+  strftime -s now '%F %T' "$EPOCHSECONDS"
+  print -r -- "[$now] $*" >>"$tracefile"
+  zstat -A size +size -- "$tracefile" 2>/dev/null || size=(0)
+  if ((size[1] > 524288)); then
     tail -n 2000 "$tracefile" >"$tracefile.tmp" && mv "$tracefile.tmp" "$tracefile"
   fi
 }
 
-# Where the keyboard is: "<label> on display <n>".
+# Where the keyboard is: "<label> on display <n>" (the index when the space has no label).
 where() {
-  "$yabai" -m query --spaces --space 2>/dev/null |
-    jq -r '"\(if (.label // "") != "" then .label else (.index | tostring) end) on display \(.display)"' 2>/dev/null
+  local json label
+  json="$("$yabai" -m query --spaces --space 2>/dev/null)" && [[ -n $json ]] || return 0
+  jfield "$json" label
+  label="$REPLY"
+  [[ -n $label ]] || { jfield "$json" index && label="$REPLY"; }
+  jfield "$json" display
+  print -r -- "$label on display $REPLY"
 }
 
 trace_event() {
-  local name="$1" detail
+  local name="$1" detail json app id space
   case "$name" in
     window_created | window_focused | application_front_switched)
-      detail="$("$yabai" -m query --windows --window "${YABAI_WINDOW_ID:-}" 2>/dev/null |
-        jq -r '"\(.app) #\(.id) on space \(.space), display \(.display)"' 2>/dev/null)" ;;
+      if json="$("$yabai" -m query --windows --window "${YABAI_WINDOW_ID:-}" 2>/dev/null)" && [[ -n $json ]]; then
+        jfield "$json" app && app="$REPLY"
+        jfield "$json" id && id="$REPLY"
+        jfield "$json" space && space="$REPLY"
+        jfield "$json" display
+        detail="${app:-?} #${id:-?} on space ${space:-?}, display ${REPLY:-?}"
+      fi
+      ;;
     window_destroyed) detail="#${YABAI_WINDOW_ID:-?}" ;;
     *) detail="now $(where)" ;;
   esac
@@ -705,24 +732,29 @@ arrange() {
 # in macOS native fullscreen, where it would only frame the screen; borders refuses width=0. Runs after each zoom,
 # on focus changes and on space changes (entering fullscreen moves the window to its own space; yabairc), but only
 # messages borders when the colour must change: a message while Mission Control has the outlines hidden left them
-# hidden afterwards. The last colour is kept with borders' pid, so a restarted borders gets it again.
+# hidden afterwards. The last colour is kept with borders' pid, so a restarted borders gets it again. While that
+# pid is alive and the colour is unchanged it returns without pgrep (~15 ms): the common case on every signal.
 BORDER_NORMAL='gradient(top_left=0xee33ccff,bottom_right=0xee00ff99)'
 BORDER_ZOOMED='0xffffb000'
 BORDER_HIDDEN='0x00000000'
 border() {
-  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" flags colour want state
+  local borders="${DOTS_BORDERS:-$HOME/.local/share/janky-borders/bin/borders}" json colour want state pid saved
   [[ -x $borders ]] || return 0
-  flags="$("$yabai" -m query --windows --window 2>/dev/null |
-    jq -r '"\((."has-fullscreen-zoom" // false) or (."has-parent-zoom" // false)) \(."is-native-fullscreen" // false)"' 2>/dev/null)"
-  case "$flags" in
-    *" true") colour="$BORDER_HIDDEN" ;;
-    "true "*) colour="$BORDER_ZOOMED" ;;
-    *) colour="$BORDER_NORMAL" ;;
-  esac
+  json="$("$yabai" -m query --windows --window 2>/dev/null)" || json=""
+  if jfield "$json" is-native-fullscreen && [[ $REPLY == true ]]; then
+    colour="$BORDER_HIDDEN"
+  elif { jfield "$json" has-fullscreen-zoom && [[ $REPLY == true ]]; } ||
+    { jfield "$json" has-parent-zoom && [[ $REPLY == true ]]; }; then
+    colour="$BORDER_ZOOMED"
+  else
+    colour="$BORDER_NORMAL"
+  fi
   state="$HOME/.local/state/dots/border"
+  [[ -r $state ]] && read -r pid saved <"$state"
+  [[ ${saved:-} == "$colour" && -n ${pid:-} ]] && kill -0 "$pid" 2>/dev/null && return 0
   want="$(pgrep -x borders 2>/dev/null | head -n 1) $colour"
   [[ -r $state && "$(<"$state")" == "$want" ]] && return 0
-  "$borders" "active_color=$colour" && mkdir -p "${state:h}" && print -r -- "$want" >"$state"
+  "$borders" "active_color=$colour" && zf_mkdir -p "${state:h}" && print -r -- "$want" >"$state"
 }
 
 # Whether window $1 is on space $2 (an index), waiting a moment for it to land.
@@ -852,12 +884,15 @@ main() {
 
 main "$@"
 rc=$?
+# Keys are traced; yabai's own signals are not (event traces itself, border runs on every focus change).
 case "$1" in
-  bar | log | event | load-sa) ;;
+  bar | log | event | load-sa | border) ;;
   *)
     now=""
     [[ ${YB_TRACE_WHERE:-1} != 0 && -x $yabai ]] && now="$(where)"
-    trace "[${YB_KEY:-cli}] [yb $args] $([[ $rc == 0 ]] && print ok || print "exit $rc")${now:+ · now $now}"
+    result="exit $rc"
+    ((rc == 0)) && result=ok
+    trace "[${YB_KEY:-cli}] [yb $args] $result${now:+ · now $now}"
     ;;
 esac
 exit $rc

@@ -1095,7 +1095,7 @@ describe("yb border", () => {
     writeFileSync(borders, '#!/bin/sh\nprintf \'borders %s\\n\' "$*" >> "$YB_STUB_LOG"\ncase " $* " in *" width=0 "*|*" width=0.0 "*) exit 1 ;; esac\n');
     chmodSync(borders, 0o755);
     pgrep = join(dir, "pgrep");
-    writeFileSync(pgrep, '#!/bin/sh\necho "${BORDERS_PID:-100}"\n');
+    writeFileSync(pgrep, '#!/bin/sh\nprintf \'pgrep %s\\n\' "$*" >> "$YB_STUB_LOG"\necho "${BORDERS_PID:-100}"\n');
     chmodSync(pgrep, 0o755);
   });
   const state = () => join(home, ".local/state/dots/border");
@@ -1160,6 +1160,22 @@ describe("yb border", () => {
   it("re-checks on every space change (entering fullscreen moves the window to its own space)", () => {
     const rc = readFileSync(join(import.meta.dir, "../../../config/yabai/yabairc"), "utf8");
     expect(rc).toMatch(/event=space_changed label=border_space_changed action="\$HOME\/\.local\/bin\/yb border"/);
+  });
+
+  it("skips pgrep while the borders it last coloured is still running and the colour is unchanged", () => {
+    rmSync(state(), { force: true });
+    const alive = String(process.pid); // a process that is surely running, as borders would be
+    const run = () => yb(["border"], { DOTS_BORDERS: borders, YB_STUB_QUERY: PLAIN, BORDERS_PID: alive }).calls;
+    expect(run().filter((c) => c.startsWith("pgrep "))).toEqual(["pgrep -x borders"]);
+    expect(run().filter((c) => c.startsWith("pgrep ") || c.startsWith("borders "))).toEqual([]);
+  });
+
+  it("is not traced: yabai runs it on every focus change", () => {
+    rmSync(state(), { force: true });
+    const trace = join(home, ".local/state/dots/tiling.log");
+    rmSync(trace, { force: true });
+    yb(["border"], { DOTS_BORDERS: borders, YB_STUB_QUERY: PLAIN });
+    expect(existsSync(trace) ? readFileSync(trace, "utf8") : "").not.toContain("[yb border]");
   });
 
   it("uses the same normal colour as config/borders/bordersrc", () => {
