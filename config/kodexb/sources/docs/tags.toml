@@ -261,7 +261,7 @@ aliases = ["aws_lambda"]
 broader = ["aws", "serverless"]
 
 ["learn"]
-aliases = ["codelab", "guide", "lang", "xp"]
+aliases = ["codelab", "guide", "lang"]
 
 ["leetcode"]
 aliases = ["neetcode"]
@@ -962,7 +962,7 @@ broader = ["heroes"]
 broader = ["heroes"]
 
 ["fun"]
-aliases = ["humor", "cat"]
+aliases = ["humor"]
 
 ["files"]
 aliases = ["file", "file-manager"]
@@ -1057,7 +1057,6 @@ broader = ["sec"]
 broader = ["ai"]
 
 ["gcs"]
-aliases = ["datastore"]
 broader = ["gcp"]
 
 ["calc"]
@@ -1782,10 +1781,6 @@ broader = ["js"]
 # vscode (19) → stackoverflow: Stack Overflow's master tag for vscode
 # ["vs-code"]
 # aliases = ["vscode"]
-
-# xp (53) → stackoverflow: Stack Overflow's master tag for xp
-# ["windows-xp"]
-# aliases = ["xp"]
 
 # ---- Used once, with no proposal: keep if it names something real, else add it as an alias above.
 #   adb
