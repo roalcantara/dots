@@ -448,7 +448,7 @@ def lastof: .[length - 1];
 # The scripting addition needs SIP partly off, the arm64e boot argument, and a sudoers rule pinned to
 # yabai's hash so `sudo -n yabai --load-sa` works at login. Only warns; never fails the bootstrap.
 # Homebrew's yabai is the default; a build of another fork (e.g. one with macOS support upstream lacks)
-# is chosen per machine. The launchd agent runs `yb run` and yabairc `yb load-sa`, so both follow.
+# is chosen per machine. The launchd agent execs it (macos.toml) and yabairc runs `yb load-sa`, so both follow.
 use_yabai() {
   if [[ $1 == brew ]]; then
     rm -f "$binfile"

@@ -112,7 +112,7 @@ cannot do itself.
 
 yabai 7.1.25 rejects macOS 27, so its scripting addition loads and does nothing. Until a release supports
 it, a fork can stand in ([asmvik/yabai#2802](https://github.com/asmvik/yabai/issues/2802) lists the offsets;
-read the fork's diff before building it). The agent runs `yb run` and yabairc `yb load-sa`, and both use the
+read the fork's diff before building it). The agent and yabairc's `yb load-sa` both use the
 binary `yb use` chose on this machine (`~/.local/state/dots/yabai-bin`), so switching is:
 
 1. Build the fork outside the repo and copy `bin/yabai` somewhere that lasts, e.g. `~/.local/share/yabai-fork/`.
@@ -383,3 +383,4 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | No outline on the focused window                     | borders missed a change (e.g. left fullscreen through Mission Control): `rm ~/.local/state/dots/border; yb border`  |
 | The menu bar strip is stale or missing               | `open -g 'swiftbar://refreshplugin?name=spaces'`; `yb bar` in a terminal shows what SwiftBar gets                   |
 | yabai stopped                                        | `launchctl kickstart -k gui/$(id -u)/dev.mise.yabai`                                                                |
+| yabai quits at every start                           | Accessibility refused: `log show --last 5m --predicate 'process == "yabai"' \| grep event=trusted` shows `result=0`; `src` must be yabai's own pid (the agent must exec it, not run it under usage) |
