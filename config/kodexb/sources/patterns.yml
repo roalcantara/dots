@@ -2,7 +2,7 @@ cheats:
   # DESIGN PATTERNS
   Top Client Architecture Patterns:
     desc: MVC x MVP x MVVM x MVVM-C
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     links:
       - Client Arch patterns: https://newsletter.techworld-with-milan.com/p/what-is-the-difference-between-mvc
       - Everything You NEED to Know About Client Architecture Patterns: https://youtu.be/I5c7fBgvkNY
@@ -34,7 +34,7 @@ cheats:
             D -->|Complex Navigation| F[VIPER]
   Top Software Architecture Patterns:
     desc: Monolithic x Layered x Clean x Microservices x Event-Driven x Space-based x Microkernel x Peer-to-Peer x Cloud-native x CQRS x Hexagonal
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     links:
       - Top 5 Most Used Architecture Patterns: https://youtu.be/f6zXyq4VPP8
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
@@ -74,7 +74,7 @@ cheats:
             D -->|Reactive & Event-Based| E
   Monolithic Architecture:
     desc: Single-tiered where components are interconnected and interdependent
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Monolithic Architecture
@@ -128,7 +128,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Layered Architecture:
     desc: Organizes code into layers with specific roles
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Layered Architecture
@@ -176,7 +176,7 @@ cheats:
       - Layered Architecture: https://oreilly.com/library/view/software-architecture-patterns/9781491971437/ch01.html
   Microservices Architecture:
     desc: Independent, small, modular services
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Microservices Architecture
@@ -213,7 +213,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Microkernel Architecture (Plug-in Architecture):
     desc: Core system with pluggable components/extensions
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Microkernel Architecture (Plug-in Architecture)
@@ -248,7 +248,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Peer-to-Peer Architecture:
     desc: Network of nodes sharing resources
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Peer-to-Peer Architecture
@@ -284,7 +284,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Cloud-native Architecture:
     desc: Designed for cloud scalability and flexibility
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Cloud-native Architecture
@@ -320,7 +320,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Hexagonal Architecture (Ports and Adapters):
     desc: Allows an application to be equally driven by users or programs
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Hexagonal Architecture (Ports and Adapters)
@@ -356,7 +356,7 @@ cheats:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   Clean Architecture:
     desc: Focuses on separation of concerns
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     links:
       - Top 5 Most Used Architecture Patterns: https://youtu.be/f6zXyq4VPP8
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
@@ -1172,7 +1172,7 @@ commands:
     # CLIENT ARCHITECTURE PATTERNS
   MVC | Model-View-Controller:
     desc: Separates App logic into three interconnected components
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     notes:
       md: |
         # MVC: Model-View-Controller
@@ -1220,7 +1220,7 @@ commands:
       - Everything You NEED to Know About Client Architecture Patterns: https://youtu.be/I5c7fBgvkNY
   MVP | Model-View-Presenter:
     desc: Enhances MVC by introducing a Presenter in event-driven environments
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     notes:
       md: |
         # MVP | Model-View-Presenter
@@ -1267,7 +1267,7 @@ commands:
       - Everything You NEED to Know About Client Architecture Patterns: https://youtu.be/I5c7fBgvkNY
   MVI | Model-View-Intent:
     desc: Unidirectional data flow, ensuring that, given a state, the UI remains consistent
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     notes:
       md: |
         # MVI | Model-View-Intent
@@ -1312,7 +1312,7 @@ commands:
       - Client Arch patterns: https://newsletter.techworld-with-milan.com/p/what-is-the-difference-between-mvc
   MVVM | Model-View-ViewModel:
     desc: Binds data between the view and model, with the ViewModel mediating the interaction
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     notes:
       - md: |
           # Model-View-ViewModel (MVVM)
@@ -1360,7 +1360,7 @@ commands:
       - Everything You NEED to Know About Client Architecture Patterns: https://youtu.be/I5c7fBgvkNY
   MVVM-C | MVVM with Coordinators:
     desc: Extends MVVM by adding coordinators for navigation and flow control.
-    tags: [architecture, patterns]
+    tags: [arch, patterns]
     notes:
       md: |
         # MVVM-C (MVVM with Coordinators)
@@ -1467,7 +1467,7 @@ commands:
   # SOFTWARE ARCHITECTURE PATTERNS
   EDA | Event-Driven Architecture:
     desc: System state changes are broadcasted as events
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Event-Driven Architecture
@@ -1534,7 +1534,7 @@ commands:
       - Event-Driven Architecture: https://youtube.com/watch?v=STKCRSUsyP0
   Space-based Architecture:
     desc: Eliminates the need for a relational database
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Space-based Architecture
@@ -1570,7 +1570,7 @@ commands:
       - Top 10 Architectural Patterns: https://newsletter.techworld-with-milan.com/p/top-10-architectural-patterns
   CQRS | Command-Query Responsibility Segregation Architecture:
     desc: Separates read and write operations
-    tags: [patterns, architecture]
+    tags: [patterns, arch]
     notes:
       md: |
         # Command-Query Responsibility Segregation Architecture (CQRS)

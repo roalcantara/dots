@@ -56,7 +56,7 @@ cheats:
               - You should see a message like "authenticated via ssh key."
   OpenSSH Public and Private Keys Name Scheme:
     desc: Naming convention for OpenSSH keys
-    tags: [ssh, naming]
+    tags: [ssh, patterns]
     links: [https://superuser.com/a/1261644]
     notes:
       - md: | #markdown
@@ -219,18 +219,18 @@ commands:
 
   ssh-keygen -t ed25519 -C "rogerio.alcantara@gmail.com" -f ~/.ssh/keys/id_ed25519.key:
     desc: Create an SSH key pair id_ed25519 using the Ed25519 algorithm
-    tags: [ssh, keygen]
+    tags: [ssh]
     links: [https://docs.github.com/en/github/authenticating-to-github/about-ssh]
   ssh-keygen -t rsa -b 4096 -C "rogerio.alcantara@gmail.com" -f ~/.ssh/keys/id_rsa.key:
     desc: Create an SSH key pair id_rsa using the RSA algorithm
-    tags: [ssh, keygen]
+    tags: [ssh]
     links: [https://docs.github.com/en/github/authenticating-to-github/about-ssh]
   ssh-keygen -lf ~/.ssh/public_key.pub:
     desc: Show fingerprint from public key
-    tags: [ssh, fingerprint]
+    tags: [ssh]
   ssh-keygen -lv -f ~/.ssh/public_key.pub:
     desc: Show details of public key
-    tags: [ssh, fingerprint]
+    tags: [ssh]
 
   ssh-add --apple-use-keychain ~/.ssh/keys/id_ed25519_github.key:
     desc: Add id_ed25519_github key to the SSH agent
@@ -246,17 +246,17 @@ commands:
     links: [https://freecodecamp.org/news/git-clone-branch-how-to-clone-a-specific-branch, https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html#AccessingInstancesLinuxSSHClient]
   ssh-copy-id $SSH_ID:
     desc: Copy SSH key to remote server
-    tags: [ssh, copy]
+    tags: [ssh]
     links: [https://ssh.com/ssh/copy-id, https://docs.github.com/en/github/authenticating-to-github/about-ssh]
 
   cat ~/.ssh/id_rsa.pub | ssh rogerio@44.200.148.49 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys":
     desc: Copy SSH public key to remote server
-    tags: [ssh, copy]
+    tags: [ssh]
     links: [https://digitalocean.com/community/tutorials/how-to-create-ssh-keys-with-openssh-on-macos-or-linux#copying-your-public-key-using-ssh]
   ssh -i /path/to/key.pem -L 3306:cs-dev.cluster-czcr94cvltso.us-east-1.rds.amazonaws.com:3306 ec2-user@44.200.148.49:
     desc: Create an SSH tunnel to access a remote database securely
     links: [https://ssh.com/academy/ssh/tunneling, https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html#AccessingInstancesLinuxSSHClient]
-    tags: [ssh, tunnel]
+    tags: [ssh, tunnels]
     notes:
       - md: | #markdown
           ### SSH Tunnel for Remote Database Access
@@ -291,23 +291,23 @@ commands:
     # SSH PERMISSIONS
   chmod 700 ~/.ssh:
     desc: Set permissions for SSH directory
-    tags: [ssh, permissions]
+    tags: [ssh, perms]
   chmod 600 ~/.ssh/config:
     desc: Set permissions for SSH config file
-    tags: [ssh, permissions]
+    tags: [ssh, perms]
   chmod 600 ~/.ssh/id_ed25519* ~/.ssh/*.pem:
     desc: Set permissions for SSH private keys (ed25519 and pem files)
-    tags: [ssh, permissions]
+    tags: [ssh, perms]
   chmod 644 ~/.ssh/*.pub:
     desc: Set permissions for SSH public key
-    tags: [ssh, permissions]
+    tags: [ssh, perms]
   find ~/.ssh/*.pub | fzf --ansi | xargs cat | tr -d "\n" | pbcopy && echo "=> Public key copied to clipboard.":
     desc: Copy public key to clipboard
     tags: [ssh]
 
   eval "$(ssh-agent -s)":
     desc: Start the SSH agent
-    tags: [ssh, agent]
+    tags: [ssh, agents]
   ssh -T git@bitbucket.org:
     desc: Test SSH connection to Bitbucket
     tags: [ssh, bitbucket]

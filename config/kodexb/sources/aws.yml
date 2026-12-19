@@ -112,7 +112,7 @@ bookmarks:
   # AWS WORKSHOPS
   https://catalog.workshops.aws:
     desc: Find physical and virtual self-paced Workshops, GameDays, Bootcamps, Immersion Days, and other events that require hands-on access to AWS accounts.
-    tags: [aws, xp]
+    tags: [aws, learn]
   https://catalog.workshops.aws/workshops/9a27e484-7336-4ed0-8f90-f2747e4ac65c/en-US:
     desc: AWS Serverless Developer Experience | Develop serverless skills using AWS SAM and SAM CLI. It focuses on practical, code-centric learning with real-world scenarios, covering distributed event-driven architectures, messaging patterns, orchestration, and observability
     tags: [aws, serverless, sam]
@@ -662,16 +662,16 @@ commands:
   # AWS AUTH/CREDENTIALS
   cat ~/.aws/credentials:
     desc: Used by the AWS Command Line Interface (CLI) and SDKs to store the access key and secret access key for authenticating AWS API requests.
-    tags: [aws, config, profile]
+    tags: [aws, config]
   aws configure list:
     desc: List the current configuration values for AWS CLI
-    tags: [aws, profile]
+    tags: [aws]
   aws configure --profile <profile_name>:
     desc: Configure the AWS CLI with a named profile
-    tags: [aws, profile]
+    tags: [aws]
   aws configure list-profiles:
     desc: List the available profiles configured in the AWS CLI. It requires ACCESS_KEY_ID, SECRET_ACCESS_KEY and REGION
-    tags: [aws, profile]
+    tags: [aws]
   # AWS IAM
   aws iam list-policies:
     desc: List all IAM policies in the current account
@@ -688,41 +688,41 @@ commands:
   # AWS SECRETS MANAGER | https://us-east-1.console.aws.amazon.com/secretsmanager/listsecrets?region=us-east-1
   aws secretsmanager list-secrets:
     desc: List all secrets in the current account
-    tags: [aws, secretsmanager]
+    tags: [aws, secrets]
     links:
       - https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
       - https://us-east-1.console.aws.amazon.com/secretsmanager/listsecrets?region=us-east-1
   aws secretsmanager list-secrets --max-results 10:
     desc: List the first 10 secrets in the current account
-    tags: [aws, secretsmanager]
+    tags: [aws, secrets]
   aws secretsmanager list-secrets --filters Key=tag-key,Values=example-key:
     desc: List all secrets in the current account that have a tag with the key 'example-key'
-    tags: [aws, secretsmanager]
+    tags: [aws, secrets]
   aws secretsmanager list-secrets --query "SecretList[*].Name":
     desc: List the names of all secrets in the current account
-    tags: [aws, secretsmanager]
+    tags: [aws, secrets]
   # AWS CLOUDFORMATION
   aws cloudformation create-stack --stack-name my-stack --template-body file://template.yaml --parameters ParameterKey=Param1,ParameterValue=Value1:
     desc: Create a CloudFormation stack named 'my-stack' with the specified template and parameters
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation list-stacks:
     desc: List all CloudFormation stacks in the current account
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation update-stack --stack-name my-stack --template-body file://template.yaml --parameters ParameterKey=Param1,ParameterValue=Value1:
     desc: Update the CloudFormation stack named 'my-stack' with a new template and parameters
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation describe-stacks --stack-name my-stack:
     desc: Describe the CloudFormation stack named 'my-stack'
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation describe-stacks --stack-name my-lambda-stack --query 'Stacks[0].Outputs':
     desc: Describe the outputs of the CloudFormation stack named 'my-lambda-stack'
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation cancel-update-stack --stack-name my-lambda-stack:
     desc: Cancel an ongoing update for the CloudFormation stack named 'my-lambda-stack'
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   aws cloudformation delete-stack --stack-name my-stack:
     desc: Delete the CloudFormation stack named 'my-stack'
-    tags: [aws, cloudformation]
+    tags: [aws, cfn]
   # AWS lambda functions
   aws lambda list-functions:
     desc: List Lambda functions in LocalStack using the 'localstack' profile
@@ -1348,7 +1348,7 @@ cheats:
             - Monitor and adjust throughput settings.
   AWS JOB APPLICATIONS:
     desc: AWS Job Applications Best Practices and Preparation Resources
-    tags: [aws, job, application]
+    tags: [aws, jobs, career]
     links: [https://amazon.jobs/pt/jobs/2999442/sr-delivery-consultant-application-architecture-professional-services, https://amazon.jobs/content/en/how-we-hire, https://amazon.jobs/content/our-workplace/leadership-principles]
     notes:
       - md: | #markdown

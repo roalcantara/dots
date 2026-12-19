@@ -16,7 +16,7 @@ tasks:
           - [ ] Write the Bun Backend steps
   Create Budget Planning for 2026:
     desc: Create a budget planning for 2026
-    tags: [finance]
+    tags: [money]
     priority: high
     notes:
       - md: |

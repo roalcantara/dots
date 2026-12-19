@@ -1,7 +1,7 @@
 bookmarks:
   https://eza.rocks:
     desc: A modern, maintained replacement for ls
-    tags: [blogs, tech]
+    tags: [blogs]
     links:
       - Github: https://github.com/eza-community/eza
     notes:
@@ -15,7 +15,7 @@ bookmarks:
     desc: FZF Themes
   https://latenightcommits.com:
     desc: When the pressures of being 10x just overwhelm you
-    tags: [blogs, tech]
+    tags: [blogs]
   https://linear.app:
     tags: [coding]
     desc: Issue tracking and project management tool for software teams
@@ -27,7 +27,7 @@ bookmarks:
     tags: [social]
   https://codepen.io:
     desc: Social development environment to build, test, and discover front-end code.
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://jsfiddle.net:
@@ -42,42 +42,42 @@ bookmarks:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://replit.com:
     desc: The best online coding platform
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://vscode.dev:
     desc: Open source code editor developed by Microsoft
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://koding.com:
     desc: Create and share fully automated dev environments on any infrastructure for modern distributed applications, micro-services and containers
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://stackblitz.com:
     desc: Online IDE for web applications powered by Visual Studio Code
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://cloud9.gg:
     desc: Cloud9 is a free, cloud-based IDE supporting application development with popular technologies, including Node.js, PHP, Python, C++, Meteor and more
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://glitch.com:
     desc: The friendly community where everyone can discover & create the best stuff on the web
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://jsbin.com:
     desc: Collaborative JavaScript Debugging App
-    tags: [repl, playground]
+    tags: [repl]
     links:
       - Top JavaScript Playgrounds every developer should try: https://geeksforgeeks.org/top-javascript-playgrounds-every-developer-should-try
   https://hyperskill.org:
     desc: Third-party platform that hosts JetBrains Academy
-    tags: [xp]
+    tags: [learn]
   https://vercel.com:
     tags: [coding]
     desc: Cloud platform for frontend frameworks and static sites, built to integrate with your headless content, commerce, or database
@@ -130,20 +130,20 @@ bookmarks:
     tags: [devenv]
   https://freecodecamp.org:
     desc: To code at home
-    tags: [xp]
+    tags: [learn]
   https://bytebytego.com:
     desc: Everything you need to take your system design skill to the next level
-    tags: [xp]
+    tags: [learn]
   https://app.clickup.com:
     desc: One app to replace them all
-    tags: [management]
+    tags: [mgmt]
     links: [https://clickup.com]
   https://learn.microsoft.com:
     desc: Microsoft Learn
-    tags: [xp]
+    tags: [learn]
   https://codechef.com:
     desc: Global programming community
-    tags: [xp]
+    tags: [learn]
   https://levels.fyi:
     desc: Compare career levels across companies
     tags: [jobs]
@@ -158,67 +158,67 @@ bookmarks:
     desc: Job search engine
   https://geeksforgeeks.org:
     desc: A Computer Science Portal for Geeks
-    tags: [xp, algorithm]
+    tags: [learn, dsa]
   https://coderpad.io:
     desc: Online tool for conducting interviews
-    tags: [xp]
+    tags: [learn]
   https://fullstack.cafe:
     desc: Interview questions for full-stack developer/javascript
-    tags: [xp]
+    tags: [learn]
   https://fullstack.cafe/interview-questions/javascript:
     desc: Interview questions for full-stack developer/javascript
-    tags: [xp]
+    tags: [learn]
   https://algodaily.com:
     desc: Coding Interview Preparation
-    tags: [xp, algorithm]
+    tags: [learn, dsa]
   https://algo.monster:
     desc: Coding Interview Preparation
-    tags: [xp, algorithm]
+    tags: [learn, dsa]
   https://programiz.pro:
     desc: Learn to code the right way - solving challenges and building projects - to improve your job profile. Trusted by 400K+ programmers
-    tags: [xp]
+    tags: [learn]
   https://hackr.io:
     desc: Find the best online courses & tutorials recommended by the programming community
-    tags: [xp]
+    tags: [learn]
   https://leetcode.com:
     tags: [coding]
     desc: The best platform to help you enhance your skills, expand your knowledge and prepare for technical interviews
   https://codewars.com:
     desc: Where developers achieve code mastery through challenge
-    tags: [xp]
+    tags: [learn]
   https://hackerrank.com:
     desc: The largest technology hiring platform
-    tags: [xp]
+    tags: [learn]
   https://codecademy.com:
     desc: The easiest way to learn how to code
-    tags: [xp]
+    tags: [learn]
   https://codility.com:
     desc: Helps tech recruiters and hiring managers assess their candidates' skills by testing their code online
-    tags: [xp]
+    tags: [learn]
   https://exercism.org:
     desc: Free platform for code practice and mentorship
-    tags: [xp]
+    tags: [learn]
   https://libhunt.com:
     desc: A project explorer for open-source software
-    tags: [lib]
+    tags: [libs]
   https://libhunt.com/topic/go:
     desc: GO | A project explorer for open-source software
-    tags: [go, lib]
+    tags: [go, libs]
   https://libhunt.com/topic/javascript:
     desc: A project explorer for open-source software
-    tags: [js, lib]
+    tags: [js, libs]
   https://libhunt.com/topic/kotlin:
     desc: A project explorer for open-source software
-    tags: [kotlin, lib]
+    tags: [kotlin, libs]
   https://libhunt.com/topic/ruby:
     desc: A project explorer for open-source software
-    tags: [lib, rb]
+    tags: [libs, rb]
   https://libhunt.com/topic/neovim:
     desc: A project explorer for open-source software
-    tags: [lib, vim]
+    tags: [libs, vim]
   https://cambridgeenglish.org/exams-and-tests/advanced:
     desc: Cambridge English (CAE)
-    tags: [lang]
+    tags: [learn]
     meta:
       profile: https://candidates.cambridgeenglish.org/Members/Login.aspx
       username: BOU188288
@@ -227,7 +227,7 @@ bookmarks:
     links:
       - Cambridge English certificates on LinkedIn: https://cambridgeenglish.org/cambridge-english-certificates-on-linkedin
   https://cambridgeenglish.org/exams-and-tests/first:
-    tags: [lang]
+    tags: [learn]
     desc: Cambridge English (FCE)
     meta:
       profile: https://candidates.cambridgeenglish.org/Members/Login.aspx
@@ -247,7 +247,7 @@ bookmarks:
     desc: Super fast color schemes generator (palette)
   https://materialpalette.com:
     desc: Palette generator for material design
-    tags: [color]
+    tags: [colors]
   https://pokepalettes.com/#charmander:
     tags: [bookmarks]
     desc: Generates color palettes from Pokémon sprites
@@ -265,7 +265,7 @@ bookmarks:
     desc: Web search engine
   https://synonym.com/synonyms/{Query}:
     desc: The best place for synonyms
-    tags: [english]
+    tags: [en]
   https://tableconvert.com/html-to-markdown:
     tags: [bookmarks, yaml]
     desc: Free online converter that converts your table data to markdown table, JSON table, YAML table, and CSV table
@@ -286,7 +286,7 @@ bookmarks:
     tags: [agile]
   https://neetcode.io:
     desc: to code with real-world projects
-    tags: [xp, algorithm]
+    tags: [learn, dsa]
   https://andela.com:
     desc: Build remote engineering teams
     tags: [jobs]
@@ -391,7 +391,7 @@ bookmarks:
     tags: [term]
   https://danger.systems/js:
     desc: Danger runs during your CI process, and gives teams the chance to automate common code review chores
-    tags: [code-review, devops]
+    tags: [review, devops]
   https://useblackbox.io:
     tags: [bookmarks, doc]
     desc: AI coding assistant that helps developers by providing real-time code completion, documentation, and debugging suggestions. BLACKBOX AI is also integrated with a variety of developer making it easy to use within your existing workflow.
@@ -406,7 +406,7 @@ bookmarks:
     tags: [git]
   https://codescene.com:
     desc: Actionable insights into your codebase
-    tags: [code-review, git]
+    tags: [review, git]
   https://runkit.com:
     desc: Node Playground in the browser
     tags: [repl, node]
@@ -434,7 +434,7 @@ bookmarks:
       - playground: https://codeium.com/playground
   https://noteable.io:
     desc: EDA & ETL made easy with Code, No-code & AI. Stop hopping between data struggling with reproducibility, or taking screenshots.
-    tags: [data-science]
+    tags: [data]
     links:
       - docs: https://docs.noteable.io
       - bloc: https://noteable.io/blog
@@ -479,7 +479,7 @@ bookmarks:
     desc: How to use Google`s new Reading Mode on Android
   https://naturalreaders.com:
     desc: Text to Speech (TTS) Reader
-    tags: [text-to-speech]
+    tags: [tts]
   https://code.visualstudio.com/docs/datascience/jupyter-notebooks:
     desc: Jupyter Notebooks in Visual Studio Code
     tags: [vscode]
@@ -488,13 +488,13 @@ bookmarks:
     desc: There's an AI for That | A curated list of AI tools and resources
   https://deviceinfo.me:
     desc: Web browser security testing, privacy testing, and troubleshooting tool to get information about your device
-    tags: [security]
+    tags: [sec]
   https://music.youtube.com/playlist?list=PLVcm7qlHBizEMF9c7tQfR5DwvX_gwKUag:
     tags: [coding]
     desc: Take Me Out @ Youtube Music
   https://youtube.com/playlist?list=PLot-Xpze53lcBX3BPCUoqlt4-KL-3XFHz&si=sb1fGUIIrLe-lkCd:
     desc: Interview Prep (Playlist)
-    tags: [xp]
+    tags: [learn]
   https://youtube.com/results?search_query={Query}:
     tags: [coding]
     desc: Search on Youtube
@@ -1215,7 +1215,7 @@ bookmarks:
       - Instruções e Regras - 2023 Q3: https://github.com/zanfranceschi/rinha-de-backend-2023-q3/blob/main/INSTRUCOES.md
   https://youtu.be/XImly72tLw0:
     desc: How I Automate My Finances
-    tags: [diy]
+    tags: [money]
   https://manim.community:
     tags: [coding]
     desc: A community maintained Python library for creating mathematical animations
@@ -1269,7 +1269,7 @@ bookmarks:
     tags: [bigquery]
   https://youtu.be/jgQjes7MgTM:
     desc: The BEST Coding Interview Roadmap in 2023
-    tags: [xp, leetcode]
+    tags: [learn, leetcode]
   https://youtu.be/i-ladOjo1QA:
     tags: [bookmarks]
     desc: Complexity Theory Overview
@@ -1281,7 +1281,7 @@ bookmarks:
     tags: [agile, jtbd]
   https://youtu.be/E-rsERu7_pM:
     desc: How to Get a Job at the Big 4 - Amazon, Facebook, Google & Microsoft
-    tags: [xp, interview]
+    tags: [learn, interview]
   https://youtu.be/J3TfAxz1bik:
     desc: Create a Coding Playground for VS Code
     tags: [node]
@@ -1293,7 +1293,7 @@ bookmarks:
     desc: Loom - The Kotlin Coroutines Killer? | Talking Kotlin 120
   https://youtu.be/1f6N2UrCK6o:
     desc: Colin Galen | Unlocking Your Intuition - How to Solve Hard Problems Easily
-    tags: [xp, interview]
+    tags: [learn, interview]
   https://youtu.be/h_oIgdWjqmE:
     tags: [bookmarks]
     desc: CHEAPEST Budget way For SOUNDPROOFING a Room
@@ -1341,16 +1341,16 @@ bookmarks:
     desc: What is Socket.IO? How to use it?
   https://youtu.be/-8W0E_X8Qg0:
     desc: How to Replace Sony 1000XM3 Headphones Earpads Cushions
-    tags: [gadget]
+    tags: [gadgets]
   https://youtu.be/k1OF_Uqb0Ho:
     desc: Sony WH-1000xm3 | How to do Everything (Must Watch Before You Buy!)
-    tags: [gadget]
+    tags: [gadgets]
   https://youtu.be/wNy5gQ3Wo4s:
     desc: Sony XM4 vs Sony XM3 | HEADPHONES VS. HEADPHONES
-    tags: [gadget]
+    tags: [gadgets]
   https://youtu.be/PuQ0Av2jZ_U:
     desc: Sony WH-1000XM4 vs WH-1000XM3 - ALL THE DIFFERENCES!
-    tags: [gadget]
+    tags: [gadgets]
   https://youtu.be/LvGmVmHv69s:
     desc: Gemini | Excelling at competitive programming
     tags: [ai]
@@ -1374,7 +1374,7 @@ bookmarks:
     tags: [gemini]
   https://youtu.be/JDJSURqkAqg:
     desc: The New Web Animation API that changes The Game!
-    tags: [transition]
+    tags: [design]
   https://youtu.be/q_2irZO4SS8:
     desc: Simple Page Transitions Using The View Transitions API With SvelteKit
     tags: [web]
@@ -1424,10 +1424,10 @@ bookmarks:
     tags: [jobs]
   https://techdevguide.withgoogle.com/resources/?topics=algorithms&topics=data-structures:
     desc: Google | Interview Practice
-    tags: [jobs, algorithm]
+    tags: [jobs, dsa]
   https://techdevguide.withgoogle.com/resources/?topics=data-structures:
     desc: Google | Interview Practice
-    tags: [data-structure, jobs]
+    tags: [dsa, jobs]
   https://learnprompt.org:
     desc: LearnPrompt | Chat GPT Prompts for Data Science
     tags: [ai]
@@ -1564,19 +1564,19 @@ bookmarks:
     desc: Comprehensive resources to help you ace your technical interviews. Variety of video tutorials, coding challenges, and interview tips from experienced software engineers.
   https://youtube.com/@ByteByteGo:
     desc: Covering topics and trends in large-scale system design, from the authors of the best-selling System Design Interview book series
-    tags: [system-design]
+    tags: [arch]
   https://keep.google.com:
     desc: Keep | Save your thoughts, wherever you are
     tags: [google, notes]
   https://bitly.com:
     desc: Bitly | Shorten, share, and track your links
-    tags: [url, shortener]
+    tags: [url]
     links:
       - API: https://app.bitly.com/settings/api
       - Profile: https://app.bitly.com/settings/profile
   https://biomejs.dev:
     desc: Format, lint, and more in a fraction of a second.
-    tags: [js, random]
+    tags: [js]
     links:
       - Getting Started: https://biomejs.dev/guides/getting-started
     notes:
@@ -1608,7 +1608,7 @@ bookmarks:
     desc: Google Fonts
   https://chromewebstore.google.com:
     desc: Chrome Web Store
-    tags: [extension]
+    tags: [browser]
   https://app.diagrams.net:
     tags: [coding]
     desc: Diagrams | Draw.io
@@ -1756,7 +1756,7 @@ bookmarks:
 
   https://svtplay.se:
     desc: SVT Play | Sveriges Television
-    tags: [tv, sweden]
+    tags: [tv, se]
   https://immi.homeaffairs.gov.au:
     desc: Immigration and citizenship Website
     tags: [au, visa]
@@ -1786,7 +1786,7 @@ bookmarks:
     tags: [support]
   https://datadoghq.com:
     desc: Datadog | Cloud Monitoring as a Service
-    tags: [observability, open-telemetry]
+    tags: [o11y, otel]
     notes:
       - md: |
           # Datadog Application Performance Monitoring
@@ -1845,10 +1845,10 @@ bookmarks:
           - Seamlessly correlate distributed traces with metrics, logs, browser sessions, code profiles, synthetics, and network performance data
   https://youtu.be/6zEIvZqs0:
     desc: Top 10 Beautiful Places to Visit in Sweden
-    tags: [sv]
+    tags: [se]
   https://youtu.be/Q7RDyIJfqsI:
     desc: Support Driven Development - Podcast | Mastercard Gateway Unlocked
-    tags: [bug, report]
+    tags: [support]
   https://linkedin.com/advice/0/how-do-you-track-bugs-agile-web-development-skills-computer-science-alkhc:
     desc: How do you track bugs in agile web development?
     tags: [tracking]
@@ -1947,7 +1947,7 @@ bookmarks:
       - Algorithm Visualizer: https://devpost.com/software/algorithm-visualizer
   https://cs.usfca.edu/~galles/visualization/Algorithms.html:
     desc: Data Structure and Algorithm Visualization | University of San Francisco
-    tags: [visualizer]
+    tags: [dsa]
   https://github.com/public-apis/public-apis:
     desc: Public APIs | A collective list of free APIs for use in software and web development
     tags: [api]
@@ -2059,7 +2059,7 @@ bookmarks:
     tags: [cheat]
   https://aragon.ai:
     desc: AI-powered knowledge base for developers | Aragon AI
-    tags: [image]
+    tags: [img]
     links:
       - Collection: https://dashboard.aragon.ai/collection/b8fb676f-9d78-4549-a9f8-52cc0b0bb420
   https://yesviz.com:
@@ -2088,10 +2088,10 @@ bookmarks:
     tags: [node, learn]
   https://youtu.be/n1IrNe5MmZg:
     desc: Backstage.io - An Open Source Portal for Taming Developer Chaos
-    tags: [devops, arch, diagram]
+    tags: [devops, arch, charts]
   https://youtu.be/1XtJ5FAOjPk:
     desc: Introduction to Backstage (at Spotify) (Demo)
-    tags: [devops, arch, diagram]
+    tags: [devops, arch, charts]
   https://hasura.io/jwt-config:
     tags: [coding]
     desc: Hasura | JWT Configuration
@@ -2110,7 +2110,7 @@ bookmarks:
           hasura seed apply --file 1718916648431_add_authors_seed.sql --database-name default
   https://hasura.io/events/webinar/get-started-with-hasura:
     desc: Get started with Hasura
-    tags: [webinar]
+    tags: [webinars]
     notes:
       - md: |
           ## Get started with Hasura
@@ -2212,7 +2212,7 @@ bookmarks:
     desc: AES-256-CTR Encrypt Online | Encode Decode
   https://bundlephobia.com:
     desc: Find out the cost of adding a new frontend dependency to your project
-    tags: [node, size]
+    tags: [node, perf]
   https://automock.dev:
     desc: Automock | Automatically mock your dependencies
     tags: [angular, node, jest]
@@ -2373,7 +2373,7 @@ bookmarks:
           | ⬆                                            | Select the next item on the list                                           |
   https://explore.skillbuilder.aws/learn/course/external/view/elearning/19315/amazon-q-introduction:
     desc: Amazon Q | Introduction
-    tags: [aws, ai, xp]
+    tags: [aws, ai, learn]
     notes:
       - md: |
           # Amazon Q Introduction (ID: E-0WERO3)
@@ -2423,22 +2423,22 @@ bookmarks:
     links: [https://docs.stripe.com/api/payment_methods]
   https://docs.stripe.com/billing/subscriptions/overview:
     desc: Learn how subscriptions work within Stripe
-    tags: [billing]
+    tags: [money]
     links:
       - https://docs.stripe.com/billing/subscriptions/overview
       - https://docs.stripe.com/saas
   https://docs.stripe.com/billing/invoices/subscription:
     desc: Learn how to manage subscription invoices
-    tags: [billing]
+    tags: [money]
     links:
       - https://docs.stripe.com/billing/invoices/subscription
       - https://docs.stripe.com/billing/invoices/subscription#upcoming-invoice
   https://docs.stripe.com/products-prices/pricing-models:
     desc: Learn how to manage subscription invoices
-    tags: [stripe, billing]
+    tags: [stripe, money]
   https://docs.stripe.com/billing/subscriptions/coupons:
     desc: Flexible coupons and promotion codes - Add discounts to subscriptions and subscription items using coupons and promotion codes
-    tags: [stripe, billing]
+    tags: [stripe, money]
   https://docs.stripe.com/payments/checkout/discounts:
     desc: Add discounts for one-time payments
     tags: [stripe]
@@ -2453,7 +2453,7 @@ bookmarks:
     tags: [gpt]
   https://commands.dev:
     desc: Commands.dev | A search engine for developers
-    tags: [cmd]
+    tags: [cli]
   https://claritydev.net/blog/typescript-type-literals-practical-use-cases-code-quality:
     desc: TypeScript Type Literals | Practical Use Cases for Code Quality
     tags: [ts]
@@ -2462,7 +2462,7 @@ bookmarks:
     tags: [devops]
   https://bcb.gov.br/meubc/registrar_reclamacao:
     desc: Reclamação contra bancos e outras instituições Financeira
-    tags: [gov, bcb, reclamacao]
+    tags: [gov, bcb, complaints]
   https://www3.bcb.gov.br/faleconosco/#/login/registrar?natureza=1&tipo=1:
     desc: BANCO CENTRAL | Reclamação contra Instituição Financeira
     tags: [gov, bcb, tracking]
@@ -2471,7 +2471,7 @@ bookmarks:
     tags: [gov, bcb, tracking]
   https://haveibeenpwned.com:
     desc: Have I Been Pwned | Check if you have an account that has been compromised in a data breach
-    tags: [security]
+    tags: [sec]
   https://ast-grep.github.io:
     desc: ast-grep(sg) is a fast and polyglot tool for code structural search, lint, rewriting at large scale.
     tags: [cli]
@@ -2573,7 +2573,7 @@ cheats:
     desc: Chrome | Flags
   chrome://whats-new:
     desc: Chrome | What's new in Chrome
-    tags: [update]
+    tags: [upd]
   chrome://history:
     tags: [coding]
     desc: Chrome | History
@@ -2582,10 +2582,10 @@ cheats:
     desc: Chrome | History | Search for new
   chrome://flags/#tab-hover-card-image-settings:
     desc: Chrome | Tab Hover Card Images
-    tags: [flag]
+    tags: [browser]
   chrome://flags/#read-anything:
     desc: Chrome | Read Anything
-    tags: [flag]
+    tags: [browser]
   Yarn Workspaces:
     desc: Workspaces are a new way to set up your package architecture
     tags: [yarn]
@@ -2670,7 +2670,7 @@ cheats:
 commands:
   robots.txt | Disallow crawling of the entire site:
     desc: Disallow crawling of the entire site
-    tags: [seo, robot]
+    tags: [seo]
     links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-the-entire-site]
     notes:
       - sh: |
@@ -2678,7 +2678,7 @@ commands:
           Disallow: /
   robots.txt | Disallow crawling of a directory and its contents:
     desc: Append a forward slash to the directory name to disallow crawling of a whole directory
-    tags: [seo, robot]
+    tags: [seo]
     links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-directory-and-its-contents]
     notes:
       - sh: |
@@ -2688,7 +2688,7 @@ commands:
           Disallow: /books/fiction/contemporary/
   robots.txt | Allow access to a single crawler:
     desc: Only googlebot-news may crawl the whole site
-    tags: [seo, robot]
+    tags: [seo]
     links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#allow-access-to-a-single-crawler]
     notes:
       - sh: |
@@ -2699,7 +2699,7 @@ commands:
           Disallow: /
   robots.txt | Disallow crawling of a single web page:
     desc: Disallow the useless_file.html page located at https://example.com/useless_file.html, and other_useless_file.html in the junk directory.
-    tags: [seo, robot]
+    tags: [seo]
     links: [https://developers.google.com/search/docs/advanced/robots/create-robots-txt#disallow-crawling-of-a-single-web-page]
     notes:
       - sh: |

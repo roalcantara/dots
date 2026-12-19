@@ -1,7 +1,7 @@
 bookmarks:
   https://mise.jdx.dev:
     desc: Like asdf (or nvm or pyenv but for any language) it manages dev tools like node, python, cmake, terraform, and hundreds more.
-    tags: [devops, package-manager, mise]
+    tags: [devops, pkg, mise]
     links: [https://mise.jdx.dev/dev-tools]
 
   # BOOTSTRAP | https://mise.jdx.dev/bootstrap.html
@@ -16,7 +16,7 @@ bookmarks:
     tags: [mise, bootstrap, git]
   https://mise.jdx.dev/bootstrap/packages/:
     desc: '[bootstrap.packages]: managers, entry options, pins, use, upgrade, import and prune'
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
   https://mise.jdx.dev/bootstrap/packages/brew.html:
     desc: Homebrew formulae installed by mise without Homebrew, taps, keg-only and prune
     tags: [mise, bootstrap, brew]
@@ -70,15 +70,15 @@ commands:
     links: [https://mise.jdx.dev/dev-tools, https://mise.jdx.dev/cli/ls.html]
   mise install:
     desc: Installs everything specified in mise.toml
-    tags: [devops, package-manager, mise]
+    tags: [devops, pkg, mise]
     links: [https://mise.jdx.dev/dev-tools]
   mise update:
     desc: Update a package with mise
-    tags: [devops, package-manager, mise]
+    tags: [devops, pkg, mise]
     links: [https://mise.jdx.dev/dev-tools]
   mise upgrade:
     desc: Upgrade a package with mise
-    tags: [devops, package-manager, mise]
+    tags: [devops, pkg, mise]
     links: [https://mise.jdx.dev/dev-tools]
   mise exec -- node --version:
     desc: Execute a command using the specified versions of tools managed by mise
@@ -235,7 +235,7 @@ commands:
   mise bootstrap --only packages,tools --yes:
     desc: Install bootstrap packages, then tools, without prompts (CI)
     hint: Containers running as root need no sudo
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/#ci-usage]
   mise bootstrap --update:
     desc: Fast-forward the global config checkout, refresh package metadata and update declared repos first
@@ -303,42 +303,42 @@ commands:
   mise bootstrap packages status:
     desc: Compare declared [bootstrap.packages] with what is installed
     hint: Never installs or uses sudo; states are installed, missing, version mismatch, needs repair, skipped, error
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/#check-status]
   mise bootstrap packages status --missing:
     desc: Exit 1 when a package is not in its desired state
     hint: skipped entries do not count; check status --json for "available":false managers
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/#ci-usage]
   mise bootstrap packages apply --dry-run:
     desc: Print the install and remove commands without running them
     hint: --manager <name> limits the run to one manager; --update refreshes metadata first
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/#apply-or-record-packages]
   mise bootstrap packages use -g brew-cask:firefox:
     desc: Add a package to the global config and install it
     hint: -e <env> writes mise.<env>.toml, -p <path> a given file; @<version> writes a pin (brew keeps @ in the name)
-    tags: [mise, bootstrap, package-manager, brew]
+    tags: [mise, bootstrap, pkg, brew]
     links: [https://mise.jdx.dev/bootstrap/packages/#add-packages-with-use]
   mise bootstrap packages import --manager brew:
     desc: Record formulae installed on request as "brew:<formula>" = "latest"
     hint: Preview with --dry-run; --all includes dependencies
-    tags: [mise, bootstrap, package-manager, brew]
+    tags: [mise, bootstrap, pkg, brew]
     links: [https://mise.jdx.dev/bootstrap/packages/#import-and-prune]
   mise bootstrap packages prune --manager brew-cask --zap --dry-run:
     desc: Preview uninstalling undeclared casks mise installed, with their zap cleanup
     hint: Casks Homebrew installed are never pruned by mise
-    tags: [mise, bootstrap, package-manager, brew]
+    tags: [mise, bootstrap, pkg, brew]
     links: [https://mise.jdx.dev/bootstrap/packages/brew-cask.html#prune]
   mise bootstrap plugins status:
     desc: Show the state of package manager plugins from [bootstrap.plugins]
     hint: Plugins add managers such as VS Code extensions, krew or gh extensions
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
   mise bootstrap plugins apply:
     desc: Install the package manager plugins declared in [bootstrap.plugins]
     hint: Then run mise bootstrap packages apply for their packages
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
 
   # BOOTSTRAP: SHELL AND USER | https://mise.jdx.dev/bootstrap/shell.html
@@ -489,7 +489,7 @@ cheats:
   'mise bootstrap packages: declare "manager:package" keys, filter by os and env':
     desc: Declare machine-wide packages for apt, brew, brew-cask, mas, winget and more in one config
     hint: '"latest" never upgrades; deleting an entry never uninstalls (use prune); use [tools] for per-project versions'
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/]
     content:
       - toml: |
@@ -764,7 +764,7 @@ cheats:
   'mise package manager plugins: VS Code extensions, krew and gh extensions as packages':
     desc: Add [bootstrap.plugins] managers so [bootstrap.packages] can declare state another program owns
     hint: Plugin packages install after tools (step 18); prune removes only what mise installed
-    tags: [mise, bootstrap, package-manager]
+    tags: [mise, bootstrap, pkg]
     links: [https://mise.jdx.dev/bootstrap/packages/plugins.html]
     content:
       - toml: |

@@ -111,7 +111,7 @@ commands:
     tags: [docker]
   docker run --rm -i -v $PWD:/app roalcantara/remark-cli <PATH> --use remark-reference-links --output:
     desc: Transform all the inline links in <PATH> to numerically-ascending reference-style links
-    tags: [remark, markdown, docker]
+    tags: [remark, md, docker]
   docker exec <CONTAINER-NAME=app> <CMD=tail> <ARG=/var/log/date.log>:
     desc: To Run a Non-interactive Command in a Docker Container
     tags: [docker]
@@ -408,10 +408,10 @@ commands:
     tags: [docker]
   docker run -d --name sql-server-sgs -p 1433:1433 -v /Volumes/etc/Data/sql-server/sgs:/var/opt/mssql/data -e'ACCEPT_EULA=Y' -e'SA_PASSWORD=q1!w2@e3#' liaisonintl/mssql-server-linux:latest:
     desc: "Runs Docker container 'sql-server-sgs' :: '/Volumes/etc/Data/mongo/db'::'root@1433'::'localhost:27017' - DEAMONIZED"
-    tags: [docker, sqlserver]
+    tags: [docker, mssql]
   docker run -d -rm --name sql-server-sgs -p 1433:1433 -v /Volumes/etc/Data/sql-server/sgs:/var/opt/mssql/data -e'ACCEPT_EULA=Y' -e'SA_PASSWORD=q1!w2@e3#' liaisonintl/mssql-server-linux:latest:
     desc: Runs liaisonintl/mssql-server-linux:latest Docker container 'sql-server-sgs' @ localhost:1433 - DEAMONIZED/AUTO REMOVABLE
-    tags: [docker, sqlserver]
+    tags: [docker, mssql]
   docker -it --rm run quay.io/nushell/nu:latest:
     desc: NUSHELL in a Docker container
     tags: [docker]

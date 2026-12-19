@@ -14,7 +14,7 @@ bookmarks:
   https://code.claude.com/docs/en/common-workflows:
     desc: Claude Code common workflows
     hint: Prompt recipes, resume, worktrees, plan mode, subagents, piping into scripts
-    tags: [ai, claude, workflow]
+    tags: [ai, claude, workflows]
   https://code.claude.com/docs/en/cli-reference:
     desc: Claude Code CLI reference
     hint: Every shell command and flag of `claude`
@@ -66,7 +66,7 @@ bookmarks:
   https://claude.dev/blog/unhobbling-agent-harnesses:
     desc: Unhobbling agent harnesses (claude.dev, 2026-12-08)
     hint: Harness structure that hobbles frontier models, how to remove it, and the /claude-api audits
-    tags: [ai, claude, harness, playbook]
+    tags: [ai, claude, harness, playbooks]
     links:
       - https://skills.sh/anthropics/skills/claude-api
       - https://github.com/anthropics/skills/blob/main/skills/claude-api
@@ -178,7 +178,7 @@ bookmarks:
   https://claude.dev/blog/rethinking-claude-code-best-practices:
     desc: Rethinking Claude Code best practices (claude.dev, 2026-12-16)
     hint: Best practices moved from the prompt to your setup, for long-running sessions that stay safe and pass your checks
-    tags: [ai, claude, workflow, playbook]
+    tags: [ai, claude, workflows, playbooks]
     links:
       - https://code.claude.com/docs/en/best-practices
       - talk: https://youtu.be/vlfCjWuv4es
@@ -560,7 +560,7 @@ commands:
     cmd: claude --permission-mode plan
     desc: Begin in a permission mode
     hint: default (manual), acceptEdits, plan, auto, dontAsk, bypassPermissions
-    tags: [ai, claude, cli, permissions]
+    tags: [ai, claude, cli, perms]
   claude --model <model>:
     cmd: claude --model sonnet
     desc: Set the model for the session with an alias (sonnet, opus, haiku, fable) or a full name
@@ -589,7 +589,7 @@ commands:
     cmd: claude doctor
     desc: Print read-only installation and settings diagnostics without starting a session
     hint: In a session, /doctor also proposes and applies fixes
-    tags: [ai, claude, cli, diagnostics]
+    tags: [ai, claude, cli, diag]
   claude auth status:
     cmd: claude auth status
     desc: Show authentication status as JSON
@@ -646,7 +646,7 @@ commands:
     cmd: /rewind
     desc: Rewind the conversation and/or code to a previous point
     hint: Esc twice on an empty prompt opens the same menu; Bash-only file changes aren't restored
-    tags: [ai, claude, slash, undo]
+    tags: [ai, claude, slash]
   claude /btw [question]:
     cmd: /btw
     desc: Ask a side question about the session without adding it to the conversation
@@ -675,11 +675,11 @@ commands:
     cmd: /permissions
     desc: Manage allow, ask, and deny rules for tool permissions
     hint: Also shows recent auto mode denials you can approve for retry
-    tags: [ai, claude, slash, permissions]
+    tags: [ai, claude, slash, perms]
   claude /fewer-permission-prompts:
     cmd: /fewer-permission-prompts
     desc: Add an allowlist of common read-only calls from your transcripts to .claude/settings.json
-    tags: [ai, claude, slash, permissions]
+    tags: [ai, claude, slash, perms]
   claude /hooks:
     cmd: /hooks
     desc: View hook configurations
@@ -706,7 +706,7 @@ commands:
     cmd: /plan
     desc: Enter plan mode, where Claude reads and proposes but edits nothing until you approve
     hint: e.g. /plan fix the auth bug
-    tags: [ai, claude, slash, plan]
+    tags: [ai, claude, slash]
   claude /diff:
     cmd: /diff
     desc: Review the changes in your working tree, including Claude's edits so far
@@ -720,7 +720,7 @@ commands:
     cmd: /security-review
     desc: Analyze the changes on the current branch for security vulnerabilities
     hint: Needs an origin remote
-    tags: [ai, claude, slash, review, security]
+    tags: [ai, claude, slash, review, sec]
   claude /simplify [target]:
     cmd: /simplify
     desc: Review the changed code for cleanup opportunities and apply the fixes
@@ -779,7 +779,7 @@ commands:
     cmd: /sandbox
     desc: Toggle sandbox mode, which confines shell commands at the OS level
     hint: To check it works, ask Claude to run touch ../hello.txt; it should fail
-    tags: [ai, claude, slash, security]
+    tags: [ai, claude, slash, sec]
   claude /terminal-setup:
     cmd: /terminal-setup
     desc: Install a Shift+Enter keybinding for newlines in terminals that lack it
@@ -801,7 +801,7 @@ commands:
     cmd: /doctor
     desc: Run a setup checkup that diagnoses and proposes fixes for install, settings and CLAUDE.md problems
     hint: /doctor prompt-audit flags outdated, broken or contradicting instructions
-    tags: [ai, claude, slash, diagnostics]
+    tags: [ai, claude, slash, diag]
   claude /doctor prompt-audit:
     cmd: /doctor prompt-audit
     desc: Run a setup checkup that diagnoses and proposes fixes for install, settings and CLAUDE.md problems
@@ -811,15 +811,15 @@ commands:
     cmd: /auto-mode-setup
     desc: Draft the autoMode rules for what you trust in ~/.claude/settings.json
     hint: The rules count for every repo, so read the draft before you accept it
-    tags: [ai, claude, slash, permissions]
+    tags: [ai, claude, slash, perms]
   claude auto-mode defaults:
     cmd: claude auto-mode defaults
     desc: Print the classifier's built-in auto mode rules
-    tags: [ai, claude, cli, permissions]
+    tags: [ai, claude, cli, perms]
   claude auto-mode critique:
     cmd: claude auto-mode critique
     desc: Flag ambiguous or redundant rules in your autoMode settings
-    tags: [ai, claude, cli, permissions]
+    tags: [ai, claude, cli, perms]
   claude --cloud <prompt>:
     cmd: claude --cloud "$(cat prompt.txt)"
     desc: Start a cloud session on its own machine from the branch you're on
@@ -902,7 +902,7 @@ cheats:
       - https://code.claude.com/docs/en/interactive-mode#multiline-input
   'Steering: Esc early, and after two failed corrections /clear and re-prompt':
     desc: How to redirect a session that drifts instead of piling on corrections
-    tags: [ai, claude, workflow]
+    tags: [ai, claude, workflows]
     content:
       md: |
         - Watch the first minute; press `Esc` the moment Claude drifts. Work so far is kept.
@@ -1122,7 +1122,7 @@ cheats:
   'Deny rules: keep secrets unreadable in every permission mode':
     desc: Permission rules that allow, ask for, or deny tool calls; deny holds even in auto and bypassPermissions
     hint: A Read deny also catches cat .env, but not a script that opens the file; add /sandbox for OS-level limits
-    tags: [ai, claude, permissions, secrets]
+    tags: [ai, claude, perms, secrets]
     content:
       - jsonc: |
           // .claude/settings.json (repo root; Claude Code only reads it from the folder it starts in)
@@ -1166,7 +1166,7 @@ cheats:
   'Auto mode: describe trusted infra to the classifier and keep $defaults':
     desc: Stop auto mode from repeatedly blocking routine actions in your setup
     hint: Must live in ~/.claude/settings.json; the classifier ignores autoMode in project settings
-    tags: [ai, claude, permissions]
+    tags: [ai, claude, perms]
     content:
       - jsonc: |
           // ~/.claude/settings.json
@@ -1218,7 +1218,7 @@ cheats:
   'Done checks: give Claude something that returns pass or fail':
     desc: Ways to let Claude verify its own work, from asking to enforcing
     hint: Always ask for evidence, meaning the command it ran and its output, not just "all tests pass"
-    tags: [ai, claude, test, workflow]
+    tags: [ai, claude, test, workflows]
     content:
       md: |
         From least to most enforced:
@@ -1274,7 +1274,7 @@ cheats:
       - https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel
   'Cost and context: /clear between tasks, focused /compact, check /usage':
     desc: Every request resends the whole conversation, so stop paying for history you don't need
-    tags: [ai, claude, workflow]
+    tags: [ai, claude, workflows]
     content:
       md: |
         - `/usage` first: see where usage went, by skill, subagent, plugin and MCP server
@@ -1287,7 +1287,7 @@ cheats:
       - https://code.claude.com/docs/en/best-practices#keep-cost-and-context-down
   'Outdated advice: drop ALL CAPS, think harder, architecture dumps':
     desc: Habits current models made unnecessary, and what replaces them
-    tags: [ai, claude, workflow]
+    tags: [ai, claude, workflows]
     content:
       md: |
         | Old advice | Instead |
@@ -1351,7 +1351,7 @@ cheats:
   Unhobbling agent harnesses Playbook:
     desc: Unhobbling agent harnesses (claude.dev, 2026-12-08)
     hint: Harness structure that hobbles frontier models, how to remove it, and the /claude-api audits
-    tags: [ai, claude, harness, playbook]
+    tags: [ai, claude, harness, playbooks]
     links:
       - https://claude.dev/blog/unhobbling-agent-harnesses
       - https://github.com/anthropics/skills/tree/main/skills/claude-api
@@ -1456,7 +1456,7 @@ cheats:
   'Sandbox: strict mode, fail closed, strip shell tokens':
     desc: OS-level limits on what shell commands and everything they start can read, write and reach
     hint: Catches mistakes but isn't a security boundary; Linux and WSL2 need bubblewrap and socat, native Windows has none
-    tags: [ai, claude, security, secrets]
+    tags: [ai, claude, sec, secrets]
     content:
       - jsonc: |
           // ~/.claude/settings.json
@@ -1590,13 +1590,13 @@ cheats:
       - https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories
   'Hard rules prompt: sort every never and always into deny rule, hook, CI check or judgment':
     desc: Have Claude list the hard rules in your instructions and say how each could be enforced
-    tags: [ai, claude, prompts, permissions]
+    tags: [ai, claude, prompts, perms]
     content: |
       I want to enforce my hard rules. Go through my CLAUDE.md files, rules, skills and subagents, and list every hard rule, like the lines that say never, always, must or don't.
       For each one, tell me if it could be a deny rule, a hook or a CI check, or if it needs judgment and should stay. If it only counts for one skill or subagent, say so, because a deny rule counts all the time. Keep one plain sentence in CLAUDE.md too, because auto mode and Project threads read it. Just give me the list for now.
   'Irreversible commands prompt: propose deny rules for what publishes, deploys or deletes':
     desc: Have Claude find the commands you can't undo and propose a deny rule for each
-    tags: [ai, claude, prompts, permissions]
+    tags: [ai, claude, prompts, perms]
     content: |
       Go through our scripts, CI config and README, and list the commands that can't be undone here, so anything that publishes, deploys or deletes data. For each one, propose a deny rule for .claude/settings.json and tell me which other ways to run it wouldn't match. Don't run any of them, and leave my .env files closed. Just give me the list for now.
   'Cloud environment prompt: build it from what an unchanged test run is missing':
@@ -1632,7 +1632,7 @@ cheats:
   'Unattended task prompt: done when scripts/check.sh passes, merge left to me':
     desc: A prompt.txt for a long cloud session that ends in a PR you can trust
     hint: Run it with claude --cloud "$(cat prompt.txt)"; break a test on purpose the first time to see the hook work
-    tags: [ai, claude, prompts, workflow]
+    tags: [ai, claude, prompts, workflows]
     content: |
       [What needs to happen, why, and what's out of scope.]
       You're done when scripts/check.sh passes, including the tests in [folder]. Those tests check the work, so solve the real problem and not just the cases they cover.
@@ -1666,7 +1666,7 @@ cheats:
   'Repo setup prompt: audit and set up a repo for long-running cloud sessions':
     desc: Have Claude check your setup against the ten-point checklist and fix the gaps with you
     hint: Paste it into Claude Code on your own machine from the repo root, and stay for its questions
-    tags: [ai, claude, prompts, workflow, playbook]
+    tags: [ai, claude, prompts, workflows, playbooks]
     links:
       - https://claude.dev/blog/rethinking-claude-code-best-practices/#give-claude-a-bigger-task
     content: |

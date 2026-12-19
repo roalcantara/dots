@@ -229,13 +229,13 @@ commands:
 
   /find-skills:
     desc: Discover and install specialized agent skills from the open ecosystem when users need extended capabilities.
-    tags: [ai, skills, discovery, star]
+    tags: [ai, skills, star]
     cmd: skills add -yg https://github.com/vercel-labs/skills --skill find-skills
     links:
       - https://skills.sh/vercel-labs/skills/find-skills
   /interview-me:
     desc: The cheapest moment to find this gap is before any plan, spec, or code exists.
-    tags: [ai, skills, discovery]
+    tags: [ai, skills]
     cmd: skills add -yg https://github.com/addyosmani/agent-skills --skill interview-me
     links:
       - https://skills.sh/addyosmani/agent-skills/interview-me
@@ -307,37 +307,37 @@ commands:
     cmd: skills add -yg https://github.com/github/awesome-copilot --skill memory-merger
   /create-readme:
     desc: Generate README files for GitHub repositories based on the codebase structure and content ⋅ 19.9K↯ ⋅ 41.6K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
     cmd: skills add -yg https://github.com/github/awesome-copilot --skill create-readme
     links:
       - https://skills.sh/github/awesome-copilot/create-readme
   /readme-blueprint-generator:
     desc: Generate README blueprint files by analyzing the structure and content of the codebase ⋅ 9.8K↯ ⋅ 41.6K★
-    tags: [ai, skills, docs, readme, star]
+    tags: [ai, skills, doc, readme, star]
     cmd: skills add -yg https://github.com/github/awesome-copilot --skill readme-blueprint-generator
     links:
       - https://skills.sh/github/awesome-copilot/readme-blueprint-generator
   /documentation:
     desc: Write clear, maintainable technical documentation for different audiences and purposes ⋅ 11.0K↯ ⋅ 37.2K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
     cmd: skills add -yg https://github.com/anthropics/knowledge-work-plugins --skill documentation
     links:
       - https://skills.sh/anthropics/knowledge-work-plugins/documentation
   /crafting-effective-readmes:
     desc: Provides guidance and templates for creating effective README files for GitHub repositories ⋅ 4.3K↯ ⋅ 2.7K★
-    tags: [ai, skills, docs, readme]
+    tags: [ai, skills, doc, readme]
     links:
       - https://skills.sh/softaworks/agent-toolkit/crafting-effective-readmes
     cmd: skills add -yg https://github.com/softaworks/agent-toolkit --skill crafting-effective-readmes
   /doc-coauthoring:
     desc: Collaboratively author and edit documentation with AI assistance ⋅ 107.4K↯ ⋅ 201.5K★
-    tags: [ai, skills, docs]
+    tags: [ai, skills, doc]
     links:
       - https://skills.sh/anthropics/skills/doc-coauthoring
     cmd: skills add -yg https://github.com/anthropics/skills --skill doc-coauthoring
   /documentation-and-adrs:
     desc: ADRs capture the reasoning behind significant technical decisions. They're the highest-value documentation you can write ⋅ 84.9K↯ ⋅ 120.8K★
-    tags: [ai, skills, docs, star]
+    tags: [ai, skills, doc, star]
     cmd: skills add -yg https://github.com/addyosmani/agent-skills --skill documentation-and-adrs
     links:
       - https://skills.sh/addyosmani/agent-skills/documentation-and-adrs
@@ -612,7 +612,7 @@ commands:
           ```
   /impeccable init:
     desc: Capture durable product context in PRODUCT.md
-    tags: [ai, skills, design, product]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/init
     notes:
@@ -634,7 +634,7 @@ commands:
           ```
   /impeccable shape:
     desc: Turn an idea into a design brief before implementation
-    tags: [ai, skills, design, planning]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/shape
     notes:
@@ -672,7 +672,7 @@ commands:
           ```
   /impeccable audit:
     desc: Find implementation problems and prioritize their fixes
-    tags: [ai, skills, design, audit]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/audit
     notes:
@@ -754,7 +754,7 @@ commands:
           ```
   /impeccable animate:
     desc: Use motion to clarify changes, relationships, and feedback
-    tags: [ai, skills, design, motion]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/animate
     notes:
@@ -792,7 +792,7 @@ commands:
           ```
   /impeccable bolder:
     desc: Give an existing section more presence without changing its identity
-    tags: [ai, skills, design, emphasis]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/bolder
     notes:
@@ -830,7 +830,7 @@ commands:
           ```
   /impeccable colorize:
     desc: Use color to clarify actions, states, and design character
-    tags: [ai, skills, design, color]
+    tags: [ai, skills, design, colors]
     links:
       - https://impeccable.style/docs/colorize
     notes:
@@ -868,7 +868,7 @@ commands:
           ```
   /impeccable delight:
     desc: Make meaningful moments personal, satisfying, and memorable
-    tags: [ai, skills, design, delight]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/delight
     notes:
@@ -944,7 +944,7 @@ commands:
           ```
   /impeccable overdrive:
     desc: Push an existing interface beyond conventional design and engineering limits
-    tags: [ai, skills, design, interaction]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/overdrive
     notes:
@@ -982,7 +982,7 @@ commands:
           ```
   /impeccable quieter:
     desc: Reduce visual noise while preserving contrast and personality
-    tags: [ai, skills, design, focus]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/quieter
     notes:
@@ -1020,7 +1020,7 @@ commands:
           ```
   /impeccable typeset:
     desc: Make typography readable, scannable, and consistent
-    tags: [ai, skills, design, typography]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/typeset
     notes:
@@ -1058,7 +1058,7 @@ commands:
           ```
   /impeccable adapt:
     desc: Make an existing interface work on another device or platform
-    tags: [ai, skills, design, responsive]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/adapt
     notes:
@@ -1096,7 +1096,7 @@ commands:
           ```
   /impeccable clarify:
     desc: Help people understand states, actions, and next steps
-    tags: [ai, skills, design, copy]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/clarify
     notes:
@@ -1134,7 +1134,7 @@ commands:
           ```
   /impeccable distill:
     desc: Reduce clutter while keeping essential actions and information
-    tags: [ai, skills, design, simplify]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/distill
     notes:
@@ -1172,7 +1172,7 @@ commands:
           ```
   /impeccable harden:
     desc: Keep interfaces usable through data, connection, and action failures
-    tags: [ai, skills, design, resilience]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/harden
     notes:
@@ -1210,7 +1210,7 @@ commands:
           ```
   /impeccable onboard:
     desc: Help new users reach their first useful result
-    tags: [ai, skills, design, onboarding]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/onboard
     notes:
@@ -1248,7 +1248,7 @@ commands:
           ```
   /impeccable optimize:
     desc: Find UI bottlenecks, fix them, and measure the improvement
-    tags: [ai, skills, design, performance]
+    tags: [ai, skills, design, perf]
     links:
       - https://impeccable.style/docs/optimize
     notes:
@@ -1286,7 +1286,7 @@ commands:
           ```
   /impeccable polish:
     desc: Finish an existing interface while preserving its design direction
-    tags: [ai, skills, design, polish]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/polish
     notes:
@@ -1330,7 +1330,7 @@ commands:
           ```
   /impeccable document:
     desc: Record an existing visual system in DESIGN.md
-    tags: [ai, skills, design, system]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/document
     notes:
@@ -1374,7 +1374,7 @@ commands:
           ```
   /impeccable extract:
     desc: Turn repeated UI patterns into shared tokens and components
-    tags: [ai, skills, design, reuse]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/extract
     notes:
@@ -1412,7 +1412,7 @@ commands:
           ```
   /impeccable generate:
     desc: Generate and compare alternatives for a named page element
-    tags: [ai, skills, design, variants]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/generate
     notes:
@@ -1460,7 +1460,7 @@ commands:
           ```
   /impeccable live:
     desc: Pick page elements, compare visual variations, and keep one
-    tags: [ai, skills, design, live]
+    tags: [ai, skills, design]
     links:
       - https://impeccable.style/docs/live
     notes:

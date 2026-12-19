@@ -64,7 +64,7 @@ bookmarks:
           kubectl get pods --all-namespaces
   https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/:
     desc: Official Kubernetes guide for debugging running pods and examining pod lifecycle
-    tags: [log, troubleshooting]
+    tags: [logs, debug]
 commands:
   kubectl config view -o jsonpath='{.users[?(@.name == "<USER>")].user.password}':
     desc: Get the password for the <USER> user
@@ -2323,7 +2323,7 @@ cheats:
           kubectl get all -n $API_NAMESPACE
   Debugging Kubernetes Pod States and Transitions:
     desc: A systematic approach to troubleshooting pod lifecycle issues and understanding pod phases
-    tags: [debug, k8s, state]
+    tags: [debug, k8s]
     notes:
       - md: | #markdown
           ## OVERVIEW

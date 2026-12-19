@@ -1,7 +1,7 @@
 bookmarks:
   https://c4model.com:
     desc: C4 Model | A way to create maps of your code
-    tags: [arch, diagram]
+    tags: [arch, charts]
     links:
       - C4 models as code - Simon Brown - NDC Oslo 2023: https://youtu.be/4HEd1EEQLR0
       - https://github.com/structurizr/java
@@ -73,7 +73,7 @@ bookmarks:
     desc: A specification for defining serverless workflows using a JSON/YAML-based DSL.
     links:
       - Exanples: https://github.com/serverlessworkflow/specification/tree/main/examples
-    tags: [devops, infrastructure]
+    tags: [devops]
   https://workshop.serverlesscoffee.com:
     desc: Serverless Coffee | Serverless Coffee is a serverless coffee shop application built by the serverless developer advocacy team showcased at AWS re:Invent 2023
     tags: [aws]
@@ -196,7 +196,7 @@ bookmarks:
       - Swagger Inspector: https://swagger.io/tools/swagger-inspector
   https://icepanel.io:
     desc: Explain complex software systems. Align on technical decisions across your software engineering and product teams
-    tags: [c4, diagram, eda]
+    tags: [c4, charts, eda]
     links:
       - Docs: https://docs.icepanel.io
       - Dev.to: https://dev.to/icepanel
@@ -224,7 +224,7 @@ bookmarks:
     tags: [c4]
   https://rdbmodel.github.io:
     desc: Create and visualize software architecture using a simplified version of the C4 model
-    tags: [diagram]
+    tags: [charts]
     links:
       - Dropbox Example: https://rdbmodel.github.io/#/editor/view
   https://backstage.io:
@@ -618,7 +618,7 @@ cheats:
           - Acknowledgments (Ack) are sent from both receivers back to the queue, and from the queue back to the sender.
   Amazon SQS:
     desc: A fully managed message queuing service that makes it easy to decouple and scale microservices, distributed systems, and serverless applications.
-    tags: [messaging, queue, aws]
+    tags: [mq, aws]
     links: [https://aws.amazon.com/sqs/]
     notes:
       - md: |
@@ -699,7 +699,7 @@ cheats:
           - Including Email, SMS, HTTP, and Lambda.
   Amazon SNS:
     desc: A fully managed pub/sub messaging service that makes it easy to decouple and scale microservices, distributed systems, and serverless applications.
-    tags: [pub-sub, aws]
+    tags: [pubsub, aws]
     links: [https://aws.amazon.com/sns/]
     notes:
       - md: |
@@ -785,7 +785,7 @@ cheats:
           - An acknowledgment (Ack) is sent back to the sender after the messages are processed by the bus.
   Amazon EventBridge:
     desc: A serverless event bus that makes it easy to connect applications together using data from your own applications, integrated Software-as-a-Service (SaaS) applications, and AWS services.
-    tags: [messaging, eda, aws]
+    tags: [mq, eda, aws]
     links: [https://aws.amazon.com/eventbridge/]
     notes:
       - md: |

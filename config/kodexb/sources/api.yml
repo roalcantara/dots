@@ -38,7 +38,7 @@ commands:
           - Notifies systems when events occur
   'curlie "https://api.themoviedb.org/3/authentication" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Check authentication Status
-    tags: [api, movie]
+    tags: [api, movies]
     links: [https://developer.themoviedb.org/reference/authentication]
   'curlie "https://api.themoviedb.org/3/discover/movie" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Find movies using over 30 filters and sort options
@@ -94,19 +94,19 @@ commands:
     links: [https://developer.themoviedb.org/reference/tv-series-top-rated-list]
   'curlie "https://api.themoviedb.org/3/trending/tv/day?language=en-US" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Get the trending TV shows on TMDB for the day
-    tags: [api, movie]
+    tags: [api, movies]
     links: [https://developer.themoviedb.org/reference/trending-tv]
   'curlie "https://api.themoviedb.org/3/trending/tv/week?language=en-US" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Get the trending TV shows on TMDB for the week
-    tags: [api, movie]
+    tags: [api, movies]
     links: [https://developer.themoviedb.org/reference/trending-tv]
   'curlie "https://api.themoviedb.org/3/tv/60625?language=en-US" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Get the details of a TV show "Rick and Morty" by ID
-    tags: [api, movie]
+    tags: [api, movies]
     links: [https://developer.themoviedb.org/reference/tv-series-details]
   'curlie "https://api.themoviedb.org/3/tv/60625/similar?language=en-US&page=1" -H "Content-Type: application/json" -H "Authorization: Bearer $(gopass show -n --password tokens/themoviedb.org)"':
     desc: TMDB | Get the similar "Rick and Morty" TV shows based on genres and keywords
-    tags: [api, movie]
+    tags: [api, movies]
     links: [https://developer.themoviedb.org/reference/tv-series-similar]
     # JWT Authentication
   What is the JSON Object Signing and Encryption (JOSE)? | JWT:
@@ -276,7 +276,7 @@ commands:
           By following these guidelines and understanding the mechanisms, you can effectively use JWTs for secure and efficient authentication.
   Common Web Applications Authentication Flows | JWT:
     desc: Session-Based Authentication, Token-Based Authentication, JWT Authentication, and JWT Refresh Tokens are common authentication flows used to secure web applications.
-    tags: [auth, security]
+    tags: [auth, sec]
     notes:
       - md: | #markdown
           ### JWT Best Practices

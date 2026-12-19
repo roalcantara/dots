@@ -457,7 +457,7 @@ cheats:
             - Avoid generic hooks that mix unrelated concerns; keep each hook focused and easy to reason about.
   Router | React.js:
     desc: Navegação declarativa
-    tags: [avn, react, router]
+    tags: [avn, react]
     notes:
       - md: | #markdown
           # TL;DR
@@ -506,7 +506,7 @@ cheats:
             - Avoid a router for very small apps with only one screen, where conditional rendering is simpler.
   Project Structure > technical folders | React.js:
     desc: Estrutura de pastas para projetos React
-    tags: [avn, react, project-structure]
+    tags: [avn, react, arch]
     links: [React Folder Structure Best Practices: https://robinwieruch.de/react-folder-structure]
     notes:
       - md: | #markdown

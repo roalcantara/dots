@@ -3,21 +3,21 @@ cheats:
   # https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file
   /speckit.constitution Setting ground rules:
     desc: Establishes the project's guiding principles, which every later step is evaluated against
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
           '/speckit.constitution Taskify is a "Security-First" application. All user inputs must be validated. We use a microservices architecture. Code must be fully documented.'
   /speckit.constitution Minimum static web app:
     desc: A prompt designed for creating a minimum static web app.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
           '/speckit.constitution bare minimum requirements for a static web app'
   /speckit.constitution Simple Demo:
     desc: A prompt designed for creating a simple demo application.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -28,7 +28,7 @@ cheats:
           (4) The database—not the screen state—is the source of truth for ticket availability.'
   /speckit.constitution Production-Grade / Domain-Specific Prompt:
     desc: A prompt designed for production-grade, domain-specific applications.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -40,7 +40,7 @@ cheats:
           > Apply these constraints universally to all future specs and implementation plans.
   /speckit.constitution The Frontend / UX & Accessibility Prompt:
     desc: The Frontend / UX & Accessibility Prompt.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -51,7 +51,7 @@ cheats:
           > (4) Bundle size budget per feature must not exceed 50kb gzipped.
   /speckit.constitution The Minimalist / "Stop Vibe Coding" Prompt:
     desc: The Minimalist / "Stop Vibe Coding" Prompt.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -61,7 +61,7 @@ cheats:
           > (3) Every data contract defined in /specify must have an explicit validation schema before task generation.
   /speckit.constitution Raycast Extension:
     desc: The Raycast Extension Prompt.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -90,7 +90,7 @@ cheats:
           > (4) Governance: Establish clear governance for how principles should guide technical decisions and implementation choices.
   /speckit.constitution principles focused on code quality, testing standards, UX consistency, and performance:
     desc: Basic principles for clean code, simple UX, responsive design, and minimal dependencies, with no testing.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -98,7 +98,7 @@ cheats:
           > Include governance for how these principles should guide technical decisions and implementation choices.
   /speckit.constitution Basic with No Testing:
     desc: Basic principles for clean code, simple UX, responsive design, and minimal dependencies, with no testing.
-    tags: [speckit, prompt, production, domain-specific]
+    tags: [speckit, prompts]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -107,7 +107,7 @@ cheats:
           > The project must use the next.js, react and tailwind versions as per the package.json file.
   /speckit.constitution Captured Project Guardrails:
     desc: Guardrails and constraints captured for the project to ensure adherence to established principles and standards.
-    tags: [speckit, guardrails, domain-specific]
+    tags: [speckit]
     links: [https://github.github.io/spec-kit/guides/existing-projects.html#2-capture-project-guardrails]
     notes:
       - md: | #markdown
@@ -116,7 +116,7 @@ cheats:
           > Run the repository's established unit and integration test suites.
   Enterprise-specific constitution considerations:
     desc: Guidelines and principles tailored for enterprise-level projects, focusing on governance, compliance, and scalability.
-    tags: [speckit, enterprise, domain-specific]
+    tags: [speckit]
     links: [https://learn.microsoft.com/en-us/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/4-establish-project-principles-constitution-file]
     notes:
       - md: | #markdown
@@ -176,7 +176,7 @@ cheats:
 
   /speckit-specify Simple demo:
     desc: A prompt designed for specifying a simple demo application.
-    tags: [speckit, production, domain-specific]
+    tags: [speckit]
     notes:
       - md: | #markdown
           '/speckit-specify Build a ticket-selling platform for in-person events called "tix"
@@ -187,7 +187,7 @@ cheats:
           Focus on the product's functionality and target audience, without specifying the technology stack.'
   /speckit-plan Simple demo:
     desc: A prompt designed for planning a simple demo application.
-    tags: [speckit, plan, production, domain-specific]
+    tags: [speckit]
     notes:
       - md: | #markdown
           '/speckit-plan Use Next.js with App Router and TypeScript, Tailwind for style and SQLite for the database.
@@ -196,12 +196,12 @@ cheats:
           beyond what is necessary.'
   /speckit-taskstoissues:
     desc: A prompt designed for converting tasks into issues.
-    tags: [speckit, production, domain-specific]
+    tags: [speckit]
 
   /speckit.assess.intake "Let users work offline and sync when they reconnect." slug=offline-mode:
     desc: Use this process to decide whether an idea deserves investment before committing to a solution. It works for software ideas and non-software decisions alike. No existing source code is required.
     links: [https://github.github.io/spec-kit/guides/assessment.html, https://github.github.io/spec-kit/reference/agentic-assessment.html]
-    tags: [speckit, idea, assessment, quickstart, domain-specific]
+    tags: [speckit]
     notes:
       - md: | #markdown
           ## Idea Assessment Quickstart

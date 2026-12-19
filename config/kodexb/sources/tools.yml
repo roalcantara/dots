@@ -13,7 +13,7 @@ bookmarks:
     desc: Mermaid | Markdownish syntax for generating flowcharts, sequence diagrams, class diagrams, gantt charts and git graphs.
   https://mermaid.live:
     desc: Mermaid Live Editor
-    tags: [diagram]
+    tags: [charts]
   https://mermaid.ink:
     tags: [coding]
     desc: An open-source service that generates image URLs for diagrams based on the provided Mermaid code.
@@ -59,7 +59,7 @@ bookmarks:
     tags: [charts]
     desc: Virtual whiteboard for sketching hand-drawn like diagrams
   https://webhook.site:
-    tags: [webhook]
+    tags: [webhooks]
     desc: Webhook.site | A simple tool for testing webhooks
     links:
       - GitHub: https://github.com/webhookdotsh/webhook.site
@@ -377,7 +377,7 @@ commands:
 
   cowsay:
     desc: is a program that generates ASCII art of a cow with speech or thought bubbles
-    tags: [cat]
+    tags: [fun]
     links:
       - GitHub: https://github.com/piuccio/cowsay
     notes:
@@ -398,28 +398,28 @@ commands:
           docker run --rm -it cowsay "Hello, World!"
   cowsay "Hello, World!":
     desc: generates the ASCII art with the specified message.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           $ cowsay "Hello, World!"
           # => cowsay "Hello, World!"
   cowsay -f tux "I'm a penguin!":
     desc: uses the "tux" cowfile to generate the ASCII art with the specified message.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           $ cowsay -f tux "I'm a penguin!"
           # => cowsay -f tux "I'm a penguin!"
   cowsay -l:
     desc: lists all available cowfiles.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           $ cowsay -l
           # => cowsay -l
   cowsay -e ^^ "I'm excited!":
     desc: uses the specified eyes ("-e") to generate the ASCII art with the specified message.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           #!/bin/bash
@@ -427,7 +427,7 @@ commands:
           cowsay -e ^^ "I'm excited!"
   cowsay -T "V" "I'm a custom cow!":
     desc: uses a custom cowfile to generate the ASCII art with the specified message.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           #!/bin/bash
@@ -435,7 +435,7 @@ commands:
           cowsay -T "V" "I'm a custom cow!"
   cowsay -W 40 "This is a long message that wraps at 40 characters.":
     desc: wraps the message at the specified width ("-W") to fit within 40 characters per line.
-    tags: [cat]
+    tags: [fun]
     notes:
       - sh: | #shell
           # prints 'cowsay -W 40 "This is a long message that wraps at 40 characters."'
@@ -454,10 +454,10 @@ commands:
     tags: [mdv]
   mdv -A README.md:
     desc: Disable file-wide layout (useful for small files)
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   mdv -i README.md:
     desc: Interactive mode (allows scrolling)
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   mdv README.md:
     desc: View a markdown file with default theme
     tags: [mdv]
@@ -469,16 +469,16 @@ commands:
     tags: [mdv]
   mdv -x 2 README.md:
     desc: Set tab width (default is 4)
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   mdv --header-nesting=0 README.md:
     desc: Hide header tags
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   mdv -t 785.3224 README.md:
     desc: 'View markdown file with a popular theme. AVAILABLE: 784.0134, 785.3184, 785.3224, 956.1146'
     tags: [mdv]
   mdv --list-themes:
     desc: Display available themes
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   mdv -c monokai -w 100 -n README.md:
     desc: View markdown with monokai code highlighting, custom width, and line numbers
     tags: [mdv]
@@ -487,7 +487,7 @@ commands:
     tags: [mdv]
   mdv -n README.md:
     desc: Display line numbers
-    tags: [mdv, markdown]
+    tags: [mdv, md]
   watch -n 1 mdv README.md:
     desc: Live preview of markdown file, updates every second
     tags: [mdv]
@@ -495,7 +495,7 @@ commands:
   # Glow
   brew install glow:
     desc: Install glow using HomeBrew on macOS
-    tags: [markdown]
+    tags: [md]
     links: [https://github.com/charmbracelet/glow]
   echo "# Hello World" | glow -:
     desc: View markdown from stdin
@@ -524,10 +524,10 @@ commands:
     tags: [glow]
   glow .:
     desc: View all markdown files in current directory
-    tags: [markdown]
+    tags: [md]
   glow -s dark README.md:
     desc: Use dark style theme for rendering
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # List available styles
@@ -540,19 +540,19 @@ commands:
           glow -s mystyle.json README.md
   glow -w 80 README.md:
     desc: Set custom width for rendering
-    tags: [glow, markdown]
+    tags: [glow, md]
   glow -h 40 README.md:
     desc: Set custom height
-    tags: [glow, markdown]
+    tags: [glow, md]
   glow -w 80 -h 40 README.md:
     desc: Set Both width and height
-    tags: [glow, markdown]
+    tags: [glow, md]
   glow -m README.md:
     desc: View markdown file in monochrome mode
     tags: [glow]
   GLOW_STYLE=dark glow README.md:
     desc: Set style using environment variable
-    tags: [glow, markdown]
+    tags: [glow, md]
     notes:
       - sh: | #shell
           #!/bin/bash
@@ -582,7 +582,7 @@ commands:
           When using `serve` mode, be cautious with external connections as it exposes your markdown files to the network.
   glow config:
     desc: Show glow configuration file location and create if it doesn't exist
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # ~/.config/glow/glow.yml
@@ -611,10 +611,10 @@ commands:
           glow stash rm README.md
   glow -s list:
     desc: List all available built-in styles
-    tags: [glow, markdown]
+    tags: [glow, md]
   glow --style [style-name]:
     desc: Apply a specific built-in style
-    tags: [glow, markdown]
+    tags: [glow, md]
     notes:
       - md: | #markdown
           ## Using Built-in Styles
@@ -629,7 +629,7 @@ commands:
           glow --style doom README.md
   glow -s custom-style.json README.md:
     desc: Use a custom JSON style files for more portable styling
-    tags: [glow, markdown]
+    tags: [glow, md]
     notes:
       - jsonc: | #jsonc
           // custom-style.json
@@ -653,7 +653,7 @@ commands:
           }
   GLOW_STYLE=dracula glow README.md:
     desc: Set style using environment variable
-    tags: [glow, markdown]
+    tags: [glow, md]
     notes:
       - sh: | #shell
           # Test different styles quickly using environment variable
@@ -662,7 +662,7 @@ commands:
           GLOW_STYLE=dracula glow README.md
   glow -w 80 --style dracula README.md:
     desc: Combine styling with width formatting
-    tags: [glow, markdown]
+    tags: [glow, md]
   GLOW_STYLE_DOCUMENT_H1="red bold" GLOW_STYLE_DOCUMENT_H2="blue italic" GLOW_STYLE_DOCUMENT_H3="green underline" glow README.md:
     desc: Use environment variables to style H1, H2 and H3 with color and attributes
     tags: [glow]
@@ -671,7 +671,7 @@ commands:
     tags: [glow]
   cat ~/.config/glow/glow.yml:
     desc: Default Glow configuration
-    tags: [markdown]
+    tags: [md]
     notes:
       - yaml: |
           # ~/.config/glow/glow.yml
@@ -921,109 +921,109 @@ commands:
   # zoxide
   brew install zoxide:
     desc: Install zoxide using homebrew | A smarter cd command for your terminal
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z foo<SPACE><TAB>:
     desc: show interactive completions (zoxide v0.8.0+, bash 4.4+/fish/zsh only)
-    tags: [navigation]
+    tags: [nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide add ~/Work/node/demo:
     desc: Add or increment the rank of the directory "~/Work/node/demo"
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z foo:
     desc: cd into highest ranked directory matching foo
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z foo bar:
     desc: cd into highest ranked directory matching foo and bar
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z foo /:
     desc: cd into a subdirectory starting with foo
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z ~/foo:
     desc: z also works like a regular cd command
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z foo/:
     desc: cd into relative path
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z ..:
     desc: cd one level up
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   z -:
     desc: cd into previous directory
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zi foo:
     desc: cd with interactive selection (using fzf)
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide edit:
     desc: Edit the database
-    tags: [navigation]
+    tags: [nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide import:
     desc: Import entries from another application
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide init:
     desc: Generate shell configuration
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide query -s -l:
     desc: List all directories in the database with their scores
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide query motion:
     desc: Search the database for directory matching "motion"
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide query motion -s:
     desc: Search the database for directory matching "motion" and shows its score
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
   zoxide remove:
     desc: Remove a directory from the database
-    tags: [zsh, navigation]
+    tags: [zsh, nav]
     links:
       - https://github.com/ajeetdsouza/zoxide
       - https://youtu.be/aghxkpyRVDY
@@ -1040,10 +1040,10 @@ commands:
     tags: [rg]
   rg pattern -l | xargs sed -i 's/old/new/g':
     desc: Find files with pattern and perform replacement using sed
-    tags: [rg, complex]
+    tags: [rg]
   rg --json pattern | jq '.data.lines.text':
     desc: Search with JSON output and process with jq
-    tags: [rg, complex]
+    tags: [rg]
   rg '^function':
     desc: Search for pattern '^function' recursively in current directory
     tags: [rg]
@@ -1103,13 +1103,13 @@ commands:
     tags: [rg]
   rg -g '*.{js,ts}' -i 'function.*export':
     desc: Search for exported functions in JavaScript/TypeScript files
-    tags: [rg, complex]
+    tags: [rg]
   rg --type-add 'web:*.{html,css,js}' -t web pattern:
     desc: Define and use custom file type for web files
-    tags: [rg, complex]
+    tags: [rg]
   rg -l -g 'src/*.rs' '^pub struct':
     desc: List Rust files in src containing public structs
-    tags: [rg, complex]
+    tags: [rg]
   rg -U pattern:
     desc: Search with multiline support (disable line-wise searching)
     tags: [rg]
@@ -1121,10 +1121,10 @@ commands:
     tags: [rg, nu]
   rg --type-add 'myext:*.{myext}' -t myext term:
     desc: Search for term in files with custom extension .myext
-    tags: [rg, complex]
+    tags: [rg]
   rg one-liners:
     desc: Common ripgrep one-liners for fast search and cleanup work
-    tags: [rg, oneliner]
+    tags: [rg, one-liners]
     notes:
       - sh: |
           # Search for TODO/FIXME while excluding build folders
@@ -1189,31 +1189,31 @@ commands:
     tags: [curl]
   curl -fsSL https://api.github.com/repos/charmbracelet/gum | jq:
     desc: Fetch a URL and pretty-print JSON
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -I -L https://example.com:
     desc: Head-only request to inspect headers, redirects, and status
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -L -o archive.tar.gz https://example.com/archive.tar.gz:
     desc: Download a file with a custom filename
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -F "file=@report.pdf" https://example.com/upload:
     desc: Upload a file with form data
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -sS -H "Authorization:Bearer $TOKEN" -H "Content-Type:application/json" -d '{"name":"demo"}' https://api.example.com/items:
     desc: API call with Bearer token and JSON payload
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -u "user:pass" https://example.com/private:
     desc: Basic auth against an endpoint
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -fsSL https://example.com/api | jq '.status':
     desc: Silent fetch that fails on HTTP errors
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -L -C - -o large.zip https://example.com/large.zip:
     desc: Resume a download if the file exists partially
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
   curl -L https://example.com/archive.tar.gz | tar -xzvf -:
     desc: Download and extract a tarball in one move
-    tags: [curl, oneliner]
+    tags: [curl, one-liners]
 
   # jwt | Encode and payload into JWT token with a secret key
   jwt encode --secret "a-256-bit-secret-key" '{"user":"example"}':
@@ -1252,7 +1252,7 @@ commands:
 cheats:
   GLOW_STYLE_DOCUMENT_LIST="yellow":
     desc: Style list elements
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # Style lists
@@ -1264,7 +1264,7 @@ cheats:
           glow README.md
   GLOW_STYLE_CODE_BLOCK_BACKGROUND="#2E3440":
     desc: Style code block backgrounds and text
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # Style code block background
@@ -1280,7 +1280,7 @@ cheats:
           glow README.md
   GLOW_STYLE_TABLE_TEXT="cyan":
     desc: Style tables with colors and borders
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # Basic table styling
@@ -1296,7 +1296,7 @@ cheats:
           glow README.md
   GLOW_STYLE_DOCUMENT_LINK="blue underline":
     desc: Style links with colors and attributes
-    tags: [glow, markdown]
+    tags: [glow, md]
     notes:
       - md: |
           ## Comprehensive Example
@@ -1318,7 +1318,7 @@ cheats:
           glow README.md
   GLOW_STYLE_ALL:
     desc: Set global style attributes
-    tags: [markdown]
+    tags: [md]
     notes:
       - md: |
           ## Available Style Attributes
@@ -1344,7 +1344,7 @@ cheats:
           GLOW_STYLE_DOCUMENT_H1="red bold" glow README.md
   glow | Style Best Practices:
     desc: Style Best Practices | Glow
-    tags: [markdown]
+    tags: [md]
     notes:
       - md: |
           ## Style Best Practices
@@ -1362,7 +1362,7 @@ cheats:
              - Test in both light and dark terminal themes
   "GLOW_STYLE_BLOCK_QUOTE_TEXT='italic #706c8c'":
     desc: Style blockquotes with text and borders
-    tags: [markdown]
+    tags: [md]
     notes:
       - sh: |
           # Style blockquotes

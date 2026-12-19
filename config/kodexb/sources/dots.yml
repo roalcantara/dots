@@ -486,7 +486,7 @@ commands:
   # TOOLS - QUICK REFERENCE
   mise use -g "pipx:pynvim@latest":
     desc: Install a Python CLI through uv (pipx backend; settings.pypi.uvx = true)
-    tags: [mise, python, vim]
+    tags: [mise, py, vim]
     notes:
       - md: | #markdown
           pynvim's command is `pynvim-python`: Neovim 0.12 finds it on PATH when `g:python3_host_prog` is unset.

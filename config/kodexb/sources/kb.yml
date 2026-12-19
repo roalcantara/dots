@@ -1,7 +1,7 @@
 commands:
   /kb:remember:
     desc: Remember a knowledge of this session
-    tags: [kb, command]
+    tags: [kb]
     notes:
       - ~/.agents/commands/kb/remember.md
       - md: | #markdown
@@ -36,18 +36,18 @@ commands:
 
   /kb:remember dry:
     desc: Remember knowledge in dry-run mode
-    tags: [kb, command]
+    tags: [kb]
     notes:
       - ~/.agents/commands/kb/remember.md
 
   /kb:remember file=macos.yml the eject diagnosis:
     desc: Remember knowledge from the macOS eject diagnosis file
-    tags: [kb, command]
+    tags: [kb]
     notes:
       - ~/.agents/commands/kb/remember.md
 
   /kb:remember only=cheats:
     desc: Remember only the cheats knowledge
-    tags: [kb, command]
+    tags: [kb]
     notes:
       - ~/.agents/commands/kb/remember.md

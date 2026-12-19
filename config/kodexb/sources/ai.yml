@@ -137,13 +137,13 @@ bookmarks:
     tags: [ai, doc]
   https://platform.openai.com/docs/plugins/introduction:
     desc: Learn how to build a plugin that allows ChatGPT to intelligently call your API | OpenAI
-    tags: [ai, prompt, doc]
+    tags: [ai, prompts, doc]
   https://platform.openai.com/docs/guides/function-calling:
     desc: Learn how to connect large language models to external tools | OpenAI
-    tags: [ai, prompt, doc]
+    tags: [ai, prompts, doc]
   https://platform.openai.com/docs/assistants/overview:
     desc: Learn how to build an assistant that can perform tasks on your behalf | OpenAI
-    tags: [ai, prompt, doc]
+    tags: [ai, prompts, doc]
   https://gandalf.lakera.ai:
     desc: Test your prompting skills to make Gandalf reveal secret information | Gandalf | Lakera
     tags: [ai]
@@ -352,7 +352,7 @@ bookmarks:
   https://opencode.ai/docs/cli/acp/:
     desc: OpenCode ACP (Agent Client Protocol) integration
     hint: Run OpenCode as an agent inside Zed or another ACP client; protocol reference for client authors
-    tags: [ai, opencode, acp, editor]
+    tags: [ai, opencode, acp, ide]
     links:
       - https://agentclientprotocol.com
     notes:
@@ -384,7 +384,7 @@ bookmarks:
   https://agentclientprotocol.com:
     desc: Agent Client Protocol (ACP)
     hint: Open protocol that lets code editors talk to coding agents, as LSP does for language servers
-    tags: [ai, acp, editor, agents]
+    tags: [ai, acp, ide, agents]
   https://antigravity.google/product/antigravity-cli:
     desc: Antigravity CLI (agy) | Google's terminal-first surface for Antigravity agents
     hint: Binary is agy; agy --help lists flags and subcommands
@@ -416,7 +416,7 @@ bookmarks:
           - Exit `0` on success, non-zero with `status`/`error` set on failure; statuses: `SUCCESS`, `ERROR`, `CANCELED`, `INTERRUPTED`, `INVALID`, `WAITING`, `RUNNING`.
   https://antigravity.google/docs/cli/acp:
     desc: Antigravity CLI | ACP server (agy acp)
-    tags: [ai, antigravity, acp, editor]
+    tags: [ai, antigravity, acp, ide]
     links:
       - Full ACP guide: https://antigravity.google/docs/ide/extensions/acp
     notes:
@@ -430,7 +430,7 @@ bookmarks:
   https://antigravity.google/docs/ide/extensions/acp:
     desc: Antigravity | Agent Client Protocol (ACP) guide for editors
     hint: Per-editor setup, session options, auth methods, flags and troubleshooting for agy acp
-    tags: [ai, antigravity, acp, editor]
+    tags: [ai, antigravity, acp, ide]
     links:
       - ACP Registry: https://agentclientprotocol.com/get-started/registry
     notes:
@@ -455,7 +455,7 @@ bookmarks:
           - Env vars: `AGY_CLI_GRAPHICS` (`kitty`, `iterm2`, `off`…; in tmux 3.3+ use `kitty` with `allow-passthrough on`) and `AGY_CLI_OSC94` (`on`/`off` progress bars).
   https://antigravity.google/docs/cli/conversations:
     desc: Antigravity CLI | Managing conversations (resume, fork, list, clean, compact)
-    tags: [ai, antigravity, session]
+    tags: [ai, antigravity, sessions]
     notes:
       - md: |
           # TL;DR
@@ -539,7 +539,7 @@ bookmarks:
   https://github.com/agentclientprotocol/codex-acp:
     desc: codex-acp | ACP adapter that runs Codex in Agent Client Protocol editors
     hint: Moved from zed-industries/codex-acp; install @agentclientprotocol/codex-acp for new setups
-    tags: [ai, codex, acp, editor]
+    tags: [ai, codex, acp, ide]
     links:
       - npm: https://www.npmjs.com/package/@agentclientprotocol/codex-acp
       - https://agentclientprotocol.com
@@ -1349,7 +1349,7 @@ bookmarks:
     links: [https://developers.openai.com/cookbook/examples/partners/agentic_governance_guide/agentic_governance_cookbook]
   https://adk.dev/get-started/typescript:
     desc: This guide shows you how to get up and running with Agent Development Kit for TypeScript
-    tags: [ai, adk, agent]
+    tags: [ai, adk, agents]
     notes: | #markdown
       ## Create an agent project¶
       Create an empty my-agent directory for your project:
@@ -1429,7 +1429,7 @@ bookmarks:
       This command starts a web server with a chat interface for your agent. You can access the web interface at http://localhost:8000. Select your agent at the upper right corner and type a request.
   https://adk.dev/graphs/#typescript:
     desc: Graph-based agent workflows
-    tags: [ai, adk, agent]
+    tags: [ai, adk, agents]
     notes:
       - md: | #markdown
           ### Graph-based Agent Workflows
@@ -1505,7 +1505,7 @@ bookmarks:
     links: [https://youtu.be/U3Y6oPWcWo0, https://docs.github.com/en/copilot/concepts/agents/copilot-cli/comparing-cli-features]
   https://youtu.be/xWGC4Pc3w5E:
     desc: UX Tricks Duolingo Uses That You Can Steal For Your App
-    tags: [ai, vibe, tutorial]
+    tags: [ai, vibe, tute]
     notes:
       - md: |
           # UX Tricks Duolingo Uses That You Can Steal For Your App
@@ -1529,7 +1529,7 @@ bookmarks:
           *   **Psychological Concepts:** The video cites the **IKEA Effect** (value in creation) and **Loss Aversion** (the pain of losing is greater than the joy of gaining) as fundamental drivers.
   https://youtu.be/76_h94U4ztQ:
     desc: Watch me Design a Mobile App From Scratch in 32 Minutes (Claude /design & Fable 5)
-    tags: [ai, vibe, tutorial]
+    tags: [ai, vibe, tute]
     notes:
       - md: |
           # Watch me Design a Mobile App From Scratch in 32 Minutes (Claude /design & Fable 5)
@@ -1553,7 +1553,7 @@ bookmarks:
           *   **Iterative Refinement:** Using different visual directions (e.g., flat vector vs. isometric line art) before choosing a final path and generating specific image prompts for external tools (like *ChatGPT Image*) if needed.
   https://youtu.be/29Vto7o2I2Q:
     desc: Watch Me Vibe Code an Animated App with Claude Fable 5.1 + Seedance 2.5
-    tags: [ai, vibe, tutorial]
+    tags: [ai, vibe, tute]
     notes:
       - md: |
           # Watch Me Vibe Code an Animated App with Claude Fable 5.1 + Seedance 2.5
@@ -1578,7 +1578,7 @@ bookmarks:
           *   **Design-to-Code:** Use the `/design` command directly within the IDE/chat interface to generate app mockups and preview them in local browser environments (7:34).
   https://youtu.be/Rk6t9Uq1y9M:
     desc: Watch Me Vibe Code an Animated App with Claude Opus 5.5 (It's Super Smooth)
-    tags: [ai, vibe, tutorial]
+    tags: [ai, vibe, tute]
     notes:
       - md: |
           # Watch Me Vibe Code an Animated App with Claude Opus 5.5 (It's Super Smooth)
@@ -1600,7 +1600,7 @@ bookmarks:
           *   **Iterative Polishing:** Instead of manual coding every change, the author screen-records the app, narrates needed adjustments, and feeds the video back to *Claude* to implement fixes.
   https://youtu.be/aa-Fu5Qw91M:
     desc: Making An Actually Fun Game (NO Coding experience)
-    tags: [ai, vibe, tutorial]
+    tags: [ai, vibe, tute]
     notes:
       - md: |
           # Making An Actually Fun Game (NO Coding experience)
@@ -1761,7 +1761,7 @@ cheats:
   'OpenCode in Zed: agent_servers runs opencode acp':
     desc: Use OpenCode as an agent in Zed or another ACP client
     hint: Other clients use the same command and acp argument, under their own config keys
-    tags: [ai, opencode, acp, editor, zed]
+    tags: [ai, opencode, acp, ide, zed]
     content:
       - jsonc: |
           // ~/.config/zed/settings.json
@@ -1861,7 +1861,7 @@ cheats:
           - Soft-denied tools still exit `0`; grep `stderr` or pre-allow the tools the job needs.
   'Antigravity headless permissions: pre-allow tools in settings.json, not --dangerously-skip-permissions':
     desc: How agy -p handles tools that would ask, and how to allow them ahead of time
-    tags: [ai, antigravity, headless, permissions]
+    tags: [ai, antigravity, headless, perms]
     links:
       - https://antigravity.google/docs/cli/headless#permissions-in-headless-mode
       - https://antigravity.google/docs/permissions?tab=cli
@@ -1885,7 +1885,7 @@ cheats:
   'Antigravity multi-turn headless: one agy process, prompts as NDJSON on stdin':
     desc: Drive several turns in one warm process with --input-format stream-json
     hint: Faster than repeated agy -p --continue calls; the process stays open until stdin closes
-    tags: [ai, antigravity, headless, json, python]
+    tags: [ai, antigravity, headless, json, py]
     links:
       - https://antigravity.google/docs/cli/headless#stream-prompts-from-stdin
     content:
@@ -1931,7 +1931,7 @@ cheats:
   'Antigravity in editors: register agy with args ["acp"] as a custom ACP agent':
     desc: Run the Antigravity agent in the chat panel of Zed, VS Code, JetBrains IDEs or Xcode
     hint: JetBrains IDEs, Android Studio and Zed can also install it in one click from the ACP Registry
-    tags: [ai, antigravity, acp, editor, zed, vscode]
+    tags: [ai, antigravity, acp, ide, zed, vscode]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#connect-your-editor
       - VS Code ACP Client (community): https://marketplace.visualstudio.com/items?itemName=formulahendry.acp-client
@@ -2022,7 +2022,7 @@ cheats:
           - `--worktree` runs a new or forked task in a managed Git worktree; not with `resume`, `review`, `--ephemeral` or `--ignore-user-config`.
   'Codex exec permissions: read-only by default; opt in with --sandbox workspace-write':
     desc: Least-privilege settings for codex exec in scripts and CI
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety
     content:
@@ -2238,7 +2238,7 @@ cheats:
   'Codex in ACP editors: run the codex-acp adapter as a custom agent':
     desc: Use Codex in Zed, JetBrains IDEs or any ACP client through @agentclientprotocol/codex-acp
     hint: Codex itself has no ACP server; codex-acp wraps the Codex App Server
-    tags: [ai, codex, acp, editor, zed]
+    tags: [ai, codex, acp, ide, zed]
     links:
       - https://github.com/agentclientprotocol/codex-acp
       - Zed external agents: https://zed.dev/docs/ai/external-agents
@@ -2527,37 +2527,37 @@ commands:
     tags: [ai, opencode, headless]
   opencode session list:
     desc: List sessions
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session list --max-count 20 --format json:
     desc: List the 20 latest sessions as JSON
-    tags: [ai, opencode, cli, session, json]
+    tags: [ai, opencode, cli, sessions, json]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session delete ses_9c1b08:
     desc: Delete a session and its child sessions
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session export ses_4f2a1c:
     desc: Export session data as JSON
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session export ses_4f2a1c --sanitize:
     desc: Export a session with sensitive transcript and file data redacted
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session import session.json:
     desc: Import session data from a JSON file or URL
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode session import session.json --directory ~/code/project:
     desc: Import a session into a specific directory
-    tags: [ai, opencode, cli, session]
+    tags: [ai, opencode, cli, sessions]
     links:
       - https://opencode.ai/docs/cli/commands/#session
   opencode auth list:
@@ -2737,12 +2737,12 @@ commands:
   opencode pair --remote:
     desc: Pair from anywhere through an OpenTunnel remote address
     hint: Exposes the server to the internet; asks you to accept the first time
-    tags: [ai, opencode, cli, security]
+    tags: [ai, opencode, cli, sec]
     links:
       - https://opencode.ai/docs/cli/commands/#pair
   opencode pair --remote --yes:
     desc: Pair remotely without the confirmation prompt, for scripts
-    tags: [ai, opencode, cli, security]
+    tags: [ai, opencode, cli, sec]
     links:
       - https://opencode.ai/docs/cli/commands/#pair
   opencode service start:
@@ -2842,19 +2842,19 @@ commands:
   opencode --print-logs acp:
     desc: Start the ACP server with its logs on stderr
     hint: Put --print-logs before acp in the client's args; stdout carries only ACP messages
-    tags: [ai, opencode, cli, acp, diagnostics]
+    tags: [ai, opencode, cli, acp, diag]
     links:
       - https://opencode.ai/docs/cli/acp/#troubleshooting
   '{ printf ''%s\n'' ''{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}''; sleep 5; } | opencode acp':
     desc: 'Smoke-test the ACP server: print its initialize response with capabilities and auth methods'
     hint: 'Keep stdin open (the sleep): opencode acp exits as soon as the client closes stdin'
-    tags: [ai, opencode, cli, acp, diagnostics]
+    tags: [ai, opencode, cli, acp, diag]
     links:
       - https://opencode.ai/docs/cli/acp/#transport
   '{ printf ''%s\n'' ''{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}'' ''{"jsonrpc":"2.0","id":1,"method":"session/list","params":{}}''; sleep 5; } | opencode acp | jq -c ''select(.id == 1) | .result.sessions[] | {sessionId, title, cwd}''':
     desc: List saved sessions through ACP, as an editor would
     hint: Up to 100 per page; pass cwd to filter and the returned nextCursor as cursor for the next page
-    tags: [ai, opencode, cli, acp, session]
+    tags: [ai, opencode, cli, acp, sessions]
     links:
       - https://opencode.ai/docs/cli/acp/#sessions
   which opencode:
@@ -2865,39 +2865,39 @@ commands:
       - https://opencode.ai/docs/cli/acp/
   opencode debug agents:
     desc: List agents for troubleshooting
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/commands/#debug
   opencode debug config:
     desc: List configuration sources
-    tags: [ai, opencode, cli, diagnostics, config]
+    tags: [ai, opencode, cli, diag, config]
     links:
       - https://opencode.ai/docs/cli/commands/#debug
   opencode debug heap-dump:
     desc: Write a heap snapshot of the background server and print its path
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/commands/#debug
   opencode debug heap-dump --directory ./snapshots:
     desc: Write the heap snapshot into a chosen directory
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/commands/#debug
   opencode debug paths:
     desc: Show all global paths with labels
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/#paths
   opencode debug paths db:
     desc: 'Print one path: the session database'
     hint: 'Selectors: db, home, data, config, cache, state, tmp, bin, log, repos; starts no server'
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/#paths
   sqlite3 "$(opencode debug paths db)":
     desc: Open the session database in sqlite3
     hint: Respects OPENCODE_DB and the release channel
-    tags: [ai, opencode, cli, diagnostics]
+    tags: [ai, opencode, cli, diag]
     links:
       - https://opencode.ai/docs/cli/#paths
   opencode upgrade, update:
@@ -2998,13 +2998,13 @@ commands:
   'agy -p "Now explain your previous answer in more detail" --continue':
     desc: Continue the most recent conversation in headless mode
     hint: Short alias -c; each call is a new process
-    tags: [ai, antigravity, headless, session]
+    tags: [ai, antigravity, headless, sessions]
     links:
       - https://antigravity.google/docs/cli/headless#continue-a-conversation
   'agy -p "Summarize what we discussed" --conversation 055a398f-db14-4c5f-abbb-1bf03f8120a7':
     desc: Resume a specific conversation by ID in headless mode
     hint: 'Take the ID from a previous run''s conversation_id; aliases -r and --resume'
-    tags: [ai, antigravity, headless, session]
+    tags: [ai, antigravity, headless, sessions]
     links:
       - https://antigravity.google/docs/cli/headless#continue-a-conversation
   'printf ''%s\n'' ''{"event":"user","message":{"content":"Reply with exactly the word: apple. Nothing else."}}'' ''{"event":"user","message":{"content":"What word did I ask you to reply with in my previous message? Answer with just that word."}}'' | agy --input-format stream-json --output-format stream-json':
@@ -3050,13 +3050,13 @@ commands:
       - https://antigravity.google/docs/cli/modes
   'agy -p "Run the test suite and report failures" --sandbox':
     desc: Run headless with terminal sandbox restrictions enabled
-    tags: [ai, antigravity, headless, security]
+    tags: [ai, antigravity, headless, sec]
     links:
       - https://antigravity.google/docs/cli/headless#flag-reference
   'agy -p "Run the test suite and report failures" --dangerously-skip-permissions':
     desc: Auto-approve every tool call for one headless run
     hint: Approves writes and commands too; prefer permissions.allow rules
-    tags: [ai, antigravity, headless, security]
+    tags: [ai, antigravity, headless, sec]
     links:
       - https://antigravity.google/docs/cli/headless#permissions-in-headless-mode
   'agy -p "Summarize the design tradeoffs of optimistic locking." --print-timeout 15m':
@@ -3111,13 +3111,13 @@ commands:
   agy acp --sandbox:
     desc: Start the ACP server with terminal sandbox restrictions
     hint: 'In an editor config: "args": ["acp", "--sandbox"]'
-    tags: [ai, antigravity, acp, security]
+    tags: [ai, antigravity, acp, sec]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#flags
   agy acp --dangerously-skip-permissions:
     desc: Start the ACP server auto-approving every tool call
     hint: Only in a sandboxed or disposable environment
-    tags: [ai, antigravity, acp, security]
+    tags: [ai, antigravity, acp, sec]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#permissions
   agy acp --add-dir ../shared-lib:
@@ -3135,13 +3135,13 @@ commands:
   agy acp --log-file <path>:
     desc: Write the ACP server log to a chosen path
     hint: Default ~/.gemini/antigravity-cli/log/acp-*.log
-    tags: [ai, antigravity, acp, log]
+    tags: [ai, antigravity, acp, logs]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#flags
   which agy:
     desc: 'Print the absolute path to agy for editors that don''t inherit PATH'
     hint: JetBrains and Xcode need the absolute path
-    tags: [ai, antigravity, acp, editor]
+    tags: [ai, antigravity, acp, ide]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#before-you-begin
   '{ printf ''%s\n'' ''{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}''; sleep 6; } | agy acp 2>/dev/null':
@@ -3158,85 +3158,85 @@ commands:
       - https://antigravity.google/docs/ide/extensions/acp#sessions
   tail -f ~/.gemini/antigravity-cli/log/acp-*.log:
     desc: Follow the ACP server logs while an editor connects
-    tags: [ai, antigravity, acp, log, debug]
+    tags: [ai, antigravity, acp, logs, debug]
     links:
       - https://antigravity.google/docs/ide/extensions/acp#troubleshooting
   # Antigravity CLI (agy): conversations
   agy conversations list:
     desc: List saved conversations and disk usage
     hint: 'Read-only; shows ID, SIZE, MODIFIED, STATUS, TITLE'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations#listing-cleaning-and-compacting-saved-conversations
   agy conversations list --sort age --limit 50:
     desc: List the 50 most recent saved conversations
     hint: 'Default sort is size, default limit 20'
-    tags: [ai, antigravity, session]
+    tags: [ai, antigravity, sessions]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations list --limit 0:
     desc: List every saved conversation
-    tags: [ai, antigravity, session]
+    tags: [ai, antigravity, sessions]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean --older-than 30d --dry-run:
     desc: Preview conversations older than 30 days without deleting
     hint: 'Durations like 30d, 2w, 24h'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean --older-than 30d --keep-recent 10:
     desc: 'Delete conversations older than 30 days, keeping the 10 newest'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean --min-size 100MB --dry-run:
     desc: Preview conversations of 100 MB or more
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08:
     desc: Delete a specific conversation by ID or unique prefix
     hint: 'IDs can''t be combined with rule filters'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean --older-than 30d --yes:
     desc: Delete conversations older than 30 days without confirming
     hint: Short alias -y; dry-run first
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact --dry-run:
     desc: Preview which idle conversations compact would shrink
     hint: Selects idle databases of 10 MB or more untouched for 10 minutes
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact:
     desc: 'Shrink idle conversations, keeping the originals as backups'
     hint: 'Backups go to conversations_precompact/; differs from /compact, which summarizes context'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08:
     desc: Compact a specific conversation regardless of size
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact --undo 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08:
     desc: Restore a conversation from its pre-compact backup
-    tags: [ai, antigravity, session]
+    tags: [ai, antigravity, sessions]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact --delete-backups:
     desc: Delete all pre-compact backups to free the space
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact --delete-backups 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08 --yes:
     desc: 'Delete one conversation''s pre-compact backup without confirming'
-    tags: [ai, antigravity, session, disk]
+    tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
   # Antigravity CLI (agy): MCP and plugins
@@ -3281,50 +3281,50 @@ commands:
   agy plugin list:
     desc: List installed plugins
     hint: Add --json for scripts; alias agy plugins
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin install <plugin>@<marketplace>:
     desc: Install a plugin from a marketplace
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin import claude:
     desc: Import plugins from Claude Code
     hint: 'Also: agy plugin import gemini'
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin import gemini:
     desc: Import Gemini CLI extensions as native plugins
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/cli/gcli-migration/
   agy plugin uninstall <name>:
     desc: Uninstall a plugin
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin enable <name>:
     desc: Enable a plugin
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin disable <name>:
     desc: Disable a plugin
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin validate --strict --json:
     desc: 'Check the plugin in the current folder, failing on warnings too'
     hint: 'Exits non-zero on errors, or on warnings with --strict'
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   agy plugin validate https://github.com/<owner>/<repo>/tree/<branch>/<path>:
     desc: Validate a plugin from a GitHub repository without installing it
     hint: 'Also a .zip, a plugin.json or a marketplace.json; fetched read-only'
-    tags: [ai, antigravity, plugin]
+    tags: [ai, antigravity, plugins]
     links:
       - https://antigravity.google/docs/plugins?tab=cli
   # Antigravity CLI (agy): server, remote control, account
@@ -3419,13 +3419,13 @@ commands:
   agy usage:
     desc: Show account quota usage
     hint: v1.5.22+
-    tags: [ai, antigravity, cli, usage]
+    tags: [ai, antigravity, cli]
     links:
       - https://antigravity.google/docs/cli/commands/usage
   agy usage --json:
     desc: Show account quota usage as JSON
     hint: Shorthand for --output-format json; stream-json also works
-    tags: [ai, antigravity, cli, usage, json]
+    tags: [ai, antigravity, cli, json]
     links:
       - https://antigravity.google/docs/cli/commands/usage
   'agy agents, agent':
@@ -3441,7 +3441,7 @@ commands:
       - https://antigravity.google/docs/cli/commands/changelog
   agy update:
     desc: Update the CLI to the latest version
-    tags: [ai, antigravity, cli, update]
+    tags: [ai, antigravity, cli, upd]
     links:
       - https://antigravity.google/docs/cli/reference
   agy --version:
@@ -3535,30 +3535,30 @@ commands:
   'codex exec --sandbox workspace-write "<task>"':
     desc: Allow codex exec to edit files in the workspace
     hint: Default is a read-only sandbox; replaces the removed --full-auto
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety
   'codex exec --sandbox danger-full-access "<task>"':
     desc: Run codex exec with full filesystem and network access
     hint: Only on an isolated CI runner or container
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety
   'codex exec --approve-for-me "<task>"':
     desc: Route approval requests through automatic review with the workspace-write sandbox
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   'codex exec --add-dir ../shared "<task>"':
     desc: Make another directory writable alongside the workspace
     hint: Prefer this to danger-full-access
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   'codex exec --trust "<task>"':
     desc: 'Save trust for this project, loading project config and project MCP servers'
     hint: Project MCP servers can run commands outside the sandbox; not with --ignore-user-config
-    tags: [ai, codex, headless, security]
+    tags: [ai, codex, headless, sec]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety
   'codex exec --ignore-user-config --ignore-rules "<task>"':
@@ -3609,25 +3609,25 @@ commands:
   'codex exec resume --last "fix the race conditions you found"':
     desc: Continue the most recent session from this directory
     hint: Add --all to search sessions from every directory
-    tags: [ai, codex, headless, session]
+    tags: [ai, codex, headless, sessions]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#resume-a-non-interactive-session
   'codex exec resume <SESSION_ID> "<prompt>"':
     desc: Continue a specific non-interactive session by ID
     hint: 'Reuses the session''s directory, roots and sandbox'
-    tags: [ai, codex, headless, session]
+    tags: [ai, codex, headless, sessions]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#resume-a-non-interactive-session
   'codex exec -C <dir> --sandbox workspace-write resume --last "<prompt>"':
     desc: Resume with a different working directory or sandbox
     hint: Overrides go before resume
-    tags: [ai, codex, headless, session]
+    tags: [ai, codex, headless, sessions]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#resume-a-non-interactive-session
   'codex exec fork <SESSION_ID> "<prompt>"':
     desc: Copy a saved session into a new one and continue there
     hint: No prompt creates the fork without a turn; - reads the prompt from stdin
-    tags: [ai, codex, headless, session]
+    tags: [ai, codex, headless, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   'codex exec --worktree "implement the next step"':
@@ -3638,7 +3638,7 @@ commands:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   'codex exec fork <SESSION_ID> --worktree "try an alternative approach"':
     desc: Fork a session into a managed Git worktree
-    tags: [ai, codex, headless, git, session]
+    tags: [ai, codex, headless, git, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   'codex exec -m <model> "<task>"':
@@ -3695,29 +3695,29 @@ commands:
   'codex queue --thread <SESSION_ID> --message "Run the remaining checks"':
     desc: Queue a text message for an existing session
     hint: '--thread takes a UUID or exact name; add --resume to resume it on the daemon'
-    tags: [ai, codex, session]
+    tags: [ai, codex, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex archive <SESSION>:
     desc: Archive a saved session by ID or name
     hint: Also archives its subagent sessions
-    tags: [ai, codex, session]
+    tags: [ai, codex, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex unarchive <SESSION>:
     desc: Restore an archived session
-    tags: [ai, codex, session]
+    tags: [ai, codex, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex delete <SESSION>:
     desc: Permanently delete a saved session
-    tags: [ai, codex, session]
+    tags: [ai, codex, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex delete <SESSION_UUID> --force:
     desc: Delete a session by UUID without prompting
     hint: '--force only works with a UUID, not a name'
-    tags: [ai, codex, session]
+    tags: [ai, codex, sessions]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   # Codex CLI: auth, MCP and plugins
@@ -3798,45 +3798,45 @@ commands:
       - https://learn.chatgpt.com/docs/extend/mcp?surface=cli
   codex plugin list --json --available:
     desc: List installed and available marketplace plugins as JSON
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin add <plugin>@<marketplace>:
     desc: Install a plugin from a configured marketplace
     hint: Or pass -m <marketplace>; --json prints the install result
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin remove <plugin>:
     desc: Uninstall a plugin and remove its local cache
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin marketplace add owner/repo:
     desc: Add a Git marketplace source
     hint: 'Also owner/repo@ref, HTTPS or SSH Git URLs, or a local directory'
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin marketplace add owner/repo --ref <ref> --sparse <path>:
     desc: Add a marketplace pinned to a ref with a sparse checkout
     hint: Repeat --sparse for more paths
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin marketplace list:
     desc: List marketplaces Codex considers and their roots
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin marketplace upgrade:
     desc: Refresh configured Git marketplace snapshots
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex plugin marketplace remove <name>:
     desc: Remove a configured marketplace source
-    tags: [ai, codex, plugin]
+    tags: [ai, codex, plugins]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   # Codex CLI: app server and remote control
@@ -3855,7 +3855,7 @@ commands:
   codex app-server --listen ws://0.0.0.0:4500 --ws-auth capability-token --ws-token-file /absolute/path/token:
     desc: Serve the app server remotely with capability-token auth
     hint: Non-loopback listeners are unauthenticated by default; put TLS in front
-    tags: [ai, codex, app-server, security]
+    tags: [ai, codex, app-server, sec]
     links:
       - https://learn.chatgpt.com/docs/app-server#protocol
   codex app-server --listen unix://:
@@ -3950,7 +3950,7 @@ commands:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex update:
     desc: Update Codex to the latest version
-    tags: [ai, codex, cli, update]
+    tags: [ai, codex, cli, upd]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex --version:
@@ -3973,13 +3973,13 @@ commands:
   codex execpolicy check --rules ~/.codex/rules/default.rules --pretty git push origin main:
     desc: Check which execpolicy decision a command would get
     hint: Repeat --rules for more files; preview feature
-    tags: [ai, codex, cli, security]
+    tags: [ai, codex, cli, sec]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   codex sandbox -- ls -la:
     desc: Run a command under the same sandbox policy Codex uses
     hint: '-P <profile> applies a permissions profile; --log-denials prints macOS denials'
-    tags: [ai, codex, cli, security]
+    tags: [ai, codex, cli, sec]
     links:
       - https://learn.chatgpt.com/docs/developer-commands?surface=cli
   curl -fsSL https://chatgpt.com/codex/install.sh | sh:
@@ -4035,7 +4035,7 @@ commands:
   INITIAL_AGENT_MODE=read-only npx -y @agentclientprotocol/codex-acp:
     desc: Start the adapter in a given approval and sandbox mode
     hint: 'read-only, workspace-write, agent, agent-full-access or permission-profile:<id>'
-    tags: [ai, codex, acp, security]
+    tags: [ai, codex, acp, sec]
     links:
       - https://github.com/agentclientprotocol/codex-acp#runtime-options
   NO_BROWSER=1 npx -y @agentclientprotocol/codex-acp:

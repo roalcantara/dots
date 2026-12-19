@@ -149,7 +149,7 @@ cheats:
     desc: Display detailed information about a file
   tree:
     desc: Display directories as a tree
-    tags: [file]
+    tags: [files]
   file:
     tags: [os]
     desc: Determine a file's type
@@ -158,7 +158,7 @@ cheats:
     desc: Extract the filename from a path
   dirname:
     desc: Extract the directory part of a path
-    tags: [file]
+    tags: [files]
   vmstat:
     desc: Display virtual memory statistics
     tags: [sys]

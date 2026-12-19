@@ -75,7 +75,7 @@ _shortcuts:
       - '⌥c': fuzzy-find-directory
         action: Fuzzy find directory
         group: Search
-        tags: [search, file, fzf]
+        tags: [search, files, fzf]
       - '⌃r': reverse-search-history
         action: Reverse search history
         group: Search
@@ -88,24 +88,24 @@ _shortcuts:
         group: Search
         tags:
           - search
-          - file
+          - files
           - fzf
       - '⌥f': move-cursor-to-next-word-forward
         action: Move cursor to next word (forward)
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌥b': move-cursor-to-previous-word-backwards
         action: Move cursor to previous word (backwards)
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌃x ⌃x': toggle-between-the-start-of-the-line-and-the-current-cursor-position
         action: Toggle between the start of the line and the current cursor position
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌃x ⌃e': open-the-current-command-line-in-your-default-editor
         action: Open the current command line in your default editor
         group: Editing
-        tags: [editing, command]
+        tags: [editing]
       - '⌃k': cut-delete-text-from-the-current-cursor-position-until-the-end-of-the-line
         action: Cut (delete) text from the current cursor position until the end of the line
         group: Editing | Delete
@@ -159,7 +159,6 @@ _shortcuts:
         group: Terminal
         tags:
           - history
-          - command
           - term
       - '⌥t': swap-the-last-two-characters-before-the-cursor-typo
         action: Swap the last two characters before the cursor (typo)
@@ -172,7 +171,6 @@ _shortcuts:
         group: Editing | Undo
         tags:
           - editing
-          - undo
           - term
       - '⌃l': clear-screen
         action: Clear screen
@@ -184,7 +182,7 @@ _shortcuts:
         action: Send an Interrupt/Kill signal to the currently running command
         group: Terminal
         tags:
-          - process
+          - proc
           - term
           - control
       - '⌃d': close-current-shell
@@ -192,13 +190,13 @@ _shortcuts:
         group: Terminal
         tags:
           - term
-          - process
+          - proc
           - control
       - '⌃z': suspends-the-currently-running-foreground-job-and-moves-it-to-the-background
         action: Suspends the currently running foreground job and moves it to the background
         group: Terminal
         tags:
-          - process
+          - proc
           - term
           - control
       - '⌃s': retrieves-the-next-most-recent-command-from-your-history
@@ -206,7 +204,6 @@ _shortcuts:
         group: Terminal
         tags:
           - history
-          - command
           - term
       - '⌃x ⌃v': switch-to-vi-mode-in-zsh
         action: Switch to vi mode in Zsh
@@ -218,7 +215,7 @@ _shortcuts:
     desc: Neovim keymap
     platform: any
     tags:
-      - editor
+      - ide
       - vim
     links:
       - Neovim docs: 'https://neovim.io/doc/user/'
@@ -228,13 +225,12 @@ _shortcuts:
         group: Search
         tags:
           - search
-          - file
-          - navigation
+          - files
+          - nav
       - '⌘⇧p': show-command-palette
         action: Show command palette
         group: View
         tags:
-          - command
           - ui
           - palette
       - '⌘\': toggle-left-side-bar
@@ -248,16 +244,14 @@ _shortcuts:
         action: Move to buffer at left
         group: Navigation
         tags:
-          - navigation
+          - nav
           - buffer
-          - window
       - '⌘⌥→': move-to-buffer-at-right
         action: Move to buffer at right
         group: Navigation
         tags:
-          - navigation
+          - nav
           - buffer
-          - window
       - '⌘a': select-all
         action: Select All
         group: General
@@ -268,28 +262,28 @@ _shortcuts:
         action: New File
         group: File
         tags:
-          - file
+          - files
           - create
       - '⌘↑': go-to-the-top-of-the-file
         action: Go to the top of the file
         group: Navigation
         tags:
-          - navigation
-          - file
+          - nav
+          - files
       - '⌘↓': go-to-the-bottom-of-the-file
         action: Go to the bottom of the file
         group: Navigation
         tags:
-          - navigation
-          - file
+          - nav
+          - files
       - '⌃a': move-to-beginning-of-line
         action: Move to beginning of line
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌃e': move-to-end-of-line
         action: Move to end of line
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌘x': cut-selection-to-clipboard
         action: Cut selection to clipboard
         group: Editing | Clipboard
@@ -316,7 +310,6 @@ _shortcuts:
         group: Editing | Undo
         tags:
           - editing
-          - undo
       - '⌘y': redo-the-previous-command
         action: Redo the previous command
         group: Editing | Undo
@@ -338,17 +331,17 @@ _shortcuts:
       - '⌘←': move-to-bol
         action: Move to BOL
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌘→': move-to-eol
         action: Move to EOL
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - '⌘f': find-in-files
         action: Find in files
         group: Search
         tags:
           - search
-          - file
+          - files
       - '⌘⇧f': find-in-project
         action: Find in project
         group: Search
@@ -365,49 +358,49 @@ _shortcuts:
         action: Toggle Diagnostics
         tags:
           - lsp
-          - diagnostics
+          - diag
           - ui
       - '⌘⇧e': toggle-errors
         action: Toggle Errors
         tags:
           - lsp
-          - diagnostics
+          - diag
           - ui
       - '⌘i': go-to-definition
         action: Go to Definition
         tags:
           - lsp
-          - navigation
+          - nav
           - code
       - '⌘⌥i': go-to-implementation
         action: Go to Implementation
         tags:
           - lsp
-          - navigation
+          - nav
           - code
       - '⌘⌥d': go-to-declaration
         action: Go to Declaration
         tags:
           - lsp
-          - navigation
+          - nav
           - code
       - '⌘⌥t': go-to-type-definition
         action: Go to Type Definition
         tags:
           - lsp
-          - navigation
+          - nav
           - code
       - '⌘⌥w': go-to-workspace-symbols
         action: Go to Workspace Symbols
         tags:
           - lsp
-          - navigation
+          - nav
           - symbol
       - '⌘T': go-to-symbol-in-file
         action: Go to Symbol in File
         tags:
           - lsp
-          - navigation
+          - nav
           - symbol
       - '⌘⇧K': show-hover-information
         action: Show Hover Information
@@ -443,14 +436,14 @@ _shortcuts:
         action: Next Diagnostic
         tags:
           - lsp
-          - navigation
-          - diagnostics
+          - nav
+          - diag
       - '⌘⇧[': previous-diagnostic
         action: Previous Diagnostic
         tags:
           - lsp
-          - navigation
-          - diagnostics
+          - nav
+          - diag
       - '⌘[': fold
         action: Fold
         group: View
@@ -490,13 +483,11 @@ _shortcuts:
         action: Close Editor
         group: Window
         tags:
-          - window
           - ui
   vscode:
     desc: VS Code keymap
     platform: any
     tags:
-      - editor
       - ide
     links:
       - VS Code Keybindings docs: 'https://code.visualstudio.com/docs/getstarted/keybindings'
@@ -520,13 +511,12 @@ _shortcuts:
         group: View
         tags:
           - ui
-          - menu
+          - gum
       ⌘⇧p:
         id: show-command-palette
         action: Show command palette
         group: View
         tags:
-          - command
           - ui
           - palette
       ⌘\:
@@ -542,25 +532,21 @@ _shortcuts:
         action: Go to tab at left
         group: Navigation
         tags:
-          - navigation
-          - tab
-          - window
+          - nav
       ⌘⌥→:
         id: go-to-tab-at-right
         action: Go to tab at right
         group: Navigation
         tags:
-          - navigation
-          - tab
-          - window
+          - nav
       ⌘p:
         id: search-files-by-name
         action: Search files by name
         group: Search
         tags:
           - search
-          - file
-          - navigation
+          - files
+          - nav
       ⌘a:
         id: select-all
         action: Select all
@@ -573,32 +559,32 @@ _shortcuts:
         action: New File
         group: File
         tags:
-          - file
+          - files
           - create
       ⌘↑:
         id: go-to-the-top-of-the-file
         action: Go to the top of the file
         group: Navigation
         tags:
-          - navigation
-          - file
+          - nav
+          - files
       ⌘↓:
         id: go-to-the-bottom-of-the-file
         action: Go to the bottom of the file
         group: Navigation
         tags:
-          - navigation
-          - file
+          - nav
+          - files
       ⌃a:
         id: move-to-beginning-of-line
         action: Move to beginning of line
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       ⌃e:
         id: move-to-end-of-line
         action: Move to end of line
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       ⌘x:
         id: cut-selection-to-clipboard
         action: Cut selection to clipboard
@@ -629,7 +615,6 @@ _shortcuts:
         group: Editing | Undo
         tags:
           - editing
-          - undo
       ⌘y:
         id: redo
         action: Redo
@@ -655,26 +640,26 @@ _shortcuts:
         id: move-to-bol
         action: Move to BOL
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       ⌘→:
         id: move-to-eol
         action: Move to EOL
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       ⌘f:
         id: find-in-files
         action: Find in files
         group: Search
         tags:
           - search
-          - file
+          - files
       ⌘⇧f:
         id: search-in-files
         action: Search in files
         group: Search
         tags:
           - search
-          - file
+          - files
       ⌘.:
         id: code-actions
         action: Code actions
@@ -687,37 +672,37 @@ _shortcuts:
         action: Toggle Problems
         tags:
           - lsp
-          - diagnostics
+          - diag
           - ui
       ⌘i:
         id: editor.action.revealDefinition
         action: Go to Definition
         when: editorHasDefinitionProvider && editorTextFocus
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⌥i:
         id: editor.action.goToImplementation
         action: Go to Implementation
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⌥d:
         id: go-to-declaration
         action: Go to Declaration
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⌥t:
         id: editor.action.goToTypeDefinition
         action: Go to Type Definition
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⌃t:
         id: editor.action.goToTypeDefinition
         action: Go to Type Definition
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⌥w:
         id: go-to-workspace-symbols
         action: Go to Workspace Symbols
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘t:
         id: go-to-symbol-in-file
         action: Go to Symbol in File
-        tags: [lsp, navigation, code]
+        tags: [lsp, nav, code]
       ⌘⇧k:
         id: show-hover-information
         action: Show Hover Information
@@ -758,15 +743,15 @@ _shortcuts:
         action: Next Diagnostic Problem
         tags:
           - lsp
-          - navigation
-          - diagnostics
+          - nav
+          - diag
       ⌘⇧[:
         id: previous-diagnostic-problem
         action: Previous Diagnostic Problem
         tags:
           - lsp
-          - navigation
-          - diagnostics
+          - nav
+          - diag
       ⌘[:
         id: fold
         action: Fold
@@ -836,7 +821,6 @@ _shortcuts:
         action: Close Editor
         group: Window
         tags:
-          - window
           - ui
   ghostty:
     desc: Ghostty keymap
@@ -857,69 +841,60 @@ _shortcuts:
         action: Change focus to pane left
         group: Navigation
         tags:
-          - navigation
-          - window
-          - pane
+          - nav
+          - panes
       - 'F3 →': change-focus-to-pane-right
         action: Change focus to pane right
         group: Navigation
         tags:
-          - navigation
-          - window
-          - pane
+          - nav
+          - panes
       - 'F3 ↑': change-focus-to-pane-up
         action: Change focus to pane up
         group: Navigation
         tags:
-          - navigation
-          - window
-          - pane
+          - nav
+          - panes
       - 'F3 ↓': change-focus-to-pane-down
         action: Change focus to pane down
         group: Navigation
         tags:
-          - navigation
-          - window
-          - pane
+          - nav
+          - panes
       - 'F3 ⇧←': split-pane-to-left
         action: Split pane to left
         group: Window
         tags:
-          - window
-          - pane
+          - panes
       - 'F3 ⇧→': split-pane-to-right
         action: Split pane to right
         group: Window
         tags:
-          - window
-          - pane
+          - panes
       - 'F3 ⇧↑': split-pane-to-up
         action: Split pane to up
         group: Window
         tags:
-          - window
-          - pane
+          - panes
       - 'F3 ⇧↓': split-pane-to-down
         action: Split pane to down
         group: Window
         tags:
-          - window
-          - pane
+          - panes
       - 'F3 [': change-focus-to-pane-previous
         action: Change focus to pane previous
         group: Navigation
         tags:
-          - navigation
-          - window
-          - pane
+          - nav
+          - panes
       - 'F3 ]': change-focus-to-pane-next
         action: Change focus to pane next
         group: Navigation
-        tags: [navigation, window, pane]
+        tags: [nav, panes]
       - 'F3 w': close-current-pane
         action: Close current pane
         group: Window
-        tags: [window, pane]
+        tags: [panes]
       - 'F3 q': quit-ghostty-all-windows
         action: Quit Ghostty (all windows)
         group: General
@@ -950,19 +925,19 @@ _shortcuts:
       - ✦←: focus-next-window-clockwise
         action: Focus next window (clockwise)
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - ✦→: focus-previous-window-counter-clockwise
         action: Focus previous window (counter-clockwise)
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - ✦↑: focus-previous-screen
         action: Focus previous screen
         group: Navigation
-        tags: [navigation, screen]
+        tags: [nav, screen]
       - ✦↓: focus-next-screen
         action: Focus next screen
         group: Navigation
-        tags: [navigation, screen]
+        tags: [nav, screen]
       - ✦[: cycle-layout-backward
         action: Cycle layout backward
         group: General
@@ -974,19 +949,19 @@ _shortcuts:
       - ✦⏎: swap-focused-window-with-main
         action: Swap focused window with main
         group: Navigation
-        tags: [navigation, window]
+        tags: [nav]
       - ✦⇧←: swap-with-previous-window
         action: Swap with previous window
         group: Window
-        tags: [window]
+        tags: []
       - ✦⇧→: swap-with-next-window
         action: Swap with next window
         group: Window
-        tags: [window]
+        tags: []
       - ✦⇧↑: focus-main-window
         action: Focus main window
         group: Navigation
-        tags: [navigation]
+        tags: [nav]
       - ✦⇧↓: reevaluate-windows
         action: Reevaluate windows
         group: General
@@ -994,19 +969,19 @@ _shortcuts:
       - ✦⇧,: throw-focused-window-to-space-left
         action: Throw focused window to space left
         group: Navigation
-        tags: [navigation, space]
+        tags: [nav, space]
       - ✦⇧.: throw-focused-window-to-space-right
         action: Throw focused window to space right
         group: Navigation
-        tags: [navigation, space]
+        tags: [nav, space]
       - ✦⇧[: move-focused-window-to-previous-screen
         action: Move focused window to previous screen
         group: Navigation
-        tags: [navigation, screen]
+        tags: [nav, screen]
       - ✦⇧]: move-focused-window-to-next-screen
         action: Move focused window to next screen
         group: Navigation
-        tags: [navigation, screen]
+        tags: [nav, screen]
 
 cheats:
   Common Shortcuts:
@@ -1846,25 +1821,25 @@ _legacy:
   zsh:
     ⌥ c:
       desc: Fuzzy find directory
-      tags: [search, file, fzf]
+      tags: [search, files, fzf]
     ⌃ r:
       desc: Reverse search history
       tags: [search, history, fzf]
     ⌃ t:
       desc: Fuzzy find file
-      tags: [search, file, fzf]
+      tags: [search, files, fzf]
     ⌥ f:
       desc: Move cursor to next word (forward)
-      tags: [navigation]
+      tags: [nav]
     ⌥ b:
       desc: Move cursor to previous word (backwards)
-      tags: [navigation]
+      tags: [nav]
     ⌃ xx:
       desc: Toggle between the start of the line and the current cursor position
-      tags: [navigation]
+      tags: [nav]
     ⌃ x,e:
       desc: Open the current command line in your default editor
-      tags: [editing, command]
+      tags: [editing]
     ⌃ k:
       desc: Cut (delete) text from the current cursor position until the end of the line
       tags: [editing, delete]
@@ -1891,40 +1866,40 @@ _legacy:
       tags: [editing, delete]
     ⌥ .:
       desc: Previous command's last argument
-      tags: [history, command, term]
+      tags: [history, term]
     \!$:
       desc: retrieves the last argument from the previous command
-      tags: [history, command, term]
+      tags: [history, term]
     \!*:
       desc: retrieves all arguments from the previous command
-      tags: [history, command, term]
+      tags: [history, term]
     ⌥ t:
       desc: Swap the last two characters before the cursor (typo)
       tags: [editing, text]
     ⌥ r:
       desc: Undo all changes made to the current command line
-      tags: [editing, undo, term]
+      tags: [editing, term]
     ⌃ l:
       desc: Clear screen
       tags: [term, ui]
     ⌃ c:
       desc: Send an Interrupt/Kill signal to the currently running command
-      tags: [process, term, control]
+      tags: [proc, term, control]
     ⌃ d:
       desc: Close Current Shell
-      tags: [term, process, control]
+      tags: [term, proc, control]
     ⌃ z:
       desc: Suspends the currently running foreground job and moves it to the background
-      tags: [process, term, control]
+      tags: [proc, term, control]
     fg:
       desc: Bring the most recent background job to the foreground
-      tags: [process, term, control]
+      tags: [proc, term, control]
     ⌃ s:
       desc: Retrieves the next most recent command from your history
-      tags: [history, command, term]
+      tags: [history, term]
     ^abc^def:
       desc: Replaces the first occurrence of "abc" in the previous command with "def"
-      tags: [history, command, substitution]
+      tags: [history, substitution]
     ⌃ x,v:
       desc: Switch to vi mode in Zsh
       tags: [vi-mode, term]
@@ -1933,44 +1908,44 @@ _legacy:
       tags: [vi-mode, term]
     cd ↵:
       desc: Go to HOME
-      tags: [navigation, directory]
+      tags: [nav, directory]
     cd ⇥:
       desc: Fuzzy find directory
       tags: [search, directory, fzf]
   neovim:
     ⌘ p:
       desc: Search files by name
-      tags: [search, file, navigation]
+      tags: [search, files, nav]
     ⇧ ⌘ p:
       desc: Show command palette
-      tags: [command, ui, palette]
+      tags: [ui, palette]
     ⌘ \:
       desc: Toggle left side bar
       tags: [ui, view, sidebar]
     ⌥ ⌘ ←:
       desc: Move to buffer at left
-      tags: [navigation, buffer, window]
+      tags: [nav, buffer]
     ⌥ ⌘ →:
       desc: Move to buffer at right
-      tags: [navigation, buffer, window]
+      tags: [nav, buffer]
     ⌘ a:
       desc: Select All
       tags: [selection, text]
     ⌘ n:
       desc: New File
-      tags: [file, create]
+      tags: [files, create]
     ⌘ ↑:
       desc: Go to the top of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌘ ↓:
       desc: Go to the bottom of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌃ a:
       desc: Move to beginning of line
-      tags: [navigation]
+      tags: [nav]
     ⌃ e:
       desc: Move to end of line
-      tags: [navigation]
+      tags: [nav]
     ⌘ x:
       desc: Cut selection to clipboard
       tags: [editing, clipboard, text]
@@ -1982,7 +1957,7 @@ _legacy:
       tags: [editing, clipboard, text]
     ⌘ z:
       desc: Undo the previous command
-      tags: [editing, undo]
+      tags: [editing]
     ⌘ y:
       desc: Redo the previous command
       tags: [editing, redo]
@@ -1994,13 +1969,13 @@ _legacy:
       tags: [editing, move]
     ⌘ ←:
       desc: Move to BOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ →:
       desc: Move to EOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ f:
       desc: Find in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ ⇧ f:
       desc: Find in project
       tags: [search, project]
@@ -2009,28 +1984,28 @@ _legacy:
       tags: [lsp, code, actions]
     ⌘ d:
       desc: Toggle Diagnostics
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⇧ ⌘ e:
       desc: Toggle Errors
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⌘ i:
       desc: Go to Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ i:
       desc: Go to Implementation
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ d:
       desc: Go to Declaration
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ t:
       desc: Go to Type Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ w:
       desc: Go to Workspace Symbols
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ T:
       desc: Go to Symbol in File
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ ⇧ K:
       desc: Show Hover Information
       tags: [lsp, ui]
@@ -2048,10 +2023,10 @@ _legacy:
       tags: [editing, format, code]
     ⌘ ⇧ ]:
       desc: Next Diagnostic
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ ⇧ [:
       desc: Previous Diagnostic
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ [:
       desc: Fold
       tags: [view, folding, code]
@@ -2069,44 +2044,44 @@ _legacy:
       tags: [editing, comment, code]
     ⌘ w:
       desc: Close Editor
-      tags: [window, ui]
+      tags: [ui]
   vscode:
     ⌥ m:
       desc: Toggle Main Menu
-      tags: [ui, menu]
+      tags: [ui, gum]
     ⇧ ⌘ p:
       desc: Show command palette
-      tags: [command, ui, palette]
+      tags: [ui, palette]
     ⌘ \:
       desc: Toggle left side bar
       tags: [ui, view, sidebar]
     ⌥ ⌘ ←:
       desc: Go to tab at left
-      tags: [navigation, tab, window]
+      tags: [nav]
     ⌥ ⌘ →:
       desc: Go to tab at right
-      tags: [navigation, tab, window]
+      tags: [nav]
     ⌘ p:
       desc: Search files by name
-      tags: [search, file, navigation]
+      tags: [search, files, nav]
     ⌘ a:
       desc: Select all
       tags: [selection, text]
     ⌘ n:
       desc: New File
-      tags: [file, create]
+      tags: [files, create]
     ⌘ ↑:
       desc: Go to the top of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌘ ↓:
       desc: Go to the bottom of the file
-      tags: [navigation, file]
+      tags: [nav, files]
     ⌃ a:
       desc: Move to beginning of line
-      tags: [navigation]
+      tags: [nav]
     ⌃ e:
       desc: Move to end of line
-      tags: [navigation]
+      tags: [nav]
     ⌘ x:
       desc: Cut selection to clipboard
       tags: [editing, clipboard, text]
@@ -2118,7 +2093,7 @@ _legacy:
       tags: [editing, clipboard, text]
     ⌘ z:
       desc: Undo
-      tags: [editing, undo]
+      tags: [editing]
     ⌘ y:
       desc: Redo
       tags: [editing, redo]
@@ -2130,40 +2105,40 @@ _legacy:
       tags: [editing, move]
     ⌘ ←:
       desc: Move to BOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ →:
       desc: Move to EOL
-      tags: [navigation]
+      tags: [nav]
     ⌘ f:
       desc: Find in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ ⇧ f:
       desc: Search in files
-      tags: [search, file]
+      tags: [search, files]
     ⌘ .:
       desc: Code actions
       tags: [lsp, code, actions]
     ⌘ d:
       desc: Toggle Problems
-      tags: [lsp, diagnostics, ui]
+      tags: [lsp, diag, ui]
     ⌘ i:
       desc: Go to Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ i:
       desc: Go to Implementation
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ d:
       desc: Go to Declaration
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ t:
       desc: Go to Type Definition
-      tags: [lsp, navigation, code]
+      tags: [lsp, nav, code]
     ⌘ ⌥ w:
       desc: Go to Workspace Symbols
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ T:
       desc: Go to Symbol in File
-      tags: [lsp, navigation, symbol]
+      tags: [lsp, nav, symbol]
     ⌘ ⇧ K:
       desc: Show Hover Information
       tags: [lsp, ui]
@@ -2181,10 +2156,10 @@ _legacy:
       tags: [editing, format, code]
     ⌘ ⇧ ]:
       desc: Next Diagnostic Problem
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ ⇧ [:
       desc: Previous Diagnostic Problem
-      tags: [lsp, navigation, diagnostics]
+      tags: [lsp, nav, diag]
     ⌘ [:
       desc: Fold
       tags: [view, folding, code]
@@ -2211,7 +2186,7 @@ _legacy:
       tags: [editing, comment, code]
     ⌘ w:
       desc: Close Editor
-      tags: [window, ui]
+      tags: [ui]
   ghostty:
     # Ghostty Hyper2 layer (Karabiner): hold F3
     'F3 ←': 'Change focus to pane left'

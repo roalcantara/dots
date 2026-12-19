@@ -1,7 +1,7 @@
 bookmarks:
   https://leanpub.com/gitops:
     desc: GitOps - Cloud-native Continuous Deployment
-    tags: [book]
+    tags: [books]
     links:
       - https://gitops.tech
       - https://weave.works/technologies/gitops
@@ -432,19 +432,19 @@ commands:
     tags: [gitops]
   sops --encrypt --in-place --age-recipient <recipient-id> <file>:
     desc: Encrypt a file with AGE
-    tags: [gitops, sop]
+    tags: [gitops, sops]
   sops --decrypt --in-place <file>:
     desc: Decrypt a file with AGE
-    tags: [gitops, sop]
+    tags: [gitops, sops]
   age --decrypt --identity ~/.config/age/keys.txt -o /tmp/secret.out.txt /tmp/secret.txt.age:
     desc: Decrypt /tmp/secret.txt.age using your IDENTITY (Private Key) and save the output to /tmp/secret.out.txt
     tags: [gitops]
   sops -e -i config.yml:
     desc: Encrypt a file
-    tags: [gitops, sop]
+    tags: [gitops, sops]
   sops -d config.yml:
     desc: Decrypt a file
-    tags: [gitops, sop]
+    tags: [gitops, sops]
 cheats:
   What is GitOps?:
     desc: Set of practices that use Git repositories as the source of truth for declarative infrastructure and applications deployment

@@ -618,7 +618,7 @@ commands:
     links: [https://docs.astral.sh/uv/pip/compile]
   Python's range(start, stop):
     desc: Generates a sequence of numbers starting from start and stopping before stop, meaning the stop number is not included in the sequence.
-    tags: [py, range]
+    tags: [py]
     notes:
       - md: |
 

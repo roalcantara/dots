@@ -35,37 +35,37 @@ bookmarks:
     tags: [yaml]
   https://thevalleyofcode.com:
     desc: The place where you go learn quickly how to do X in your day-to-day life as a developer
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com:
     desc: X in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com/docs/ruby:
     desc: Ruby in Y minutes
-    tags: [xp, rb]
+    tags: [learn, rb]
   https://learnxinyminutes.com/docs/lua:
     desc: Lua in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com/docs/typescript:
     desc: Typescript in Y minutes
-    tags: [xp, ts]
+    tags: [learn, ts]
   https://learnxinyminutes.com/docs/python:
     desc: Python in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com/docs/go:
     desc: Go in Y minutes
-    tags: [xp, go]
+    tags: [learn, go]
   https://learnxinyminutes.com/docs/sql:
     desc: SQL in Y minutes
-    tags: [xp, sql]
+    tags: [learn, sql]
   https://learnxinyminutes.com/docs/bash:
     desc: Bash in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com/docs/jq:
     desc: JQ in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://learnxinyminutes.com/docs/groovy:
     desc: Groovy in Y minutes
-    tags: [xp]
+    tags: [learn]
   https://socket.io:
     tags: [sockets]
     desc: Socket.IO | real-time, bidirectional and event-based communication
@@ -178,16 +178,16 @@ bookmarks:
           ```
   https://gleam.run/writing-gleam:
     desc: A guide that shows how to create and develop a Gleam project
-    tags: [lang]
+    tags: [learn]
   https://playground.gleam.run:
     desc: A playground for trying gleam and compiling it into Erlang or JavaScript
     tags: [repl]
   https://exercism.org/tracks/gleam:
     desc: Exercism`s Gleam Track for access to 125 exercises grouped into 36 Gleam Concepts, with automatic analysis of your code and personal mentoring, all 100% free.
-    tags: [xp]
+    tags: [learn]
   https://gleam.run/cheatsheets/gleam-for-python-users:
     desc: Gleam for Python Users | A cheatsheet for Python developers learning Gleam
-    tags: [lang]
+    tags: [learn]
   https://tour.gleam.run:
     tags: [gleam]
     desc: Gleam Tour | A guided tour of the Gleam programming language
@@ -697,7 +697,7 @@ bookmarks:
   # MOJO | The programming language for all AI developers
   https://modular.com/max/mojo:
     desc: The programming language for all AI developers.
-    tags: [mojo, playground, py]
+    tags: [mojo, repl, py]
     links:
       - Getting Started: https://docs.modular.com/mojo/manual/get-started
       - Docs: https://docs.modular.com/mojo
@@ -1035,7 +1035,7 @@ cheats:
           const db = new Database("mydb.sqlite", { create: true });
   Load SQLite database via ES module import in Bun:
     desc: Use ES module import to load a SQLite database
-    tags: [bun, esmodule]
+    tags: [bun, js]
     links: [https://bun.com/docs/runtime/sqlite#database]
     notes:
       - ts: | #typescript

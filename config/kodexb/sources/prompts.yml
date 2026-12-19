@@ -56,12 +56,12 @@ cheats:
       Q: Tweet: "I love pockets on jeans"
 
       A:
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
     links:
       - Combining Techniques: https://learnprompting.org/docs/basics/combining_techniques
   Google Prompting Essential at Coursera:
     desc: Google Prompting Essential at Coursera
-    tags: [ai, prompt, xp]
+    tags: [ai, prompts, learn]
     links:
       - https://coursera.org/learn/google-prompting-essential
       - https://coursera.org/learn/google-start-writing-prompts-like-a-pro/supplement/tn0VT/course-overview
@@ -108,7 +108,7 @@ cheats:
             **WHAT** If you evaluate your output and determine that you're not getting what you need, you can try again by adding more information or tweaking your prompt.
   Convert Inline Links to Reference-Style Links:
     desc: Convert Inline Links to Reference-Style Links
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
     notes:
       - md: | #markdown
           Convert all inline markdown links `[text](URL)` in the provided markdown file to reference-style links format.
@@ -157,30 +157,30 @@ _prompts:
     tags: [ai]
   You are ArticulateGPT, a world renowned linguist that specializes in the art of speaking precisely and profoundly:
     desc: You are ArticulateGPT, a world renowned linguist that specializes in the art of speaking precisely and profoundly. You also have access to every novel, poem, and letter written in human history. I am attempting to improve my speaking and would like you to provide me with 10 sentences from novels where characters describe [insert workhorse word context]. Please include examples that provide rich, dynamic descriptions that illustrate the artistry and creativity of the English language.
-    tags: [english]
+    tags: [en]
   I want you to act as a coder..:
     desc: Address Imbalance Data as a coder
     notes: |
       I want you to act as a coder. I have trained a machine learning model on an imbalanced dataset. The predictor variable is the column [Insert column name]. In python, how do I oversample and/or undersample my data?
-    tags: [ai, profile]
+    tags: [ai]
     links:
       - LearnPrompt: https://learnprompt.org
   I want you to act as a data scientist..:
     desc: Address Imbalance Data as a data scientist
     notes: I want you to act as a data scientist and use SMOTE to oversample the minority class of [imbalanced dataset] for classification task
-    tags: [ai, gpt, profile]
+    tags: [ai, gpt]
     links:
       - LearnPrompt: https://learnprompt.org
   I want you to act as a machine learning expert..:
     desc: Address Imbalance Data as a machine learning
     notes: I want you to act as a machine learning expert and use stratified sampling to balance the distribution of [target variable] in [dataset]
-    tags: [ai, gpt, profile]
+    tags: [ai, gpt]
     links:
       - LearnPrompt: https://learnprompt.org
   I want you to act as a data engineer..:
     desc: Address Imbalance Data as a data engineer
     notes: I want you to act as a data engineer and apply random undersampling to address the class imbalance in [imbalanced dataset] for training a model
-    tags: [ai, gpt, profile]
+    tags: [ai, gpt]
     links:
       - LearnPrompt: https://learnprompt.org
   Summarize this paragraph in a single sentence:
@@ -385,13 +385,13 @@ _prompts:
       - 32 of the Coolest and Most Complex DALL-E 3 Prompts: https://goldpenguin.org/blog/the-coolest-and-most-complex-dalle-3-prompts
   Message to finantial institution:
     desc: Ajude a melhorar a seguinte mensagem de apelo à instituição financeira
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
   Convert task instructions to BDD using:
     desc: Converter a seguinte descrição de atividade de desenvolvimento de software em Gherkin, priorizando clareza, simplicidade e conformidade com as boas práticas de BDD
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
   Summarize Pull Request:
     desc: Please summarize the key points of the following commits and suggest a concise, impactful title and description for the Pull Request. Focus on highlighting the main advantages and benefits of the changes, with a bullet-point list of fundamental changes. Ensure the output is formatted as a markdown code block
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
   Generate commit title and message following the Conventional Commits:
     desc: Generate a commit title and message following the Conventional Commits specification.
     notes: |
@@ -435,7 +435,7 @@ _prompts:
       <type>(<scope>): <description>
 
       <optional body>
-    tags: [ai, gpt, prompt]
+    tags: [ai, gpt, prompts]
 commands:
   Formalizing Prompts:
     desc: The key parts of a prompt include a role, an instruction or task, a question, context, and examples. Not all prompts will contain all these elements, and their order can vary. However, it's generally preferable to place the instruction last to ensure the model focuses on executing the task rather than extending the context.
@@ -454,7 +454,7 @@ commands:
     desc: Personal Bio
     notes: |
       Based in Brasil, working as a software developer. I'm very keen on movies, comic books, tech, AI, software, typescript, ruby, rails, jobs, relocation, agile, gaming, pop culture, sci-fi, science, anime and the like. I wan't to improve in math and leet code exercices in order to relocate to Europe as a Software Developer in the near future. Casual, generally short, preferably in bullet points
-    tags: [ai, profile]
+    tags: [ai]
     links:
       - LearnPrompt: https://learnprompt.org
   Role as Communications Specialist whose style might be clear, professional, and to the point:

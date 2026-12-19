@@ -193,13 +193,13 @@ bookmarks:
     tags: [jira]
   https://admin.atlassian.com/s/04057c99-c6e2-43af-a58f-b2ecdce69222/user-connected-apps/tab/installed:
     desc: Atlassian Admin > User Connected Apps > Installed Apps
-    tags: [jira, apps]
+    tags: [jira]
   https://admin.atlassian.com/s/04057c99-c6e2-43af-a58f-b2ecdce69222/user-connected-apps/connect/jira/hiptest.jira-plugin/details:
     desc: Atlassian Admin > User Connected Apps > CucumberStudio - BDD & Test Management
-    tags: [jira, apps]
+    tags: [jira]
   https://support.smartbear.com/cucumberstudio/docs/integrations/jira/index.html:
     desc: CucumberStudio Documentation | CucumberStudio is a comprehensive software test management tool, which provides you with the ability to plan and organize all test cases, requirements, and defects associated with your release or user stories in a single place
-    tags: [jira, apps]
+    tags: [jira]
     links: [https://support.smartbear.com/cucumberstudio/docs/general-info/about.html]
 cheats:
   Decrease scenarios with Background and tables | Gherkin:

@@ -39,7 +39,7 @@ commands:
     tags: [gcp]
   gcloud info --run-diagnostics:
     desc: Check network connectivity and hidden properties
-    tags: [gcp, diagnostics]
+    tags: [gcp, diag]
   gcloud config list:
     desc: List all properties in the active configuration
     tags: [gcp]
@@ -171,10 +171,10 @@ commands:
   gsutil cp -r gs://BUCKET_SOURCE/2023-08-23T19:32:58_12345 gs://BUCKET_TARGET:
     desc: Copy the export files from the source project`s bucket to the destination project`s bucket
     output: This command will copy the export files to a bucket named, [my-other-bucket in the destination projec]
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
   gsutil cp index.html gs://BUCKET_NAME:
     desc: Upload a file to the bucket
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
 
   gcloud alpha firestore databases describe:
     desc: Get the metadata for a Cloud Firestore database
@@ -192,7 +192,7 @@ commands:
     tags: [gcp]
   gsutil iam get gs://BUCKET_NAME:
     desc: View the bucket`s IAM policy
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
   gcloud functions describe FUNCTION_NAME --region=southamerica-east1:
     desc: Get the metadata for a Cloud Function
     tags: [gcp]
@@ -204,7 +204,7 @@ commands:
     tags: [gcp]
   gcloud datastore operations list:
     desc: List all operations
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
   gcloud datastore export gs://exampleBucket --kinds='exampleKind' --format=json:
     desc: Export the datastore entities of the kind `exampleKind` to a Cloud Storage bucket named `exampleBucket` with the --kinds flag in JSON
     tags: [gcp]
@@ -244,4 +244,4 @@ commands:
     tags: [gcp, docker]
   gcloud services list | grep bigquery.googleapis.com:
     desc: Verify that the BigQuery API is enabled
-    tags: [gcp, datastore]
+    tags: [gcp, gcs]
