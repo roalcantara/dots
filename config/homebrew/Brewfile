@@ -82,6 +82,7 @@ brew "mole" if OS.mac? # Deep clean and optimize your Mac
 brew "hyperfine"  # Command-line benchmarking tool
 brew "charmbracelet/tap/crush", trusted: true if OS.mac? # A powerful terminal-based AI assistant for developers, providing intelligent coding assistance directly in your terminal.
 brew "matheusml/zsh-ai/zsh-ai", trusted: true # Lightweight AI assistant for your terminal
+brew "htop" # Improved top (interactive process viewer)
 # Desktop: casks
 cask_args appdir: "/Applications" if OS.mac?
 cask "bitwarden" if OS.mac?  # Password manager
@@ -105,6 +106,7 @@ cask "swiftbar" if OS.mac?  # Menu bar from scripts: the yabai space strip (conf
 cask "codexbar" if OS.mac?  # Menu bar and widget: Claude, Codex, Copilot and Antigravity limits, token cost
 cask "karabiner-elements" if OS.mac?  # Keyboard customiser: the fn layer (config/karabiner)
 cask "transmission" if OS.mac? # Open-source BitTorrent client
+cask "search-browser" if OS.mac? # WebKit-based web browser
 # Off: 1.44.761's installer script fails on a fresh Mac ("editor-restore-unconfirmed / Registration failed").
 # brew install --cask xykong/tap/flux-markdown by hand once a release fixes it.
 # cask "xykong/tap/flux-markdown", trusted: true if OS.mac?  # Markdown previews in Finder QuickLook with diagrams and math
@@ -192,5 +194,3 @@ npm "quick-commitlint"
 npm "react-doctor"
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
 cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)
-# Improved top (interactive process viewer)
-brew "htop"
