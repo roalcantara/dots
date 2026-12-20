@@ -147,7 +147,7 @@ env::paths() {
   export -a manpath=($manpath)
 }
 
-#ABOUT Select EDITOR/VISUAL/GIT_EDITOR and the vim aliases.
+#ABOUT Select EDITOR/VISUAL/GIT_EDITOR, the vim aliases and the vi keymap.
 env::editor() {
   # Neovim when installed, else vim, else vi. Every variable keeps a value the parent already exported.
   if _has_command nvim; then
@@ -165,6 +165,9 @@ env::editor() {
   export SUDO_EDITOR=${SUDO_EDITOR:-$EDITOR}                  # Editor `sudoedit` opens
   export GIT_EDITOR=${GIT_EDITOR:-"$EDITOR -c 'startinsert'"} # git's commit-message editor, already in insert mode
   export LAUNCH_EDITOR=${LAUNCH_EDITOR:-$EDITOR}              # Editor that dev servers open on an error (launch-editor)
+  # Line editor in vi mode (viins), which opt/keybindings binds to. zsh would infer it from a "vi" in EDITOR, but only
+  # when zle loads, and /etc/zshrc's bindkey calls load it before this function runs: say it, don't infer it.
+  bindkey -v
 }
 
 #ABOUT Export gum's log styling (GUM_LOG_*): the level, time, prefix, message, key, value and separator colours.
@@ -190,5 +193,5 @@ env::gum() {
 env::core                    # SHELL
 env::options                 # options, history, completion styles
 env::paths                   # fpath, cdpath, manpath
-env::editor                  # EDITOR, VISUAL, GIT_EDITOR, vim aliases
+env::editor                  # EDITOR, VISUAL, GIT_EDITOR, vim aliases, vi keymap
 env::gum                     # GUM_LOG_* styling
