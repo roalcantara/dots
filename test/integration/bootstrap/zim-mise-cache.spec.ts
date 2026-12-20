@@ -17,9 +17,14 @@ beforeEach(() => {
   t = mkdtempSync(join(tmpdir(), "zim-mise-cache-"));
   mkdirSync(join(t, "bin"));
   mkdirSync(join(t, "zim", "modules", "zim-mise"), { recursive: true });
-  // Stub mise: `activate zsh` bakes in the PATH it was run with, or, like the real one, the original PATH an
-  // activated parent shell passed down in __MISE_ORIG_PATH.
-  writeFileSync(join(t, "bin", "mise"), `#!/bin/sh\n[ "$1" = activate ] && printf "export PATH='%s'\\nexport MISE_SHELL=zsh\\n" "\${__MISE_ORIG_PATH:-$PATH}"\nexit 0\n`);
+  // Like the real one: with no mise state inherited it starts with a literal __MISE_ORIG_PATH (the PATH it ran with),
+  // with state inherited a literal PATH; then the runtime fallback that sets __MISE_ORIG_PATH from the shell's PATH.
+  writeFileSync(join(t, "bin", "mise"), `#!/bin/sh
+[ "$1" = activate ] || exit 0
+if [ -n "$__MISE_ORIG_PATH" ]; then printf "export PATH='%s'\\n" "$PATH"; else printf "export __MISE_ORIG_PATH='%s'\\n" "$PATH"; fi
+echo 'if [ -z "\${__MISE_ORIG_PATH:-}" ]; then export __MISE_ORIG_PATH="$PATH"; fi'
+echo 'export MISE_SHELL=zsh'
+`);
   chmodSync(join(t, "bin", "mise"), 0o755);
 });
 afterEach(() => rmSync(t, { recursive: true, force: true }));
@@ -42,6 +47,19 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     const act = writeCache();
     expect(act).toContain("export MISE_SHELL=zsh");
     expect(act).not.toContain("export PATH=");
+  });
+
+  it("caches no __MISE_ORIG_PATH of the shell that wrote it, so mise's hook starts from each shell's own PATH", () => {
+    const act = writeCache();
+    expect(act).not.toMatch(/^export __MISE_ORIG_PATH=/m);
+    const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $__MISE_ORIG_PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
+    expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
+  });
+
+  it("rewrites a cache zim-mise wrote with a frozen __MISE_ORIG_PATH", () => {
+    writeCache();
+    writeFileSync(ACT(), "export __MISE_ORIG_PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(writeCache()).not.toContain("/frozen");
   });
 
   it("a shell that loads the cache keeps the PATH it built", () => {

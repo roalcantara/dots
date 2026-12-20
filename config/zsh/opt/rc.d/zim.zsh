@@ -48,16 +48,17 @@ zim::mise_cache() {
   [[ -n $mise && -d $dir ]] || return 0
 
   local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first=
-  # zim-mise writes the file itself when zimfw installs it, with the PATH line: rewrite one that starts with it.
+  # zim-mise writes the file itself when zimfw installs it, frozen line included: rewrite one that starts with it.
   [[ -r $act ]] && read -r first < $act
-  if [[ ! -e $act || $act -ot $mise || $first == 'export PATH='* ]]; then
-    # `mise activate zsh` begins with `export PATH='<the PATH it ran with>'`. Dropped: cached, it would give every
-    # later shell this one's PATH (a thin one, a temp HOME's, a container build's) instead of the PATH .zprofile built
-    # or the shell inherited. mise's hook prepends its tools at the first prompt. mise's inherited state is unset so
-    # the hooks it writes do not depend on this shell's parent.
+  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ]]; then
+    # `mise activate zsh` begins with the PATH it ran with, frozen: `export __MISE_ORIG_PATH='…'` (no mise state
+    # inherited, as here) or `export PATH='…'`. Dropped: cached, it would give every later shell this one's PATH (a thin
+    # one, a temp HOME's, a container build's) instead of the PATH .zprofile built or the shell inherited. The script's
+    # own fallback then sets __MISE_ORIG_PATH from each shell's PATH, and mise's hook adds its tools to it. mise's
+    # inherited state is unset so the hooks it writes do not depend on this shell's parent.
     # No zcompile: a stale .zwc is ignored once the script is newer than it.
     # pipefail: a failing `mise activate` keeps the old cache instead of a half-written one.
-    (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -v "^export PATH=") >|$act.$$ \
+    (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -Ev "^export (PATH|__MISE_ORIG_PATH)=") >|$act.$$ \
       && command mv -f $act.$$ $act
     command rm -f $act.$$
   fi
