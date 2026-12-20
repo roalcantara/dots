@@ -30,6 +30,7 @@ fi
 export skip_global_compinit=1          # Debian/Ubuntu's /etc/zsh/zshrc skips its compinit: zim's completion module runs it once
 export MAILCHECK=0                     # Never check for new mail between prompts
 export DEBIAN_PREVENT_KEYBOARD_CHANGES=1 # Debian's /etc/zsh/zshrc leaves the key bindings to this config
+export SHELL_SESSIONS_DISABLE=1        # macOS Terminal.app's /etc/zshrc_Apple_Terminal saves no per-tab sessions in $ZDOTDIR (the repo)
 export NVM_LAZY_LOAD=1                 # zsh-nvm (if ever loaded) defers loading nvm until first use
 export NVM_COMPLETION=true             # and still offers its completion
 # }

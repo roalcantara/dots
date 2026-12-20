@@ -109,6 +109,15 @@ describe("an installer's line appended to .zprofile", () => {
   });
 });
 
+// /etc/zshrc sources /etc/zshrc_Apple_Terminal in Terminal.app, whose session restore writes $ZDOTDIR/.zsh_sessions
+// (inside the repo checkout) and moves HISTFILE to a per-tab file. The config turns it off.
+describe("Terminal.app", () => {
+  it("starts no shell session: no restore files, the history stays in HISTFILE", () => {
+    const out = run(["-lic", "print -r -- ${SHELL_SESSION_DID_INIT:-0} $HISTFILE"], { TERM_PROGRAM: "Apple_Terminal", TERM_SESSION_ID: "dots-spec" }, { rawHistory: true });
+    expect(out.trim()).toBe(`0 ${HISTORY}`);
+  });
+});
+
 describe("history settings", () => {
   // The default location is env::options' (zsh-history-options.spec.ts); spec shells write the harness's throwaway file.
   it.each(["-lic", "-ic"])("zsh %s keeps the history settings, in the throwaway file", (flag) => {
