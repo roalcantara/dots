@@ -3,7 +3,9 @@
 // Every shell runs in a PTY (`script`) with LIG_DISABLE=1 and, unless a test reads the history settings, HISTFILE=/dev/null.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { cpSync, mkdtempSync, appendFileSync, rmSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { zshEnv } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 const REPO = join(import.meta.dir, "../../..");
@@ -18,7 +20,7 @@ const run = (args: [string, string], env: Record<string, string> = {}, { rawHist
   const script = rawHistory ? body : `HISTFILE=/dev/null; SAVEHIST=0; ${body}`;
   const p = Bun.spawnSync(
     [
-      "env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", "LIG_DISABLE=1",
+      "env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", "LIG_DISABLE=1", ...zshEnv,
       ...Object.entries(env).map(([k, v]) => `${k}=${v}`),
       "script", "-q", "/dev/null", Bun.which("zsh") ?? "zsh", flag, script,
     ],
@@ -53,5 +55,37 @@ describe("zsh startup targets", () => {
     const zdot = join(tmp, "zsh");
     const out = run(["-ic", "print -r -- $ZDOTDIR $ZIM_HOME ${DOTS_PROBE:-live}"], { ZDOTDIR: zdot, ZIM_HOME: zim });
     expect(out.trim()).toBe(`${zdot} ${zim} worktree`);
+  });
+});
+
+const pathOf = (flag: string, env: Record<string, string> = {}) => run([flag, "print -l $path"], env).trim().split("\n");
+const brewFirst = (p: string[]) =>
+  p.indexOf("/opt/homebrew/bin") >= 0 && p.indexOf("/opt/homebrew/bin") < p.indexOf("/usr/bin");
+
+describe.skipIf(!existsSync("/opt/homebrew/bin/brew"))("PATH per shell kind", () => {
+  it("zsh -lc (how IDEs and agents resolve env) has brew ahead of /usr/bin", () => {
+    expect(brewFirst(pathOf("-lc"))).toBe(true);
+  });
+
+  it("zsh -lic has brew ahead of /usr/bin", () => {
+    expect(brewFirst(pathOf("-lic"))).toBe(true);
+  });
+
+  it("zsh -lc has ~/.local/bin and no duplicates", () => {
+    const p = pathOf("-lc");
+    expect(p).toContain(`${HOME}/.local/bin`);
+    expect(new Set(p).size).toBe(p.length);
+  });
+
+  it("zsh -ic under a login parent inherits brew", () => {
+    expect(brewFirst(pathOf("-ic", { PATH: pathOf("-lc").join(":") }))).toBe(true);
+  });
+});
+
+describe("history settings", () => {
+  it.each(["-lic", "-ic"])("zsh %s keeps the history settings", (flag) => {
+    // Reads what the config set, then points HISTFILE at /dev/null before the shell saves on exit.
+    const out = run([flag, "print -r -- $HISTFILE $HISTSIZE $SAVEHIST; HISTFILE=/dev/null"], {}, { rawHistory: true });
+    expect(out.trim()).toBe(`${HOME}/.local/state/zsh/history 20000 10000`);
   });
 });

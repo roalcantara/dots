@@ -46,3 +46,37 @@ export const interactiveZsh = (
   expect(end).toBeGreaterThan(start);
   return out.slice(start + BEGIN.length + 1, end);
 };
+
+// A real login shell at its prompt, driven through zsh's zpty module: zle only reads input once the prompt is up, so
+// input written ahead of it is lost. Collects what the terminal shows until `until` appears (or the timeout), types
+// one line after 1.5 s so the prompt redraws once powerlevel10k's async segments (git) arrive, then exits.
+// Returns the output with ANSI escapes and carriage returns stripped.
+export const promptSession = (
+  { cwd = HOME, until, timeoutMs = 8000 }: { cwd?: string; until?: string; timeoutMs?: number } = {},
+): string => {
+  const driver = `
+    zmodload zsh/zpty
+    cd -- "$1" || exit 1
+    zpty -b z "env -i HOME=$HOME TERM=xterm-256color LIG_DISABLE=1 $3 zsh -il"
+    typeset -F SECONDS=0
+    out= sent=
+    while (( SECONDS < $2 )); do
+      if zpty -r -t z chunk; then out+=$chunk; [[ -n $4 && $out == *$4* ]] && break; else sleep 0.1; fi
+      if (( SECONDS > 1.5 )) && [[ -z $sent ]]; then zpty -w z 'true'; sent=1; fi
+      [[ -z $4 && -n $sent ]] && (( SECONDS > 3 )) && break
+    done
+    zpty -w z 'exit'
+    sleep 0.3
+    zpty -d z
+    print -rn -- "$out"`;
+  const p = Bun.spawnSync(
+    ["zsh", "-f", "-c", driver, "drv", cwd, String(timeoutMs / 1000), zshEnv.join(" "), until ?? ""],
+    { stdout: "pipe", stderr: "pipe", env: { HOME } },
+  );
+  return p.stdout
+    .toString()
+    .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "")
+    .replace(/\x1b\][^\x07]*(\x07|\x1b\\)/g, "")
+    .replace(/\x1b[=>]/g, "")
+    .replace(/\r/g, "");
+};
