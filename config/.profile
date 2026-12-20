@@ -26,8 +26,10 @@ export XDG_MUSIC_DIR=$HOME/Music
 export XDG_PICTURES_DIR=$HOME/Pictures
 export XDG_VIDEOS_DIR=$HOME/Movies
 # zsh's folders. zsh reads every startup file after .zshenv from ZDOTDIR; a ZDOTDIR or ZIM_HOME the shell already has
-# (a worktree's test run) is kept.
-export ZDOTDIR=${ZDOTDIR:-$HOME/.config/zsh}
+# (a worktree's test run) is kept. ZDOTDIR=$HOME is not kept: it is zsh's own default, and VS Code's shell integration
+# passes it when it was started from the Dock, which would load ~/.zshrc and skip the config.
+case ${ZDOTDIR:-} in "" | "$HOME") ZDOTDIR=$HOME/.config/zsh ;; esac
+export ZDOTDIR
 export ZSH_CACHE_DIR=$HOME/.cache/zsh                     # zsh caches
 export ZSH_COMPCACHE=$HOME/.cache/zsh/compcache           # completion cache (env.zsh's cache-path)
 export ZSH_COMPDUMP=$HOME/.cache/zsh/compcache/.zcompdump # compinit's dump of every completion function

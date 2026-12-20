@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
 // How each kind of zsh starts: which config it reads, the PATH it ends with, and the history settings.
-// Every shell runs in a PTY (`script`) with LIG_DISABLE=1 and, unless a test reads the history settings, HISTFILE=/dev/null.
+// Every shell runs in a PTY (`script`) with LIG_DISABLE=1 and the harness's throwaway history (DOTS_HISTFILE).
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { cpSync, mkdtempSync, appendFileSync, rmSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { zshEnv } from "./support/interactive-zsh";
+import { HISTORY, zshEnv } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 const REPO = join(import.meta.dir, "../../..");
@@ -109,10 +109,27 @@ describe("an installer's line appended to .zprofile", () => {
 });
 
 describe("history settings", () => {
-  it.each(["-lic", "-ic"])("zsh %s keeps the history settings", (flag) => {
-    // Reads what the config set, then points HISTFILE at /dev/null before the shell saves on exit.
-    const out = run([flag, "print -r -- $HISTFILE $HISTSIZE $SAVEHIST; HISTFILE=/dev/null"], {}, { rawHistory: true });
-    expect(out.trim()).toBe(`${HOME}/.local/state/zsh/history 20000 10000`);
+  // The default location is env::options' (zsh-history-options.spec.ts); spec shells write the harness's throwaway file.
+  it.each(["-lic", "-ic"])("zsh %s keeps the history settings, in the throwaway file", (flag) => {
+    const out = run([flag, "print -r -- $HISTFILE $HISTSIZE $SAVEHIST"], {}, { rawHistory: true });
+    expect(out.trim()).toBe(`${HISTORY} 20000 10000`);
+  });
+});
+
+// VS Code's shell integration starts zsh with ZDOTDIR=$USER_ZDOTDIR, which is the inherited ZDOTDIR or else $HOME: from
+// the Dock (launchd sets no ZDOTDIR) .profile sees ZDOTDIR=$HOME, and keeping it would load ~/.zshrc instead of the config.
+describe("ZDOTDIR from .profile", () => {
+  const zdotdir = (inherited: string) =>
+    Bun.spawnSync(["env", "-i", `HOME=${HOME}`, `ZDOTDIR=${inherited}`, "sh", "-c", `. ${join(REPO, "config/.profile")}; echo "$ZDOTDIR"`], {
+      stdout: "pipe", stderr: "pipe",
+    }).stdout.toString().trim();
+
+  it("replaces an inherited ZDOTDIR=$HOME (VS Code started from the Dock) with ~/.config/zsh", () => {
+    expect(zdotdir(HOME)).toBe(`${HOME}/.config/zsh`);
+  });
+
+  it("keeps any other inherited ZDOTDIR (a worktree's test run)", () => {
+    expect(zdotdir("/tmp/wt/config/zsh")).toBe("/tmp/wt/config/zsh");
   });
 });
 
