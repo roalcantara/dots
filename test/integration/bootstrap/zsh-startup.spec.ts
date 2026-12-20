@@ -176,6 +176,22 @@ describe("Docker Desktop's PATH line in .profile", () => {
   });
 });
 
+// z_trace=1 traces startup into tmp/ next to the .zshenv that ran, so a checkout's run (a worktree's ZDOTDIR) logs
+// into its own folder, not the live ~/.config/zsh. The copy has no tmp/ yet, like a fresh worktree.
+describe("z_trace", () => {
+  it("writes the startup trace into tmp/ of the config that ran", () => {
+    const tmp = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "z-trace-"));
+    try {
+      cpSync(join(REPO, "config/.profile"), join(tmp, ".profile"));
+      cpSync(join(REPO, "config/zsh"), join(tmp, "zsh"), { recursive: true, filter: (src) => !src.endsWith("/config/zsh/tmp") });
+      const p = Bun.spawnSync(["env", "-i", `HOME=${HOME}`, `ZDOTDIR=${join(tmp, "zsh")}`, "z_trace=1", "zsh", "-c", "print $$"], { stdout: "pipe", stderr: "pipe" });
+      const pid = p.stdout.toString().trim();
+      expect(existsSync(join(tmp, "zsh", "tmp", `benchmark.${pid}.start.log`))).toBe(true);
+      rmSync(join(HOME, ".config/zsh/tmp", `benchmark.${pid}.start.log`), { force: true });
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  });
+});
+
 describe("history location", () => {
   it("bash never inherits zsh's HISTFILE from .profile", () => {
     const p = Bun.spawnSync(["env", "-i", `HOME=${HOME}`, "bash", "-c", `. ${join(REPO, "config/.profile")}; echo "\${HISTFILE:-unset}"`], {

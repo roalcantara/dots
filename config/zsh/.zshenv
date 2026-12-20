@@ -20,8 +20,12 @@
 if [[ -n "$z_trace" ]]; then
   # Each traced line starts with the time, the file and the line number
   PS4=$'%D{%H:%M:%S} ${(%):-%N:%i}> ' # %N: file or function, %i: line
-  # Keep the terminal's stderr on fd 3 (sys::profiling restores it) and send the trace to a per-shell log
-  exec 3>&2 2>>$HOME/.config/zsh/tmp/benchmark.$$.start.log
+  # Keep the terminal's stderr on fd 3 (sys::profiling restores it) and send the trace to a per-shell log, in tmp/
+  # beside this file's real location: ZDOTDIR is not set yet, and a worktree's run must not log into the live config.
+  z_trace_dir=${${(%):-%x}:A:h}/tmp
+  [[ -d $z_trace_dir ]] || mkdir -p $z_trace_dir
+  exec 3>&2 2>>$z_trace_dir/benchmark.$$.start.log
+  unset z_trace_dir
   setopt xtrace prompt_subst
 fi
 
