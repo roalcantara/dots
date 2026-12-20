@@ -25,13 +25,13 @@ export XDG_DOCUMENTS_DIR=$HOME/Documents
 export XDG_MUSIC_DIR=$HOME/Music
 export XDG_PICTURES_DIR=$HOME/Pictures
 export XDG_VIDEOS_DIR=$HOME/Movies
-export ZDOTDIR=$HOME/.config/zsh
+export ZDOTDIR=${ZDOTDIR:-$HOME/.config/zsh}
 export ZSH_DATA_DIR=$HOME/.local/share/zsh
 export HISTFILE=$HOME/.local/share/zsh/.zsh_history
 export ZSH_CACHE_DIR=$HOME/.cache/zsh
 export ZSH_COMPCACHE=$HOME/.cache/zsh/compcache
 export ZSH_COMPDUMP=$HOME/.cache/zsh/compcache/.zcompdump
-export ZIM_HOME=$HOME/.local/state/zim
+export ZIM_HOME=${ZIM_HOME:-$HOME/.local/state/zim}
 export zdumpfile=$HOME/.cache/zsh/compcache/.zcompdump
 mkdir -p $ZSH_DATA_DIR $ZSH_COMPCACHE $ZIM_HOME
 # }

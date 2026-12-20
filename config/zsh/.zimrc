@@ -20,7 +20,7 @@ zmodule run-help    # Figures out where to get the best help, and gets it. Type 
 # Completions should be configured before compinit, as stated in the zsh-completions manual installation guide.
 # These two only contribute to fpath; they run no code.
 zmodule zchee/zsh-completions --fpath src/zsh --fpath src/macOS --fpath src/go
-zmodule $HOME/.config/zsh/opt --fpath completions
+zmodule ${ZDOTDIR:-$HOME/.config/zsh}/opt --fpath completions
 
 # compinit runs HERE, and must run before any module that calls compdef.
 # `mise hook-env` emits per-tool completions wrapped in
@@ -36,7 +36,7 @@ zmodule completion
 # offers nothing on the first Tab. No cache: each shell asks the installed tool on its first Tab, so upgrades need nothing.
 # Only list commands that print a completion and do nothing else.
 # Must come after `completion`, which defines compdef.
-zmodule $HOME/.config/zsh/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
+zmodule ${ZDOTDIR:-$HOME/.config/zsh}/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
   'xc completion zsh' \
   'gopass completion zsh' \
   'bun completions zsh'"
@@ -68,5 +68,5 @@ zmodule ohmyzsh/ohmyzsh --root plugins/dirhistory
 
 # ZSH PLUGIN LOADING
 for custom_plugin in aliases keybindings plugins; do
-  zmodule $HOME/.config/zsh/opt"/$custom_plugin"
+  zmodule ${ZDOTDIR:-$HOME/.config/zsh}/opt"/$custom_plugin"
 done

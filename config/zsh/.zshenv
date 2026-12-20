@@ -63,8 +63,11 @@ if [[ -n "$z_debug" ]]; then
 fi
 # }
 
-# Load XDG environment variables from .profile
-if [ -f $HOME/.profile ]; then
+# Load XDG environment variables from the .profile beside this file's real location (config/.profile), so a checkout
+# started with its own ZDOTDIR (a worktree) loads its own; it is ~/.profile's target in normal use.
+if [[ -f ${${(%):-%x}:A:h:h}/.profile ]]; then
+  source ${${(%):-%x}:A:h:h}/.profile
+elif [[ -f $HOME/.profile ]]; then
   source $HOME/.profile
 fi
 
