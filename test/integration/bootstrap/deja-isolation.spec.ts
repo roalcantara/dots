@@ -1,13 +1,14 @@
 #!/usr/bin/env bun
 // The real ~/.local/share/deja is never touched by a deja spec: every deja shell in the suite runs against a
-// dejaSandbox (a temp HOME whose socket, database and init file stay in the sandbox), and this guard compares the
-// real folder before and after. A fallback that reaches the real HOME shows up as a changed folder here.
+// dejaSandbox (a temp HOME whose socket, database and init file stay in the sandbox, and whose DEJA_BIN wrapper gives
+// every deja call the sandbox HOME). Each sandbox's stop() checks the real folder against the suite's start
+// (assertRealDejaUntouched); this file also checks the fallbacks that would reach the real HOME.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { dejaSandbox, hasDeja, realDejaSnapshot } from "./support/deja-sandbox";
-import { zshEnv } from "./support/interactive-zsh";
+import { interactiveZsh, zshEnv } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 
@@ -53,7 +54,8 @@ describe.skipIf(!hasDeja)("deja sandbox isolation", () => {
   });
   afterAll(() => {
     sb.stop();
-    expect(realDejaSnapshot()).toEqual(real);
+    // Stricter than stop()'s suite-wide check when no deja is in use here: not even a size or time changed.
+    if (Object.keys(real).length === 0) expect(realDejaSnapshot()).toEqual(real);
   });
 
   it("the sandbox daemon answers", () => {
@@ -65,6 +67,24 @@ describe.skipIf(!hasDeja)("deja sandbox isolation", () => {
     const init = readFileSync(sb.init, "utf8");
     expect(init).toContain(join(sb.home, ".local/share/deja/sock"));
     expect(init).not.toContain(`${HOME}/.local/share/deja/sock`);
+  });
+
+  it("the sandbox init file calls deja through the sandbox wrapper, with the init refresh off", () => {
+    const init = readFileSync(sb.init, "utf8");
+    expect(init).toContain(`DEJA_BIN="${join(sb.home, "bin/deja")}"`);
+    expect(init).toContain('_DEJA_BIN_STAMP=""');
+  });
+
+  // The fallback that used to reach the real HOME: a shell whose daemon is gone starts one through DEJA_BIN.
+  it("a shell whose sandbox daemon is down restarts it in the sandbox", () => {
+    const pid = Number(readFileSync(join(sb.home, ".local/share/deja/daemon.pid"), "utf8").trim());
+    process.kill(pid, "SIGTERM");
+    const sock = join(sb.home, ".local/share/deja/sock");
+    for (let i = 0; i < 100 && existsSync(sock); i++) Bun.sleepSync(20);
+    expect(existsSync(sock)).toBe(false);
+    interactiveZsh("_deja_ensure_daemon; print ok", { env: sb.env });
+    for (let i = 0; i < 100 && !existsSync(sock); i++) Bun.sleepSync(20);
+    expect(existsSync(sock)).toBe(true);
   });
 
   it("a sandboxed shell records into the sandbox only", () => {

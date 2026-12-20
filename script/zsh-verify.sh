@@ -19,6 +19,12 @@ ZIM_ENV=()
 ZIM_ENV+=("DOTS_HISTFILE=$OUT/history")
 # Forward the deja experiment's switch and sandboxed init when set, so parity and baseline shells load deja under test
 # instead of dropping both with `env -i` (unset: shells behave as before).
+# deja keeps its database and daemon under the real $HOME: without a sandbox's init file, every shell started here would
+# create ~/.local/share/deja and leave a daemon running there.
+if [[ ${DOTS_SUGGEST:-} == deja && -z ${DOTS_DEJA_INIT:-} ]]; then
+  echo "zsh-verify: DOTS_SUGGEST=deja needs DOTS_DEJA_INIT (a sandbox's init.zsh), or the run writes the real deja home" >&2
+  exit 2
+fi
 [[ -n ${DOTS_SUGGEST:-} ]] && ZIM_ENV+=("DOTS_SUGGEST=$DOTS_SUGGEST")
 [[ -n ${DOTS_DEJA_INIT:-} ]] && ZIM_ENV+=("DOTS_DEJA_INIT=$DOTS_DEJA_INIT")
 # Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start

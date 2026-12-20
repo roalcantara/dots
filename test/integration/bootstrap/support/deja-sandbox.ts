@@ -2,7 +2,7 @@
 // override), and the init file it writes holds absolute paths to its binary and socket, so specs get a temp HOME
 // with its own database, daemon socket and init file, and point the shell at the init file through DOTS_DEJA_INIT.
 // The real ~/.local/share/deja is only ever read, by realDejaSnapshot, for the isolation guard.
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -75,18 +75,59 @@ export function dejaSandbox(history: string[]): DejaSandbox {
   const init = join(home, ".local/share/deja/init.zsh");
   const db = join(home, ".local/share/deja/deja.db");
 
+  // The test shell keeps the real HOME, and deja's init calls its binary for fallbacks (start a daemon, record or query
+  // when the socket fails, refresh the init file): each would use the real ~/.local/share/deja. Point DEJA_BIN at a
+  // wrapper that runs deja with the sandbox HOME, and empty the binary stamp, which turns the init refresh off.
+  const bin = join(home, "bin/deja");
+  mkdirSync(join(home, "bin"));
+  writeFileSync(bin, `#!/bin/sh\nHOME='${home}' exec '${DEJA}' "$@"\n`);
+  chmodSync(bin, 0o755);
+  const patched = readFileSync(init, "utf8")
+    .replace(/^typeset -g DEJA_BIN=.*$/m, `typeset -g DEJA_BIN="${bin}"`)
+    .replace(/^typeset -g _DEJA_BIN_STAMP=.*$/m, `typeset -g _DEJA_BIN_STAMP=""`);
+  if (!patched.includes(`DEJA_BIN="${bin}"`) || !patched.includes('_DEJA_BIN_STAMP=""')) {
+    daemon.kill();
+    rmSync(home, { recursive: true, force: true });
+    throw new Error(`deja init layout changed: DEJA_BIN or _DEJA_BIN_STAMP not found in ${init}`);
+  }
+  writeFileSync(init, patched);
+
   return {
     home,
     init,
     db,
     env: { DOTS_SUGGEST: "deja", DOTS_DEJA_INIT: init },
     stop() {
+      // A shell may have restarted the daemon through the wrapper: stop that one too.
+      const pidFile = join(home, ".local/share/deja/daemon.pid");
+      const pid = existsSync(pidFile) ? Number(readFileSync(pidFile, "utf8").trim()) : 0;
+      if (pid > 0 && pid !== daemon.pid) {
+        try {
+          process.kill(pid, "SIGTERM");
+        } catch {}
+      }
       daemon.kill("SIGTERM");
       until(() => !existsSync(sock), 2000);
       if (existsSync(sock)) daemon.kill("SIGKILL");
       rmSync(home, { recursive: true, force: true });
+      assertRealDejaUntouched();
     },
   };
+}
+
+// The real deja folder as the first spec that imported this module found it. Bun runs every spec file in one process,
+// so this guards the whole suite: each sandbox's stop() checks it, whichever file the sandbox belongs to.
+const realAtStart = realDejaSnapshot();
+
+// Absent at the start (no deja in use here): still absent. Present (the owner's live deja, whose daemon writes as they
+// type): no file added or removed; sizes and times are the owner's to change.
+export function assertRealDejaUntouched(): void {
+  const now = realDejaSnapshot();
+  // SQLite adds and drops its -wal/-shm/-journal files on its own; the database and the rest must stay as they were.
+  const files = (s: Record<string, string>) => Object.keys(s).filter((f) => !/-(wal|shm|journal)$/.test(f)).sort();
+  if (files(now).join("\n") !== files(realAtStart).join("\n")) {
+    throw new Error(`a deja spec changed the real ~/.local/share/deja: ${JSON.stringify({ before: files(realAtStart), after: files(now) })}`);
+  }
 }
 
 // Every file under the real ~/.local/share/deja as `path -> "size:mtimeMs"`; empty when the folder is missing.

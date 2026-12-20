@@ -43,7 +43,7 @@ terminal and the Debian image.
 
 | deja default | Here | Why |
 | --- | --- | --- |
-| `→` accept, `Ctrl+→` next word | kept | Same as today (`forward-char`, `forward-word` widgets) |
+| `→` accept, `Ctrl+→` next word | kept; Shift+→ also accepts a word | Same as today (`forward-char`, `forward-word` widgets); on macOS Ctrl+→ switches Spaces and never reaches the shell, so Shift+→ (also `forward-word`) is the word key |
 | `Shift+→` / `Shift+←` fuzzy preset | off (`DEJA_CYCLE_FUZZY_KEY=`, `DEJA_CYCLE_FUZZY_BACK_KEY=`) | They are the word jumps (`word-skipping.zsh`), and the preset is global |
 | `Shift+↑` empty-prompt toggle | off (`DEJA_TOGGLE_EMPTY_KEY=`) | Changes a setting every shell shares |
 | `Tab` alternatives | `Shift+Tab` (`DEJA_CYCLE_KEY='^[[Z'`) | Tab is Lig's |
@@ -98,7 +98,7 @@ A new spec drives a real login shell through `zsh/zpty`, seeded with known histo
 screen and `$BUFFER`. Each case runs with `DOTS_SUGGEST=deja` and without it; both must pass:
 
 - typing a history prefix shows the rest as ghost text in the theme's style;
-- `→`, `End`, vi `l`, `$`, `A` accept all of it; `Ctrl+→`, vi `w`, `e`, `f<char>` accept part;
+- `→`, `End`, vi `l`, `$`, `A` accept all of it; Shift+→, `Ctrl+→`, vi `w`, `e`, `f<char>` accept part;
 - Enter, `↑`/`↓` history search, paste and `push-line-or-edit` clear it;
 - a buffer over 20 characters gets no suggestion;
 - the `Alt+/` keys hint and a suggestion never replace each other (today's `zsh-navigation` case).
@@ -132,7 +132,7 @@ screen and `$BUFFER`. Each case runs with `DOTS_SUGGEST=deja` and without it; bo
 5. Startup output empty in every `zsh-verify` mode.
 6. Debian image: build, `mise run test` and the container check pass.
 7. Gates green: `mise run test:specs`, `hk check --all`, `mise doctor project`, `mise run zsh:verify`.
-8. Manual, Ghostty and VS Code terminal: ghost text visible in the theme, `→`/`Ctrl+→` accept, Shift+Tab cycles with
+8. Manual, Ghostty and VS Code terminal: ghost text visible in the theme, `→`/Shift+→ accept, Shift+Tab cycles with
    Lig's popup closed, `deja off`/`on` work, no garbled redraw after accept, paste or resize.
 9. Manual, Lig: with Lig's popup open, Shift+Tab moves Lig's list (expected), and deja's ghost text is not shown or
    does not get in the way. If both show and clash, record it: adopt anyway, look for a Lig or deja setting, or
@@ -200,3 +200,29 @@ step for the latency numbers.
   immediately paints its empty-prompt prediction on the new prompt, so `POSTDISPLAY` is non-empty. The deja Enter case
   is marked `it.failing` in `autosuggest-behaviour.spec.ts`; empty-prompt suggestions are on by default and tuning them
   is a non-goal.
+- **Alt+→ for a word:** not usable. It is the folder-forward key (`dir-navigation.zsh`: `^[f` in Ghostty,
+  `^[[1;3C` in VS Code); `DEJA_ACCEPT_KEY='^[[1;3C'` accepted in VS Code only, and `DEJA_WORD_ACCEPT_KEY` binds
+  `deja-partial_accept` directly, which did nothing in 0.4.2. Shift+→ needs no change.
+
+### Review follow-ups (2026-12-20)
+
+A code review of Tasks 1–5 found five defects, fixed with a spec that fails without each fix:
+
+- **Neither engine:** with `DOTS_SUGGEST=deja` and no deja binary, `.zimrc` skipped zsh-autosuggestions and
+  `deja.zsh` returned early. zsh-autosuggestions now also loads when the binary is missing.
+- **Warp:** `deja.zsh` loaded in a minimal terminal; it now returns there too (`deja-config`: neither engine).
+- **Widget lists applied late:** deja wraps widgets when its init loads and rebinds at a prompt only when the widget
+  table changed, so this setup's clear and partial-accept widgets kept deja's `modify` role until something else
+  added a widget (Lig does, which hid it in Ghostty; a container or `LIG_DISABLE=1` shell kept it). `deja.zsh`
+  resets `_DEJA_BOUND_WIDGET_COUNT` so the first prompt rebinds (`deja-config`: roles at the first prompt). The
+  behaviour spec missed it because `keySession`'s probe widget forced a rebind.
+- **Isolation guard scope:** it bracketed its own file only, after the other deja specs had run. The sandbox now
+  points `DEJA_BIN` at a wrapper that runs deja with the sandbox `HOME` and empties the binary stamp (no init
+  refresh), so deja's fallbacks (daemon spawn, `record`, `query`) cannot reach the real home; every sandbox's
+  `stop()` checks the real folder against the suite's start (`deja-isolation`: a downed daemon restarts in the
+  sandbox; fails without the wrapper).
+- **Bench writing the real home:** `zsh-verify.sh` refuses `DOTS_SUGGEST=deja` without `DOTS_DEJA_INIT`.
+
+Note: the real `~/.local/share/deja` now exists, from the owner's manual Ghostty check (daemon started 17:06 from a
+Ghostty tab). The suite-wide guard therefore checks that no file was added or removed there; size and time changes
+are the owner's live daemon.
