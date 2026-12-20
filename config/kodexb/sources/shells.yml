@@ -111,6 +111,12 @@ bookmarks:
   https://github.com/alebcay/awesome-shell:
     desc: Awesome Shell | A curated list of awesome command-line frameworks, toolkits, guides and gizmos
     tags: [shell, zsh]
+  https://github.com/agarrharr/awesome-cli-apps:
+    desc: Awesome CLI Apps | A curated list of awesome command-line applications
+    tags: [shell, zsh]
+  https://github.com/k4m4/terminals-are-sexy:
+    desc: Terminals Are Sexy | A curated list of awesome terminal emulators, tools and resources
+    tags: [shell, zsh]
   https://github.com/dim-an/cod:
     desc: A completion daemon for shell that learns when you invoke --help commands
     tags: [shell, zsh]
@@ -123,6 +129,32 @@ bookmarks:
   https://github.com/nvbn/thefuck:
     desc: The Fuck | Corrects your previous console command
     tags: [shell, zsh]
+  https://github.com/geo-fer/deja:
+    desc: Deja | Predictive inline suggestions
+    tags: [shell, zsh]
+  https://fselect.rocks:
+    desc: Fselect | A command-line tool for quickly finding files using SQL-like queries
+    tags: [shell, zsh]
+  https://github.com/turbot/steampipe:
+    desc: Steampipe | Query cloud APIs with SQL
+    tags: [shell, zsh]
+    notes:
+      - sh: | #shell
+
+
+          # Install Steampipe from the [downloads](https://steampipe.io/downloads) page:
+          brew install turbot/tap/steampipe
+
+          # Linux or Windows (WSL2)
+          sudo /bin/sh -c "$(curl -fsSL https://steampipe.io/install/steampipe.sh)"
+
+          # Install a plugin for your favorite service (e.g. [AWS](https://hub.steampipe.io/plugins/turbot/aws), [Azure](https://hub.steampipe.io/plugins/turbot/azure), [GCP](https://hub.steampipe.io/plugins/turbot/gcp), [GitHub](https://hub.steampipe.io/plugins/turbot/github), [Kubernetes](https://hub.steampipe.io/plugins/turbot/kubernetes), [Hacker News](https://hub.steampipe.io/plugins/turbot/hackernews), etc):
+          steampipe plugin install hackernews
+
+          # Query!
+          steampipe query
+          > select * from hackernews_new limit 10
+
 cheats:
   zle accept-and-hold:
     desc: Executes the current command but keeps it in the prompt
