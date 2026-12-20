@@ -8,6 +8,7 @@
 
 # Installers append lines such as `eval "$(brew shellenv)"` or `export PATH=...` to ~/.zprofile (config/zsh/.zprofile).
 # Assigning the PATH string skips `typeset -U path`, so the dirs it prepends appear twice and jump ahead of the order
-# .zprofile built. This is the first file to run after .zprofile in every login shell: drop the repeats, keeping each
-# dir's last place, which is where .zprofile put it. (Oa) reverses the array, (u) keeps first occurrences.
-path=(${(Oa)${(u)${(Oa)path}}})
+# .zprofile built. Drop the repeats, keeping each dir's last place, which is where .zprofile put it. (Oa) reverses the
+# array, (u) keeps first occurrences. Only in non-interactive login shells (zsh -lc), where nothing runs in between:
+# interactive ones do it in env::paths, before zim loads mise, whose tools this would push back behind brew.
+[[ -o interactive ]] || path=(${(Oa)${(u)${(Oa)path}}})

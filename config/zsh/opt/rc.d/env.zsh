@@ -143,8 +143,11 @@ env::options() {
   zstyle -e ':completion:*:approximate:*' max-errors 'reply=($((($#PREFIX+$#SUFFIX)/3>7?7:($#PREFIX+$#SUFFIX)/3))numeric)' # _approximate allows one typo per three typed characters, at most seven
 }
 
-#ABOUT Populate fpath, cdpath and manpath. PATH is built in .zprofile, for login shells; others inherit it.
+#ABOUT Populate fpath, cdpath and manpath; tidy PATH repeats. PATH is built in .zprofile, for login shells; others inherit it.
 env::paths() {
+  # PATH repeats an installer's line in .zprofile left (see .zlogin), removed keeping .zprofile's order. Here, in login
+  # shells, because mise prepends its tools later in .zshrc; .zlogin does it for non-interactive login shells.
+  [[ -o login ]] && path=(${(Oa)${(u)${(Oa)path}}})
   # fpath (FPATH): where autoloaded functions and completions are searched; zim's own functions first.
   declare -gaU fpath=($ZIM_HOME/functions $fpath)
   # cdpath (CDPATH): directories `cd name` also looks in, so `cd zsh` works from anywhere.
