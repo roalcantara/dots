@@ -14,8 +14,9 @@ if [[ $ZDOT != "$HOME/.config/zsh" && -z ${DOTS_ZIM_HOME:-} ]]; then
 fi
 ZIM_ENV=()
 [[ -n ${DOTS_ZIM_HOME:-} ]] && ZIM_ENV=("ZIM_HOME=$DOTS_ZIM_HOME")
-# Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's.
-ZIM_ENV+=("DOTS_HISTFILE=$(mktemp -d "${TMPDIR:-/tmp}/zsh-verify-history.XXXXXX")/history")
+# Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's. A fixed path
+# under OUT, so the HIST line of the dump is the same in the baseline and in every parity run.
+ZIM_ENV+=("DOTS_HISTFILE=$OUT/history")
 # Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start
 # with the PATH launchd gives GUI apps, the rest with none.
 MODES=(lic ic lc c lc-inherit c-inherit)
