@@ -96,10 +96,12 @@ exclude = ["*", ".*"]
 "~/.local/state/skills/.skill-lock.json" = { source = "~/.local/share/dots/config/agents/skill-lock.json", relative = true }
 "~/.agents/.skill-lock.json" = { source = "~/.local/share/dots/config/agents/skill-lock.json", relative = true }
 
-# The owner's agent commands. Claude Code reads user commands only from ~/.claude, so link them there too.
-# (~/.claude/skills is linked further down, on macOS only.)
-"~/.agents/commands" = { source = "~/.local/share/dots/config/agents/commands", relative = true }
-"~/.claude/commands" = { source = "~/.local/share/dots/config/agents/commands", relative = true }
+# The owner's agent commands. ~/.agents/commands is a real folder that gathers commands from several repos: mise
+# links each dots command into it, and bootstrap:tiling:checks adds kb-raycast's as `kb`, so no link in the repo
+# points outside it. The pre-dotfiles hook creates the folder. Claude Code reads user commands only from ~/.claude,
+# so link it there too (OpenCode's link is config/opencode/commands). ~/.claude/skills is linked further down.
+"~/.agents/commands" = { source = "~/.local/share/dots/config/agents/commands", mode = "symlink-each", relative = true }
+"~/.claude/commands" = { source = "~/.agents/commands", relative = true }
 
 # The owner's global agent instructions. Claude Code reads ~/.claude/CLAUDE.md, so link it there too.
 "~/.agents/AGENTS.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
-// The tiling-checks step: on a macOS desktop, clones the kb Raycast extension and warns about what bootstrap cannot
-// do itself (docs/TILING.md).
+// The tiling-checks step: on a macOS desktop, clones the kb Raycast extension, links its agent commands into
+// ~/.agents/commands/kb, and warns about what bootstrap cannot do itself (docs/TILING.md).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stepsOf } from "./parts";
@@ -87,5 +87,52 @@ describe("bootstrap tiling-checks step", () => {
     const r = snippet({ STUB_YABAI_EXIT: "1" });
     expect(r.code).toBe(0);
     expect(r.err).toContain("Accessibility");
+  });
+
+  describe("kb agent commands", () => {
+    const kbCommands = () => join(t, "Work/kb/docs/doctrine/kb/commands");
+    const link = () => join(t, ".agents/commands/kb");
+    beforeEach(() => mkdirSync(kbCommands(), { recursive: true }));
+
+    it("links them into a real ~/.agents/commands", () => {
+      mkdirSync(join(t, ".agents/commands"), { recursive: true });
+      const r = snippet();
+      expect(r.code).toBe(0);
+      expect(readlinkSync(link())).toBe(kbCommands());
+      expect(r.err).toBe("");
+    });
+
+    it("repoints a stale link and is quiet the second time", () => {
+      mkdirSync(join(t, ".agents/commands"), { recursive: true });
+      symlinkSync(join(t, "old"), link());
+      snippet();
+      expect(readlinkSync(link())).toBe(kbCommands());
+      expect(snippet().err).toBe("");
+      expect(readlinkSync(link())).toBe(kbCommands());
+    });
+
+    it("never writes through a legacy ~/.agents/commands link into the repo", () => {
+      const repoCommands = join(t, "repo-commands");
+      mkdirSync(repoCommands);
+      mkdirSync(join(t, ".agents"));
+      symlinkSync(repoCommands, join(t, ".agents/commands"));
+      const r = snippet();
+      expect(r.code).toBe(0);
+      expect(existsSync(join(repoCommands, "kb"))).toBe(false);
+      expect(r.err).toContain("~/.agents/commands");
+    });
+
+    it("skips quietly while ~/.agents/commands does not exist yet", () => {
+      const r = snippet();
+      expect(r.code).toBe(0);
+      expect(existsSync(link())).toBe(false);
+    });
+
+    it("leaves a real kb folder in ~/.agents/commands alone", () => {
+      mkdirSync(link(), { recursive: true });
+      const r = snippet();
+      expect(lstatSync(link()).isDirectory()).toBe(true);
+      expect(r.err).toContain("~/.agents/commands/kb");
+    });
   });
 });
