@@ -66,7 +66,7 @@ describe.each([
     }
   }, 30_000);
 
-  it("Ctrl+→, vi w, e and f<char> accept part of the suggestion", () => {
+  it("Shift+→, Ctrl+→, vi w, e and f<char> accept part of the suggestion", () => {
     const partial = (label: string, steps: Step[], history = HISTORY, full = SUGGESTION) => {
       const r = run(steps, history);
       expect({ key: label, starts: r.buffer.startsWith("git sta") }).toEqual({ key: label, starts: true });
@@ -74,6 +74,8 @@ describe.each([
       expect({ key: label, left: r.postdisplay.length > 0 }).toEqual({ key: label, left: true });
       expect(r.buffer + r.postdisplay).toBe(full);
     };
+    // Shift+→ is the one that reaches zsh on macOS: Ctrl+→ switches Spaces there.
+    partial("Shift+→", ["git sta", { wait: 300 }, "\x1b[1;2C", { wait: 150 }]);
     partial("Ctrl+→", ["git sta", { wait: 300 }, "\x1b[1;5C", { wait: 150 }]);
     partial("vi w", ["git sta", { wait: 300 }, ...vi("w"), { wait: 150 }]);
     partial("vi e", ["git sta", { wait: 300 }, ...vi("e"), { wait: 150 }]);

@@ -5,9 +5,9 @@
 # opt/plugins/init.zsh, after the theme (DEJA_HIGHLIGHT_STYLE) and zsh-history-filter (HISTORY_FILTER_EXCLUDE) have
 # exported what it reads.
 
-# Only with the switch on and the binary installed: anything else keeps zsh-autosuggestions (or nothing, in a minimal
-# terminal), and deja's own init stands down when zsh-autosuggestions is loaded anyway.
-[[ $DOTS_SUGGEST == deja ]] && (( $+commands[deja] )) || return 0
+# Only with the switch on, the binary installed and a full terminal: .zimrc loads zsh-autosuggestions whenever this
+# returns early (Warp, ZSH_MINIMAL_TERMINAL, gets neither), and deja's own init stands down if both load anyway.
+[[ $DOTS_SUGGEST == deja && -z $ZSH_MINIMAL_TERMINAL ]] && (( $+commands[deja] )) || return 0
 
 # KEY MAP | deja's defaults collide with this setup's keys (https://github.com/Giammarco-Ferranti/deja#keys): an
 # empty value leaves the key unbound, so Shift+←/→ stay the word jumps and Shift+↑ does not flip a setting every
@@ -43,6 +43,9 @@ fi
 # editors clear the ghost, and vi's finds accept part of it, as zsh-autosuggestions did.
 DEJA_CLEAR_WIDGETS+=(bracketed-paste push-line-or-edit up-line-or-search down-line-or-search)
 DEJA_PARTIAL_ACCEPT_WIDGETS+=(vi-find-next-char vi-find-next-char-skip)
+# deja's init already wrapped every widget with its own lists, and rebinds at a prompt only when the widget table
+# changed: reset its count so the first prompt rebinds with the lists above even when nothing else adds a widget.
+(( ${+_DEJA_BOUND_WIDGET_COUNT} )) && _DEJA_BOUND_WIDGET_COUNT=-1
 
 # deja on|off|toggle: the per-session switch deja's own toggle widget flips (_DEJA_DISABLED, internal to deja's init);
 # every other argument, like `deja --version` or `deja import`, reaches the binary.

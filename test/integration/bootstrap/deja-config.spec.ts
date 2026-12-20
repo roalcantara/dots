@@ -27,6 +27,11 @@ describe.skipIf(!hasDeja)("deja loader", () => {
     ).toBe("0 1");
   });
 
+  it("a minimal terminal (Warp) gets neither engine, switch or not", () => {
+    const probe = "print -r -- $(( $+functions[_deja_toggle] )) $(( $+functions[_zsh_autosuggest_start] ))";
+    expect(interactiveZsh(probe, { env: { ...sb.env, ZSH_MINIMAL_TERMINAL: "1" } }).trim()).toBe("0 0");
+  });
+
   it("Shift+Tab cycles", () => {
     expect(deja("bindkey -M viins '^[[Z'")).toContain("deja-cycle");
   });
@@ -48,6 +53,15 @@ describe.skipIf(!hasDeja)("deja loader", () => {
     for (const w of ["bracketed-paste", "push-line-or-edit", "up-line-or-search", "down-line-or-search"])
       expect(list("CLEAR")).toContain(w);
     for (const w of ["vi-find-next-char", "vi-find-next-char-skip"]) expect(list("PARTIAL")).toContain(w);
+  });
+
+  // deja wraps widgets when its init loads and rebinds at a prompt only when the widget table changed; the loader's
+  // appends come after that first bind. With nothing else adding a widget (no Lig, a container), the first prompt
+  // must still pick them up. `_deja_precmd` stands in for that prompt: `zsh -c` never reaches one.
+  it("this setup's widgets get their role at the first prompt, with no other widget added", () => {
+    const role = (w: string) => `\${\${(M)\${functions[\${widgets[${w}]#user:}]}:#*_deja_widget_*}//(#b)*_deja_widget_([a-z_]##)*/\$match[1]}`;
+    const out = deja(`setopt extended_glob; _deja_precmd; print -r -- ${role("vi-find-next-char")} ${role("bracketed-paste")}`);
+    expect(out.trim()).toBe("partial_accept clear");
   });
 
   it("deja off/on/toggle", () => {
