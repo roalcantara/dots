@@ -82,6 +82,32 @@ describe.skipIf(!existsSync("/opt/homebrew/bin/brew"))("PATH per shell kind", ()
   });
 });
 
+// The keybindings in opt/keybindings target viins: /etc/zshrc's bindkey calls load zle before EDITOR is set, so zsh
+// would pick emacs from the missing EDITOR unless the config chooses the keymap itself.
+describe("line editor", () => {
+  it("zsh -lic starts in vi insert mode, with no EDITOR inherited", () => {
+    expect(run(["-lic", "bindkey -lL main"]).trim()).toBe("bindkey -A viins main");
+  });
+});
+
+// Installers (Homebrew's among them) append `eval "$(brew shellenv)"` or `export PATH=...` to ~/.zprofile, which is
+// config/zsh/.zprofile. A scalar PATH assignment slips past `typeset -U path`, so it would repeat and reorder entries.
+describe("an installer's line appended to .zprofile", () => {
+  let tmp = "";
+  beforeAll(() => {
+    tmp = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "zprofile-installer-"));
+    const zdot = zshEnv.find((e) => e.startsWith("ZDOTDIR="))?.slice("ZDOTDIR=".length) ?? join(HOME, ".config/zsh");
+    cpSync(join(zdot, "..", ".profile"), join(tmp, ".profile"));
+    cpSync(zdot, join(tmp, "zsh"), { recursive: true });
+    appendFileSync(join(tmp, "zsh", ".zprofile"), `\neval "$(${Bun.which("brew") ?? "/opt/homebrew/bin/brew"} shellenv)"\n`);
+  });
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+  it("leaves zsh -lc's PATH unchanged: same entries, same order", () => {
+    expect(pathOf("-lc", { ZDOTDIR: join(tmp, "zsh") })).toEqual(pathOf("-lc"));
+  });
+});
+
 describe("history settings", () => {
   it.each(["-lic", "-ic"])("zsh %s keeps the history settings", (flag) => {
     // Reads what the config set, then points HISTFILE at /dev/null before the shell saves on exit.
