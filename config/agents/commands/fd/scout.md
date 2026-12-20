@@ -1,6 +1,6 @@
 ---
 description: Answer an unfamiliar question for a decision — define question, purpose and bar first, then run a ladder of cheap, time-boxed disproof passes with gated kill signals, cited evidence and a structured report
-argument-hint: The question to answer, optionally with its purpose and bar (e.g. "Is X worth building? purpose: product; bar: 2-3k users in 12 months")
+argument-hint: 'The question to answer, optionally with its purpose and bar (e.g. "Is X worth building? purpose: product; bar: 2-3k users in 12 months")'
 ---
 
 <task>

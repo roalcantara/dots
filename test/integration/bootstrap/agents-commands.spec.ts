@@ -49,6 +49,23 @@ describe("agent commands layout", () => {
     expect(outside).toEqual([]);
   });
 
+  it("every command's frontmatter is valid YAML (OpenCode skips the file otherwise)", () => {
+    const dir = join(REPO, "config/agents/commands");
+    const invalid = (readdirSync(dir, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".md"))
+      .filter((f) => {
+        const yaml = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(dir, f), "utf8"))?.[1];
+        if (yaml === undefined) return false;
+        try {
+          Bun.YAML.parse(yaml);
+          return false;
+        } catch {
+          return true;
+        }
+      });
+    expect(invalid).toEqual([]);
+  });
+
   it("mise links each command into a real ~/.agents/commands, and the other tools read that folder", () => {
     const cfg = dotfiles();
     expect(cfg.dotfiles["~/.agents/commands"]).toMatchObject({
