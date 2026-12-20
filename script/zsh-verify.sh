@@ -121,9 +121,11 @@ cmd_parity()
 cmd_bench()
             {
   mkdir -p "$OUT"
-  local z="$ZSH_BIN" d="$ZDOT"
+  # ZDOTDIR and, when set, the experiment's ZIM_HOME: timing a worktree must not rebuild the live zim.
+  local z="$ZSH_BIN" d="$ZDOT${DOTS_ZIM_HOME:+ ZIM_HOME=$DOTS_ZIM_HOME}"
   hyperfine --warmup 5 --runs 25 --style basic --export-json "$OUT/bench.json" \
     -n 'zsh -c            (agent/non-interactive)' "env ZDOTDIR=$d $z -c 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lc           (login, non-interactive: IDEs, agents)' "env ZDOTDIR=$d $z -lc 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -ic           (interactive, non-login)' "env ZDOTDIR=$d $z -ic 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -lic plain'                             "env -u TERM_PROGRAM ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -lic ghostty'      "env TERM_PROGRAM=ghostty ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \

@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
-# Shell environment: helpers, options, search paths, package manager, editor.
+# Shell environment: helpers, options, search paths, editor.
 # Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs the steps in the list at the
 # bottom; scripts (`zsh -c`, `zsh file`) never see any of this.
-#DECLARES env::core  env::options  env::paths  env::homebrew  env::editor  env::gum  _has_command
+#DECLARES env::core  env::options  env::paths  env::editor  env::gum  _has_command
 
 # Predicate used by several modules. Defined at file scope so it is available
 # as soon as this module loads, before any step runs.
@@ -137,48 +137,14 @@ env::options() {
   zstyle -e ':completion:*:approximate:*' max-errors 'reply=($((($#PREFIX+$#SUFFIX)/3>7?7:($#PREFIX+$#SUFFIX)/3))numeric)' # _approximate allows one typo per three typed characters, at most seven
 }
 
-#ABOUT Populate path, fpath, cdpath and manpath.
-#ORDER Before env::homebrew, which prepends to $path.
+#ABOUT Populate fpath, cdpath and manpath. PATH is built in .zprofile, for login shells; others inherit it.
 env::paths() {
-  # path (PATH): where commands are searched. -U keeps the first copy of a repeated entry, -g makes it global.
-  # go and cargo installs (brew bundle `go`/`cargo` entries) land in $GOPATH/bin and $CARGO_HOME/bin, ahead of the
-  # system dirs in $path, so mdschema beats macOS' /usr/bin/mdschema. env::homebrew still prepends brew ahead of them,
-  # so cargo's rustup proxies never shadow brew's `cargo`.
-  declare -gaU path=(${XDG_LOCAL_BIN_DIR:-$HOME/.local/bin} ${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm/bin} ${PNPM_HOME:-$XDG_DATA_HOME/pnpm} /usr/local/{bin,sbin} $HOME/.turso ${GOPATH:-$XDG_DATA_HOME/go}/bin ${CARGO_HOME:-$XDG_DATA_HOME/cargo}/bin $path)
   # fpath (FPATH): where autoloaded functions and completions are searched; zim's own functions first.
   declare -gaU fpath=($ZIM_HOME/functions $fpath)
   # cdpath (CDPATH): directories `cd name` also looks in, so `cd zsh` works from anywhere.
   declare -gaU cdpath=($HOME $XDG_CONFIG_HOME $ZDOTDIR $cdpath)
   # manpath (MANPATH): exported so man and its children see the same list.
   export -a manpath=($manpath)
-}
-
-#ABOUT Export HOMEBREW_* settings and add brew prefixes to $path.
-#ORDER After env::paths.
-env::homebrew() {
-  # mise's brew: packages fill the prefix without installing brew itself, so the prefix is found by its folders.
-  if [[ -d /opt/homebrew || -d /home/linuxbrew/.linuxbrew || -d /usr/local/Homebrew || -e /usr/local/bin/brew ]]; then
-    # The prefix: /opt/homebrew on Apple silicon, /home/linuxbrew/.linuxbrew on Linux, /usr/local on Intel Macs.
-    export HOMEBREW_PREFIX=${HOMEBREW_PREFIX:-$(if [[ -d /opt/homebrew ]]; then echo "/opt/homebrew"; elif [[ -d /home/linuxbrew/.linuxbrew ]]; then echo "/home/linuxbrew/.linuxbrew"; else echo "/usr/local"; fi)}
-    # Shortcuts into the prefix, read by scripts in config/bin.
-    export HOMEBREW_BIN=$HOMEBREW_PREFIX/bin
-    export HOMEBREW_SHARE=$HOMEBREW_PREFIX/share
-    export HOMEBREW_OPT=$HOMEBREW_PREFIX/opt
-    export HOMEBREW_NO_ENV_HINTS=1                # brew stops printing hints about environment variables
-    export HOMEBREW_NO_ANALYTICS=1                # brew sends no usage analytics
-    export HOMEBREW_BUNDLE_FILE=$HOME/.local/share/dots/config/homebrew/Brewfile  # `brew bundle` uses the repo's Brewfile from any directory
-    export HOMEBREW_BAT=true                      # `brew cat` shows formulae through bat
-    export HOMEBREW_BUNDLE_DUMP_NO_VSCODE=1       # `brew bundle dump` leaves VS Code extensions out
-    # brew shellenv adds brew's bin, sbin, man and info paths and exports its own HOMEBREW_* variables.
-    [[ -x $HOMEBREW_BIN/brew ]] && eval "$("$HOMEBREW_BIN"/brew shellenv)"
-    # Keg-only formulae whose tools should win over macOS's (ruby, curl, GNU awk, …), then brew itself, ahead of all.
-    path=(
-      $HOMEBREW_PREFIX/opt/{ruby,gems,curl,rustup,awscli@1}/bin
-      $HOMEBREW_PREFIX/opt/gawk/libexec/gnubin
-      $HOMEBREW_PREFIX/{bin,sbin}
-      $path
-    )
-  fi
 }
 
 #ABOUT Select EDITOR/VISUAL/GIT_EDITOR and the vim aliases.
@@ -223,7 +189,6 @@ env::gum() {
 
 env::core                    # SHELL
 env::options                 # options, history, completion styles
-env::paths                   # path, fpath, cdpath, manpath
-env::homebrew                # brew shellenv and prefixes
+env::paths                   # fpath, cdpath, manpath
 env::editor                  # EDITOR, VISUAL, GIT_EDITOR, vim aliases
 env::gum                     # GUM_LOG_* styling

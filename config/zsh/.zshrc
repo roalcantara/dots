@@ -24,11 +24,11 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # --- modules, in order: zim.zsh loads the framework (zim) last, after everything it reads ---
-source $zrc/env.zsh          # shell identity, options, path, fpath, cdpath, manpath, brew, EDITOR, VISUAL, GIT_EDITOR, vim aliases, GUM_LOG_* styling
+source $zrc/env.zsh          # shell identity, options, history, fpath, cdpath, manpath, EDITOR, VISUAL, GIT_EDITOR, vim aliases, GUM_LOG_* styling (PATH: .zprofile)
 source $zrc/theme.zsh        # shell theme (config/dots/theme): LS_COLORS, BAT_THEME, FZF_THEME_OPTS, …
 source $zrc/term.zsh         # terminal detection and shell integration
 source $zrc/sys.zsh          # API keys from gopass through fnox, private XDG_RUNTIME_DIR
-source $zrc/zim.zsh          # zim (plugins, completion), powerlevel10k configuration, zprof teardown, drop the one-shot setup functions, Android SDK Tools
+source $zrc/zim.zsh          # zim (plugins, completion), powerlevel10k configuration, zprof teardown, drop the one-shot setup functions
 
 unset zrc
 

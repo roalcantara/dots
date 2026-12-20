@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // cargo installs (brew bundle `cargo` entries) into $CARGO_HOME/bin, so zsh's and bash's paths must include it:
 // otherwise a brew-installed tool (todo) is reachable only through the mise shim it replaces.
+// zsh builds PATH in .zprofile (login shells), after /etc/zprofile's path_helper; non-login shells inherit it.
 import { describe, expect, it } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +9,7 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "../../..");
 
 const paths = (env: Record<string, string>) => {
-  const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/opt/rc.d/env.zsh; env::paths; print -l $path"], {
+  const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/.zprofile; print -l $path"], {
     cwd: ROOT,
     env: { HOME: process.env.HOME as string, PATH: "/usr/bin:/bin", ...env },
     stdout: "pipe",
@@ -17,7 +18,7 @@ const paths = (env: Record<string, string>) => {
   return p.stdout.toString().split("\n");
 };
 
-describe.skipIf(!Bun.which("zsh"))("zsh env::paths", () => {
+describe.skipIf(!Bun.which("zsh"))("zsh .zprofile PATH", () => {
   it("adds $CARGO_HOME/bin, not $CARGO_HOME", () => {
     const p = paths({ CARGO_HOME: "/tmp/ch", XDG_DATA_HOME: "/tmp/xdg" });
     expect(p).toContain("/tmp/ch/bin");
@@ -36,14 +37,14 @@ describe.skipIf(!Bun.which("zsh"))("zsh env::paths", () => {
   });
 });
 
-// env::homebrew runs after env::paths and prepends the brew prefix: that, not env::paths' order, keeps rustup's
-// proxies in $CARGO_HOME/bin from shadowing brew's cargo. It only runs where a Homebrew prefix exists.
+// .zprofile prepends the brew prefix after the user dirs: that, not their order, keeps rustup's proxies in
+// $CARGO_HOME/bin from shadowing brew's cargo. It only does so where a Homebrew prefix exists.
 const hasBrewPrefix = ["/opt/homebrew", "/home/linuxbrew/.linuxbrew", "/usr/local/Homebrew"].some((d) => existsSync(d));
-describe.skipIf(!Bun.which("zsh") || !hasBrewPrefix)("zsh env::paths then env::homebrew", () => {
+describe.skipIf(!Bun.which("zsh") || !hasBrewPrefix)("zsh .zprofile brew prefix", () => {
   it("puts brew's bin ahead of $CARGO_HOME/bin, so rustup's proxies never shadow cargo", () => {
-    const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/opt/rc.d/env.zsh; env::paths; env::homebrew; print -l $path"], {
+    const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/.zprofile; print -l $path"], {
       cwd: ROOT,
-      // A prefix with no brew binary: env::homebrew prepends its dirs without running `brew shellenv`.
+      // A prefix with no brew binary: .zprofile prepends its dirs without running `brew shellenv`.
       env: { HOME: process.env.HOME as string, PATH: "/usr/bin:/bin", CARGO_HOME: "/tmp/ch", XDG_DATA_HOME: "/tmp/xdg", HOMEBREW_PREFIX: "/tmp/hb" },
       stdout: "pipe", stderr: "pipe",
     }).stdout.toString().split("\n");

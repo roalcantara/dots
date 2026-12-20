@@ -34,12 +34,12 @@ export NVM_LAZY_LOAD=1                 # zsh-nvm (if ever loaded) defers loading
 export NVM_COMPLETION=true             # and still offers its completion
 # }
 
-## 🔒 SKIP THE SYSTEM-WIDE STARTUP FILES {
-# NO_GLOBAL_RCS skips /etc/zprofile, /etc/zshrc, /etc/zlogin and /etc/zlogout for every file read after this one
-# (zshoptions(1), GLOBAL_RCS); /etc/zshenv has already run. On macOS that skips /etc/zprofile's path_helper, which
-# would move the system folders back in front of PATH, and /etc/zshrc's HISTFILE, key bindings and PS1.
-# NO_RCS would also skip this config's own .zprofile, .zshrc, .zlogin and .zlogout, which is why it is not used.
-setopt NO_GLOBAL_RCS
+## 🔓 THE SYSTEM-WIDE STARTUP FILES RUN {
+# GLOBAL_RCS stays on (zshoptions(1)), so zsh reads /etc/zprofile, /etc/zshrc and /etc/zlogin around this config's
+# files. On macOS /etc/zprofile runs path_helper (PATH from /etc/paths and /etc/paths.d) before .zprofile, which then
+# puts brew and the user folders in front: the order Homebrew's installer expects. /etc/zshrc's HISTFILE, HISTSIZE,
+# SAVEHIST, key bindings and PS1 are overridden later by env::options, zim and powerlevel10k; its `disable log` (the
+# builtin hid /usr/bin/log) is kept. On Debian, skip_global_compinit (above) stops /etc/zsh/zshrc's compinit.
 # NO_MAILWARN and NO_MAILWARNING are aliases of the same option; set once in zim::overrides (zim.zsh).
 # }
 

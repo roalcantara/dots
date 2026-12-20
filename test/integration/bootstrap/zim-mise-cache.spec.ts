@@ -3,7 +3,7 @@
 // wrote it. A shell with a thin PATH (an editor terminal, an agent, cron) must not cache a PATH without the system
 // dirs: every later terminal would lose /usr/sbin and /sbin (gopass edit then fails on newfs_hfs).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -50,6 +50,26 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     const p = cachedPath(`${join(t, "bin")}:/sbin:/usr/bin:/bin`);
     expect(p.slice(0, 4)).toEqual([join(t, "bin"), "/sbin", "/usr/bin", "/bin"]);
     expect(new Set(p).size).toBe(p.length);
+  });
+
+  // The cache bakes in PATH, which .zprofile builds: editing .zprofile must rewrite it, even when mise is unchanged.
+  const staleCache = (zprofileAge: number) => {
+    const act = join(t, "zim", "modules", "zim-mise", "mise-activate.zsh");
+    const now = Date.now() / 1000;
+    utimesSync(join(t, "bin", "mise"), now - 300, now - 300);
+    writeFileSync(act, "export PATH='old'\n");
+    utimesSync(act, now - 200, now - 200);
+    writeFileSync(join(t, ".zprofile"), "");
+    utimesSync(join(t, ".zprofile"), now - zprofileAge, now - zprofileAge);
+    return cachedPath(`${join(t, "bin")}:/usr/bin:/bin`);
+  };
+
+  it("rewrites the cache when .zprofile is newer than it", () => {
+    expect(staleCache(100)).not.toEqual(["old"]);
+  });
+
+  it("keeps the cache when .zprofile is older than it", () => {
+    expect(staleCache(250)).toEqual(["old"]);
   });
 
   it("leaves the shell's own PATH unchanged", () => {

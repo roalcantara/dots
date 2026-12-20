@@ -3,7 +3,7 @@
 # Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs the steps in the list at the
 # bottom.
 #DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides  term::prompt
-#         sys::profiling  sys::purge  plug::android
+#         sys::profiling  sys::purge
 
 #ABOUT Tell ZIM where to write the completion dump.
 #ORDER Before ZIM sources init.zsh.
@@ -49,8 +49,8 @@ zim::mise_cache() {
 
   local act=$dir/mise-activate.zsh comp=$dir/functions/_mise
   # The script bakes in the PATH of the shell that wrote it, so a PATH change in
-  # env::paths (env.zsh) must rewrite it too, not only a newer mise.
-  if [[ ! -e $act || $act -ot $mise || $act -ot ${ZDOTDIR:-$HOME/.config/zsh}/opt/rc.d/env.zsh ]]; then
+  # .zprofile must rewrite it too, not only a newer mise.
+  if [[ ! -e $act || $act -ot $mise || $act -ot ${ZDOTDIR:-$HOME/.config/zsh}/.zprofile ]]; then
     # Every later shell loads the PATH baked in here, so a shell started with a thin PATH (an editor terminal, an
     # agent, cron) must not drop the system dirs: append the existing ones it lacks (gopass edit needs /sbin/newfs_hfs).
     # mise bakes in an activated parent's __MISE_ORIG_PATH instead of PATH, so drop mise's inherited state too.
@@ -197,18 +197,6 @@ sys::purge() {
   return 0
 }
 
-#ABOUT Android SDK Tools: adb, sdkmanager and the emulator on PATH, from Android Studio's default SDK folder.
-#ORDER Re-add after the framework rebuilds PATH so adb stays on the shell PATH.
-plug::android() {
-  export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-  for d in "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/emulator"; do
-    case ":$PATH:" in
-      *":$d:"*) ;;
-      *) export PATH="$d:$PATH" ;;
-    esac
-  done
-}
-
 zim::dumpfile                # where ZIM writes .zcompdump
 zim::input                   # Lig-safe `..` (double-dot-expand)
 zim::mise_cache              # refresh zim-mise caches atomically (concurrent-start safe)
@@ -217,4 +205,3 @@ zim::overrides               # settings that must outrank ZIM's modules
 term::prompt                 # powerlevel10k configuration
 sys::profiling               # zprof teardown (no-op unless z_prof is set)
 sys::purge                   # drop the one-shot setup functions
-plug::android                # Android SDK Tools
