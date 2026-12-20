@@ -194,6 +194,19 @@ Deviation: `script/zsh-verify.sh` now forwards `DOTS_SUGGEST` and `DOTS_DEJA_INI
 because parity captures would otherwise drop the switch and sandbox init; `keySession` gained an optional `measure`
 step for the latency numbers.
 
+### Debian image
+
+Rebuilt after the review fixes (`dots:debian-deja`, from 7284d073): `mise run build --local --distro debian --tag deja`
+and `mise run test --image dots:debian-deja` pass (4 passed, 0 failed, 3 skipped, the macOS-only checks). The first
+build had no deja: the Brewfile's container tier returned before its line (fixed in a185287d). The image's entrypoint
+is `zsh -il`, so the check container runs with `--entrypoint sleep`.
+
+Container check (`docker exec`, `DOTS_SUGGEST=deja`, no Lig there): `deja` 0.4.2 is on the login PATH
+(`/home/linuxbrew/.linuxbrew/bin`); with `git stash list` imported, typing `git sta` showed `sh list` as ghost text in
+the theme colour and `→` accepted it; the shell started the daemon itself (parent PID 1, no systemd), `deja ping`
+answered and the socket is `/home/vscode/.local/share/deja/sock`. The next prompt showed the last command as an
+empty-prompt suggestion, the Enter finding below.
+
 ### Findings
 
 - **Enter on deja's empty prompt:** zsh-autosuggestions clears `POSTDISPLAY` on Enter; deja clears the typed line but
