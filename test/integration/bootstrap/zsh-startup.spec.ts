@@ -2,7 +2,7 @@
 // How each kind of zsh starts: which config it reads, the PATH it ends with, and the history settings.
 // Every shell runs in a PTY (`script`) with LIG_DISABLE=1 and the harness's throwaway history (DOTS_HISTFILE).
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { cpSync, mkdtempSync, appendFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, appendFileSync, realpathSync, rmSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { HISTORY, zshEnv } from "./support/interactive-zsh";
@@ -96,7 +96,8 @@ describe("an installer's line appended to .zprofile", () => {
   let tmp = "";
   beforeAll(() => {
     tmp = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "zprofile-installer-"));
-    const zdot = zshEnv.find((e) => e.startsWith("ZDOTDIR="))?.slice("ZDOTDIR=".length) ?? join(HOME, ".config/zsh");
+    // realpath: ~/.config/zsh is a link into the checkout, and its .profile sits next to the real folder.
+    const zdot = realpathSync(zshEnv.find((e) => e.startsWith("ZDOTDIR="))?.slice("ZDOTDIR=".length) ?? join(HOME, ".config/zsh"));
     cpSync(join(zdot, "..", ".profile"), join(tmp, ".profile"));
     cpSync(zdot, join(tmp, "zsh"), { recursive: true });
     appendFileSync(join(tmp, "zsh", ".zprofile"), `\neval "$(${Bun.which("brew") ?? "/opt/homebrew/bin/brew"} shellenv)"\n`);
