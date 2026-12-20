@@ -1,10 +1,13 @@
 // Opencode | Global configuration
 // https://opencode.ai/docs/config/#global
+// https://opencode.ai/docs/migrate-v1/#install-v2
 {
   "$schema": "https://opencode.ai/config.json",
-  // https://opencode.ai/docs/themes
-  "theme": "tokyonight",
-  "autoupdate": true,
+  // The theme is a terminal client setting: see `theme.name` in ./cli.json
+  // https://opencode.ai/docs/cli/config#appearance
+  // "disable" | "notify" | "auto"
+  // https://opencode.ai/docs/config#updates
+  "update": "auto",
   // opencode comes with several built-in formatters for popular languages and frameworks.
   // https://opencode.ai/docs/formatters
   "formatter": {
@@ -67,25 +70,27 @@
   // Specialized in specific tasks. It can be invoked via @agentname.
   // There is one built-in subagent: General
   // Some examples agents: https://opencode.ai/docs/agents/#examples
-  "agent": {
+  // Permissions are an ordered list of { action, resource, effect } rules; the last match wins.
+  // Agent rules are appended after the base policy (allow all, ask on .env reads).
+  // `edit` covers the edit, write and patch tools; `shell` replaces V1 `bash`.
+  // https://opencode.ai/docs/permissions
+  "agents": {
     "build": {
       "mode": "primary",
       "model": "anthropic/claude-sonnet-4-20250514",
-      "prompt": "{file:./prompts/build.txt}",
-      "tools": {
-        "write": true,
-        "edit": true,
-        "bash": true
-      }
+      "system": "{file:./prompts/build.txt}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
     },
     "plan": {
       "mode": "primary",
       "model": "anthropic/claude-haiku-4-20250514",
-      "tools": {
-        "write": false,
-        "edit": false,
-        "bash": false
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     },
     // Create built-in subagents
     // https://opencode.ai/docs/agents/#configure
@@ -101,17 +106,32 @@
       // "model": "anthropic/claude-sonnet-4-20250514",
       // Specify a custom system prompt file containing instructions specific to the agent’s purpose
       // The path is relative to where the config file is located
-      // "prompt": "{file:./prompts/code-review.txt}",
-      // https://opencode.ai/docs/agents/#prompt
-      // Which tools are available in this agent
-      // https://opencode.ai/docs/agents/#tools
-      "tools": {
-        "read": true,
-        "write": false,
-        "edit": false,
-        "bash": false,
-        "grep": true,
-        "glob": true
+      // "system": "{file:./prompts/code-review.txt}",
+      // https://opencode.ai/docs/agents/#system
+      // What this agent may do (read * allow also skips the default ask on .env reads)
+      // https://opencode.ai/docs/agents/#permissions
+      "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" }
+      ]
+    }
+  },
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/Users/roalcantara/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "~",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
       }
     }
   }

@@ -1666,6 +1666,8 @@
   "nxConsole.disableFileWatching": true,
   "nxConsole.enableDebugLogging": true,
   "json.schemaDownload.trustedDomains": {
+    "https://models.dev/model-schema.json": true,
+    "https://opencode.ai/config.json": true,
     "https://biomejs.dev": true,
     "https://developer.microsoft.com/json-schemas/": true,
     "https://dprint.dev/schemas/v0.json": true,

@@ -42,6 +42,7 @@ exclude = ["*", ".*"]
 "~/.config/lig" = { mode = "symlink" }
 "~/.config/npm" = { mode = "symlink" }
 "~/.config/nvim" = { mode = "symlink" }
+"~/.config/opencode" = { mode = "symlink" }
 "~/.config/posting" = { mode = "symlink" }
 "~/.config/ripgrep" = { mode = "symlink" }
 "~/.config/snippets" = { mode = "symlink" }
