@@ -10,7 +10,7 @@ The configuration is organized under `config/zsh/`:
 config/zsh/
 ├── .zshrc               # Entrypoint sourcing modules and aliases
 ├── .zshenv              # Environment variables sourced for all shells
-├── .zprofile            # Login shell setup
+├── .zprofile            # Login shells: PATH, Homebrew, Android SDK (ADR 0005)
 ├── .zlogin              # Post-login execution
 ├── .zimrc               # Zim module declarations
 ├── .p10k.zsh            # Powerlevel10k prompt configuration
