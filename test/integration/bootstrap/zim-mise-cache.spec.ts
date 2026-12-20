@@ -50,6 +50,14 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
   });
 
+  // zim-mise writes the file itself when zimfw installs it (the image build, a fresh Mac), PATH line included, and newer
+  // than mise: the mtime check alone would keep it forever.
+  it("rewrites a cache zim-mise wrote with the PATH in it, even when it is newer than mise", () => {
+    writeCache();
+    writeFileSync(ACT(), "export PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(writeCache()).not.toContain("export PATH=");
+  });
+
   it("keeps the old cache when mise activate fails", () => {
     writeCache();
     writeFileSync(join(t, "bin", "mise"), `#!/bin/sh\n[ "$1" = activate ] && { echo "export MISE_SHELL=half"; exit 1; }\nexit 0\n`);
