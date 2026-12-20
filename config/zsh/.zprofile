@@ -49,12 +49,8 @@ if [[ -d /opt/homebrew || -d /home/linuxbrew/.linuxbrew || -d /usr/local/Homebre
 fi
 # }
 
-# Android SDK Tools: adb, sdkmanager and the emulator on PATH, from Android Studio's default SDK folder; each folder is
-# added once, so a nested login shell does not repeat it.
+# Android SDK Tools: adb, sdkmanager and the emulator on PATH, from Android Studio's default SDK folder. Prepended even
+# when inherited: typeset -U keeps the front copy, so a nested login shell moves them back ahead of path_helper's
+# system dirs. (N/) skips a folder that does not exist (Linux, a Mac without Android Studio).
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-for d in "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/emulator"; do
-  case ":$PATH:" in
-    *":$d:"*) ;;
-    *) export PATH="$d:$PATH" ;;
-  esac
-done
+path=("$ANDROID_HOME"/{emulator,cmdline-tools/latest/bin,platform-tools}(N/) $path)

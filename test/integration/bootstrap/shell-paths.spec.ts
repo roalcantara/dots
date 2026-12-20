@@ -3,7 +3,8 @@
 // otherwise a brew-installed tool (todo) is reachable only through the mise shim it replaces.
 // zsh builds PATH in .zprofile (login shells), after /etc/zprofile's path_helper; non-login shells inherit it.
 import { describe, expect, it } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../../..");
@@ -26,6 +27,21 @@ describe.skipIf(!Bun.which("zsh"))("zsh .zprofile PATH", () => {
   });
   it("falls back to $XDG_DATA_HOME/cargo/bin", () => {
     expect(paths({ XDG_DATA_HOME: "/tmp/xdg" })).toContain("/tmp/xdg/cargo/bin");
+  });
+  // A nested login shell (zsh -l in a terminal, tmux) inherits the SDK dirs, and /etc/zprofile's path_helper puts the
+  // system dirs ahead of them; .zprofile must move them back to the front.
+  it("puts the Android SDK dirs back ahead of /usr/bin in a nested login shell", () => {
+    const sdk = mkdtempSync(join(tmpdir(), "android-sdk-"));
+    const dirs = ["emulator", "cmdline-tools/latest/bin", "platform-tools"].map((d) => join(sdk, d));
+    for (const d of dirs) mkdirSync(d, { recursive: true });
+    try {
+      const p = paths({ ANDROID_HOME: sdk, XDG_DATA_HOME: "/tmp/xdg", PATH: ["/usr/bin", "/bin", ...dirs].join(":") });
+      for (const d of dirs) expect(p.indexOf(d)).toBeLessThan(p.indexOf("/usr/bin"));
+      expect(p.indexOf(dirs[0])).toBeGreaterThanOrEqual(0);
+    } finally { rmSync(sdk, { recursive: true, force: true }); }
+  });
+  it("adds no Android SDK dir that does not exist (Linux, a Mac without Android Studio)", () => {
+    expect(paths({ ANDROID_HOME: "/tmp/no-sdk-here", XDG_DATA_HOME: "/tmp/xdg" }).filter((d) => d.startsWith("/tmp/no-sdk-here"))).toEqual([]);
   });
   // `npm install -g` puts binaries in $NPM_CONFIG_PREFIX/bin (.zshenv sets the prefix), not in the prefix itself.
   it("adds $NPM_CONFIG_PREFIX/bin, not $NPM_CONFIG_PREFIX", () => {
