@@ -48,16 +48,15 @@ zim::mise_cache() {
   [[ -n $mise && -d $dir ]] || return 0
 
   local act=$dir/mise-activate.zsh comp=$dir/functions/_mise
-  # The script bakes in the PATH of the shell that wrote it, so a PATH change in
-  # .zprofile must rewrite it too, not only a newer mise.
-  if [[ ! -e $act || $act -ot $mise || $act -ot ${ZDOTDIR:-$HOME/.config/zsh}/.zprofile ]]; then
-    # Every later shell loads the PATH baked in here, so a shell started with a thin PATH (an editor terminal, an
-    # agent, cron) must not drop the system dirs: append the existing ones it lacks (gopass edit needs /sbin/newfs_hfs).
-    # mise bakes in an activated parent's __MISE_ORIG_PATH instead of PATH, so drop mise's inherited state too.
-    local -a sys=(/usr/local/bin /usr/bin /bin /usr/sbin /sbin)
-    local -aU baked=($path $^sys(N/))
+  if [[ ! -e $act || $act -ot $mise ]]; then
+    # `mise activate zsh` begins with `export PATH='<the PATH it ran with>'`. Dropped: cached, it would give every
+    # later shell this one's PATH (a thin one, a temp HOME's, a container build's) instead of the PATH .zprofile built
+    # or the shell inherited. mise's hook prepends its tools at the first prompt. mise's inherited state is unset so
+    # the hooks it writes do not depend on this shell's parent.
     # No zcompile: a stale .zwc is ignored once the script is newer than it.
-    (unset -m '__MISE_*'; PATH=${(j.:.)baked} $mise activate zsh) >|$act.$$ 2>/dev/null && command mv -f $act.$$ $act
+    # pipefail: a failing `mise activate` keeps the old cache instead of a half-written one.
+    (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -v "^export PATH=") >|$act.$$ \
+      && command mv -f $act.$$ $act
     command rm -f $act.$$
   fi
   if [[ ! -e $comp || $comp -ot $mise ]]; then
