@@ -23,6 +23,10 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# PATH comes from .zprofile, which only login shells read; a non-login shell inherits it. One with no login ancestor
+# (DOTS_ZPROFILE unset: a Linux desktop terminal under an X11 session, `docker exec … zsh`) builds it here instead.
+[[ -o login || -n $DOTS_ZPROFILE ]] || source ${ZDOTDIR:-$HOME/.config/zsh}/.zprofile
+
 # --- modules, in order: zim.zsh loads the framework (zim) last, after everything it reads ---
 source $zrc/env.zsh          # shell identity, options, history, fpath, cdpath, manpath, EDITOR, VISUAL, GIT_EDITOR, vim aliases, GUM_LOG_* styling (PATH: .zprofile)
 source $zrc/theme.zsh        # shell theme (config/dots/theme): LS_COLORS, BAT_THEME, FZF_THEME_OPTS, …

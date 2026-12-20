@@ -11,6 +11,9 @@
 # path (PATH) and fpath keep only the first copy of a repeated entry, so a nested login shell or a line an installer
 # appends below adds nothing twice.
 typeset -gU path fpath
+# Tells every child shell an ancestor ran this file: .zshrc runs it itself in a non-login shell that has no such
+# ancestor (a Linux desktop terminal under a session that never ran a login shell).
+export DOTS_ZPROFILE=1
 
 # USER FOLDERS {
 # Where user-level installs put their commands, ahead of the system folders. go and cargo installs (brew bundle

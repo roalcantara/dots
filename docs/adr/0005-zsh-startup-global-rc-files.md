@@ -38,8 +38,13 @@ What the system files set is overridden or accepted on purpose:
 ## Consequences
 
 - `zsh -lc` and `zsh -lic` have the same PATH, Homebrew first; IDEs and agents see the real environment.
-- A non-login shell (`zsh -ic`, `zsh -c`) inherits PATH from its parent and builds none. Started bare (`env -i`), it
-  has no Homebrew; under a terminal, tmux or an IDE it inherits a login shell's PATH.
+- A non-login shell (`zsh -ic`, `zsh -c`) inherits PATH from its parent and builds none. `.zprofile` exports
+  `DOTS_ZPROFILE=1` for that: an interactive non-login shell with no login ancestor (a Linux desktop terminal under an
+  X11 session that reads only `~/.profile`, `docker exec … zsh`) sources `.zprofile` itself, once. A bare `zsh -c`
+  still builds none.
+- The zim-mise cache (`zim::mise_cache`) no longer keeps the PATH `mise activate` froze into its first line
+  (`export PATH=` or `export __MISE_ORIG_PATH=`). Kept, it handed one shell's PATH to every later shell, so the Debian
+  image, which builds the cache once, never saw `.zprofile`'s PATH.
 - `zsh -lc` costs about 4 ms more (it builds PATH); interactive startup measured no slower.
 - Lines appended to `~/.zprofile` (a link to `config/zsh/.zprofile`) take effect, and land in the repo for review.
 - Parity dumps (`script/zsh-verify.sh parity`) and `test/integration/bootstrap/zsh-startup.spec.ts` show any later

@@ -80,6 +80,19 @@ describe.skipIf(!existsSync("/opt/homebrew/bin/brew"))("PATH per shell kind", ()
   it("zsh -ic under a login parent inherits brew", () => {
     expect(brewFirst(pathOf("-ic", { PATH: pathOf("-lc").join(":") }))).toBe(true);
   });
+
+  // A Linux desktop terminal is a non-login shell, and a session that never ran a login shell (X11's Xsession reads only
+  // ~/.profile) hands it the system PATH: the shell builds PATH itself once, as no ancestor ran .zprofile.
+  it("zsh -ic with no login parent (a Linux desktop terminal) builds the PATH itself", () => {
+    expect(brewFirst(pathOf("-ic", { PATH: "/usr/bin:/bin:/usr/sbin:/sbin" }))).toBe(true);
+  });
+
+  it("zsh -ic under a login parent keeps the PATH it inherited", () => {
+    const inherited = ["/parent/bin", ...pathOf("-lc")];
+    // mise's hook may put its tools first; rebuilding would put .zprofile's brew dirs ahead of /parent/bin.
+    const p = pathOf("-ic", { PATH: inherited.join(":"), DOTS_ZPROFILE: "1" });
+    expect(p.indexOf("/parent/bin")).toBeLessThan(p.findIndex((d) => d.includes("brew/")));
+  });
 });
 
 // The keybindings in opt/keybindings target viins: /etc/zshrc's bindkey calls load zle before EDITOR is set, so zsh
