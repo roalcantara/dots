@@ -5,12 +5,28 @@ set -euo pipefail
 
 ZSH_BIN="${ZSH_BIN:-/opt/homebrew/bin/zsh}"
 OUT="${ZSH_VERIFY_DIR:-${TMPDIR:-/tmp}/zsh-verify}"
-ZDOT="$HOME/.config/zsh"
+# DOTS_ZDOTDIR compares another config (a worktree's config/zsh); DOTS_ZIM_HOME gives it its own zim home, under $HOME
+# (zim::foreign skips one outside it), so a run never rebuilds the live one.
+ZDOT="${DOTS_ZDOTDIR:-$HOME/.config/zsh}"
+if [[ $ZDOT != "$HOME/.config/zsh" && -z ${DOTS_ZIM_HOME:-} ]]; then
+  echo "zsh-verify: DOTS_ZDOTDIR=$ZDOT needs DOTS_ZIM_HOME (a zim home under \$HOME), or the run rebuilds the live zim" >&2
+  exit 2
+fi
+ZIM_ENV=()
+[[ -n ${DOTS_ZIM_HOME:-} ]] && ZIM_ENV=("ZIM_HOME=$DOTS_ZIM_HOME")
+# Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's. A fixed path
+# under OUT, so the HIST line of the dump is the same in the baseline and in every parity run.
+ZIM_ENV+=("DOTS_HISTFILE=$OUT/history")
+# Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start
+# with the PATH launchd gives GUI apps, the rest with none.
+MODES=(lic ic lc c lc-inherit c-inherit)
+INHERIT_PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 dump_script()
               {
   cat << 'EOF'
 {
+  echo "### DUMP"
   echo "### OPTIONS";     setopt | sort
   echo "### ENV";         export | sed 's/=.*//' | sort
   echo "### ALIASES";     alias    | sed 's/=.*//' | sort
@@ -22,7 +38,29 @@ dump_script()
   echo "### PATH";        print -l $path
   echo "### FPATH";       print -l $fpath
   echo "### HOOKS";       print -l precmd:$precmd_functions preexec:$preexec_functions chpwd:$chpwd_functions
+  echo "### ZSTYLE";      zstyle -L | sort
+  echo "### HIST";        print -r -- $HISTFILE $HISTSIZE $SAVEHIST
+  echo "### ZIM";         print -r -- zimfw=${+functions[zimfw]} ZIM_HOME=$ZIM_HOME
+  echo "### COMPLETION";  print -r -- comps=$(( ${#_comps} > 0 )) git=${+_comps[git]} mise=${+_comps[mise]} xc=${+_comps[xc]} compdef=${+functions[compdef]}
+  echo "### PROMPT";      print -r -- p10k=${+functions[p10k]} etc_zshrc_ps1=$([[ ${PROMPT:-$PS1} == '%n@%m %1~ %# ' ]] && echo 1 || echo 0)
 } 2>/dev/null
+# Only now point the history at /dev/null: the HIST line above reports what the config set, and the shell saves its
+# history on exit.
+HISTFILE=/dev/null SAVEHIST=0
+EOF
+}
+
+# The environment of a shell that apps and scripts start: no ZLE, no prompt.
+env_script()
+             {
+  cat << 'EOF'
+{
+  echo "### DUMP"
+  echo "### PATH"; print -l $path
+  echo "### HIST"; print -r -- $HISTFILE $HISTSIZE $SAVEHIST
+  echo "### ENV";  export | sed 's/=.*//' | sort
+} 2>/dev/null
+HISTFILE=/dev/null SAVEHIST=0
 EOF
 }
 
@@ -34,18 +72,29 @@ normalise()
 
 capture()
           { # capture <destdir>
-  local dest=$1 ds
-                    mkdir -p "$dest"
-  ds="$dest/.dump.zsh"
-                        dump_script > "$ds"
-  local mode
-  for mode in lic ic; do
-    env -i HOME="$HOME" TERM=xterm-256color ZDOTDIR="$ZDOT" \
-      "$ZSH_BIN" -"$mode" "HISTFILE=/dev/null; source $ds" 2> /dev/null | normalise > "$dest/$mode.txt" || true
+  local dest=$1 ds es
+                         mkdir -p "$dest"
+  ds="$dest/.dump.zsh" es="$dest/.env.zsh"
+  dump_script > "$ds"
+                       env_script > "$es"
+  local mode flag script raw
+  local -a extra
+  for mode in "${MODES[@]}"; do
+    flag=-${mode%-inherit} script=$es extra=()
+    [[ $mode == lic || $mode == ic ]] && script=$ds
+    [[ $mode == *-inherit ]] && extra=("PATH=$INHERIT_PATH")
+    raw="$dest/.$mode.raw"
+    env -i HOME="$HOME" TERM=xterm-256color ZDOTDIR="$ZDOT" "${ZIM_ENV[@]}" "${extra[@]}" \
+      "$ZSH_BIN" "$flag" "source $script; zshexit_functions=()" > "$raw" 2> "$dest/$mode.startup" || true
+    # Whatever the shell printed before the dump began is startup output too.
+    sed '/^### DUMP$/,$d' "$raw" >> "$dest/$mode.startup"
+    sed -n '/^### DUMP$/,$p' "$raw" | normalise > "$dest/$mode.txt"
+    rm -f "$raw"
   done
-  rm -f "$ds"
-  printf 'captured %s: lic=%s lines, ic=%s lines\n' "$dest" \
-    "$(wc -l < "$dest/lic.txt")" "$(wc -l < "$dest/ic.txt")"
+  rm -f "$ds" "$es"
+  printf 'captured %s:' "$dest"
+  for mode in "${MODES[@]}"; do printf ' %s=%s' "$mode" "$(wc -l < "$dest/$mode.txt" | tr -d ' ')"; done
+  echo
 }
 
 cmd_baseline()
@@ -61,11 +110,15 @@ cmd_parity()
   }
   capture "$OUT/current"
   local mode rc=0
-  for mode in lic ic; do
+  for mode in "${MODES[@]}"; do
     if diff -u "$OUT/baseline/$mode.txt" "$OUT/current/$mode.txt" > "$OUT/$mode.diff"; then
       echo "PARITY OK    zsh -$mode"
     else
       echo "PARITY DIFF  zsh -$mode  ($(grep -c '^[+-][^+-]' "$OUT/$mode.diff") changed lines) -> $OUT/$mode.diff"
+      rc=1
+    fi
+    if [[ -s $OUT/current/$mode.startup ]]; then
+      echo "STARTUP OUT  zsh -$mode  printed during startup -> $OUT/current/$mode.startup"
       rc=1
     fi
   done
@@ -75,9 +128,11 @@ cmd_parity()
 cmd_bench()
             {
   mkdir -p "$OUT"
-  local z="$ZSH_BIN" d="$ZDOT"
+  # ZDOTDIR and, when set, the experiment's ZIM_HOME: timing a worktree must not rebuild the live zim.
+  local z="$ZSH_BIN" d="$ZDOT${DOTS_ZIM_HOME:+ ZIM_HOME=$DOTS_ZIM_HOME}"
   hyperfine --warmup 5 --runs 25 --style basic --export-json "$OUT/bench.json" \
     -n 'zsh -c            (agent/non-interactive)' "env ZDOTDIR=$d $z -c 'HISTFILE=/dev/null; exit'" \
+    -n 'zsh -lc           (login, non-interactive: IDEs, agents)' "env ZDOTDIR=$d $z -lc 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -ic           (interactive, non-login)' "env ZDOTDIR=$d $z -ic 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -lic plain'                             "env -u TERM_PROGRAM ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \
     -n 'zsh -lic ghostty'      "env TERM_PROGRAM=ghostty ZDOTDIR=$d $z -lic 'HISTFILE=/dev/null; exit'" \

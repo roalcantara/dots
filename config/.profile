@@ -1,5 +1,7 @@
 # The following lines were added by Docker Desktop to add commands to your PATH.
-export PATH="$PATH:/Users/roalcantara/.docker/bin"
+# Rewritten to use $HOME and to skip a missing folder: this file is shared by every machine and container. The markers
+# stay so Docker Desktop sees its section and does not append it again.
+[ -d "$HOME/.docker/bin" ] && export PATH="$PATH:$HOME/.docker/bin"
 # End of Docker Desktop section.
 
 ## 🚀 XDG|ZSH ENVIRONMENT SETUP & OPTIMIZATION {
@@ -25,15 +27,18 @@ export XDG_DOCUMENTS_DIR=$HOME/Documents
 export XDG_MUSIC_DIR=$HOME/Music
 export XDG_PICTURES_DIR=$HOME/Pictures
 export XDG_VIDEOS_DIR=$HOME/Movies
-export ZDOTDIR=$HOME/.config/zsh
-export ZSH_DATA_DIR=$HOME/.local/share/zsh
-export HISTFILE=$HOME/.local/share/zsh/.zsh_history
-export ZSH_CACHE_DIR=$HOME/.cache/zsh
-export ZSH_COMPCACHE=$HOME/.cache/zsh/compcache
-export ZSH_COMPDUMP=$HOME/.cache/zsh/compcache/.zcompdump
-export ZIM_HOME=$HOME/.local/state/zim
-export zdumpfile=$HOME/.cache/zsh/compcache/.zcompdump
-mkdir -p $ZSH_DATA_DIR $ZSH_COMPCACHE $ZIM_HOME
+# zsh's folders. zsh reads every startup file after .zshenv from ZDOTDIR; a ZDOTDIR or ZIM_HOME the shell already has
+# (a worktree's test run) is kept. ZDOTDIR=$HOME is not kept: it is zsh's own default, and VS Code's shell integration
+# passes it when it was started from the Dock, which would load ~/.zshrc and skip the config.
+case ${ZDOTDIR:-} in "" | "$HOME") ZDOTDIR=$HOME/.config/zsh ;; esac
+export ZDOTDIR
+export ZSH_CACHE_DIR=$HOME/.cache/zsh                     # zsh caches
+export ZSH_COMPCACHE=$HOME/.cache/zsh/compcache           # completion cache (env.zsh's cache-path)
+export ZSH_COMPDUMP=$HOME/.cache/zsh/compcache/.zcompdump # compinit's dump of every completion function
+export ZIM_HOME=${ZIM_HOME:-$HOME/.local/state/zim}       # zimfw, its modules and the init.zsh it builds
+export zdumpfile=$HOME/.cache/zsh/compcache/.zcompdump    # the same dump, under the name zim::dumpfile reads
+# Both must exist before zsh writes to them. Runs in every shell that reads .profile: one mkdir process each time.
+mkdir -p $ZSH_COMPCACHE $ZIM_HOME
 # }
 
 # LM Studio CLI (lms), when installed. Its installer writes a copy with the home folder hardcoded.

@@ -12,6 +12,7 @@ bookmarks:
       - Installing: https://zimfw.sh/docs/install
       - Docs: https://zimfw.sh/docs
       - ZModule: https://zimfw.sh/docs/commands/#zmodule
+      - Benchmark: https://github.com/rossmacarthur/zsh-plugin-manager-benchmark
     notes:
       - md: |
           ## Installation
@@ -104,6 +105,24 @@ bookmarks:
   https://youtu.be/foBLhyvhpxo:
     desc: Fighting ticket driven development in agile/scrum?
     tags: [zsh]
+  https://github.com/rossmacarthur/zsh-plugin-manager-benchmark:
+    desc: Zsh plugin manager benchmark | Compares performance of various Zsh plugin managers
+    tags: [shell, zsh]
+  https://github.com/alebcay/awesome-shell:
+    desc: Awesome Shell | A curated list of awesome command-line frameworks, toolkits, guides and gizmos
+    tags: [shell, zsh]
+  https://github.com/dim-an/cod:
+    desc: A completion daemon for shell that learns when you invoke --help commands
+    tags: [shell, zsh]
+  https://github.com/jarun/Buku:
+    desc: Buku | A powerful command-line bookmark manager
+    tags: [shell, zsh]
+  https://github.com/jhspetersson/fselect:
+    desc: Fselect | A command-line tool for quickly finding files using SQL-like queries
+    tags: [shell, zsh]
+  https://github.com/nvbn/thefuck:
+    desc: The Fuck | Corrects your previous console command
+    tags: [shell, zsh]
 cheats:
   zle accept-and-hold:
     desc: Executes the current command but keeps it in the prompt

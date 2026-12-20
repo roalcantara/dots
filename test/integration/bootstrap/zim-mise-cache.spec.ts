@@ -3,7 +3,7 @@
 // wrote it. A shell with a thin PATH (an editor terminal, an agent, cron) must not cache a PATH without the system
 // dirs: every later terminal would lose /usr/sbin and /sbin (gopass edit then fails on newfs_hfs).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -17,39 +17,88 @@ beforeEach(() => {
   t = mkdtempSync(join(tmpdir(), "zim-mise-cache-"));
   mkdirSync(join(t, "bin"));
   mkdirSync(join(t, "zim", "modules", "zim-mise"), { recursive: true });
-  // Stub mise: `activate zsh` bakes in the PATH it was run with, or, like the real one, the original PATH an
-  // activated parent shell passed down in __MISE_ORIG_PATH.
-  writeFileSync(join(t, "bin", "mise"), `#!/bin/sh\n[ "$1" = activate ] && printf "export PATH='%s'\\n" "\${__MISE_ORIG_PATH:-$PATH}"\nexit 0\n`);
+  // Like the real one: with no mise state inherited it starts with a literal __MISE_ORIG_PATH (the PATH it ran with),
+  // with state inherited a literal PATH; then the runtime fallback that sets __MISE_ORIG_PATH from the shell's PATH.
+  writeFileSync(join(t, "bin", "mise"), `#!/bin/sh
+[ "$1" = activate ] || exit 0
+if [ -n "$__MISE_ORIG_PATH" ]; then printf "export PATH='%s'\\n" "$PATH"; else printf "export __MISE_ORIG_PATH='%s'\\n" "$PATH"; fi
+echo 'if [ -z "\${__MISE_ORIG_PATH:-}" ]; then export __MISE_ORIG_PATH="$PATH"; fi'
+echo 'export MISE_SHELL=zsh'
+`);
   chmodSync(join(t, "bin", "mise"), 0o755);
 });
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
-const cachedPath = (path: string, env: Record<string, string> = {}) => {
+const ACT = () => join(t, "zim", "modules", "zim-mise", "mise-activate.zsh");
+const writeCache = (env: Record<string, string> = {}) => {
   const p = Bun.spawnSync([ZSH, "-fc", `${FN}
 zim::mise_cache`], {
-    env: { HOME: t, ZIM_HOME: join(t, "zim"), ZDOTDIR: t, PATH: path, ...env }, stdout: "pipe", stderr: "pipe",
+    env: { HOME: t, ZIM_HOME: join(t, "zim"), ZDOTDIR: t, PATH: `${join(t, "bin")}:/usr/bin:/bin`, ...env }, stdout: "pipe", stderr: "pipe",
   });
   expect(p.exitCode).toBe(0);
-  const act = join(t, "zim", "modules", "zim-mise", "mise-activate.zsh");
-  return /export PATH='([^']*)'/.exec(readFileSync(act, "utf8"))?.[1]?.split(":") ?? [];
+  return readFileSync(ACT(), "utf8");
 };
 
 describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
-  it("adds the missing system dirs when the writing shell's PATH lacks them", () => {
-    const p = cachedPath(`${join(t, "bin")}:/usr/bin:/bin`);
-    for (const d of ["/usr/bin", "/bin", "/usr/sbin", "/sbin"].filter((d) => existsSync(d))) expect(p).toContain(d);
+  // `mise activate zsh` starts with `export PATH='<the PATH it ran with>'`. Cached, that froze one shell's PATH into
+  // every later one: a thin PATH lost the system dirs, a temp HOME's shims leaked, .zprofile edits needed a rebuild,
+  // and a container built the cache once and never got .zprofile's PATH. mise's hook adds its tools at runtime.
+  it("caches mise's hooks without the PATH of the shell that wrote it", () => {
+    const act = writeCache();
+    expect(act).toContain("export MISE_SHELL=zsh");
+    expect(act).not.toContain("export PATH=");
   });
 
-  it("ignores the original PATH an activated parent shell passed down", () => {
-    const p = cachedPath(`${join(t, "bin")}:/usr/bin:/bin:/usr/sbin:/sbin`, { __MISE_ORIG_PATH: "/usr/bin:/bin", __MISE_DIFF: "x" });
-    expect(p).toContain(join(t, "bin"));
-    for (const d of ["/usr/sbin", "/sbin"].filter((d) => existsSync(d))) expect(p).toContain(d);
+  it("caches no __MISE_ORIG_PATH of the shell that wrote it, so mise's hook starts from each shell's own PATH", () => {
+    const act = writeCache();
+    expect(act).not.toMatch(/^export __MISE_ORIG_PATH=/m);
+    const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $__MISE_ORIG_PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
+    expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
   });
 
-  it("keeps the shell's own order first and adds no duplicates", () => {
-    const p = cachedPath(`${join(t, "bin")}:/sbin:/usr/bin:/bin`);
-    expect(p.slice(0, 4)).toEqual([join(t, "bin"), "/sbin", "/usr/bin", "/bin"]);
-    expect(new Set(p).size).toBe(p.length);
+  it("rewrites a cache zim-mise wrote with a frozen __MISE_ORIG_PATH", () => {
+    writeCache();
+    writeFileSync(ACT(), "export __MISE_ORIG_PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(writeCache()).not.toContain("/frozen");
+  });
+
+  it("a shell that loads the cache keeps the PATH it built", () => {
+    writeCache();
+    const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
+    expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
+  });
+
+  // zim-mise writes the file itself when zimfw installs it (the image build, a fresh Mac), PATH line included, and newer
+  // than mise: the mtime check alone would keep it forever.
+  it("rewrites a cache zim-mise wrote with the PATH in it, even when it is newer than mise", () => {
+    writeCache();
+    writeFileSync(ACT(), "export PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(writeCache()).not.toContain("export PATH=");
+  });
+
+  it("keeps the old cache when mise activate fails", () => {
+    writeCache();
+    writeFileSync(join(t, "bin", "mise"), `#!/bin/sh\n[ "$1" = activate ] && { echo "export MISE_SHELL=half"; exit 1; }\nexit 0\n`);
+    const now = Date.now() / 1000;
+    utimesSync(ACT(), now - 200, now - 200);
+    expect(writeCache()).toContain("export MISE_SHELL=zsh");
+  });
+
+  const stale = (miseAge: number) => {
+    const now = Date.now() / 1000;
+    writeCache();
+    writeFileSync(ACT(), "# old\n");
+    utimesSync(ACT(), now - 200, now - 200);
+    utimesSync(join(t, "bin", "mise"), now - miseAge, now - miseAge);
+    return writeCache();
+  };
+
+  it("rewrites the cache when mise is newer than it", () => {
+    expect(stale(100)).toContain("export MISE_SHELL=zsh");
+  });
+
+  it("keeps the cache when mise is older than it", () => {
+    expect(stale(300)).toBe("# old\n");
   });
 
   it("leaves the shell's own PATH unchanged", () => {

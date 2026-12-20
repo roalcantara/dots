@@ -14,7 +14,8 @@ dots_setup = 'exec mise run dots setup{{ vars.dots_profiles }}'
 [bootstrap.directories."~/.local/state/zim"]
 [bootstrap.directories."~/.local/state/nvim"]
 mode = "0700"
-[bootstrap.directories."~/.local/share/zsh"]
+[bootstrap.directories."~/.local/state/zsh"]
+mode = "0700"
 [bootstrap.directories."~/.local/share/npm"]
 [bootstrap.directories."~/.local/share/gems"]
 [bootstrap.directories."~/.cache/zsh"]

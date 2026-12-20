@@ -132,6 +132,8 @@ describe.skipIf(!MISE)("conf.d/vars.yaml and dots location", () => {
     const ALLOWED_PLAIN_DOTFILE_TARGETS = new Set([
       "~/.config/kb",
       "~/.zshenv",
+      "~/.zprofile",
+      "~/.zshrc",
       "~/.bashrc",
       "~/.profile",
       "~/.claude/settings.json",

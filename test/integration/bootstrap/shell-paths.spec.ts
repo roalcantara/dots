@@ -1,14 +1,16 @@
 #!/usr/bin/env bun
 // cargo installs (brew bundle `cargo` entries) into $CARGO_HOME/bin, so zsh's and bash's paths must include it:
 // otherwise a brew-installed tool (todo) is reachable only through the mise shim it replaces.
+// zsh builds PATH in .zprofile (login shells), after /etc/zprofile's path_helper; non-login shells inherit it.
 import { describe, expect, it } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../../..");
 
 const paths = (env: Record<string, string>) => {
-  const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/opt/rc.d/env.zsh; env::paths; print -l $path"], {
+  const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/.zprofile; print -l $path"], {
     cwd: ROOT,
     env: { HOME: process.env.HOME as string, PATH: "/usr/bin:/bin", ...env },
     stdout: "pipe",
@@ -17,7 +19,7 @@ const paths = (env: Record<string, string>) => {
   return p.stdout.toString().split("\n");
 };
 
-describe.skipIf(!Bun.which("zsh"))("zsh env::paths", () => {
+describe.skipIf(!Bun.which("zsh"))("zsh .zprofile PATH", () => {
   it("adds $CARGO_HOME/bin, not $CARGO_HOME", () => {
     const p = paths({ CARGO_HOME: "/tmp/ch", XDG_DATA_HOME: "/tmp/xdg" });
     expect(p).toContain("/tmp/ch/bin");
@@ -25,6 +27,30 @@ describe.skipIf(!Bun.which("zsh"))("zsh env::paths", () => {
   });
   it("falls back to $XDG_DATA_HOME/cargo/bin", () => {
     expect(paths({ XDG_DATA_HOME: "/tmp/xdg" })).toContain("/tmp/xdg/cargo/bin");
+  });
+  // A nested login shell (zsh -l in a terminal, tmux) inherits the SDK dirs, and /etc/zprofile's path_helper puts the
+  // system dirs ahead of them; .zprofile must move them back to the front.
+  it("puts the Android SDK dirs back ahead of /usr/bin in a nested login shell", () => {
+    const sdk = mkdtempSync(join(tmpdir(), "android-sdk-"));
+    const dirs = ["emulator", "cmdline-tools/latest/bin", "platform-tools"].map((d) => join(sdk, d));
+    for (const d of dirs) mkdirSync(d, { recursive: true });
+    try {
+      const p = paths({ ANDROID_HOME: sdk, XDG_DATA_HOME: "/tmp/xdg", PATH: ["/usr/bin", "/bin", ...dirs].join(":") });
+      for (const d of dirs) expect(p.indexOf(d)).toBeLessThan(p.indexOf("/usr/bin"));
+      expect(p.indexOf(dirs[0])).toBeGreaterThanOrEqual(0);
+    } finally { rmSync(sdk, { recursive: true, force: true }); }
+  });
+  it("adds no Android SDK dir that does not exist (Linux, a Mac without Android Studio)", () => {
+    expect(paths({ ANDROID_HOME: "/tmp/no-sdk-here", XDG_DATA_HOME: "/tmp/xdg" }).filter((d) => d.startsWith("/tmp/no-sdk-here"))).toEqual([]);
+  });
+  // `npm install -g` puts binaries in $NPM_CONFIG_PREFIX/bin (.zshenv sets the prefix), not in the prefix itself.
+  it("adds $NPM_CONFIG_PREFIX/bin, not $NPM_CONFIG_PREFIX", () => {
+    const p = paths({ NPM_CONFIG_PREFIX: "/tmp/npm", XDG_DATA_HOME: "/tmp/xdg" });
+    expect(p).toContain("/tmp/npm/bin");
+    expect(p).not.toContain("/tmp/npm");
+  });
+  it("falls back to $XDG_DATA_HOME/npm/bin", () => {
+    expect(paths({ XDG_DATA_HOME: "/tmp/xdg" })).toContain("/tmp/xdg/npm/bin");
   });
   it("puts go and cargo installs ahead of the system dirs, so they beat macOS' same-named tools", () => {
     const p = paths({ CARGO_HOME: "/tmp/ch", GOPATH: "/tmp/gp", XDG_DATA_HOME: "/tmp/xdg" });
@@ -36,14 +62,14 @@ describe.skipIf(!Bun.which("zsh"))("zsh env::paths", () => {
   });
 });
 
-// env::homebrew runs after env::paths and prepends the brew prefix: that, not env::paths' order, keeps rustup's
-// proxies in $CARGO_HOME/bin from shadowing brew's cargo. It only runs where a Homebrew prefix exists.
+// .zprofile prepends the brew prefix after the user dirs: that, not their order, keeps rustup's proxies in
+// $CARGO_HOME/bin from shadowing brew's cargo. It only does so where a Homebrew prefix exists.
 const hasBrewPrefix = ["/opt/homebrew", "/home/linuxbrew/.linuxbrew", "/usr/local/Homebrew"].some((d) => existsSync(d));
-describe.skipIf(!Bun.which("zsh") || !hasBrewPrefix)("zsh env::paths then env::homebrew", () => {
+describe.skipIf(!Bun.which("zsh") || !hasBrewPrefix)("zsh .zprofile brew prefix", () => {
   it("puts brew's bin ahead of $CARGO_HOME/bin, so rustup's proxies never shadow cargo", () => {
-    const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/opt/rc.d/env.zsh; env::paths; env::homebrew; print -l $path"], {
+    const p = Bun.spawnSync(["zsh", "-fc", "source config/zsh/.zprofile; print -l $path"], {
       cwd: ROOT,
-      // A prefix with no brew binary: env::homebrew prepends its dirs without running `brew shellenv`.
+      // A prefix with no brew binary: .zprofile prepends its dirs without running `brew shellenv`.
       env: { HOME: process.env.HOME as string, PATH: "/usr/bin:/bin", CARGO_HOME: "/tmp/ch", XDG_DATA_HOME: "/tmp/xdg", HOMEBREW_PREFIX: "/tmp/hb" },
       stdout: "pipe", stderr: "pipe",
     }).stdout.toString().split("\n");
@@ -70,5 +96,10 @@ describe("bashrc PATH", () => {
   });
   it("falls back to $XDG_DATA_HOME/cargo/bin", () => {
     expect(bashPaths({ XDG_DATA_HOME: "/tmp/xdg" }).at(-1)).toBe("/tmp/xdg/cargo/bin");
+  });
+  it("adds $NPM_CONFIG_PREFIX/bin, not $NPM_CONFIG_PREFIX", () => {
+    const p = bashPaths({ NPM_CONFIG_PREFIX: "/tmp/npm", XDG_DATA_HOME: "/tmp/xdg" });
+    expect(p).toContain("/tmp/npm/bin");
+    expect(p).not.toContain("/tmp/npm");
   });
 });

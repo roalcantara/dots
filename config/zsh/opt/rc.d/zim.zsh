@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
 # ZIM lifecycle: what it needs beforehand, and what must outrank it afterwards.
-# Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides
+# Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs the steps in the list at the
+# bottom.
+#DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides  term::prompt
+#         sys::profiling  sys::purge
 
 #ABOUT Tell ZIM where to write the completion dump.
 #ORDER Before ZIM sources init.zsh.
@@ -39,23 +41,25 @@ zim::mise_cache() {
   # per-shell temp file and renaming it makes every update all-or-nothing.
   # It also keeps zim-mise's "Regenerated completions" notice off the
   # console, which would otherwise trip p10k's instant-prompt warning.
-  # Steady-state cost: two stat comparisons, no fork.
+  # Steady-state cost: two stat comparisons and one line read, no fork.
   [[ -z "$MSYSTEM" ]] || return 0  # zim-mise patches the script itself there
   zim::foreign && return 0
   local mise=${commands[mise]} dir=$ZIM_HOME/modules/zim-mise
   [[ -n $mise && -d $dir ]] || return 0
 
-  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise
-  # The script bakes in the PATH of the shell that wrote it, so a PATH change in
-  # env::paths (env.zsh) must rewrite it too, not only a newer mise.
-  if [[ ! -e $act || $act -ot $mise || $act -ot ${ZDOTDIR:-$HOME/.config/zsh}/opt/rc.d/env.zsh ]]; then
-    # Every later shell loads the PATH baked in here, so a shell started with a thin PATH (an editor terminal, an
-    # agent, cron) must not drop the system dirs: append the existing ones it lacks (gopass edit needs /sbin/newfs_hfs).
-    # mise bakes in an activated parent's __MISE_ORIG_PATH instead of PATH, so drop mise's inherited state too.
-    local -a sys=(/usr/local/bin /usr/bin /bin /usr/sbin /sbin)
-    local -aU baked=($path $^sys(N/))
+  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first=
+  # zim-mise writes the file itself when zimfw installs it, frozen line included: rewrite one that starts with it.
+  [[ -r $act ]] && read -r first < $act
+  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ]]; then
+    # `mise activate zsh` begins with the PATH it ran with, frozen: `export __MISE_ORIG_PATH='…'` (no mise state
+    # inherited, as here) or `export PATH='…'`. Dropped: cached, it would give every later shell this one's PATH (a thin
+    # one, a temp HOME's, a container build's) instead of the PATH .zprofile built or the shell inherited. The script's
+    # own fallback then sets __MISE_ORIG_PATH from each shell's PATH, and mise's hook adds its tools to it. mise's
+    # inherited state is unset so the hooks it writes do not depend on this shell's parent.
     # No zcompile: a stale .zwc is ignored once the script is newer than it.
-    (unset -m '__MISE_*'; PATH=${(j.:.)baked} $mise activate zsh) >|$act.$$ 2>/dev/null && command mv -f $act.$$ $act
+    # pipefail: a failing `mise activate` keeps the old cache instead of a half-written one.
+    (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -Ev "^export (PATH|__MISE_ORIG_PATH)=") >|$act.$$ \
+      && command mv -f $act.$$ $act
     command rm -f $act.$$
   fi
   if [[ ! -e $comp || $comp -ot $mise ]]; then
@@ -156,7 +160,7 @@ zim::load() {
   return 0
 }
 
-#ABOUT Load the powerlevel10k configuration.
+#ABOUT Load the powerlevel10k configuration (.p10k.zsh, written by `p10k configure`).
 #ORDER After ZIM, which sources the theme.
 term::prompt() {
   [[ ! -f ${ZDOTDIR:-$HOME/.config/zsh}/.p10k.zsh ]] || source ${ZDOTDIR:-$HOME/.config/zsh}/.p10k.zsh
@@ -164,7 +168,8 @@ term::prompt() {
 
 #ABOUT Finish a zprof/xtrace profiling run. No-op unless z_prof or z_trace is set.
 sys::profiling() {
-  # profilling
+  # .zshenv started the run (zmodload zsh/zprof, and for z_trace an xtrace log on fd 2); this ends it and prints or
+  # saves the report.
   if [[ -n "$z_prof" ]]; then
     if [[ -n "$z_trace" ]]; then
       unsetopt XTRACE
@@ -194,18 +199,6 @@ sys::purge() {
   return 0
 }
 
-#ABOUT Android SDK Tools.
-#ORDER Re-add after the framework rebuilds PATH so adb stays on the shell PATH.
-plug::android() {
-  export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-  for d in "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/emulator"; do
-    case ":$PATH:" in
-      *":$d:"*) ;;
-      *) export PATH="$d:$PATH" ;;
-    esac
-  done
-}
-
 zim::dumpfile                # where ZIM writes .zcompdump
 zim::input                   # Lig-safe `..` (double-dot-expand)
 zim::mise_cache              # refresh zim-mise caches atomically (concurrent-start safe)
@@ -214,4 +207,3 @@ zim::overrides               # settings that must outrank ZIM's modules
 term::prompt                 # powerlevel10k configuration
 sys::profiling               # zprof teardown (no-op unless z_prof is set)
 sys::purge                   # drop the one-shot setup functions
-plug::android                # Android SDK Tools

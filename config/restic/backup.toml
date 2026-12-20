@@ -19,14 +19,13 @@ paths = [
   "~/Work",
   # XDG config and app data (dots links are stored as links; ~/.config/ssh and gnupg are real folders)
   "~/.config",
-  "~/.local/share/zsh",
+  "~/.local/state/zsh",
   "~/.local/share/gopass",
   "~/.local/share/posting",
   "~/.local/share/television",
   "~/.local/state/gh",
-  # Shell files that are real files, not dots links (installers write to them)
-  "~/.zshrc",
-  "~/.zprofile",
+  # Shell files that are real files, not dots links (installers write to them). ~/.zshrc and ~/.zprofile are dots
+  # links: what installers append lands in config/zsh, in git.
   "~/.gitconfig",
   "~/.bash_history",
   "~/.zsh_history",

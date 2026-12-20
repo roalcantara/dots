@@ -1051,6 +1051,206 @@ cheats:
           3. Guus _Healer_
           4. Dante _Marksman_
           5. Phobos _Control_
+  How Intelligence works against Dodge:
+    desc: Explains how the Dodge mechanic interacts with Intelligence heroes, detailing the conditions and effects of evasion against their abilities.
+    tags: [games, heroes]
+    notes:
+      - md: | #markdown
+          ## How Intelligence Works Against an Dodge
+
+          > Intelligence heroes have abilities that can be evaded using the Dodge mechanic.
+          > When an Intelligence hero targets a unit with Dodge, there is a chance for the attack to miss entirely.
+
+          - Dodge is triggered based on the unit's evasion stats.
+          - Certain abilities from Intelligence heroes may bypass Dodge under specific conditions.
+          - Understanding the interaction between Dodge and Intelligence abilities is crucial for strategic positioning and survival in battles.
+      - md: | #markdown
+          To visualize how Dodge works against an Intelligence hero, let's look at a 1v1 between Dante (https://www.google.com/search?kgmid=%2Fg%2F11yyg76jd0&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) (an Agility hero who relies on Dodge) and Cornelius (https://www.google.com/search?kgmid=%2Fg%2F11yzb8kvqt&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+cornelius) (an Intelligence hero whose basic attacks and ultimate deal Physical Damage—which is crucial because Magic and Pure damage cannot be dodged at all). [1] (https://hero-wars.fandom.com/wiki/Effect_of_Stats), [2] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+          The official formula for a defender's dodge chance is: [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+
+          ```
+          \(\text{Dodge\ Chance}=\frac{\text{Defender}^{\prime }\text{s\ Dodge}}{\text{Defender}^{\prime }\text{s\ Dodge}+\text{Attacker}^{\prime }\text{s\ Main\ Stat}}\)
+          ```
+
+          ## The Setup
+
+          • Attacker (Cornelius): Uses physical basic attacks (10,000 damage after Armor) and a physical ultimate.
+          • Defender (Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante)): Has 5,000 Dodge and 50,000 Health. [1] (https://hero-wars.fandom.com/wiki/Effect_of_Stats)
+
+          ## Combat 1: Without Dodge (or Dodge Fails / Magic Attack)
+
+          Imagine Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) has 0 Dodge (or is hit by an undodgeable attack). [1] (https://hero-wars.fandom.com/wiki/Effect_of_Stats), [2] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+          1. Turn 1: Cornelius fires a physical basic attack for 10,000 damage.
+          2. Damage & Health: With a 0% dodge chance, the hit lands cleanly, dropping Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) from 50,000 HP to 40,000 HP.
+          3. Energy Gain: Taking 20% of his max HP grants Dante 200 Energy (roughly 10% energy per 10% HP lost).
+          4. Outcome: After five consecutive hits, Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) takes 50,000 total damage and is defeated before he can chain his own ultimates to counterattack.
+
+          ## Combat 2: Using Dodge (Low Intelligence vs. High Intelligence)
+
+          Now Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) has 5,000 Dodge, and we see how Cornelius's Intelligence (his Main Stat) controls the fight. [1] (https://www.youtube.com/watch?v=6CvTFNBhscY&t=16), [2] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+
+          ### Scenario A: Cornelius has Low Intelligence (10,000 Intelligence)
+
+          • The Math: \(\frac{5,000}{5,000 + 10,000} = \frac{5,000}{15,000} = \mathbf{33.33\%}\) dodge chance. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          1. Turn 1: Cornelius fires his 10,000 damage basic attack. Dante rolls inside his 33.33% window and "DODGE" pops up.
+          2. Damage & Health: Dante takes 0 damage, staying at 50,000 HP.
+          3. The Hidden Perk (Energy): Even though Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) took zero damage, the game calculates the energy he would have gained after Armor and still awards him the full 200 Energy.
+          4. Outcome: Over 6 attacks, Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) dodges roughly 2 hits—saving 20,000 HP while still gaining full energy to fire his ultimate early and win the duel. [1] (https://www.reddit.com/r/HeroWarsApp/comments/kaqqtr/dodge_mechanics/), [2] (https://hero-wars.fandom.com/wiki/Effect_of_Stats), [3] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+
+          ### Scenario B: You Upgrade Cornelius's Intelligence (20,000 Intelligence)
+
+          • The Math: \(\frac{5,000}{5,000 + 20,000} = \frac{5,000}{25,000} = \mathbf{20.00\%}\) dodge chance. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          1. Turn 1–6: Because Cornelius's Intelligence doubled, Dante's dodge chance drops from 33.33% down to 20%.
+          2. Outcome: Over 6 attacks, Dante (https://www.google.com/search?kgmid=%2Fm%2F03q8mw&q=NIce%21+But+I+would+like+to+%22visualize%22+how+each+of+these+Formulas+works+in+a+real+scenario.%0A%0AOne+at+time+starting+with+Dodge.%0A%0ACould+you+please%2C+describe+a+combat+of+two+heros+twice.%0A%0AThe+first+combat+without+using+the+Dodge.%0AThe+second+combat+using+the+Dodge.+dante) now only dodges about 1 hit instead of 2—taking 10,000 extra damage and losing the survivability edge that kept him alive in Scenario A. [1] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+
+          ## Key Visual Takeaway
+
+          • Dodge only checks Physical Damage: If Cornelius threw a standard magic bolt instead, the Dodge formula wouldn't run at all—it would always be a 100% hit.
+          • Main Stat acts as "Accuracy": Raising an Intelligence hero's Intelligence stat doesn't just boost their Magic Attack; it actively shrinks the enemy's dodge window. [1] (https://www.youtube.com/watch?v=6CvTFNBhscY&t=16), [2] (https://hero-wars.fandom.com/wiki/Effect_of_Stats), [3] (https://www.youtube.com/watch?v=qFgj8oDE59s&t=70)
+      - py: | #python
+          dodge = 5000
+          main_stat_low = 10000
+          main_stat_high = 20000
+
+          prob_low = dodge / (dodge + main_stat_low)
+          prob_high = dodge / (dodge + main_stat_high)
+          print(f"Low main stat dodge chance: {prob_low:.4f} ({prob_low*100:.2f}%)")
+          print(f"High main stat dodge chance: {prob_high:.4f} ({prob_high*100:.2f}%)")
+  How Intelligence works against Toughness:
+    desc: How Intelligence interacts with Toughness in combat scenarios.
+    tags: [games, heroes]
+    notes:
+      - md: | #markdown
+          To visualize Toughness (https://www.google.com/search?kgmid=%2Fg%2F11k50nvqvp&q=Proceed+to+next+formula+%28Toughness%29.+toughness) against an Intelligence hero, let's pit Orion (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w7hx&q=Proceed+to+next+formula+%28Toughness%29.+orion) (an Intelligence mage who fires high-damage magic missiles) against Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) (a front-line tank with a Toughness skin). [1] (https://www.youtube.com/watch?v=NitAjn30TzM&t=116), [2] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+          Unlike Dodge—which only blocks Physical attacks—Toughness reduces ALL incoming damage types (Physical, Magic, and Pure), but only when the defender's Health is at 50% or below at the moment of impact. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+          The official formula for Toughness damage reduction is: [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          \(\text{Damage\ Reduction}=\left(\frac{\text{Defender}^{\prime }\text{s\ Toughness}}{\text{Defender}^{\prime }\text{s\ Toughness}+\text{Attacker}^{\prime }\text{s\ Main\ Stat}}\right)\times 100\%\)
+
+          The Setup
+
+          • Attacker (Orion): Fires magic attacks dealing 30,000 damage per hit (after Magic Defense).
+          • Defender (Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver)): Has 100,000 Max Health, with his 50% Toughness threshold sitting at 50,000 HP. [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          Combat 1: Without Toughness
+
+          Imagine Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) has 0 Toughness.
+          1. Hit 1 (Above 50% HP): Orion blasts Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) for 30,000 magic damage. Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) drops from 100,000 HP to 70,000 HP.
+          2. Hit 2 (Above 50% HP): Orion blasts Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) again for 30,000 magic damage. Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) drops from 70,000 HP to 40,000 HP (crossing below 50% HP).
+          3. Hit 3 (Below 50% HP): With 0 Toughness, Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) gets 0% reduction. Orion's third 30,000 blast drops Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) to 10,000 HP.
+          4. Hit 4 (Below 50% HP): Orion's fourth 30,000 blast finishes Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) off (0 HP). Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) dies in 4 hits.
+
+          Combat 2: Using Toughness (Low Intelligence vs. High Intelligence)
+
+          Now Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) has 4,000 Toughness, and we see how Orion (https://www.google.com/search?kgmid=%2Fm%2F03g1dz&q=Proceed+to+next+formula+%28Toughness%29.+orion)'s Intelligence (his Main Stat) controls how much of that armor-like mitigation Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) actually gets. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=NitAjn30TzM&t=116), [3] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          Scenario A: Orion has Low Intelligence (12,000 Intelligence) [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          • The Math: \(\frac{4,000}{4,000 + 12,000} = \frac{4,000}{16,000} = \mathbf{25.00\%}\) damage reduction below 50% HP. [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+          1. Hits 1 & 2 (Above 50% HP): Toughness is inactive above 50% HP. Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) takes the full 30,000 damage twice, dropping from 100,000 HP → 70,000 HP → 40,000 HP.
+          2. Hit 3 (Below 50% HP — Toughness Activates): Because Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) is now at 40,000 HP (below 50%), Toughness cuts Orion's 30,000 damage by 25% (7,500 damage blocked). Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) takes 22,500 damage, surviving at 17,500 HP.
+          3. Hit 4 (Below 50% HP): Toughness again reduces the 30,000 hit to 22,500 damage, finally defeating Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver). (If Orion's hits were 20,000 instead of 30,000, that 25% reduction would force Orion to spend an extra hit to kill him.) [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          Scenario B: You Upgrade Orion's Intelligence (20,000 Intelligence)
+
+          • The Math: \(\frac{4,000}{4,000 + 20,000} = \frac{4,000}{24,000} = \mathbf{16.67\%}\) damage reduction below 50% HP.
+          1. Hits 1 & 2 (Above 50% HP): Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) still takes full damage down to 40,000 HP.
+          2. Hit 3 (Below 50% HP): Because Orion's Intelligence is higher, Cleaver's Toughness reduction shrinks from 25% down to 16.67% (5,000 damage blocked instead of 7,500). Cleaver (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w1xq&q=Proceed+to+next+formula+%28Toughness%29.+cleaver) takes 25,000 damage, leaving him hanging by a thread at 15,000 HP—making him much easier for any chip damage or follow-up strike to finish off.
+
+          Key Visual Takeaway
+
+          • Checks HP before the hit: If a hero is at 51% HP and takes a massive single-target nuke (like Cornelius's monolith), Toughness does not trigger for that hit because the hero wasn't at ≤ 50% HP when the hit landed. [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+          • Intelligence pierces Toughness: Unlike Magic Defense—which requires Magic Penetration to bypass—raw Intelligence naturally weakens an enemy tank's Toughness simply by inflating the denominator of the formula. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://hero-wars.fandom.com/wiki/Effect_of_Stats)
+          Ready to move on to Magic Reflection next, or want to test a different scenario with Toughness?
+  How Intelligence works against Magic Reflection:
+    desc: Intelligence reduces the effectiveness of Magic Reflection by increasing the denominator in the damage mitigation formula, similar to how it interacts with Toughness. Higher Intelligence means that a hero's attacks will bypass a larger portion of the reflected damage, making it easier to deal consistent damage to enemies with Magic Reflection.
+    tags: [games, heroes]
+    notes:
+      - md: | #markdown
+          To visualize Magic Reflection, let's put Orion (firing magic missiles) against Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) (who has a Magic Reflection Super Skin+ worth 5,920 Magic Reflection). [1] (https://www.youtube.com/watch?v=0khWCSt9z-U&t=98), [2] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+          Unlike Dodge—which only works on Physical damage—Magic Reflection only triggers on Magic damage (Physical and Pure damage ignore it completely). When it triggers, the defender takes 0 damage from that hit and bounces 20% of the damage back at the attacker. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=0khWCSt9z-U&t=98)
+          The official formula for the reflection chance is: [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          \(\text{Reflection\ Chance}=\left(\frac{\text{Defender}^{\prime }\text{s\ Magic\ Reflection}}{\text{Defender}^{\prime }\text{s\ Magic\ Reflection}+\text{Attacker}^{\prime }\text{s\ Main\ Stat}}\right)\times 100\%\)
+
+          The Setup
+
+          • Attacker (Orion (https://www.google.com/search?kgmid=%2Fg%2F11n3n2w7hx&q=Yes+proceed.+orion)): Fires a volley of 6 magic missiles, each dealing 15,000 magic damage (90,000 total damage before reflection). Orion has 60,000 Health.
+          • Defender (Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan)): Has 80,000 Health. [1] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+
+          Combat 1: Without Magic Reflection
+
+          Imagine Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) has 0 Magic Reflection. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          1. The Volley: Orion fires all 6 magic missiles at Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan).
+          2. Damage & Health: With a 0% reflection chance, every missile hits. Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) takes \(6 \times 15,000 = \mathbf{90,000\text{ magic damage}}\) and is knocked out immediately (0 HP).
+          3. Reflected Damage: Orion takes 0 damage and stays at full 60,000 HP. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+
+          Combat 2: Using Magic Reflection (Low Intelligence vs. High Intelligence)
+
+          Now Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) equips her 5,920 Magic Reflection skin, and each individual missile rolls its own independent check. [1] (https://www.youtube.com/watch?v=0khWCSt9z-U&t=98), [2] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+
+          Scenario A: Orion has Low Intelligence (11,840 Intelligence)
+
+          • The Math: \(\frac{5,920}{5,920 + 11,840} = \frac{5,920}{17,760} = \mathbf{33.33\%}\) reflection chance per missile. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          1. The Volley: Orion fires his 6 missiles (15,000 damage each). With a 33.33% chance, Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) reflects 2 missiles and gets hit by 4 missiles.
+          2. Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan)'s Health: She completely negates the 2 reflected missiles (taking 0 damage from them) and only takes \(4 \times 15,000 = \mathbf{60,000\text{ damage}}\), surviving with 20,000 HP.
+          3. Reflected Damage to Orion: Those 2 reflected missiles bounce 20% of their damage (\(20\% \times 15,000 = \mathbf{3,000}\) each) straight back to Orion—dealing 6,000 magic damage to him (dropping him from 60,000 HP to 54,000 HP). [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=0khWCSt9z-U&t=98), [3] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+
+          Scenario B: You Upgrade Orion's Intelligence (23,680 Intelligence)
+
+          • The Math: \(\frac{5,920}{5,920 + 23,680} = \frac{5,920}{29,600} = \mathbf{20.00\%}\) reflection chance per missile. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+          1. The Volley: Because Orion's Intelligence doubled, Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan)'s reflection odds drop from 33.33% down to 20% per missile. Out of 6 missiles, Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan) now reflects roughly 1 missile instead of 2.
+          2. Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan)'s Health: She takes \(5 \times 15,000 = \mathbf{75,000\text{ damage}}\), barely clinging to life at 5,000 HP (15,000 HP worse off than in Scenario A).
+          3. Reflected Damage to Orion: Only 1 missile bounces back, dealing just 3,000 damage to Orion. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=0khWCSt9z-U&t=98), [3] (https://www.youtube.com/watch?v=LrUtoNKP9oo&t=104)
+
+          Key Visual Takeaway
+
+          • Silence shuts it down: Magic Reflection still works while the defender is Stunned, but it is completely disabled while the defender is Silenced.
+          • No ping-pong loops: Reflected magic damage cannot be reflected a second time—even if Orion also had Magic Reflection, Morrigan (https://www.google.com/search?kgmid=%2Fm%2F09sj120&q=Yes+proceed.+morrigan)'s reflected bolts would hit him guaranteed.
+          • Intelligence acts as "Spell Accuracy": Just like with Dodge, boosting an Intelligence hero's main stat directly cuts down the enemy's chance to evade and reflect their spells. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats)
+  How Intelligence works against Magic Crushing:
+    desc: Explains how Intelligence affects the chance of Magic Crushing in Hero Wars - Alliance. Higher Intelligence reduces the likelihood of enemy spells being reflected.
+    tags: [games, heroes]
+    notes:
+      - md: | #markdown
+          To visualize Crushing against an Intelligence hero, let's pit Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) (who has a Crushing Lunar Skin) against Lian (https://www.google.com/search?kgmid=%2Fg%2F11tdz_9fsd&q=Yes+proceed.+lian) (an Intelligence mage). [1] (https://www.facebook.com/herowarsalliance/posts/meet-the-new-lunar-skins-new-outfits-for-lian-and-qing-mao-are-truly-specialthey/642814595082547/), [2] (https://www.youtube.com/watch?v=EH_eTtK_I_s&t=14)
+          Crushing is the offensive counterpart to Toughness: it increases all outgoing damage (Physical, Magic, and Pure) whenever the target's Health is at 50% or below at the moment the hit lands. [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1), [3] (https://www.facebook.com/herowarsalliance/posts/meet-the-new-lunar-skins-new-outfits-for-lian-and-qing-mao-are-truly-specialthey/642814595082547/)
+          The official formula for the Crushing damage bonus is: [1] (https://support-hwa.nexters.com/hc/en-us/articles/6964747295634-Hero-Stats), [2] (https://www.facebook.com/herowarsalliance/posts/meet-the-new-lunar-skins-new-outfits-for-lian-and-qing-mao-are-truly-specialthey/642814595082547/)
+
+          \(\text{Bonus\ Damage\ \%}=\left(\frac{\text{Attacker}^{\prime }\text{s\ Crushing}}{\text{Attacker}^{\prime }\text{s\ Crushing}+\text{Defender}^{\prime }\text{s\ Main\ Stat}}\right)\times 100\%\)
+
+          ## The Setup
+
+          • Attacker (Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao)): Lands strikes dealing 30,000 base damage (after Armor/Magic Defense).
+          • Defender (Lian): Has 100,000 Max Health, meaning Crushing activates once Lian (https://www.google.com/search?kgmid=%2Fg%2F11yyg79j3z&q=Yes+proceed.+lian) is at or below 50,000 HP. [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          ## Combat 1: Without Crushing
+
+          Imagine Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) has 0 Crushing.
+          1. Hit 1 (Above 50% HP): Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) strikes Lian for 30,000 damage. Lian drops from 100,000 HP to 70,000 HP.
+          2. Hit 2 (Above 50% HP): Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) strikes again for 30,000 damage. Lian drops from 70,000 HP to 40,000 HP (now below 50% HP).
+          3. Hit 3 (Below 50% HP): With 0 Crushing, Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) gets 0% bonus damage. Her third 30,000 strike drops Lian to 10,000 HP.
+          4. Hit 4 (Below 50% HP): Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) needs a fourth 30,000 strike to finish Lian off (0 HP). Lian dies in 4 hits.
+
+          ## Combat 2: Using Crushing (Low Intelligence vs. High Intelligence)
+
+          Now Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) has 6,000 Crushing, and we see how Lian's Intelligence (her Main Stat) controls how much extra finisher damage Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) deals. [1] (https://www.youtube.com/watch?v=qzkgmtYP7bw), [2] (https://www.reddit.com/r/HeroWarsApp/comments/1i81phd/crushing/)
+
+          Scenario A: Lian has Low Intelligence (9,000 Intelligence)
+
+          • The Math: \(\frac{6,000}{6,000 + 9,000} = \frac{6,000}{15,000} = \mathbf{40.00\%}\) bonus damage below 50% HP.
+          1. Hits 1 & 2 (Above 50% HP): Crushing is inactive above 50% HP. Lian takes the standard 30,000 damage twice, dropping from 100,000 HP → 70,000 HP → 40,000 HP.
+          2. Hit 3 (Below 50% HP — Crushing Activates): Because Lian is at 40,000 HP (≤ 50%), Qing Mao's (https://www.google.com/search?kgmid=%2Fg%2F11yyg79z3r&q=Yes+proceed.+qing+mao%27s) 30,000 strike gets a +40% bonus (+12,000 extra damage), hitting for 42,000 total damage and wiping out Lian's remaining 40,000 HP immediately. Lian dies in 3 hits instead of 4. [1] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1)
+
+          Scenario B: You Upgrade Lian's Intelligence (18,000 Intelligence)
+
+          • The Math: \(\frac{6,000}{6,000 + 18,000} = \frac{6,000}{24,000} = \mathbf{25.00\%}\) bonus damage below 50% HP.
+          1. Hits 1 & 2 (Above 50% HP): Lian still drops from 100,000 HP → 70,000 HP → 40,000 HP.
+          2. Hit 3 (Below 50% HP): Because Lian's Intelligence doubled, Qing Mao's (https://www.google.com/search?kgmid=%2Fg%2F11yyg79z3r&q=Yes+proceed.+qing+mao%27s) Crushing bonus shrinks from 40% down to 25% (+7,500 extra damage instead of +12,000). Qing Mao (https://www.google.com/search?kgmid=%2Fg%2F11p_7w9rjg&q=Yes+proceed.+qing+mao) hits for 37,500 damage, leaving Lian alive at 2,500 HP—buying Lian time to fire her charm ultimate and turn the fight around.
+
+          Key Visual Takeaway
+
+          • Checks HP before the hit: Just like Toughness, if Lian is at 51% HP, Crushing does not trigger on that strike—she must already be at ≤ 50% HP when the hit connects.
+          • Intelligence acts as finisher armor: Raising an Intelligence hero's main stat doesn't just boost Magic Defense; it shrinks the opponent's Crushing multiplier so mages survive execution thresholds.
+          • Order of operations: If an attacker has Crushing and the defender has Toughness, Crushing's percentage increase applies first, and Toughness's percentage reduction is subtracted from that boosted number afterward. [1] (https://www.youtube.com/watch?v=qzkgmtYP7bw), [2] (https://www.youtube.com/watch?v=PolzFY-NjB8&t=1), [3] (https://hero-wars.fandom.com/wiki/Effect_of_Stats)
 
 # Based on the video, here are the top 5 META teams for Hero Wars: Alliance in 2026, known for their powerful synergy and dominance in the current landscape:
 

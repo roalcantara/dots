@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoRoot } from "../bin/support/paths";
+import { zshEnv } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 const THEME_DIR = join(repoRoot, "config/dots/theme");
@@ -42,7 +43,7 @@ const runShell = (shell: "zsh" | "bash", script: string, extra: Record<string, s
       "-i",
       `HOME=${HOME}`,
       "TERM=xterm-256color",
-      `ZDOTDIR=${HOME}/.config/zsh`,
+      ...zshEnv,
       ...Object.entries(extra).map(([name, value]) => `${name}=${value}`),
       "script",
       "-q",
@@ -181,7 +182,7 @@ describe("the rm safety net", () => {
   it("rm stays rm in zsh -c and bash -c", () => {
     const realRm = (shell: "zsh" | "bash", script: string) =>
       Bun.spawnSync(
-        ["env", "-i", `HOME=${HOME}`, `PATH=${withGomi().PATH}`, `ZDOTDIR=${HOME}/.config/zsh`, shell, "-c", script],
+        ["env", "-i", `HOME=${HOME}`, `PATH=${withGomi().PATH}`, ...zshEnv, shell, "-c", script],
         { stdout: "pipe", stderr: "pipe" },
       )
         .stdout.toString()

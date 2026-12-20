@@ -158,7 +158,7 @@ cheats:
           | pipx tool fails: "has no binary distribution" | No wheels for the newest Python on Linux arm64 | `{ version = "latest", uvx_args = "--python 3.13" }` on that tool |
           | Python venv fails: `ensurepip` missing | Ubuntu splits it into `python3-venv` | Use `pipx:` tools (or `uv venv`); for Neovim, `pipx:pynvim` |
           | `hk: command not found` in the bootstrap task | `brew:` packages live in the Homebrew prefix, not on a task's PATH | The task adds `/home/linuxbrew/.linuxbrew/bin` and `/opt/homebrew/bin` |
-          | `brew:` packages installed but not found in the shell | No `brew` binary, so the prefix detection fell back to `/usr/local` | Pick the prefix by folder (`env::homebrew` in zsh, bashrc) |
+          | `brew:` packages installed but not found in the shell | No `brew` binary, so the prefix detection fell back to `/usr/local` | Pick the prefix by folder (zsh's `.zprofile`, bashrc) |
           | "No version is set for shim: X" | X is not a configured mise tool here (removed, or a `brew:` package) | Configure it, or put the prefix on PATH; for commits: `mise x <tools> -- git commit` |
           | `ENOSPC` | Disk full (Docker, snapshots) | `docker system prune -a`, `docker volume prune` |
           | Clipboard warnings about `xsel`/`xclip` | No clipboard tool on a fresh Linux | Harmless |
@@ -244,7 +244,7 @@ cheats:
 
           mise makes no shims for these packages and never changes PATH, so:
 
-          - Shells add `<prefix>/bin`, choosing the prefix by folder (zsh `env::homebrew`, bashrc); `brew shellenv`
+          - Shells add `<prefix>/bin`, choosing the prefix by folder (zsh `.zprofile`, bashrc); `brew shellenv`
             runs only if brew exists.
           - `mise run` tasks and `mise x` (git hooks) do not see them: a task that needs one adds the prefix itself.
           - `mise which brew:neovim` fails by design; use `command -v nvim`.
@@ -467,7 +467,7 @@ commands:
     notes:
       - md: | #markdown
           mise installs `brew:` bottles itself into the Homebrew prefix: `/opt/homebrew` (Apple silicon),
-          `/home/linuxbrew/.linuxbrew` (Linux). No `brew` binary is installed. zsh's `env::homebrew` and bash's
+          `/home/linuxbrew/.linuxbrew` (Linux). No `brew` binary is installed. zsh's `.zprofile` and bash's
           bashrc add `<prefix>/bin` by folder; `brew shellenv` runs only if brew exists.
 
           - `mise which brew:neovim` fails by design: use `command -v nvim`.

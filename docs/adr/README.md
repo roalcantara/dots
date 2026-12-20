@@ -53,5 +53,6 @@ decision of a superseded ADR and never delete one: the trail from a wrong decisi
 | [0002](0002-sptrack-rendering.md) | sptrack draws its cards as a Kitty image under OpenTUI text | superseded by 0003 |
 | [0003](0003-sptrack-image-first.md) | sptrack draws everything fixed in the image, only dynamic text in cells | accepted |
 | [0004](0004-rust-ci-cd-command.md) | One self-contained command for Rust CI/CD | accepted |
+| [0005](0005-zsh-startup-global-rc-files.md) | zsh runs the system startup files; PATH is built in .zprofile | accepted |
 
 Keep this table in step with the files: a new ADR adds its row, and a superseded ADR's status changes here too.

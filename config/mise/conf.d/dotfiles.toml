@@ -60,8 +60,10 @@ exclude = ["*", ".*"]
 # Plain [dotfiles] entries outside ~/.config/<same-name>. Relative `source` in [dotfiles] resolves against
 # the config file directory (not dotfiles.root), so repo-backed entries keep their explicit path.
 [dotfiles]
-"~/.config/kb" = { source = "~/.local/share/dots/config/kodexb", relative = true }   # alias
+"~/.config/kb" = { source = "~/.local/share/dots/config/kodexb", relative = true }       # alias
 "~/.zshenv" = { source = "~/.local/share/dots/config/zsh/.zshenv", relative = true }
+"~/.zprofile" = { source = "~/.local/share/dots/config/zsh/.zprofile", relative = true }
+"~/.zshrc" = { source = "~/.local/share/dots/config/zsh/.zshrc", relative = true }
 "~/.bashrc" = { source = "~/.local/share/dots/config/bash/bashrc", relative = true }
 "~/.profile" = { source = "~/.local/share/dots/config/.profile", relative = true }
 # Claude Code user settings: runs the Bash tool in bash, not the login zsh (word splitting).
