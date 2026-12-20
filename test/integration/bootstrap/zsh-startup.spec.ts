@@ -2,7 +2,7 @@
 // How each kind of zsh starts: which config it reads, the PATH it ends with, and the history settings.
 // Every shell runs in a PTY (`script`) with LIG_DISABLE=1 and the harness's throwaway history (DOTS_HISTFILE).
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { cpSync, mkdtempSync, appendFileSync, realpathSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, appendFileSync, realpathSync, rmSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { HISTORY, zshEnv } from "./support/interactive-zsh";
@@ -140,6 +140,26 @@ describe("ZDOTDIR from .profile", () => {
 
   it("keeps any other inherited ZDOTDIR (a worktree's test run)", () => {
     expect(zdotdir("/tmp/wt/config/zsh")).toBe("/tmp/wt/config/zsh");
+  });
+});
+
+// Docker Desktop's installer appends a PATH line to ~/.profile, which is config/.profile: it lands in the repo and
+// reaches every machine and container, so it must name no one's home folder and add only a folder that exists.
+describe("Docker Desktop's PATH line in .profile", () => {
+  const pathFrom = (home: string) =>
+    Bun.spawnSync(["env", "-i", `HOME=${home}`, "PATH=/usr/bin:/bin", "sh", "-c", `. ${join(REPO, "config/.profile")} >/dev/null 2>&1; echo "$PATH"`], {
+      stdout: "pipe", stderr: "pipe",
+    }).stdout.toString().trim().split(":");
+
+  it("adds $HOME/.docker/bin when it exists", () => {
+    const home = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "docker-home-"));
+    mkdirSync(join(home, ".docker/bin"), { recursive: true });
+    try { expect(pathFrom(home)).toContain(join(home, ".docker/bin")); } finally { rmSync(home, { recursive: true, force: true }); }
+  });
+
+  it("adds no .docker/bin folder that does not exist", () => {
+    const home = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "docker-home-"));
+    try { expect(pathFrom(home).filter((d) => d.endsWith("/.docker/bin"))).toEqual([]); } finally { rmSync(home, { recursive: true, force: true }); }
   });
 });
 
