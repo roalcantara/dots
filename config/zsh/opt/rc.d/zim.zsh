@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
 # ZIM lifecycle: what it needs beforehand, and what must outrank it afterwards.
-# Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides
+# Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs the steps in the list at the
+# bottom.
+#DECLARES zim::dumpfile  zim::input  zim::foreign  zim::mise_cache  zim::load  zim::overrides  term::prompt
+#         sys::profiling  sys::purge  plug::android
 
 #ABOUT Tell ZIM where to write the completion dump.
 #ORDER Before ZIM sources init.zsh.
@@ -156,7 +158,7 @@ zim::load() {
   return 0
 }
 
-#ABOUT Load the powerlevel10k configuration.
+#ABOUT Load the powerlevel10k configuration (.p10k.zsh, written by `p10k configure`).
 #ORDER After ZIM, which sources the theme.
 term::prompt() {
   [[ ! -f ${ZDOTDIR:-$HOME/.config/zsh}/.p10k.zsh ]] || source ${ZDOTDIR:-$HOME/.config/zsh}/.p10k.zsh
@@ -164,7 +166,8 @@ term::prompt() {
 
 #ABOUT Finish a zprof/xtrace profiling run. No-op unless z_prof or z_trace is set.
 sys::profiling() {
-  # profilling
+  # .zshenv started the run (zmodload zsh/zprof, and for z_trace an xtrace log on fd 2); this ends it and prints or
+  # saves the report.
   if [[ -n "$z_prof" ]]; then
     if [[ -n "$z_trace" ]]; then
       unsetopt XTRACE
@@ -194,7 +197,7 @@ sys::purge() {
   return 0
 }
 
-#ABOUT Android SDK Tools.
+#ABOUT Android SDK Tools: adb, sdkmanager and the emulator on PATH, from Android Studio's default SDK folder.
 #ORDER Re-add after the framework rebuilds PATH so adb stays on the shell PATH.
 plug::android() {
   export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"

@@ -1,15 +1,14 @@
 #!/usr/bin/env zsh
 
-# ~/.zshrc
-# Sourced for every interactive shell.
-# http://zsh.sourceforge.net/Intro/intro_3.html
+# $ZDOTDIR/.zshrc (~/.zshrc links here, so installers that append to it edit this file)
+# When zsh reads it (zsh(1), STARTUP/SHUTDOWN FILES): interactive shells only (a terminal tab, `zsh -i`, `zsh -ic`),
+# after .zshenv and, for login shells, .zprofile. Scripts and `zsh -c` never read it.
+# What belongs here: everything about using the shell: options, history, completion, key bindings, prompt, plugins.
+# https://zsh.sourceforge.io/Intro/intro_3.html
 #
-# This file is a manifest, not an implementation. Each step below is a
-# zrc::<topic> function defined in opt/rc.d/*.zsh. Run `sys::bench` to measure
-# startup, or read the #ABOUT header of a module to see what a step does.
-
-# Each module is sourced immediately before the functions it declares, so the
-# file that defines every step below is visible at the call site.
+# This file is a manifest, not an implementation. Each line sources one module in opt/rc.d/, which defines its steps
+# as functions and runs them in the order listed at its bottom; the #ABOUT and #ORDER lines above each function say
+# what it does and what it must run before or after. `sys::bench` measures startup.
 zrc=${ZDOTDIR:-$HOME/.config/zsh}/opt/rc.d
 
 # Lig's popup: restart this terminal's shell inside Lig, once, before anything prints.
@@ -17,18 +16,19 @@ source $zrc/lig.zsh          # cached Lig integration (mise run zsh:lig); no lig
 
 lig::pre
 
-# Powerlevel10k instant prompt. Must stay near the top: anything that may
-# require console input (password prompts, [y/n] confirmations) goes above it.
+# Powerlevel10k instant prompt: draws the last prompt from a cache at once, so the rest of this file runs behind it.
+# Must stay near the top: anything that may require console input (password prompts, [y/n] confirmations) goes above
+# it, and anything below that prints makes p10k warn about console output on the next start.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# --- before the framework ---------------------------------------------------
+# --- modules, in order: zim.zsh loads the framework (zim) last, after everything it reads ---
 source $zrc/env.zsh          # shell identity, options, path, fpath, cdpath, manpath, brew, EDITOR, VISUAL, GIT_EDITOR, vim aliases, GUM_LOG_* styling
 source $zrc/theme.zsh        # shell theme (config/dots/theme): LS_COLORS, BAT_THEME, FZF_THEME_OPTS, …
 source $zrc/term.zsh         # terminal detection and shell integration
 source $zrc/sys.zsh          # API keys from gopass through fnox, private XDG_RUNTIME_DIR
-source $zrc/zim.zsh          # powerlevel10k configuration, zprof teardown, drop the one-shot setup functions, Android SDK Tools.
+source $zrc/zim.zsh          # zim (plugins, completion), powerlevel10k configuration, zprof teardown, drop the one-shot setup functions, Android SDK Tools
 
 unset zrc
 

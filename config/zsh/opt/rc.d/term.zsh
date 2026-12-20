@@ -1,7 +1,8 @@
 #!/usr/bin/env zsh
 # Terminal detection, shell integration and prompt.
-# Loaded by .zshrc; defines functions only — nothing runs at load time.
-#DECLARES term::profile  term::prompt  _term_osc7
+# Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs term::profile at the
+# bottom. term::prompt lives in zim.zsh: it must run after zim has loaded powerlevel10k.
+#DECLARES term::profile  _term_osc7
 
 #ABOUT Report the working directory as a file:// URL (OSC 7), for terminals without shell integration.
 #ORDER Stays after startup: a chpwd hook, so it is named outside term:: (sys::purge drops those).

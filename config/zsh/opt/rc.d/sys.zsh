@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Host and session concerns: secrets, runtime dir, profiling, benchmarking, cleanup.
-# Loaded by .zshrc; defines functions only — nothing runs at load time.
+# Sourced by .zshrc, so interactive shells only. Defines one function per step, then runs the steps in the list at the
+# bottom.
 #DECLARES sys::secrets  sys::fix_xdg_runtime_dir  sys::bench
 
 #ABOUT Load the API keys from gopass through fnox (~/.config/fnox), quietly: the hook reports nothing.

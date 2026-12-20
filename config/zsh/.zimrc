@@ -1,7 +1,10 @@
 #!/usr/bin/env zsh
 
 # ZIM | The Zsh configuration framework with blazing speed and modular extensions (https://zimfw.sh)
-# https://zimfw.sh/docs/commands/#zmodule
+# When it is read: only by zimfw (`zimfw install|update|build`, and zim::load in opt/rc.d/zim.zsh when this file is
+# newer than $ZIM_HOME/init.zsh). zimfw compiles it into init.zsh, which every interactive shell sources; a shell never
+# reads this file itself, so runtime settings (zstyles a shell needs) belong in opt/rc.d, not here.
+# Modules load in the order listed. https://zimfw.sh/docs/commands/#zmodule
 # zimfw clean && zimfw install -v
 # zimfw clean && zimfw update -v
 # zimfw clean && zimfw install -v && zimfw update -v && zimfw list -v
@@ -9,7 +12,7 @@
 
 # SETTINGS | https://zimfw.sh/docs/settings
 zstyle ':zim:zmodule' use 'degit'              # Use degit to clone modules - better when git history is not needed, quick module installation is priority, disk space is limited
-zstyle ':completion::complete:*' cache-path $HOME/.cache/zsh/zcompcache
+zstyle ':completion::complete:*' cache-path $HOME/.cache/zsh/zcompcache # Only zimfw's own run sees this; shells take env.zsh's cache-path
 
 # FOUNDATION MODULES | https://zimfw.sh/docs/modules
 zmodule environment # Sets sane Zsh built-in environment options. (https://github.com/zimfw/environment)
@@ -54,19 +57,20 @@ zmodule fzf --if '(( ${+commands[fzf]} )) && [[ -n $TTY ]]'                     
 zmodule michel-kraemer/zsh-patina --cmd 'eval "$(zsh-patina activate)"' --if '(( ${+commands[zsh-patina]} )) && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 
 # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has AI-powered suggestions
+# Suggests the rest of the line from history as you type (→ accepts). https://github.com/zsh-users/zsh-autosuggestions
 zmodule zsh-users/zsh-autosuggestions --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
 # zmodule Giammarco-Ferranti/deja --if '(( ${+commands[deja]} )) && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]' --on-pull 'deja import && deja daemon --restart &'
 
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
-zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
+zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # The prompt theme; term::prompt loads .p10k.zsh after it (https://github.com/romkatv/powerlevel10k)
 zmodule roalcantara/toma --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'  # ⌃X⌃X: plain English to a shell command. Loads the hook only: the Brewfile installs toma, and without it this does nothing
-zmodule MichaelAquilina/zsh-history-filter
+zmodule MichaelAquilina/zsh-history-filter # Keeps commands matching HISTORY_FILTER_EXCLUDE (secrets) out of HISTFILE (https://github.com/MichaelAquilina/zsh-history-filter)
 # Alt+←/→ back/forward through visited directories, Alt+↑ parent (Oh My Zsh's dirhistory; needs nothing else from OMZ).
 # It picks its key sequences by TERM_PROGRAM, and in Ghostty also takes ^[b/^[f: opt/keybindings/dir-navigation.zsh
 # gives those back to the word jumps and binds Alt+↓ and Alt+z.
 zmodule ohmyzsh/ohmyzsh --root plugins/dirhistory
 
-# ZSH PLUGIN LOADING
+# THIS REPO'S MODULES | opt/aliases, opt/keybindings, opt/plugins: each folder's init.zsh, loaded last so they win
 for custom_plugin in aliases keybindings plugins; do
   zmodule ${ZDOTDIR:-$HOME/.config/zsh}/opt"/$custom_plugin"
 done
