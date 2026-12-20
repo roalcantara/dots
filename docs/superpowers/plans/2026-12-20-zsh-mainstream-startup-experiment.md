@@ -54,9 +54,9 @@ hyperfine, mise tasks.
 
 **Files:** none changed (commits the spec and this plan).
 
-- [ ] **Step 1:** Create the worktree with the `using-git-worktrees` skill: branch `exp/zsh-mainstream-startup` from
+- [x] **Step 1:** Create the worktree with the `using-git-worktrees` skill: branch `exp/zsh-mainstream-startup` from
   `main`, path `../dots-zsh-mainstream` (call it `$WT`).
-- [ ] **Step 2:** Copy the spec and this plan into `$WT` (they are untracked in the main checkout) and commit:
+- [x] **Step 2:** Copy the spec and this plan into `$WT` (they are untracked in the main checkout) and commit:
 
 ```bash
 g add docs/superpowers/specs/2026-12-20-zsh-mainstream-startup-experiment-design.md \
@@ -64,7 +64,7 @@ g add docs/superpowers/specs/2026-12-20-zsh-mainstream-startup-experiment-design
 g commit -m "docs(specs): Design the zsh mainstream startup experiment"
 ```
 
-- [ ] **Step 3:** Prepare the isolated zim home: `export DOTS_ZIM_HOME=$(mktemp -d)/zim; cp -R ~/.local/state/zim
+- [x] **Step 3:** Prepare the isolated zim home: `export DOTS_ZIM_HOME=$(mktemp -d)/zim; cp -R ~/.local/state/zim
   "$DOTS_ZIM_HOME"`; record `stat -f %m ~/.local/state/zim/init.zsh` for Task 8.
 
 ### Task 1: Let a shell target another ZDOTDIR and ZIM_HOME
@@ -80,7 +80,7 @@ g commit -m "docs(specs): Design the zsh mainstream startup experiment"
 - Produces: env vars `DOTS_ZDOTDIR` (default `$HOME/.config/zsh`) and `DOTS_ZIM_HOME` (default unset → live), read by
   Tasks 2–4; `.profile` honours an inherited `ZDOTDIR`/`ZIM_HOME`.
 
-- [ ] **Step 1: Write the failing test** in `zsh-startup.spec.ts`, `describe("zsh startup targets")`:
+- [x] **Step 1: Write the failing test** in `zsh-startup.spec.ts`, `describe("zsh startup targets")`:
 
 ```ts
 it("a shell started with another ZDOTDIR and ZIM_HOME keeps both", () => {
@@ -93,14 +93,14 @@ it("a shell started with another ZDOTDIR and ZIM_HOME keeps both", () => {
   `run` = `env -i HOME TERM=xterm-256color LIG_DISABLE=1 ... script -q /dev/null zsh <args>` with
   `HISTFILE=/dev/null` prefixed, like `theme.spec.ts`'s `runShell`.
 
-- [ ] **Step 2:** `cd test && bun test integration/bootstrap/zsh-startup.spec.ts` → FAIL (`$ZDOTDIR` is the live path,
+- [x] **Step 2:** `cd test && bun test integration/bootstrap/zsh-startup.spec.ts` → FAIL (`$ZDOTDIR` is the live path,
   probe is `live`).
-- [ ] **Step 3:** In `.profile` use `export ZDOTDIR=${ZDOTDIR:-$HOME/.config/zsh}` and
+- [x] **Step 3:** In `.profile` use `export ZDOTDIR=${ZDOTDIR:-$HOME/.config/zsh}` and
   `export ZIM_HOME=${ZIM_HOME:-$HOME/.local/state/zim}`; in `.zimrc` replace `$HOME/.config/zsh` with
   `${ZDOTDIR:-$HOME/.config/zsh}`.
-- [ ] **Step 4:** Re-run → PASS. Run `cd test && mise run integration bootstrap zsh-completion` → PASS (the `.zimrc`
+- [x] **Step 4:** Re-run → PASS. Run `cd test && mise run integration bootstrap zsh-completion` → PASS (the `.zimrc`
   parsing spec still sees one condition per module).
-- [ ] **Step 5: Commit** `config/.profile config/zsh/.zimrc test/integration/bootstrap/zsh-startup.spec.ts`:
+- [x] **Step 5: Commit** `config/.profile config/zsh/.zimrc test/integration/bootstrap/zsh-startup.spec.ts`:
   `fix(zsh): Honour an inherited ZDOTDIR and ZIM_HOME`.
 
 ### Task 2: Point the Bun zsh specs at a chosen ZDOTDIR, as login shells
@@ -119,13 +119,13 @@ it("a shell started with another ZDOTDIR and ZIM_HOME keeps both", () => {
   - `interactiveZsh(script, { stdinNull?, env?, login? }: {…; login?: boolean })` — `login` defaults to `true`
     (`zsh -lic`, as Ghostty starts tabs); `login: false` gives `zsh -ic`.
 
-- [ ] **Step 1:** Change the helper per the Interfaces block; replace the three hardcoded `ZDOTDIR=` entries with
+- [x] **Step 1:** Change the helper per the Interfaces block; replace the three hardcoded `ZDOTDIR=` entries with
   `...zshEnv`; change their `describe.skipIf` paths to `join(ZDOT, ".zshrc")`.
-- [ ] **Step 2:** `mise run -C test integration bootstrap all` → same pass/fail set as before the change on `main`
+- [x] **Step 2:** `mise run -C test integration bootstrap all` → same pass/fail set as before the change on `main`
   (record any pre-existing failures first, so they are not blamed on this task).
-- [ ] **Step 3:** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME mise run -C test integration bootstrap all`
+- [x] **Step 3:** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME mise run -C test integration bootstrap all`
   → same result (config is still identical).
-- [ ] **Step 4: Commit** the four test files: `test(zsh): Run the zsh specs against any ZDOTDIR, as login shells`.
+- [x] **Step 4: Commit** the four test files: `test(zsh): Run the zsh specs against any ZDOTDIR, as login shells`.
 
 ### Task 3: Extend `zsh-verify.sh` (layer 2)
 
@@ -140,18 +140,18 @@ it("a shell started with another ZDOTDIR and ZIM_HOME keeps both", () => {
   `$OUT/<set>/M.startup` (everything the shell printed before the dump's first marker, plus stderr). `cmd_parity`
   diffs all six modes and fails if any `.startup` file in `current` is non-empty.
 
-- [ ] **Step 1:** `ZDOT="${DOTS_ZDOTDIR:-$HOME/.config/zsh}"`; pass `ZIM_HOME=$DOTS_ZIM_HOME` into `env -i` when set.
-- [ ] **Step 2:** Modes: `lc`/`c` run `zsh -lc`/`zsh -c` with `env -i`; `*-inherit` add
+- [x] **Step 1:** `ZDOT="${DOTS_ZDOTDIR:-$HOME/.config/zsh}"`; pass `ZIM_HOME=$DOTS_ZIM_HOME` into `env -i` when set.
+- [x] **Step 2:** Modes: `lc`/`c` run `zsh -lc`/`zsh -c` with `env -i`; `*-inherit` add
   `PATH=/usr/bin:/bin:/usr/sbin:/sbin`. Non-interactive modes print only `### PATH`, `### HIST` and `### ENV`.
-- [ ] **Step 3:** Add dump sections: `### ZSTYLE` (`zstyle -L | sort`), `### HIST`
+- [x] **Step 3:** Add dump sections: `### ZSTYLE` (`zstyle -L | sort`), `### HIST`
   (`print -r -- $HISTFILE $HISTSIZE $SAVEHIST`), `### ZIM` (`print -l ${(k)_zim*}` and zimfw's loaded module list, or
   `zimfw list` output), `### COMPLETION` (`print -r -- ${#_comps} ${+_comps[git]} ${+_comps[mise]} ${+_comps[xc]}`),
   `### PROMPT` (`print -r -- ${+functions[p10k]} ${(q)PROMPT[1,40]}` and whether `PROMPT == '%n@%m %1~ %# '`).
-- [ ] **Step 4:** Stop discarding stderr: write it and the pre-marker stdout to `M.startup`.
-- [ ] **Step 5:** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME ./script/zsh-verify.sh baseline` → prints
+- [x] **Step 4:** Stop discarding stderr: write it and the pre-marker stdout to `M.startup`.
+- [x] **Step 5:** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME ./script/zsh-verify.sh baseline` → prints
   six `captured` lines; then `parity` → `PARITY OK` for all six (unchanged config). If any `.startup` is non-empty on
   the baseline, stop and report it to the owner: it is a pre-existing bug, not this experiment's.
-- [ ] **Step 6:** `hk check --all` → green (shellcheck, shfmt). **Commit** `script/zsh-verify.sh`:
+- [x] **Step 6:** `hk check --all` → green (shellcheck, shfmt). **Commit** `script/zsh-verify.sh`:
   `test(zsh): Compare login, non-interactive, zim and prompt state in zsh-verify`.
 
 ### Task 4: Startup-environment and prompt specs (layer 3)
@@ -169,7 +169,7 @@ it("a shell started with another ZDOTDIR and ZIM_HOME keeps both", () => {
   `LIG_DISABLE=1`, `HISTFILE=/dev/null`, feeds `input` (ending in `exit\n`) on stdin, returns output with `\r` and ANSI
   escapes stripped.
 
-- [ ] **Step 1: Write the PATH and history tests** in `zsh-startup.spec.ts`, `describe("PATH per shell kind")`:
+- [x] **Step 1: Write the PATH and history tests** in `zsh-startup.spec.ts`, `describe("PATH per shell kind")`:
 
 ```ts
 const path = (args: string[], env: Record<string, string> = {}) => run([...args, "print -l $path"], env).trim().split("\n");
@@ -196,7 +196,7 @@ it.each(["-lic", "-ic"])("zsh %s keeps the history settings", (flag) => {
   `zshexit` hook (`fc -W`) writes nowhere; `-c` commands are never added to history. Skip the brew tests where
   `/opt/homebrew/bin/brew` is not executable (Linux, CI). The history test fails until Task 5 moves the file.
 
-- [ ] **Step 2: Write the prompt and zim tests** in `zsh-prompt.spec.ts`, `describe("prompt and zim")`:
+- [x] **Step 2: Write the prompt and zim tests** in `zsh-prompt.spec.ts`, `describe("prompt and zim")`:
 
 ```ts
 it("powerlevel10k draws the prompt, not /etc/zshrc's", () => {
@@ -225,11 +225,11 @@ it("compinit ran once and zim's and lazy completions are registered", () => {
 
   Real Tab is Lig's (see `zsh-completion.spec.ts`), so completion is checked as registered, not by pressing Tab.
 
-- [ ] **Step 3:** Run both specs against the worktree (unchanged config):
+- [x] **Step 3:** Run both specs against the worktree (unchanged config):
   `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME bun test integration/bootstrap/zsh-{startup,prompt}.spec.ts`.
   Expected: prompt, zim and `-lic` tests PASS; history FAILS (fixed by Task 5); `zsh -lc … brew ahead` and
   `~/.local/bin` FAIL (today's gap: fixed by Task 7). Write the observed result in the commit body.
-- [ ] **Step 4: Commit** the three test files: `test(zsh): Cover PATH per shell kind, the prompt and zim's completions`.
+- [x] **Step 4: Commit** the three test files: `test(zsh): Cover PATH per shell kind, the prompt and zim's completions`.
 
 ### Task 5: Move the history to `$XDG_STATE_HOME/zsh/history`
 
@@ -241,7 +241,7 @@ it("compinit ran once and zim's and lazy completions are registered", () => {
 - Modify: `config/restic/backup.toml:22` (`"~/.local/share/zsh"` → `"~/.local/state/zsh"`)
 - Modify: `test/integration/bootstrap/zsh-startup.spec.ts`
 
-- [ ] **Step 1: Write the failing test** in `zsh-startup.spec.ts`:
+- [x] **Step 1: Write the failing test** in `zsh-startup.spec.ts`:
 
 ```ts
 it("bash never inherits zsh's HISTFILE", () => {
@@ -251,15 +251,15 @@ it("bash never inherits zsh's HISTFILE", () => {
 });
 ```
 
-- [ ] **Step 2:** `bun test integration/bootstrap/zsh-startup.spec.ts` against the worktree → this test and Task 4's
+- [x] **Step 2:** `bun test integration/bootstrap/zsh-startup.spec.ts` against the worktree → this test and Task 4's
   history test FAIL.
-- [ ] **Step 3:** In `env::options`: `HISTFILE=$XDG_STATE_HOME/zsh/history`, assigned outright and not exported (outright
+- [x] **Step 3:** In `env::options`: `HISTFILE=$XDG_STATE_HOME/zsh/history`, assigned outright and not exported (outright
   also defeats `/etc/zshrc`'s value once Task 7 lets it run); delete the dead `HISTSIZE`/`SAVEHIST` lines (zim's
   `environment` module assigns them later). Apply the
   `.profile`, `bootstrap.toml` and `backup.toml` changes from the Files block. `grep -rn 'local/share/zsh\|ZSH_DATA_DIR'
   config script test docs` → no hits outside history files and `config/kodexb`.
-- [ ] **Step 4:** Re-run the spec → PASS. `mise run test:specs` (backup domain covers `backup.toml`) → PASS.
-- [ ] **Step 5: Commit** the five files: `fix(zsh): Keep the history in XDG state and out of bash`. The live file is
+- [x] **Step 4:** Re-run the spec → PASS. `mise run test:specs` (backup domain covers `backup.toml`) → PASS.
+- [x] **Step 5: Commit** the five files: `fix(zsh): Keep the history in XDG state and out of bash`. The live file is
   not moved yet: that happens once, at cutover (Task 9).
 
 ### Task 6: Rewrite the comments of the zsh startup files
@@ -273,9 +273,9 @@ it("bash never inherits zsh's HISTFILE", () => {
 
 - Produces: the comment style Task 7 follows for the code it adds.
 
-- [ ] **Step 1:** Capture a comparison point: `DOTS_ZDOTDIR=… DOTS_ZIM_HOME=… ZSH_VERIFY_DIR=$OUT_C
+- [x] **Step 1:** Capture a comparison point: `DOTS_ZDOTDIR=… DOTS_ZIM_HOME=… ZSH_VERIFY_DIR=$OUT_C
   ./script/zsh-verify.sh baseline`.
-- [ ] **Step 2:** Rewrite the comments, file by file:
+- [x] **Step 2:** Rewrite the comments, file by file:
   - header: when zsh reads the file (from `zsh(1)` STARTUP/SHUTDOWN FILES: `.zshenv` every shell; `.zprofile` login,
     before `.zshrc`; `.zshrc` interactive; `.zlogin` login, after `.zshrc`; `.zlogout` login exit) and what belongs
     there;
@@ -286,10 +286,10 @@ it("bash never inherits zsh's HISTFILE", () => {
     stray `# }` closers;
   - never restate the owner's chosen values; keep the existing `#ABOUT`/`#ORDER` function headers.
   Code lines are not touched.
-- [ ] **Step 3:** `ZSH_VERIFY_DIR=$OUT_C ./script/zsh-verify.sh parity` → `PARITY OK` in all six modes;
+- [x] **Step 3:** `ZSH_VERIFY_DIR=$OUT_C ./script/zsh-verify.sh parity` → `PARITY OK` in all six modes;
   `./script/zsh-verify.sh syntax` → all OK; `g diff --stat` and `g diff -G'^[^#]*[^[:space:]#]' --` show no change to a
   non-comment line.
-- [ ] **Step 4:** `hk check --all` → green. **Commit** the files: `docs(zsh): Explain every setting in the startup
+- [x] **Step 4:** `hk check --all` → green. **Commit** the files: `docs(zsh): Explain every setting in the startup
   files`.
 
 ### Task 7: Apply the mainstream layout
@@ -304,19 +304,19 @@ it("bash never inherits zsh's HISTFILE", () => {
 
 New code follows Task 6's comment style.
 
-- [ ] **Step 1: Baseline.** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME ./script/zsh-verify.sh baseline`
+- [x] **Step 1: Baseline.** `DOTS_ZDOTDIR=$WT/config/zsh DOTS_ZIM_HOME=$DOTS_ZIM_HOME ./script/zsh-verify.sh baseline`
   and `ZSH_VERIFY_DIR=$OUT_BASE ./script/zsh-verify.sh bench` (keep `bench.json` as the baseline timing).
-- [ ] **Step 2:** `.zprofile`, in this order: `typeset -gU path fpath`; the `HOMEBREW_*` exports moved verbatim from
+- [x] **Step 2:** `.zprofile`, in this order: `typeset -gU path fpath`; the `HOMEBREW_*` exports moved verbatim from
   `env::homebrew`; `[[ -x $HOMEBREW_PREFIX/bin/brew ]] && eval "$("$HOMEBREW_PREFIX"/bin/brew shellenv)"`; the brew
   `opt` dirs and the user dirs from `env::paths` (`~/.local/bin`, npm, pnpm, `/usr/local/{bin,sbin}`, turso, go,
   cargo) prepended; the Android block moved from `.zprofile`'s current body. No output, no tty use.
-- [ ] **Step 3:** `.zshenv`: remove `setopt NO_GLOBAL_RCS`; comment says why `/etc/zprofile` (path_helper) now runs
+- [x] **Step 3:** `.zshenv`: remove `setopt NO_GLOBAL_RCS`; comment says why `/etc/zprofile` (path_helper) now runs
   before `.zprofile`.
-- [ ] **Step 4:** `env::paths` drops the `path=` line; delete `env::homebrew` and its call; delete `plug::android` and
+- [x] **Step 4:** `env::paths` drops the `path=` line; delete `env::homebrew` and its call; delete `plug::android` and
   its call; fix the `.zshrc` comments.
-- [ ] **Step 5:** `./script/zsh-verify.sh syntax` → all `syntax OK`. Re-run Task 4's specs against the worktree → all
+- [x] **Step 5:** `./script/zsh-verify.sh syntax` → all `syntax OK`. Re-run Task 4's specs against the worktree → all
   PASS.
-- [ ] **Step 6: Commit** the five config files: `feat(zsh): Move PATH and Homebrew to .zprofile behind /etc/zprofile`.
+- [x] **Step 6: Commit** the five config files: `feat(zsh): Move PATH and Homebrew to .zprofile behind /etc/zprofile`.
 
 ### Task 8: Validate and record
 
@@ -324,26 +324,26 @@ New code follows Task 6's comment style.
 
 - Modify: `docs/superpowers/specs/2026-12-20-zsh-mainstream-startup-experiment-design.md` (add `## Results`)
 
-- [ ] **Step 1:** Live `~/.local/state/zim/init.zsh` mtime equals the value from Task 0 step 3.
-- [ ] **Step 2:** `DOTS_ZDOTDIR=… DOTS_ZIM_HOME=… ./script/zsh-verify.sh parity`. Every `.startup` file empty; every diff
+- [x] **Step 1:** Live `~/.local/state/zim/init.zsh` mtime equals the value from Task 0 step 3.
+- [x] **Step 2:** `DOTS_ZDOTDIR=… DOTS_ZIM_HOME=… ./script/zsh-verify.sh parity`. Every `.startup` file empty; every diff
   line is one the spec expects (PATH order, `log` disabled, `/etc/zshrc` key/PS1 changes overridden) or is fixed.
-- [ ] **Step 3:** `./script/zsh-verify.sh bench` with the worktree `ZDOTDIR` → `zsh -lic` mean within 10 ms of the
+- [x] **Step 3:** `./script/zsh-verify.sh bench` with the worktree `ZDOTDIR` → `zsh -lic` mean within 10 ms of the
   baseline `bench.json`; record `zsh -c` and `zsh -lc` means.
-- [ ] **Step 4:** Installer simulation on a temp copy of `$WT/config/zsh`: append
+- [x] **Step 4:** Installer simulation on a temp copy of `$WT/config/zsh`: append
   `eval "$(/opt/homebrew/bin/brew shellenv)"` to its `.zprofile`; `zsh -lc 'print -l $path'` has no duplicates and the
   same order. If the owner has applied the `dotfiles.toml` links, `readlink ~/.zprofile` resolves into `config/zsh/`.
-- [ ] **Step 5:** Gates in `$WT`: `mise run test:specs`, `hk check --all`, `mise doctor project`,
+- [x] **Step 5:** Gates in `$WT`: `mise run test:specs`, `hk check --all`, `mise doctor project`,
   `mise run build --local --distro debian --tag zsh-mainstream` and `mise run test --image dots:debian-zsh-mainstream`
   → all green (Debian now runs `/etc/zsh/zprofile` and `/etc/zsh/zshrc`).
-- [ ] **Step 6:** Ask the owner to open one Ghostty window and one VS Code terminal with
+- [x] **Step 6:** Ask the owner to open one Ghostty window and one VS Code terminal with
   `ZDOTDIR=$WT/config/zsh ZIM_HOME=$DOTS_ZIM_HOME zsh -l` and report anything off.
-- [ ] **Step 7:** Write `## Results` in the spec: pass/fail per criterion, timings, the parity diffs, the owner's
+- [x] **Step 7:** Write `## Results` in the spec: pass/fail per criterion, timings, the parity diffs, the owner's
   manual findings. **Commit** the spec: `docs(specs): Record the zsh mainstream startup results`.
-- [ ] **Step 8: Decision gate.** Stop and ask the owner: adopt or reject.
+- [x] **Step 8: Decision gate.** Stop and ask the owner: adopt or reject.
 
 ### Task 9: Close out and move the history (after the owner decides)
 
-- [ ] **Adopt:** write `docs/adr/NNNN-zsh-startup-global-rc-files.md` (format in `docs/adr/README.md`) recording the
+- [x] **Adopt:** write `docs/adr/NNNN-zsh-startup-global-rc-files.md` (format in `docs/adr/README.md`) recording the
   switch from `NO_GLOBAL_RCS` and why; update `config/zsh/README.md` and `docs/GLOSSARY.md` if they describe the old
   layout; commit; hand the branch to the owner for merge (no push, no PR unless asked).
 - [ ] **Reject:** cherry-pick Tasks 1–6 onto a new branch from `main` (they stand alone), leave Task 7 on the

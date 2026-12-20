@@ -161,3 +161,41 @@ A login interactive zsh in a PTY, waiting for the first prompt, colour codes str
 
 Exact harness flags and output layout, ordering inside `.zprofile`, whether the `opt/` brew dirs stay in `.zprofile`
 or move to `.zshrc`, and the wording of the ADR or rejection note.
+
+## Results
+
+Run on 2026-12-20, macOS, zsh 5.9 from Homebrew, against branch `exp/zsh-mainstream-startup` (worktree `ZDOTDIR`, a
+copy of zim in `~/.cache/dots-zsh-experiment/zim`). The baseline is the same branch just before the layout change
+(546d1528), so the comparison isolates the move itself. The live zim `init.zsh` was never rebuilt (mtime unchanged).
+
+**Decision:** adopted ([ADR 0005](../../adr/0005-zsh-startup-global-rc-files.md)).
+
+### Criteria
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | `lc`, `lic`: brew ahead of `/usr/bin`, user dirs and Android present, no duplicates | **Pass.** `zsh -lc` gained brew, the brew `opt/` dirs and the user dirs it lacked before (it had none: the core fix). |
+| 2 | `ic`, `c` recorded; inherited PATH under a login parent reaches brew | **Pass.** `-c` parity identical. `-ic` under `env -i` loses brew and everything found through it (mise, fnox, nvim, the bat/eza aliases): expected, a non-login shell inherits PATH. Under a login parent it has brew (spec test). |
+| 3 | `lic`/`ic` diffs only the expected ones | **Pass after one fix.** Parity found the keymap flipped from vi to emacs: `/etc/zshrc`'s `bindkey` calls load zle before `env::editor` sets `EDITOR`, so zsh's "EDITOR contains vi" inference saw nothing. Fixed with an explicit `bindkey -v` (e05eb6dc). What remains in `lic`: `noglobalrcs` and `plug::android` gone, PATH gains `/usr/sbin`, `/sbin` and the cryptex dirs from `path_helper`, and the Android SDK dirs move to the front. `/etc/zshrc`'s `PS1`, `HISTFILE`, sizes and key bindings are all overridden. |
+| 4 | History variables; bash no `HISTFILE` | **Pass** (tests). The merge of the old files happens in the cutover (Task 9). |
+| 5 | `zsh -lic` within ~10 ms of baseline | **Pass, faster.** See timings. |
+| 6 | An installer's appended line leaves PATH unchanged | **Pass after one fix.** Homebrew's `eval "$(brew shellenv)"` assigns the `PATH` string, which skips `typeset -U path`: `/opt/homebrew/{bin,sbin}` appeared twice and jumped ahead of the `opt/` dirs. `.zlogin` now drops repeats keeping each dir's last place (6a8cf314), so PATH is identical with and without the line (spec test). `~/.zprofile` and `~/.zshrc` links are not applied on this machine yet (`dotfiles.toml` is uncommitted on `main`). |
+| 7 | Layers 1 and 3 green; startup output empty | **Pass.** 59 zsh specs green; every `.startup` file empty in all six modes. |
+| 8 | Gates | `hk check --all`, `mise doctor project` (7/7), BDD (1/1), domains backup 26, agents 82, hooks 4, blog 81: green. bootstrap 406/411 and bin 401/415: the failures are the known ones that also fail on `main` or only in a worktree (README quick reference, rm safety net, 3 theme paths, 14 usage completions). Debian image `dots:debian-zsh-mainstream` built and tested: doctor 4 passed, 3 skipped (macOS-only), 0 failed; `container-tools` confirms the Brewfile group resolves on PATH in a login zsh under `/etc/zsh/zprofile`. |
+| 9 | Manual Ghostty and VS Code terminal | **Pass.** The owner found both normal. The history was empty, as expected: the new `HISTFILE` starts empty until the cutover merges the old files. |
+
+### Timings (hyperfine, 25 runs, mean)
+
+| Shell | Before | After |
+| --- | --- | --- |
+| `zsh -c` | 12.3 ms | 8.2 ms |
+| `zsh -lc` | 16.3 ms | 20.4 ms |
+| `zsh -ic` | 157.0 ms | 127.3 ms |
+| `zsh -lic` (plain) | 165.2 ms | 143.4 ms |
+| `zsh -lic` (Ghostty) | 175.2 ms | 144.3 ms |
+| `zsh -lic` (VS Code) | 167.3 ms | 148.0 ms |
+
+`-lc` costs ~4 ms more because it now builds the full PATH (`path_helper` plus `brew shellenv`), which it previously
+skipped and got wrong. Interactive shells measured ~20–30 ms faster, but the cause is not isolated: `brew shellenv`
+runs once per `-lic` shell before and after, and the two runs were minutes apart on a working machine. Read it as "no
+slower". The `-ic` row is not like for like: a bare `env -i` shell no longer finds mise or fnox.
