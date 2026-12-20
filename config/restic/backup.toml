@@ -19,7 +19,7 @@ paths = [
   "~/Work",
   # XDG config and app data (dots links are stored as links; ~/.config/ssh and gnupg are real folders)
   "~/.config",
-  "~/.local/share/zsh",
+  "~/.local/state/zsh",
   "~/.local/share/gopass",
   "~/.local/share/posting",
   "~/.local/share/television",

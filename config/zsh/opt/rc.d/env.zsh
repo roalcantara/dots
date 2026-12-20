@@ -33,8 +33,12 @@ env::options() {
   # }
 
   # HISTORY | http://zsh.sourceforge.io/Doc/Release/Options.html#History
-  HISTSIZE=${HISTSIZE:-10000}   # Maximum number of commands to keep in memory
-  SAVEHIST=${SAVEHIST:-10000}   # Maximum number of commands to save to history file
+  # The history lives in XDG state (the Arch wiki's XDG guide location), outside the repo checkout ZDOTDIR points
+  # into. Set here, not exported from .profile: an exported HISTFILE reaches bash, which would write plain lines into
+  # zsh's extended-history file. Assigned outright so /etc/zshrc's ${ZDOTDIR:-$HOME}/.zsh_history never wins.
+  # HISTSIZE and SAVEHIST come from zim's environment module, which runs after this.
+  HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
+  [[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 ${HISTFILE:h}
   setopt bang_hist              # Treat the `!` character specially during expansion => `!ls` will execute `ls`
   setopt extended_history       # Save each command's beginning timestamp and the duration => `history` will print `beginning_timestamp duration command`
   setopt inc_append_history     # Append history incrementally (after each command) rather than only at shell exit

@@ -89,3 +89,13 @@ describe("history settings", () => {
     expect(out.trim()).toBe(`${HOME}/.local/state/zsh/history 20000 10000`);
   });
 });
+
+describe("history location", () => {
+  it("bash never inherits zsh's HISTFILE from .profile", () => {
+    const p = Bun.spawnSync(["env", "-i", `HOME=${HOME}`, "bash", "-c", `. ${join(REPO, "config/.profile")}; echo "\${HISTFILE:-unset}"`], {
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    expect(p.stdout.toString().trim()).toBe("unset");
+  });
+});
