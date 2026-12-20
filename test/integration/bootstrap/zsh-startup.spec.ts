@@ -11,7 +11,7 @@ const REPO = join(import.meta.dir, "../../..");
 type Opts = { rawHistory?: boolean };
 
 // run(["-ic", cmd], env): a zsh started the way a terminal starts it, with only HOME, TERM and `env` inherited.
-const run = (args: string[], env: Record<string, string> = {}, { rawHistory = false }: Opts = {}) => {
+const run = (args: [string, string], env: Record<string, string> = {}, { rawHistory = false }: Opts = {}) => {
   const [flag, cmd] = args;
   // Markers keep only the command's own output: the exit hooks print after it.
   const body = `print -r -- __DOTS_BEGIN__; ${cmd}; print -r -- __DOTS_END__`;

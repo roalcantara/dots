@@ -1,8 +1,16 @@
 // A real interactive zsh in a PTY, loading the owner's ~/.config/zsh (linked to this repo), for tests that need ZLE
 // widgets and key bindings as a terminal sees them. Prints only what `script` prints.
+// DOTS_ZDOTDIR points every zsh spec at another config (a worktree's config/zsh); DOTS_ZIM_HOME at a zim home under
+// $HOME (zim::foreign skips one outside it), so a test run never rebuilds the live one.
 import { expect } from "bun:test";
 
 const HOME = process.env.HOME as string;
+
+export const ZDOT: string = process.env.DOTS_ZDOTDIR ?? `${HOME}/.config/zsh`;
+export const zshEnv: string[] = [
+  `ZDOTDIR=${ZDOT}`,
+  ...(process.env.DOTS_ZIM_HOME ? [`ZIM_HOME=${process.env.DOTS_ZIM_HOME}`] : []),
+];
 
 const BEGIN = "__DOTS_BEGIN__";
 const END = "__DOTS_END__";
@@ -14,16 +22,18 @@ const END = "__DOTS_END__";
 // while .zshrc runs, so a check on stdin (`[[ -t 0 ]]`) fails there and one on the terminal (`$TTY`) does not.
 export const interactiveZsh = (
   script: string,
-  { stdinNull = false, env = {} }: { stdinNull?: boolean; env?: Record<string, string> } = {},
+  // login (default): `zsh -lic`, as Ghostty starts a tab; `login: false` gives `zsh -ic`.
+  { stdinNull = false, env = {}, login = true }: { stdinNull?: boolean; env?: Record<string, string>; login?: boolean } = {},
 ): string => {
   const cmd = `HISTFILE=/dev/null; SAVEHIST=0; print -r -- ${BEGIN}; ${script}; print -r -- ${END}`;
-  const shell = stdinNull ? 'exec zsh -ic "$DOTS_CMD" </dev/null' : 'exec zsh -ic "$DOTS_CMD"';
+  const flags = login ? "-lic" : "-ic";
+  const shell = `exec zsh ${flags} "$DOTS_CMD"${stdinNull ? " </dev/null" : ""}`;
   const argv =
     process.platform === "linux"
       ? ["script", "-q", "-c", `sh -c ${JSON.stringify(shell)}`, "/dev/null"]
       : ["script", "-q", "/dev/null", "sh", "-c", shell];
   const p = Bun.spawnSync(
-    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", `ZDOTDIR=${HOME}/.config/zsh`, "LIG_DISABLE=1", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), `DOTS_CMD=${cmd}`, ...argv],
+    ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", ...zshEnv, "LIG_DISABLE=1", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), `DOTS_CMD=${cmd}`, ...argv],
     {
       stdout: "pipe",
       stderr: "pipe",

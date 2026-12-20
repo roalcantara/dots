@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { interactiveZsh } from "./support/interactive-zsh";
+import { interactiveZsh, ZDOT } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 
@@ -25,7 +25,7 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh directory navigation", () => {
+describe.skipIf(!existsSync(join(ZDOT, ".zshrc")))("zsh directory navigation", () => {
   // Lig hides its popup after a widget named *expand*, so `..` is never fuzzy-matched against command names
   // (binhex5.34.pl, …) and Enter reaches zsh, where AUTO_CD changes directory.
   it("each dot is typed by a widget Lig treats as an expansion, so `..` + Enter reaches AUTO_CD", () => {

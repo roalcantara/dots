@@ -6,6 +6,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runStep } from "./step";
+import { zshEnv } from "./support/interactive-zsh";
 
 const REPO = join(import.meta.dir, "../../..");
 
@@ -180,7 +181,7 @@ describe("config/zsh/opt/rc.d/lig.zsh", () => {
 
   it("an interactive shell without a terminal never enters Lig", () => {
     const p = Bun.spawnSync(
-      ["env", "-i", `HOME=${process.env.HOME}`, `PATH=${process.env.PATH}`, "TERM=xterm-256color", `ZDOTDIR=${process.env.HOME}/.config/zsh`, "zsh", "-ic", "HISTFILE=/dev/null; print -r -- lig=${_lig_loaded:-none}"],
+      ["env", "-i", `HOME=${process.env.HOME}`, `PATH=${process.env.PATH}`, "TERM=xterm-256color", ...zshEnv, "zsh", "-ic", "HISTFILE=/dev/null; print -r -- lig=${_lig_loaded:-none}"],
       { stdout: "pipe", stderr: "pipe" },
     );
     expect(p.stdout.toString()).toContain("lig=none");

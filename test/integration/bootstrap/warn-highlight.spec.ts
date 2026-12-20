@@ -4,6 +4,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "../bin/support/paths";
+import { zshEnv } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 const THEME_DIR = join(repoRoot, "config/dots/theme");
@@ -27,7 +28,7 @@ const zsh = (script: string) => {
       `PATH=${process.env.PATH}`,
       `ZIM_HOME=${process.env.ZIM_HOME ?? join(HOME, ".local/state/zim")}`,
       "TERM=xterm-256color",
-      `ZDOTDIR=${HOME}/.config/zsh`,
+      ...zshEnv,
       `DOTS_THEME_DIR=${THEME_DIR}`,
       "zsh",
       "-ic",

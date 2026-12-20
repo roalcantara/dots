@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { interactiveZsh as styles } from "./support/interactive-zsh";
+import { interactiveZsh as styles, ZDOT } from "./support/interactive-zsh";
 
 const HOME = process.env.HOME as string;
 const ZSH = Bun.which("zsh") ?? "zsh";
@@ -76,7 +76,7 @@ const pluginValue = (varName: string, editor: string, laCmd: string) => {
   return p.stdout.toString().replace(/\n$/, "");
 };
 
-describe.skipIf(!existsSync(join(HOME, ".config/zsh/.zshrc")))("zsh completion and fzf", () => {
+describe.skipIf(!existsSync(join(ZDOT, ".zshrc")))("zsh completion and fzf", () => {
   it("Tab offers no zsh completion: it is Lig's, which takes it before zsh while its popup is open", () => {
     expect(styles("print -r -- ${+widgets[fzf-tab-complete]}").trim()).toBe("0");
     const tabBinding = styles("bindkey '^I'");
