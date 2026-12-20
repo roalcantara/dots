@@ -58,8 +58,7 @@ zmodule michel-kraemer/zsh-patina --cmd 'eval "$(zsh-patina activate)"' --if '((
 
 # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has AI-powered suggestions
 # Suggests the rest of the line from history as you type (→ accepts). https://github.com/zsh-users/zsh-autosuggestions
-zmodule zsh-users/zsh-autosuggestions --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
-# zmodule Giammarco-Ferranti/deja --if '(( ${+commands[deja]} )) && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]' --on-pull 'deja import && deja daemon --restart &'
+zmodule zsh-users/zsh-autosuggestions --if '[[ $DOTS_SUGGEST != deja && -z "$ZSH_MINIMAL_TERMINAL" ]]'
 
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
 zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # The prompt theme; term::prompt loads .p10k.zsh after it (https://github.com/romkatv/powerlevel10k)

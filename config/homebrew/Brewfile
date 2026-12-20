@@ -75,6 +75,7 @@ brew "fnox"  # Secrets from providers into the environment
 brew "wakatime-cli"  # WakaTime CLI
 brew "zsh" if OS.mac?  # UNIX shell
 brew "zsh-autosuggestions"  # Predictive inline shell autosuggestions for zsh
+brew "deja"  # Predictive ghost-text autosuggestions for zsh (experiment)
 brew "helix"  # Post-modern modal text editor
 brew "zsh-patina"  # Blazingly fast Zsh syntax highlighter
 brew "asmvik/formulae/yabai", trusted: true if OS.mac?  # A tiling window manager for macos
