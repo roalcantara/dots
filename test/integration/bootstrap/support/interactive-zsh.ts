@@ -4,7 +4,7 @@
 // $HOME (zim::foreign skips one outside it), so a test run never rebuilds the live one.
 // DOTS_HISTFILE gives every spec shell a throwaway history file, so none reads or rewrites the owner's.
 import { expect } from "bun:test";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -88,4 +88,155 @@ export const promptSession = (
     .replace(/\x1b\][^\x07]*(\x07|\x1b\\)/g, "")
     .replace(/\x1b[=>]/g, "")
     .replace(/\r/g, "");
+};
+
+// zsh single-quoted shell word; used to keep a path or value intact in the `env -i` command line.
+const shellQuote = (s: string): string => `'${s.replaceAll("'", `'\\''`)}'`;
+
+// One byte string as a zsh `$'...'` literal: every non-printable byte becomes \xNN, so control keys, escapes and
+// UTF-8 travel through zpty unchanged.
+const zshLiteral = (s: string): string => {
+  let out = "$'";
+  for (const b of Buffer.from(s, "utf8")) {
+    if (b === 0x27) out += "\\'";
+    else if (b === 0x5c) out += "\\\\";
+    else if (b >= 0x20 && b < 0x7f) out += String.fromCharCode(b);
+    else out += `\\x${b.toString(16).padStart(2, "0")}`;
+  }
+  return `${out}'`;
+};
+
+// What a widget probe read at the end of a key session: the terminal before the probe and the two line-editor
+// variables `BUFFER` and `POSTDISPLAY` after it. `screen` has ANSI escapes and carriage returns stripped.
+export interface KeySessionResult {
+  screen: string;
+  buffer: string;
+  postdisplay: string;
+  highlights: string[];
+}
+
+// A login shell at its prompt seeded with `history`, driven key by key through zsh's zpty module. Each string step
+// is written as raw bytes (no newline); `{ wait: ms }` pauses while draining output. A probe widget bound to an unused
+// key sequence (`\e[199~`) writes BUFFER and POSTDISPLAY to a temp file between markers, so tests can read the line
+// editor state, not just what happened to be painted. `screen` is the stripped terminal output produced before the
+// probe key was sent. The shell gets this repo's ZDOTDIR/ZIM_HOME and a throwaway history file holding `history`;
+// `env` adds the engine switch (and a deja sandbox) exactly as interactiveZsh does.
+export const keySession = ({
+  env = {},
+  history,
+  steps,
+  cwd = HOME,
+  timeoutMs = 15000,
+}: {
+  env?: Record<string, string>;
+  history: string[];
+  steps: (string | { wait: number })[];
+  cwd?: string;
+  timeoutMs?: number;
+}): KeySessionResult => {
+  const dir = mkdtempSync(join(tmpdir(), "dots-zsh-keys-"));
+  const historyFile = join(dir, "history");
+  const probeFile = join(dir, "probe");
+  writeFileSync(historyFile, history.map((line) => `${line}\n`).join(""));
+  const sentinel = `__DOTS_SETUP_${Math.random().toString(36).slice(2)}__`;
+  const probe = "\x1b[199~";
+  // Leading space: HIST_IGNORE_SPACE keeps the setup out of zsh's history and out of deja's database (and its
+  // preexec clears the sequence state), so the seeded history is all either engine sees. `zle -N` + bindkey in each
+  // keymap; the sentinel is split in the command line so the pty echo of the command does not match it.
+  const setup =
+    ` _dots_probe() { print -rn -- "$BUFFER"$'\\n'"$POSTDISPLAY"$'\\n'"\${(F)region_highlight}" >| "$DOTS_KEY_PROBE"; }; ` +
+    `zle -N _dots_probe; for m in viins vicmd emacs _dots_hint; do bindkey -M $m ${zshLiteral(probe)} _dots_probe 2>/dev/null; done; ` +
+    `print -r -- "${sentinel.slice(0, 12)}""${sentinel.slice(12)}"`;
+
+  const envWords = [
+    `HOME=${shellQuote(HOME)}`,
+    "TERM=xterm-256color",
+    "LIG_DISABLE=1",
+    ...zshEnv
+      .filter((entry) => !entry.startsWith("DOTS_HISTFILE="))
+      .map((entry) => {
+        const i = entry.indexOf("=");
+        return `${entry.slice(0, i)}=${shellQuote(entry.slice(i + 1))}`;
+      }),
+    `DOTS_HISTFILE=${shellQuote(historyFile)}`,
+    `DOTS_KEY_PROBE=${shellQuote(probeFile)}`,
+    ...Object.entries(env).map(([k, v]) => `${k}=${shellQuote(v)}`),
+  ].join(" ");
+
+  const stepCode = steps
+    .map((step) =>
+      typeof step === "string"
+        ? `    zpty -w -n z ${zshLiteral(step)}\n    drain 0.04`
+        : `    drain ${(step.wait / 1000).toFixed(3)}`,
+    )
+    .join("\n");
+
+  const driver = `
+    zmodload zsh/zpty || exit 1
+    cd -- "$1" || exit 1
+    zpty -b z "env -i $2 zsh -il"
+    typeset -F SECONDS=0
+    out= chunk=
+    drain() {
+      local -F end=$(( SECONDS + $1 ))
+      while (( SECONDS < end )); do
+        if zpty -r -t z chunk 2>/dev/null; then out+=$chunk; else sleep 0.02; fi
+      done
+    }
+    # Wait for startup output to settle: at least one chunk, then 0.4s of quiet (max 10s).
+    typeset -F start=$SECONDS last=$SECONDS
+    typeset -i got=0
+    while (( SECONDS - start < 10 )); do
+      if zpty -r -t z chunk 2>/dev/null; then got=1; last=$SECONDS; out+=$chunk; else
+        (( got )) && (( SECONDS - last > 0.4 )) && break
+        sleep 0.02
+      fi
+    done
+    # Setup command runs at the prompt; wait for its sentinel, then let the next prompt paint.
+    zpty -w z ${shellQuote(setup)}
+    typeset -F end=$(( SECONDS + 5 ))
+    while (( SECONDS < end )) && [[ $out != *${sentinel}* ]]; do
+      if zpty -r -t z chunk 2>/dev/null; then out+=$chunk; else sleep 0.02; fi
+    done
+    drain 0.15
+    out=
+    ${stepCode}
+    screen=$out
+    zpty -w -n z ${zshLiteral(probe)}
+    end=$(( SECONDS + 2 ))
+    while (( SECONDS < end )) && [[ ! -s $3 ]]; do
+      if zpty -r -t z chunk 2>/dev/null; then out+=$chunk; else sleep 0.01; fi
+    done
+    zpty -w -n z $'\\x03'
+    drain 0.1
+    zpty -w z 'exit'
+    drain 0.3
+    zpty -d z 2>/dev/null
+    print -rn -- "$screen"`;
+
+  try {
+    const p = Bun.spawnSync(
+      ["zsh", "-f", "-c", driver, "drv", cwd, envWords, probeFile],
+      { stdout: "pipe", stderr: "pipe", env: { HOME }, timeout: timeoutMs },
+    );
+    const screen = p.stdout
+      .toString()
+      .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "")
+      .replace(/\x1b\][^\x07]*(\x07|\x1b\\)/g, "")
+      .replace(/\x1b[=>]/g, "")
+      .replace(/\r/g, "");
+    let buffer = "";
+    let postdisplay = "";
+    let highlights: string[] = [];
+    if (!existsSync(probeFile)) {
+      throw new Error(`keySession: probe did not run (${p.stderr.toString().trim() || "timeout"})`);
+    }
+    const [b = "", pd = "", ...hl] = readFileSync(probeFile, "utf8").split("\n");
+    buffer = b;
+    postdisplay = pd;
+    highlights = hl.filter((line) => line.length > 0);
+    return { screen, buffer, postdisplay, highlights };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 };
