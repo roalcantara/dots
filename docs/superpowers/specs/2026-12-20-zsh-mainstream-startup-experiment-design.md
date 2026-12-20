@@ -35,7 +35,7 @@ global rc files on, PATH and Homebrew in `.zprofile` — and decides on evidence
 ## Anti-goals
 
 - Losing history: no event from the three existing files may be missing after the move; `HISTSIZE`/`SAVEHIST`
-  stay 10000; `HISTFILE` is `$XDG_STATE_HOME/zsh/history` in every interactive shell.
+  keep today's values (20000/10000, set by zim's `environment` module); `HISTFILE` is `$XDG_STATE_HOME/zsh/history` in every interactive shell.
 - A comment rewrite that changes behaviour: the comment-only commit must leave `zsh-verify.sh parity` identical.
 - Brew losing to system binaries (`/usr/bin/git` ahead of `/opt/homebrew/bin/git`) in any shell kind.
 - A slower interactive start than the baseline by more than ~10 ms (`zsh -lic`).
@@ -101,8 +101,9 @@ The owner picked 1: evidence without risk.
   (`~/.local/bin`, npm, pnpm, go, cargo, turso), and Android SDK.
 - `.zshrc` / `opt/rc.d`: `env::paths` keeps only `fpath`/`cdpath`/`manpath`; `env::homebrew` and `plug::android` go.
 - Re-assert what `/etc/zshrc` now overrides: `HISTFILE` (it sets `${ZDOTDIR:-$HOME}/.zsh_history`; the new value comes
-  from the history change above), `HISTSIZE` and `SAVEHIST` assigned outright instead of `${VAR:-10000}` (it sets
-  2000/1000 first).
+  from the history change above, assigned outright). `HISTSIZE`/`SAVEHIST`: zim's `environment` module assigns
+  20000/10000 after both `/etc/zshrc` (2000/1000) and `env::options`, so it wins; `env.zsh`'s `${VAR:-10000}` lines
+  are dead and go.
 - Accepted from `/etc/zshrc`: `disable log` (fixes `log` shadowing `/usr/bin/log`), `COMBINING_CHARS`. Its `PS1` and
   key bindings are expected to be overridden by p10k and zim; parity shows whether they are.
 

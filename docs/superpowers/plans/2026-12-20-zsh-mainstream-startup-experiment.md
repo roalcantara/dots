@@ -21,7 +21,7 @@ hyperfine, mise tasks.
 - Worktree runs must never write the live `ZIM_HOME` (`~/.local/state/zim`): they use a copy in a temp dir.
 - No `.zprofile.local` or other override file; installers append to `config/zsh/.zprofile`.
 - History target: `HISTFILE=$XDG_STATE_HOME/zsh/history` (`~/.local/state/zsh/history`, the Arch wiki XDG guide's
-  location), set in `.zshrc`, not exported; `HISTSIZE=10000`, `SAVEHIST=10000`. No event from the three existing
+  location), set in `.zshrc`, not exported; `HISTSIZE=20000`, `SAVEHIST=10000` (today's values, from zim's `environment` module). No event from the three existing
   history files may be lost.
 - Comments: every setting in the zsh startup files says what it does and why; comment-only commits leave
   `zsh-verify.sh parity` identical.
@@ -188,7 +188,7 @@ it("zsh -ic under a login parent inherits brew", () => {
 it.each(["-lic", "-ic"])("zsh %s keeps the history settings", (flag) => {
   // `run` with { rawHistory: true }: no HISTFILE=/dev/null prefix; the command itself redirects it after printing
   expect(run([flag, "print -r -- $HISTFILE $HISTSIZE $SAVEHIST; HISTFILE=/dev/null"], {}, { rawHistory: true }).trim())
-    .toBe(`${HOME}/.local/state/zsh/history 10000 10000`);
+    .toBe(`${HOME}/.local/state/zsh/history 20000 10000`);
 });
 ```
 
@@ -253,8 +253,9 @@ it("bash never inherits zsh's HISTFILE", () => {
 
 - [ ] **Step 2:** `bun test integration/bootstrap/zsh-startup.spec.ts` against the worktree → this test and Task 4's
   history test FAIL.
-- [ ] **Step 3:** In `env::options`: `HISTFILE=$XDG_STATE_HOME/zsh/history`, `HISTSIZE=10000`, `SAVEHIST=10000`, all
-  assigned outright and not exported (outright also defeats `/etc/zshrc`'s values once Task 7 lets it run). Apply the
+- [ ] **Step 3:** In `env::options`: `HISTFILE=$XDG_STATE_HOME/zsh/history`, assigned outright and not exported (outright
+  also defeats `/etc/zshrc`'s value once Task 7 lets it run); delete the dead `HISTSIZE`/`SAVEHIST` lines (zim's
+  `environment` module assigns them later). Apply the
   `.profile`, `bootstrap.toml` and `backup.toml` changes from the Files block. `grep -rn 'local/share/zsh\|ZSH_DATA_DIR'
   config script test docs` → no hits outside history files and `config/kodexb`.
 - [ ] **Step 4:** Re-run the spec → PASS. `mise run test:specs` (backup domain covers `backup.toml`) → PASS.
