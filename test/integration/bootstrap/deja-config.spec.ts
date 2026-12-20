@@ -3,8 +3,10 @@
 // zsh-autosuggestions; this setup's key map, widgets, secret filter and theme still apply, and the deja function only
 // intercepts on|off|toggle. Every shell runs against a dejaSandbox, never the real ~/.local/share/deja.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { dejaSandbox, hasDeja } from "./support/deja-sandbox";
-import { interactiveZsh } from "./support/interactive-zsh";
+import { interactiveZsh, ZDOT } from "./support/interactive-zsh";
 
 const ZSH = Bun.which("zsh") ?? "zsh";
 
@@ -25,6 +27,31 @@ describe.skipIf(!hasDeja)("deja loader", () => {
     expect(
       interactiveZsh("print -r -- $(( $+functions[_deja_toggle] )) $(( $+functions[_zsh_autosuggest_start] ))").trim(),
     ).toBe("0 1");
+  });
+
+  // deja binds its defaults to any key variable still unset when its plugin loads, so the zmodule must source the
+  // keys phase first; tests use a sandbox, so they read zim's generated init instead of loading the live deja.
+  it("the deja zmodule sets this setup's keys before deja's plugin, and skips itself under a sandbox", () => {
+    const zimHome = interactiveZsh("print -r -- $ZIM_HOME").trim();
+    const line = readFileSync(join(zimHome, "init.zsh"), "utf8")
+      .split("\n")
+      .find((l) => l.includes("deja.plugin.zsh"));
+    expect(line).toBeDefined();
+    const keys = (line as string).indexOf("opt/plugins/deja.zsh keys");
+    expect(keys).toBeGreaterThanOrEqual(0);
+    expect(keys).toBeLessThan((line as string).indexOf("deja.plugin.zsh"));
+    const guard = readFileSync(join(zimHome, "init.zsh"), "utf8").split("\n");
+    expect(guard[guard.indexOf(line as string) - 1]).toContain("-z $DOTS_DEJA_INIT");
+  });
+
+  it("the keys phase sets every key variable and leaves nothing else behind", () => {
+    const vars = ["DEJA_CYCLE_KEY", "DEJA_TOGGLE_KEY", "DEJA_CYCLE_FUZZY_KEY", "DEJA_CYCLE_FUZZY_BACK_KEY", "DEJA_TOGGLE_EMPTY_KEY"];
+    const p = Bun.spawnSync(
+      [ZSH, "-f", "-c", `source "$1" keys; print -r -- ${vars.map((v) => `\${+${v}}`).join(" ")} \${+functions[deja]} \${+functions[_deja_keys]}`, "zsh", join(ZDOT, "opt/plugins/deja.zsh")],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(p.stderr.toString()).toBe("");
+    expect(p.stdout.toString().trim()).toBe("1 1 1 1 1 0 0");
   });
 
   it("a minimal terminal (Warp) gets neither engine, switch or not", () => {

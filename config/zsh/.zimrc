@@ -58,9 +58,14 @@ zmodule michel-kraemer/zsh-patina --cmd 'eval "$(zsh-patina activate)"' --if '((
 
 # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has AI-powered suggestions
 # Suggests the rest of the line from history as you type (→ accepts). https://github.com/zsh-users/zsh-autosuggestions
-# DOTS_SUGGEST=deja loads deja instead (opt/plugins/deja.zsh), but only where the deja binary exists: without it this
+# DOTS_SUGGEST=deja loads deja instead (the zmodule below), but only where the deja binary exists: without it this
 # still loads, so a shell never ends up with neither.
 zmodule zsh-users/zsh-autosuggestions --if '{ [[ $DOTS_SUGGEST != deja ]] || (( ! ${+commands[deja]} )) } && [[ -z "$ZSH_MINIMAL_TERMINAL" ]]'
+# deja, the same ghost text with fuzzy matching and next-command prediction (https://github.com/geo-fer/deja), in its
+# place when DOTS_SUGGEST=deja and the binary exists. --cmd sets this setup's keys first (deja binds its defaults to
+# unset ones when it loads), then sources deja's plugin; opt/plugins/deja.zsh does the rest after every module. Tests
+# set DOTS_DEJA_INIT to a sandbox, which deja.zsh loads itself: the plugin would load the live deja.
+zmodule geo-fer/deja --cmd 'source ${ZDOTDIR:-$HOME/.config/zsh}/opt/plugins/deja.zsh keys; source {}/deja.plugin.zsh' --if '[[ $DOTS_SUGGEST == deja && -z "$ZSH_MINIMAL_TERMINAL" && -z $DOTS_DEJA_INIT ]] && (( ${+commands[deja]} ))'
 
 zmodule zsh-users/zsh-history-substring-search --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # MUST be sourced after syntax-highlighting. Skip in Warp Terminal as it has enhanced history search
 zmodule romkatv/powerlevel10k --if '[[ -z "$ZSH_MINIMAL_TERMINAL" ]]'       # The prompt theme; term::prompt loads .p10k.zsh after it (https://github.com/romkatv/powerlevel10k)

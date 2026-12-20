@@ -46,3 +46,6 @@ if [ -d "$HOME/.lmstudio/bin" ]; then
   export PATH="$PATH:$HOME/.lmstudio/bin"
 fi
 
+# Deja | Predictive inline suggestions
+# https://github.com/geo-fer/deja
+export DOTS_SUGGEST=deja

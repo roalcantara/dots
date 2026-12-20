@@ -1,43 +1,59 @@
 #!/usr/bin/env zsh
-# deja: predictive ghost-text autosuggestions for zsh from its history (https://github.com/Giammarco-Ferranti/deja),
-# loaded in place of zsh-autosuggestions when DOTS_SUGGEST=deja (experiment:
-# docs/superpowers/specs/2026-12-20-deja-autosuggestions-experiment-design.md). Sourced last from
-# opt/plugins/init.zsh, after the theme (DEJA_HIGHLIGHT_STYLE) and zsh-history-filter (HISTORY_FILTER_EXCLUDE) have
-# exported what it reads.
+# deja: predictive ghost-text autosuggestions for zsh from its history (https://github.com/geo-fer/deja), loaded in
+# place of zsh-autosuggestions when DOTS_SUGGEST=deja (experiment:
+# docs/superpowers/specs/2026-12-20-deja-autosuggestions-experiment-design.md).
+#
+# Two phases, one file:
+# - `keys`: .zimrc's deja zmodule sources this with `keys` just before deja's own plugin (deja.plugin.zsh), because
+#   deja reads its key variables once, when it loads, and binds its defaults to any that are unset.
+# - no argument: opt/plugins/init.zsh sources this last, after deja has loaded, for what must follow it.
+# Tests load a sandbox's init file instead of the plugin (DOTS_DEJA_INIT, see below); the zmodule skips itself then.
+
+# KEY MAP | deja's defaults collide with this setup's keys (https://github.com/geo-fer/deja#keys): an empty value
+# leaves the key unbound, so Shift+←/→ stay the word jumps and Shift+↑ does not flip a setting every shell shares.
+# Shift+Tab cycles deja's alternatives because Tab is Lig's; Ctrl+X is the toma/prefix key here, so the per-session
+# toggle is the `deja on|off|toggle` function below instead.
+_deja_keys() {
+  export DEJA_CYCLE_KEY='^[[Z'
+  export DEJA_TOGGLE_KEY=
+  export DEJA_CYCLE_FUZZY_KEY=
+  export DEJA_CYCLE_FUZZY_BACK_KEY=
+  export DEJA_TOGGLE_EMPTY_KEY=
+  # No suggestion once the line is longer than 20 characters: the cutoff zsh-autosuggestions had
+  # (ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE).
+  export DEJA_BUFFER_MAX_SIZE=20
+}
+
+if [[ $1 == keys ]]; then
+  _deja_keys
+  unfunction _deja_keys
+  return 0
+fi
 
 # Only with the switch on, the binary installed and a full terminal: .zimrc loads zsh-autosuggestions whenever this
 # returns early (Warp, ZSH_MINIMAL_TERMINAL, gets neither), and deja's own init stands down if both load anyway.
-[[ $DOTS_SUGGEST == deja && -z $ZSH_MINIMAL_TERMINAL ]] && (( $+commands[deja] )) || return 0
+if ! [[ $DOTS_SUGGEST == deja && -z $ZSH_MINIMAL_TERMINAL ]] || (( ! $+commands[deja] )); then
+  unfunction _deja_keys
+  return 0
+fi
 
-# KEY MAP | deja's defaults collide with this setup's keys (https://github.com/Giammarco-Ferranti/deja#keys): an
-# empty value leaves the key unbound, so Shift+←/→ stay the word jumps and Shift+↑ does not flip a setting every
-# shell shares. Shift+Tab cycles deja's alternatives because Tab is Lig's; Ctrl+X is the toma/prefix key here, so the
-# per-session toggle is the `deja on|off|toggle` function below instead.
-export DEJA_CYCLE_KEY='^[[Z'
-export DEJA_TOGGLE_KEY=
-export DEJA_CYCLE_FUZZY_KEY=
-export DEJA_CYCLE_FUZZY_BACK_KEY=
-export DEJA_TOGGLE_EMPTY_KEY=
+# Tests: DOTS_DEJA_INIT names a sandbox's init file (its own socket, database and binary wrapper). deja's plugin always
+# sources ~/.local/share/deja/init.zsh, the owner's live deja, so the zmodule skips itself and this loads the sandbox's
+# with the same keys first. Everywhere else the zmodule has already loaded deja.
+if [[ -n $DOTS_DEJA_INIT ]]; then
+  _deja_keys
+  source $DOTS_DEJA_INIT
+fi
+unfunction _deja_keys
+(( $+functions[_deja_toggle] )) || return 0
 
-# No suggestion once the line is longer than 20 characters: the cutoff zsh-autosuggestions had
-# (ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE).
-export DEJA_BUFFER_MAX_SIZE=20
-
-# deja skips commands matching HISTORY_IGNORE (zsh's own whole-line pattern), not zsh-history-filter's
-# HISTORY_FILTER_EXCLUDE: quote each entry's glob characters, wrap it in *…* so it matches anywhere in the line (a
-# secret inside a pipeline too), and join with |.
+# deja skips commands matching HISTORY_IGNORE (zsh's own whole-line pattern, read each time it records a command), not
+# zsh-history-filter's HISTORY_FILTER_EXCLUDE: quote each entry's glob characters, wrap it in *…* so it matches
+# anywhere in the line (a secret inside a pipeline too), and join with |.
 _deja_ignore=("${(@)${(@b)HISTORY_FILTER_EXCLUDE}/#/*}")
 _deja_ignore=("${(@)_deja_ignore/%/*}")
 export HISTORY_IGNORE="(${(j:|:)_deja_ignore})"
 unset _deja_ignore
-
-# deja's init file: the cached one `deja init zsh` writes (DOTS_DEJA_INIT names a sandbox's file in tests), or the
-# same generation on first run before that file exists, as deja's own plugin does.
-if [[ -r ${DOTS_DEJA_INIT:-$HOME/.local/share/deja/init.zsh} ]]; then
-  source ${DOTS_DEJA_INIT:-$HOME/.local/share/deja/init.zsh}
-else
-  eval "$(deja init zsh)"
-fi
 
 # The widgets deja's own lists miss here, appended after its init assigns them: a bracketed paste and the line
 # editors clear the ghost, and vi's finds accept part of it, as zsh-autosuggestions did.

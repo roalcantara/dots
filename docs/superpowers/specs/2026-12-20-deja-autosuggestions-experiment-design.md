@@ -63,11 +63,15 @@ spec pins it: an upgrade that renames it fails that spec.
 - **Switch:** `DOTS_SUGGEST=deja` picks deja; anything else keeps zsh-autosuggestions. `.zimrc` loads
   zsh-autosuggestions only when `DOTS_SUGGEST != deja` (deja stands down when zsh-autosuggestions' functions exist).
   The switch goes away with the decision.
-- **Loader** `config/zsh/opt/plugins/deja.zsh`, sourced last from `opt/plugins/init.zsh` (after syntax highlighting,
-  before `lig::post`): returns unless the switch is on and `deja` is installed; sets the key variables above and
-  `DEJA_HIGHLIGHT_STYLE` (from the theme), `DEJA_BUFFER_MAX_SIZE` (today's 20); sources
-  `${DOTS_DEJA_INIT:-$HOME/.local/share/deja/init.zsh}` or, before that file exists, `eval "$(deja init zsh)"`, as
-  deja's own plugin file does; then appends this setup's widgets to deja's lists, which deja assigns when it loads:
+- **Loading**, as deja documents for plugin managers: `.zimrc` declares `zmodule geo-fer/deja`, whose `--cmd` sources
+  `opt/plugins/deja.zsh keys` (the key variables above and `DEJA_BUFFER_MAX_SIZE`, today's 20) and then deja's
+  `deja.plugin.zsh`, which sources `~/.local/share/deja/init.zsh` (or runs `deja init zsh` on first use). deja binds its
+  defaults to any key variable unset at that moment, so the keys phase must come first. The module skips itself when
+  `DOTS_DEJA_INIT` is set (tests): the plugin cannot be pointed at a sandbox, so `deja.zsh` then sources the sandbox's
+  init file itself, after the same keys. `DEJA_HIGHLIGHT_STYLE` comes from the theme.
+- **After deja loads**, `deja.zsh` (no argument, sourced last from `opt/plugins/init.zsh`, before `lig::post`) returns
+  unless the switch is on, `deja` is installed and the terminal is not minimal; then appends this setup's widgets to
+  deja's lists, which deja assigns when it loads, and resets deja's bound-widget count so the first prompt rebinds:
   - clear: `bracketed-paste`, `push-line-or-edit`, `up-line-or-search`, `down-line-or-search`
   - partial accept: `vi-find-next-char`, `vi-find-next-char-skip`
   - `expand-or-complete` stays ignored (deja's choice): Tab never reaches it here.
