@@ -16,7 +16,7 @@ typeset -gU path fpath
 # Where user-level installs put their commands, ahead of the system folders. go and cargo installs (brew bundle
 # `go`/`cargo` entries) land in $GOPATH/bin and $CARGO_HOME/bin, so mdschema beats macOS' /usr/bin/mdschema; brew is
 # prepended after these (below), so cargo's rustup proxies never shadow brew's `cargo`.
-path=(${XDG_LOCAL_BIN_DIR:-$HOME/.local/bin} ${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm/bin} ${PNPM_HOME:-$XDG_DATA_HOME/pnpm} /usr/local/{bin,sbin} $HOME/.turso ${GOPATH:-$XDG_DATA_HOME/go}/bin ${CARGO_HOME:-$XDG_DATA_HOME/cargo}/bin $path)
+path=(${XDG_LOCAL_BIN_DIR:-$HOME/.local/bin} ${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}/bin ${PNPM_HOME:-$XDG_DATA_HOME/pnpm} /usr/local/{bin,sbin} $HOME/.turso ${GOPATH:-$XDG_DATA_HOME/go}/bin ${CARGO_HOME:-$XDG_DATA_HOME/cargo}/bin $path)
 # }
 
 # HOMEBREW | https://docs.brew.sh/Manpage#shellenv-shell- {

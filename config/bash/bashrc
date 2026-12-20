@@ -49,7 +49,7 @@ fi
 
 # PATH; Where the shell searches for commands; set PATH so it includes user's private bin if it exists
 # cargo installs (brew bundle `cargo` entries) go to $CARGO_HOME/bin; last, so its rustup proxies never shadow `cargo`.
-export PATH="${XDG_LOCAL_BIN_DIR:-$HOME/.local/bin}:${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm/bin}:${PNPM_HOME:-$XDG_DATA_HOME/pnpm}:/usr/local/bin:/usr/local/sbin:${PATH}:${CARGO_HOME:-$XDG_DATA_HOME/cargo}/bin"
+export PATH="${XDG_LOCAL_BIN_DIR:-$HOME/.local/bin}:${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}/bin:${PNPM_HOME:-$XDG_DATA_HOME/pnpm}:/usr/local/bin:/usr/local/sbin:${PATH}:${CARGO_HOME:-$XDG_DATA_HOME/cargo}/bin"
 
 : "${HOMEBREW_PREFIX:=${HOMEBREW_PREFIX:-$(
   if [ -d /opt/homebrew ]; then

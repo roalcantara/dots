@@ -27,6 +27,15 @@ describe.skipIf(!Bun.which("zsh"))("zsh .zprofile PATH", () => {
   it("falls back to $XDG_DATA_HOME/cargo/bin", () => {
     expect(paths({ XDG_DATA_HOME: "/tmp/xdg" })).toContain("/tmp/xdg/cargo/bin");
   });
+  // `npm install -g` puts binaries in $NPM_CONFIG_PREFIX/bin (.zshenv sets the prefix), not in the prefix itself.
+  it("adds $NPM_CONFIG_PREFIX/bin, not $NPM_CONFIG_PREFIX", () => {
+    const p = paths({ NPM_CONFIG_PREFIX: "/tmp/npm", XDG_DATA_HOME: "/tmp/xdg" });
+    expect(p).toContain("/tmp/npm/bin");
+    expect(p).not.toContain("/tmp/npm");
+  });
+  it("falls back to $XDG_DATA_HOME/npm/bin", () => {
+    expect(paths({ XDG_DATA_HOME: "/tmp/xdg" })).toContain("/tmp/xdg/npm/bin");
+  });
   it("puts go and cargo installs ahead of the system dirs, so they beat macOS' same-named tools", () => {
     const p = paths({ CARGO_HOME: "/tmp/ch", GOPATH: "/tmp/gp", XDG_DATA_HOME: "/tmp/xdg" });
     expect(p.indexOf("/tmp/gp/bin")).toBeLessThan(p.indexOf("/usr/bin"));
@@ -71,5 +80,10 @@ describe("bashrc PATH", () => {
   });
   it("falls back to $XDG_DATA_HOME/cargo/bin", () => {
     expect(bashPaths({ XDG_DATA_HOME: "/tmp/xdg" }).at(-1)).toBe("/tmp/xdg/cargo/bin");
+  });
+  it("adds $NPM_CONFIG_PREFIX/bin, not $NPM_CONFIG_PREFIX", () => {
+    const p = bashPaths({ NPM_CONFIG_PREFIX: "/tmp/npm", XDG_DATA_HOME: "/tmp/xdg" });
+    expect(p).toContain("/tmp/npm/bin");
+    expect(p).not.toContain("/tmp/npm");
   });
 });

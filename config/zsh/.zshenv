@@ -116,7 +116,7 @@ fi
   # `npm config ls -l` lists every npm setting and where it comes from.
   # User config file, instead of ~/.npmrc (https://docs.npmjs.com/cli/using-npm/config#userconfig)
   export NPM_CONFIG_USERCONFIG=${NPM_CONFIG_USERCONFIG:-$XDG_CONFIG_HOME/npm/.npmrc}
-  # Where `npm install -g` puts packages: binaries in ${prefix}/bin (.zprofile puts the prefix itself on PATH, not its bin/), modules in ${prefix}/lib
+  # Where `npm install -g` puts packages: binaries in ${prefix}/bin (on PATH via .zprofile), modules in ${prefix}/lib
   export NPM_CONFIG_PREFIX=${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}
   # npm's cache and logs, instead of ~/.npm
   export NPM_CONFIG_CACHE=${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}
