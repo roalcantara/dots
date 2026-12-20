@@ -15,8 +15,11 @@ if (ZDOT !== `${HOME}/.config/zsh` && !process.env.DOTS_ZIM_HOME) {
   throw new Error(`DOTS_ZDOTDIR=${ZDOT} needs DOTS_ZIM_HOME (a zim home under $HOME), or the run rebuilds the live zim`);
 }
 export const HISTORY: string = join(mkdtempSync(join(tmpdir(), "dots-zsh-history-")), "history");
+// DOTS_SUGGEST: .profile defaults every shell to deja, which would load the owner's live deja (~/.local/share/deja);
+// test shells use zsh-autosuggestions unless a spec passes a deja sandbox's env (dejaSandbox), which overrides this.
 export const zshEnv: string[] = [
   `ZDOTDIR=${ZDOT}`,
+  "DOTS_SUGGEST=autosuggestions",
   `DOTS_HISTFILE=${HISTORY}`,
   ...(process.env.DOTS_ZIM_HOME ? [`ZIM_HOME=${process.env.DOTS_ZIM_HOME}`] : []),
 ];

@@ -17,15 +17,15 @@ ZIM_ENV=()
 # Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's. A fixed path
 # under OUT, so the HIST line of the dump is the same in the baseline and in every parity run.
 ZIM_ENV+=("DOTS_HISTFILE=$OUT/history")
-# Forward the deja experiment's switch and sandboxed init when set, so parity and baseline shells load deja under test
-# instead of dropping both with `env -i` (unset: shells behave as before).
-# deja keeps its database and daemon under the real $HOME: without a sandbox's init file, every shell started here would
-# create ~/.local/share/deja and leave a daemon running there.
-if [[ ${DOTS_SUGGEST:-} == deja && -z ${DOTS_DEJA_INIT:-} ]]; then
-  echo "zsh-verify: DOTS_SUGGEST=deja needs DOTS_DEJA_INIT (a sandbox's init.zsh), or the run writes the real deja home" >&2
-  exit 2
+# The autosuggestion engine, set outright: .profile defaults every shell to deja, and deja keeps its database and
+# daemon under the real $HOME. deja runs only with a sandbox's init file (DOTS_DEJA_INIT); otherwise zsh-autosuggestions.
+if [[ -n ${DOTS_DEJA_INIT:-} ]]; then
+  ZIM_ENV+=("DOTS_SUGGEST=${DOTS_SUGGEST:-deja}")
+else
+  [[ ${DOTS_SUGGEST:-} == deja ]] \
+                                  && echo "zsh-verify: no DOTS_DEJA_INIT (a sandbox's init.zsh): running zsh-autosuggestions, not the live deja" >&2
+  ZIM_ENV+=("DOTS_SUGGEST=autosuggestions")
 fi
-[[ -n ${DOTS_SUGGEST:-} ]] && ZIM_ENV+=("DOTS_SUGGEST=$DOTS_SUGGEST")
 [[ -n ${DOTS_DEJA_INIT:-} ]] && ZIM_ENV+=("DOTS_DEJA_INIT=$DOTS_DEJA_INIT")
 # Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start
 # with the PATH launchd gives GUI apps, the rest with none.

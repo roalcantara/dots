@@ -48,4 +48,6 @@ fi
 
 # Deja | Predictive inline suggestions
 # https://github.com/geo-fer/deja
-export DOTS_SUGGEST=deja
+# The autosuggestion engine (.zimrc): deja unless the caller chose another, as the zsh specs and zsh-verify do
+# (DOTS_SUGGEST=autosuggestions keeps zsh-autosuggestions and never loads the live deja).
+export DOTS_SUGGEST="${DOTS_SUGGEST:-deja}"
