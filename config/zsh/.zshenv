@@ -116,7 +116,7 @@ fi
   # `npm config ls -l` lists every npm setting and where it comes from.
   # User config file, instead of ~/.npmrc (https://docs.npmjs.com/cli/using-npm/config#userconfig)
   export NPM_CONFIG_USERCONFIG=${NPM_CONFIG_USERCONFIG:-$XDG_CONFIG_HOME/npm/.npmrc}
-  # Where `npm install -g` puts packages: binaries in ${prefix}/bin (on PATH via env::paths), modules in ${prefix}/lib
+  # Where `npm install -g` puts packages: binaries in ${prefix}/bin (.zprofile puts the prefix itself on PATH, not its bin/), modules in ${prefix}/lib
   export NPM_CONFIG_PREFIX=${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}
   # npm's cache and logs, instead of ~/.npm
   export NPM_CONFIG_CACHE=${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}
@@ -137,13 +137,13 @@ fi
 
 # CARGO | https://doc.rust-lang.org/cargo | https://doc.rust-lang.org/cargo/guide/cargo-home.html {
   # Rust's package manager and toolchain installer: registry cache, `cargo install` binaries (bin/, on PATH via
-  # env::paths) and installed toolchains, instead of ~/.cargo and ~/.rustup
+  # .zprofile) and installed toolchains, instead of ~/.cargo and ~/.rustup
   export CARGO_HOME=${CARGO_HOME:-$XDG_DATA_HOME/cargo}
   export RUSTUP_HOME=${RUSTUP_HOME:-$XDG_DATA_HOME/rustup}
 # }
 
 # PNPM | https://pnpm.io {
-  # pnpm's global store and global binaries (on PATH via env::paths)
+  # pnpm's global store and global binaries (on PATH via .zprofile)
   export PNPM_HOME=${PNPM_HOME:-$XDG_DATA_HOME/pnpm}
 # }
 
@@ -185,7 +185,7 @@ fi
 # }
 
 # GO | https://go.dev {
-  # Go's workspace: module cache and `go install` binaries (bin/, on PATH via env::paths), instead of ~/go
+  # Go's workspace: module cache and `go install` binaries (bin/, on PATH via .zprofile), instead of ~/go
   export GOPATH=${GOPATH:-$XDG_DATA_HOME/go}
 # }
 
