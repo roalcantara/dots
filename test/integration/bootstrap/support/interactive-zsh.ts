@@ -2,20 +2,29 @@
 // widgets and key bindings as a terminal sees them. Prints only what `script` prints.
 // DOTS_ZDOTDIR points every zsh spec at another config (a worktree's config/zsh); DOTS_ZIM_HOME at a zim home under
 // $HOME (zim::foreign skips one outside it), so a test run never rebuilds the live one.
+// DOTS_HISTFILE gives every spec shell a throwaway history file, so none reads or rewrites the owner's.
 import { expect } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const HOME = process.env.HOME as string;
 
 export const ZDOT: string = process.env.DOTS_ZDOTDIR ?? `${HOME}/.config/zsh`;
+if (ZDOT !== `${HOME}/.config/zsh` && !process.env.DOTS_ZIM_HOME) {
+  throw new Error(`DOTS_ZDOTDIR=${ZDOT} needs DOTS_ZIM_HOME (a zim home under $HOME), or the run rebuilds the live zim`);
+}
+export const HISTORY: string = join(mkdtempSync(join(tmpdir(), "dots-zsh-history-")), "history");
 export const zshEnv: string[] = [
   `ZDOTDIR=${ZDOT}`,
+  `DOTS_HISTFILE=${HISTORY}`,
   ...(process.env.DOTS_ZIM_HOME ? [`ZIM_HOME=${process.env.DOTS_ZIM_HOME}`] : []),
 ];
 
 const BEGIN = "__DOTS_BEGIN__";
 const END = "__DOTS_END__";
 
-// HISTFILE=/dev/null + SAVEHIST=0: never touch the owner's real zsh history.
+// HISTFILE=/dev/null + SAVEHIST=0 on top of DOTS_HISTFILE: the command itself saves nothing either.
 // `script` allocates a PTY so `[[ -t 0 ]]` is true and Zim's fzf module loads, as in a real terminal.
 // LIG_DISABLE=1 keeps the test shell out of Lig.
 // stdinNull: zsh starts with stdin on /dev/null inside the terminal, as powerlevel10k's instant prompt leaves it

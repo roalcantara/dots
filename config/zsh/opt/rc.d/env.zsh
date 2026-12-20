@@ -38,8 +38,14 @@ env::options() {
   # The history lives in XDG state (the Arch wiki's XDG guide location), outside the repo checkout ZDOTDIR points
   # into. Set here, not exported from .profile: an exported HISTFILE reaches bash, which would write plain lines into
   # zsh's extended-history file. Assigned outright so /etc/zshrc's ${ZDOTDIR:-$HOME}/.zsh_history never wins.
-  # HISTSIZE and SAVEHIST come from zim's environment module, which runs after this.
-  HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
+  # `typeset +x` first: a HISTFILE inherited from the environment (an old .profile exported one) stays exported when
+  # reassigned. DOTS_HISTFILE points a throwaway shell (the test suite) at another file.
+  typeset +x HISTFILE
+  HISTFILE=${DOTS_HISTFILE:-${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history}
+  # Events kept in memory and in the file. /etc/zshrc sets 2000/1000 first; zim's environment module sets these same
+  # values later, but a shell where zim fails to load would otherwise trim the file to 1000 events on exit.
+  HISTSIZE=20000
+  SAVEHIST=10000
   # Created on first use, so a shell that starts before `mise bootstrap` (a container, a fresh Mac) keeps its history.
   [[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 ${HISTFILE:h}
   setopt bang_hist              # `!` starts csh-style history expansion: `!!` is the last command, `!git` the last git

@@ -8,8 +8,14 @@ OUT="${ZSH_VERIFY_DIR:-${TMPDIR:-/tmp}/zsh-verify}"
 # DOTS_ZDOTDIR compares another config (a worktree's config/zsh); DOTS_ZIM_HOME gives it its own zim home, under $HOME
 # (zim::foreign skips one outside it), so a run never rebuilds the live one.
 ZDOT="${DOTS_ZDOTDIR:-$HOME/.config/zsh}"
+if [[ $ZDOT != "$HOME/.config/zsh" && -z ${DOTS_ZIM_HOME:-} ]]; then
+  echo "zsh-verify: DOTS_ZDOTDIR=$ZDOT needs DOTS_ZIM_HOME (a zim home under \$HOME), or the run rebuilds the live zim" >&2
+  exit 2
+fi
 ZIM_ENV=()
 [[ -n ${DOTS_ZIM_HOME:-} ]] && ZIM_ENV=("ZIM_HOME=$DOTS_ZIM_HOME")
+# Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's.
+ZIM_ENV+=("DOTS_HISTFILE=$(mktemp -d "${TMPDIR:-/tmp}/zsh-verify-history.XXXXXX")/history")
 # Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start
 # with the PATH launchd gives GUI apps, the rest with none.
 MODES=(lic ic lc c lc-inherit c-inherit)
