@@ -104,6 +104,29 @@
   # Blue current directory.
   typeset -g POWERLEVEL9K_DIR_FOREGROUND=$blue
 
+  # Shortened directory, as fish and starship show it, settings from p10k's Lean config (config/p10k-lean.zsh):
+  # each parent folder becomes its shortest unique prefix, so the shortened path still Tab-completes to the original.
+  typeset -g POWERLEVEL9K_SHORTEN_STRATEGY=truncate_to_unique
+  # No symbol in place of the removed letters.
+  typeset -g POWERLEVEL9K_SHORTEN_DELIMITER=
+  # Anchors are never shortened: the first folder, the last POWERLEVEL9K_SHORTEN_DIR_LENGTH ones, and any folder that
+  # holds one of these files (a repo or project root), shown in bold.
+  typeset -g POWERLEVEL9K_DIR_ANCHOR_BOLD=true
+  local anchor_files=(
+    .bzr .citc .git .hg .svn .terraform CVS .shorten_folder_marker
+    .tool-versions .mise.toml .node-version .python-version .go-version .ruby-version .lua-version .java-version
+    .perl-version .php-version
+    Cargo.toml composer.json go.mod package.json stack.yaml
+  )
+  typeset -g POWERLEVEL9K_SHORTEN_FOLDER_MARKER="(${(j:|:)anchor_files})"
+  # Keep the folders above the outermost anchor (false: the path starts at ~ or /, not at the repo).
+  typeset -g POWERLEVEL9K_DIR_TRUNCATE_BEFORE_MARKER=false
+  # The last folder stays whole.
+  typeset -g POWERLEVEL9K_SHORTEN_DIR_LENGTH=1
+  # 0: always shorten, whatever the path's length or the terminal's width (fish's behaviour; p10k's Lean default
+  # shortens only past 80 columns).
+  typeset -g POWERLEVEL9K_DIR_MAX_LENGTH=0
+
   # Context format when root: user@host. The first part white, the rest grey.
   typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE="%F{$white}%n%f%F{$grey}@%m%f"
   # Context format when not root: user@host. The whole thing grey.

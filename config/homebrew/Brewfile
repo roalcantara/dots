@@ -21,6 +21,7 @@ brew "jq"
 brew "neovim"
 brew "mise"
 brew "git-delta"
+brew "deja"  # Predictive ghost-text autosuggestions for zsh (experiment; the container check needs it)
 
 # Desktop and up below.
 return if profile == "container"

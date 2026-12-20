@@ -10,6 +10,7 @@ export GLOW_STYLE=dark
 export FZF_THEME_OPTS="--color=bg:#1F2335 --color=fg:#C0CAF5 --color=hl:#2AC3DE --color=bg+:#2E3C64 --color=fg+:#C0CAF5 --color=hl+:#2AC3DE --color=info:#545C7E --color=prompt:#2AC3DE --color=pointer:#FF007C --color=marker:#FF007C --color=spinner:#FF007C --color=header:#FF9E64 --color=selected-bg:#3B4261 --color=border:#29A4BD --color=label:#C0CAF5 --color=list-bg:#1F2335 --color=input-bg:#292E42 --color=preview-bg:#1F2335 --color=list-border:#29A4BD --color=input-border:#29A4BD --color=preview-border:#29A4BD --color=list-label:#C0CAF5 --color=preview-label:#C0CAF5"
 
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565F89"
+export DEJA_HIGHLIGHT_STYLE="fg=#565F89"
 
 # The Option key hint (config/zsh/opt/keybindings/keys-hint.zsh): dim rounded chips, as ghost as an autosuggestion.
 # Key on bg_highlight in dark5, the chip's rounded ends in bg_highlight, labels in comment.
