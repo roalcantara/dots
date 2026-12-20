@@ -306,6 +306,7 @@ xc add | xc show <id> | xc done <id>          # add, read, close a task
 # ── Miscellaneous terminal commands ───────────────────────────────────────────────────────────────
 LIG_DISABLE=1 zsh                             # a shell without Lig's popup
 gomi --restore                                # bring back a file deleted by mistake
+yb --help                                     # yabai actions for the fn layer (roalcantara/yb)
 
 # ── Terminal helpers (config/bin, on PATH as ~/.local/bin) ────────────────────────────────────────
 dots env | path | fpath | cdpath | xdg        # environment diagnostics (not `mise run dots`)
@@ -322,7 +323,6 @@ xc-sec --help                                 # redact sensitive information in 
 recase <file> --kebab                         # rename to a naming convention
 barrel ./src -r                               # generate barrel (index.ts) exports
 gen <command>                                 # a zsh completion from a command's --help
-yb --help                                     # yabai actions for the fn layer
 helpers --help                                # general helper utilities
 ```
 
