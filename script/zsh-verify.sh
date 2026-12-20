@@ -17,6 +17,10 @@ ZIM_ENV=()
 # Every shell it starts writes a throwaway history (env::options reads DOTS_HISTFILE), never the owner's. A fixed path
 # under OUT, so the HIST line of the dump is the same in the baseline and in every parity run.
 ZIM_ENV+=("DOTS_HISTFILE=$OUT/history")
+# Forward the deja experiment's switch and sandboxed init when set, so parity and baseline shells load deja under test
+# instead of dropping both with `env -i` (unset: shells behave as before).
+[[ -n ${DOTS_SUGGEST:-} ]] && ZIM_ENV+=("DOTS_SUGGEST=$DOTS_SUGGEST")
+[[ -n ${DOTS_DEJA_INIT:-} ]] && ZIM_ENV+=("DOTS_DEJA_INIT=$DOTS_DEJA_INIT")
 # Interactive shells get the full dump; the shells apps and scripts start get the environment only. *-inherit start
 # with the PATH launchd gives GUI apps, the rest with none.
 MODES=(lic ic lc c lc-inherit c-inherit)

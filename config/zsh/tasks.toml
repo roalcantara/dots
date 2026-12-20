@@ -11,7 +11,9 @@ description = "Check zsh syntax and parity against the captured baseline"
 run = ["./script/zsh-verify.sh syntax", "./script/zsh-verify.sh parity"]
 
 ["zsh:bench"]
-description = "Benchmark zsh startup across terminal contexts"
+description = "Benchmark zsh startup across terminal contexts (DOTS_SUGGEST=deja benches deja)"
+# Pass the switch through from the caller when set; unset still runs zsh-autosuggestions (no engine forced).
+env = { DOTS_SUGGEST = '{{ env.DOTS_SUGGEST | default(value="") }}' }
 run = "./script/zsh-verify.sh bench"
 
 # Tab completion for every config/bin script with a #USAGE spec. The spec is

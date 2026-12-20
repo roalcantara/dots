@@ -106,13 +106,15 @@ const zshLiteral = (s: string): string => {
   return `${out}'`;
 };
 
-// What a widget probe read at the end of a key session: the terminal before the probe and the two line-editor
-// variables `BUFFER` and `POSTDISPLAY` after it. `screen` has ANSI escapes and carriage returns stripped.
+// What a widget probe read at the end of a key session: the terminal before the probe and the line-editor
+// variables `BUFFER` and `POSTDISPLAY` after it. `screen` has ANSI escapes and carriage returns stripped; when the
+// caller passed `measure`, `latencyMs` is the time from writing that step to the terminal output showing `until`.
 export interface KeySessionResult {
   screen: string;
   buffer: string;
   postdisplay: string;
   highlights: string[];
+  latencyMs?: number;
 }
 
 // A login shell at its prompt seeded with `history`, driven key by key through zsh's zpty module. Each string step
@@ -120,17 +122,20 @@ export interface KeySessionResult {
 // key sequence (`\e[199~`) writes BUFFER and POSTDISPLAY to a temp file between markers, so tests can read the line
 // editor state, not just what happened to be painted. `screen` is the stripped terminal output produced before the
 // probe key was sent. The shell gets this repo's ZDOTDIR/ZIM_HOME and a throwaway history file holding `history`;
-// `env` adds the engine switch (and a deja sandbox) exactly as interactiveZsh does.
+// `env` adds the engine switch (and a deja sandbox) exactly as interactiveZsh does. With `measure`, the named step
+// is timed from its write to the first terminal output containing `until` (the painted ghost, or any echoed text).
 export const keySession = ({
   env = {},
   history,
   steps,
+  measure,
   cwd = HOME,
   timeoutMs = 15000,
 }: {
   env?: Record<string, string>;
   history: string[];
   steps: (string | { wait: number })[];
+  measure?: { step: number; until: string };
   cwd?: string;
   timeoutMs?: number;
 }): KeySessionResult => {
@@ -164,19 +169,31 @@ export const keySession = ({
   ].join(" ");
 
   const stepCode = steps
-    .map((step) =>
-      typeof step === "string"
-        ? `    zpty -w -n z ${zshLiteral(step)}\n    drain 0.04`
-        : `    drain ${(step.wait / 1000).toFixed(3)}`,
-    )
+    .map((step, i) => {
+      if (typeof step !== "string") return `    drain ${(step.wait / 1000).toFixed(3)}`;
+      if (measure?.step === i) {
+        return `    t0=$EPOCHREALTIME
+    zpty -w -n z ${zshLiteral(step)}
+    mend=$(( EPOCHREALTIME + 2 ))
+    while (( EPOCHREALTIME < mend )); do
+      if zpty -r -t z chunk 2>/dev/null; then
+        out+=$chunk
+        [[ $out == *${shellQuote(measure.until)}* ]] && { measured=$(( (EPOCHREALTIME - t0) * 1000 )); break; }
+      else sleep 0.002; fi
+    done
+    drain 0.04`;
+      }
+      return `    zpty -w -n z ${zshLiteral(step)}\n    drain 0.04`;
+    })
     .join("\n");
 
   const driver = `
     zmodload zsh/zpty || exit 1
+    zmodload zsh/datetime || exit 1
     cd -- "$1" || exit 1
     zpty -b z "env -i $2 zsh -il"
     typeset -F SECONDS=0
-    out= chunk=
+    out= chunk= measured=
     drain() {
       local -F end=$(( SECONDS + $1 ))
       while (( SECONDS < end )); do
@@ -212,6 +229,7 @@ export const keySession = ({
     zpty -w z 'exit'
     drain 0.3
     zpty -d z 2>/dev/null
+    [[ -n $measured ]] && print -r -- "DOTS_LATENCY $measured"
     print -rn -- "$screen"`;
 
   try {
@@ -219,8 +237,14 @@ export const keySession = ({
       ["zsh", "-f", "-c", driver, "drv", cwd, envWords, probeFile],
       { stdout: "pipe", stderr: "pipe", env: { HOME }, timeout: timeoutMs },
     );
-    const screen = p.stdout
-      .toString()
+    let stdout = p.stdout.toString();
+    let latencyMs: number | undefined;
+    if (stdout.startsWith("DOTS_LATENCY ")) {
+      const nl = stdout.indexOf("\n");
+      latencyMs = Number(stdout.slice("DOTS_LATENCY ".length, nl));
+      stdout = stdout.slice(nl + 1);
+    }
+    const screen = stdout
       .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "")
       .replace(/\x1b\][^\x07]*(\x07|\x1b\\)/g, "")
       .replace(/\x1b[=>]/g, "")
@@ -235,7 +259,7 @@ export const keySession = ({
     buffer = b;
     postdisplay = pd;
     highlights = hl.filter((line) => line.length > 0);
-    return { screen, buffer, postdisplay, highlights };
+    return { screen, buffer, postdisplay, highlights, ...(latencyMs !== undefined ? { latencyMs } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
