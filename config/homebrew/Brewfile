@@ -142,6 +142,7 @@ brew "gofumpt"  # Go code formatter
 brew "hadolint"  # Dockerfile linter
 brew "libyaml"  # YAML parser
 brew "yamllint"  # YAML linter
+brew "check-jsonschema"  # Validates YAML against a JSON Schema (hk `agents-schema`)
 brew "taplo"  # TOML linter and formatter
 brew "markdownlint-cli"  # Markdown linter
 brew "markdownlint-cli2"  # Markdown linter

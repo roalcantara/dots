@@ -74,6 +74,12 @@ local stagingLinters = new Mapping<String, Step> {
     check = "taplo check {{files}}"
     exclude = exclude_vendors
   }
+  // Subagent sources (docs/AGENTS-SETUP.md). The schema itself is checked too.
+  ["agents-schema"] {
+    glob  = List("config/agents/agents/*.yaml", "config/agents/agents/agent.schema.json")
+    check = "check-jsonschema --check-metaschema config/agents/agents/agent.schema.json && check-jsonschema --schemafile config/agents/agents/agent.schema.json config/agents/agents/*.yaml"
+    exclude = exclude_vendors
+  }
   // Only `mise lsp` reports deprecated-key; this keeps the editor's Problems panel at zero.
   ["mise-diagnostics"] {
     glob  = List("mise.toml", "config/mise/**/*.toml", "config/bin/mise.toml")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Subagents: config/mise/conf.d/agents.toml renders config/agents/agents/<name>.{toml,md} for each coding tool. The
+// Subagents: config/mise/conf.d/agents.toml renders config/agents/agents/<name>.yaml for each coding tool. The
 // specs apply the real config in a throwaway home, so nothing of the machine's own setup is read or written.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -39,20 +39,21 @@ type Rule = { action: string; resource: string; effect: string };
 type Source = {
   description: string;
   access: string;
+  instructions: string;
   deny_shell?: string[];
   claude?: { model?: string };
   opencode?: { model?: string; permissions?: Rule[] };
   codex?: { model?: string };
 };
-const read = (file: string) => Bun.TOML.parse(readFileSync(file, "utf8")) as unknown as Source;
+const read = (file: string) => Bun.YAML.parse(readFileSync(file, "utf8")) as Source;
 const CLAUDE_TOOLS: Record<string, string | undefined> = {
   "read-only": "Read, Grep, Glob",
   shell: "Bash, Read, Grep, Glob",
   full: undefined,
 };
 
-function check(name: string, source: Source, instructions: string) {
-  const { description, deny_shell = [] } = source;
+function check(name: string, source: Source) {
+  const { description, instructions, deny_shell = [] } = source;
   const access = source.access in CLAUDE_TOOLS ? source.access : "read-only";
   const deny = (action: string, resource = "*") => ({ action, resource, effect: "deny" });
 
@@ -111,60 +112,43 @@ beforeAll(() => {
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 describe("generated subagents", () => {
-  it("lists every agent in config/agents/agents, each with settings and instructions", () => {
-    const stems = (ext: string) => readdirSync(SOURCES).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).sort();
-    expect([...LISTED].sort()).toEqual(stems(".toml"));
-    expect(stems(".md")).toEqual(stems(".toml"));
-    for (const name of LISTED) {
-      expect(readFileSync(join(SOURCES, `${name}.md`), "utf8").trim().length, `${name}.md is empty`).toBeGreaterThan(100);
-    }
+  it("lists every agent in config/agents/agents", () => {
+    const names = readdirSync(SOURCES).filter((f) => f.endsWith(".yaml")).map((f) => f.slice(0, -5));
+    expect([...LISTED].sort()).toEqual(names.sort());
   });
 
   for (const name of LISTED) {
-    describe(name, () => {
-      const source = read(join(SOURCES, `${name}.toml`));
-      const instructions = readFileSync(join(SOURCES, `${name}.md`), "utf8");
-
-      it("sets a known access level and patterns the hook can quote", () => {
-        expect(Object.keys(CLAUDE_TOOLS)).toContain(source.access);
-        for (const p of source.deny_shell ?? []) expect(p).not.toContain("'");
-      });
-
-      it("renders each tool's file with the instructions unchanged", () => {
-        check(name, source, instructions);
-      });
-    });
+    it(`renders ${name} for each tool with its instructions unchanged`, () => check(name, read(join(SOURCES, `${name}.yaml`))));
   }
 
   it("translates every access level, extra rules, and an unknown level as read-only", () => {
     const extra = [{ action: "webfetch", resource: "*", effect: "deny" }];
+    // Text a quoted string would mangle: every tool must get it as written.
+    const instructions = "Do it.\n\n- Keep \"quotes\", 'single' ones, ''' and \"\"\", `code`, C:\\path, {{ braces }} and #.\n";
     const samples: Record<string, Source> = {
-      full: { description: "Full: all tools", access: "full" },
-      "full-extra": { description: "Full", access: "full", opencode: { permissions: extra } },
-      "full-deny": { description: "Full", access: "full", deny_shell: ["rm *"] },
-      shell: { description: "Shell", access: "shell", codex: { model: "some-model" } },
-      typo: { description: "Typo", access: "raed-only" },
+      full: { description: "Full: all tools", access: "full", instructions },
+      "full-extra": { description: "Full", access: "full", instructions, opencode: { permissions: extra } },
+      "full-deny": { description: "Full", access: "full", instructions, deny_shell: ["rm *"] },
+      shell: { description: "Shell", access: "shell", instructions, codex: { model: "some-model" } },
+      typo: { description: "Typo", access: "raed-only", instructions },
     };
     const conf = join(home, ".config/mise/conf.d/agents.toml");
     const original = readFileSync(conf, "utf8");
     try {
       writeFileSync(conf, original.replace(/^for_each = .*$/m, `for_each = ${JSON.stringify(Object.keys(samples))}`));
       for (const [name, s] of Object.entries(samples)) {
-        const inline = (o: object) => `{ ${Object.entries(o).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(", ")} }`;
-        const lines = [`description = ${JSON.stringify(s.description)}`, `access = "${s.access}"`];
-        if (s.deny_shell) lines.push(`deny_shell = ${JSON.stringify(s.deny_shell)}`);
-        if (s.codex) lines.push("[codex]", `model = "${s.codex.model}"`);
-        if (s.opencode?.permissions) lines.push("[opencode]", `permissions = [${s.opencode.permissions.map(inline).join(", ")}]`);
-        writeFileSync(join(dots, `config/agents/agents/${name}.toml`), `${lines.join("\n")}\n`);
-        writeFileSync(join(dots, `config/agents/agents/${name}.md`), "Do it.\n");
+        const { instructions: text, ...settings } = s;
+        const block = text.trimEnd().split("\n").map((l) => (l ? `  ${l}` : l)).join("\n");
+        const head = Object.entries(settings).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join("\n");
+        writeFileSync(join(dots, `config/agents/agents/${name}.yaml`), `${head}\ninstructions: |\n${block}\n`);
       }
       const r = run([MISE, "bootstrap", "files", "apply", "--yes"]);
       expect(r.code, r.out).toBe(0);
-      for (const [name, s] of Object.entries(samples)) check(name, s, "Do it.\n");
+      for (const [name, s] of Object.entries(samples)) check(name, s);
     } finally {
       writeFileSync(conf, original);
       for (const name of Object.keys(samples)) {
-        for (const ext of ["toml", "md"]) rmSync(join(dots, `config/agents/agents/${name}.${ext}`), { force: true });
+        rmSync(join(dots, `config/agents/agents/${name}.yaml`), { force: true });
       }
     }
   }, 60_000);
@@ -179,7 +163,7 @@ describe("generated subagents", () => {
 
   it("removes a dropped agent's files, and never one written by hand", () => {
     const gone = paths("gone");
-    for (const f of Object.values(gone)) writeFileSync(f, "---\n# Generated from config/agents/agents/gone.*: edit those\n---\n");
+    for (const f of Object.values(gone)) writeFileSync(f, "---\n# Generated from config/agents/agents/gone.yaml: edit that\n---\n");
     const mine = paths("mine");
     for (const f of Object.values(mine)) writeFileSync(f, "---\nname: mine\n---\n");
     const r = run(["bash", "-c", TASK]);
@@ -197,9 +181,47 @@ describe("generated subagents", () => {
   });
 });
 
+describe("agent.schema.json", () => {
+  const SCHEMA = join(SOURCES, "agent.schema.json");
+  const valid = {
+    description: "Does one small job for the specs, and nothing else.",
+    access: "shell",
+    deny_shell: ["git push *"],
+    instructions: "Do the job, then report what you did. ".repeat(4),
+  };
+  const lint = (agent: object) => {
+    const file = join(home, "agent.yaml");
+    writeFileSync(file, JSON.stringify(agent)); // JSON is YAML
+    const p = Bun.spawnSync(["check-jsonschema", "--schemafile", SCHEMA, file], { stdout: "pipe", stderr: "pipe" });
+    return { code: p.exitCode, out: p.stdout.toString() + p.stderr.toString() };
+  };
+
+  it("accepts a valid agent", () => expect(lint(valid)).toMatchObject({ code: 0 }));
+
+  const bad: Record<string, object> = {
+    "an unknown access level": { access: "raed-only" },
+    "an unknown key": { acess: "shell" },
+    "a short description": { description: "Commits." },
+    "empty instructions": { instructions: "" },
+    "deny_shell on an agent without a shell": { access: "read-only" },
+    "a pattern that does not start with a command": { deny_shell: ["*--amend*"] },
+    "a pattern the hook cannot quote": { deny_shell: ["git commit -m 'x'"] },
+    "an OpenCode model without a provider": { opencode: { model: "haiku" } },
+    "a Claude Code model with a provider": { claude: { model: "opencode/claude-haiku-5-5" } },
+    "an unknown permission effect": { opencode: { permissions: [{ action: "edit", resource: "*", effect: "block" }] } },
+  };
+  for (const [name, change] of Object.entries(bad)) {
+    it(`rejects ${name}`, () => {
+      const r = lint({ ...valid, ...change });
+      expect(r.code).toBe(1);
+      expect(r.out).toContain("Schema validation errors");
+    });
+  }
+});
+
 describe("deny-shell hook", () => {
   const HOOK = join(REPO, "config/agents/hooks/deny-shell.sh");
-  const patterns = read(join(SOURCES, "committer.toml")).deny_shell!;
+  const patterns = read(join(SOURCES, "committer.yaml")).deny_shell!;
   const hook = (stdin: string, args = patterns) => {
     const p = Bun.spawnSync([HOOK, ...args], { stdin: Buffer.from(stdin), stdout: "pipe", stderr: "pipe" });
     return { code: p.exitCode, err: p.stderr.toString() };

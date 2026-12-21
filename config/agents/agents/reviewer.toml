@@ -1,2 +1,0 @@
-description = "Reviews code for best practices and potential issues. Read-only and without a shell: name the files to review, and paste the diff when the review is about a change."
-access = "read-only"

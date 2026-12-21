@@ -26,8 +26,8 @@ conversation, so tell it what it cannot see in the files, such as the reason for
 
 ```mermaid
 flowchart LR
-  toml["name.toml<br/>description, access,<br/>settings per tool"] --> mise["agents.toml<br/>one template per tool"]
-  md["name.md<br/>instructions"] --> mise
+  yaml["name.yaml<br/>description, access, instructions"] --> mise["agents.toml<br/>one template per tool"]
+  schema["agent.schema.json"] -. checks .-> yaml
   mise --> claude["config/claude/agents/name.md"]
   mise --> opencode["config/opencode/agents/name.md"]
   mise --> codex["~/.codex/agents/name.toml"]
@@ -41,31 +41,37 @@ They are git-ignored, and each starts with a `# Generated from` line. Edit the s
 
 ## Add an agent
 
-1. Write `config/agents/agents/<name>.toml`:
+1. Write `config/agents/agents/<name>.yaml`:
 
-   ```toml
-   description = "What it does and when to use it. The calling model chooses by this text."
-   access = "read-only"                     # or "shell", "full"; see Permissions
-   deny_shell = ["git push *"]              # optional
+   ```yaml
+   # yaml-language-server: $schema=./agent.schema.json
+   description: What it does and when to use it. The calling model chooses by this text.
+   access: shell                            # or read-only, full; see Permissions
+   deny_shell:                              # optional
+     - git push *
 
-   [claude]                                 # each tool's table is optional
-   model = "haiku"
+   claude:                                  # each tool's settings are optional
+     model: haiku
+   opencode:
+     model: opencode/claude-haiku-5-5       # always provider/model
+     permissions:                           # extra OpenCode rules, added last
+       - { action: webfetch, resource: "*", effect: deny }
+   codex:
+     model: <a Codex model>
 
-   [opencode]
-   model = "opencode/claude-haiku-5-5"      # always provider/model
-   permissions = [                          # extra OpenCode rules, added last
-     { action = "webfetch", resource = "*", effect = "deny" },
-   ]
-
-   [codex]
-   model = "<a Codex model>"
+   instructions: |
+     You do one job...
    ```
 
-2. Write the instructions in `config/agents/agents/<name>.md`. All tools get the same text, so name no tool's commands.
-3. Add `<name>` to `for_each` in `agents.toml`.
-4. Run `mise run agents:apply`, then `mise run -C test integration bootstrap agents-generated`.
+   The first line gives your editor completion and errors from
+   [`agent.schema.json`](../config/agents/agents/agent.schema.json), which holds every rule. The `agents-schema` step of
+   `hk check` and the pre-commit hook apply the same schema. The instructions are Markdown and need no quoting. All
+   tools get the same text, so name no tool's own commands.
 
-To remove an agent, delete its two files and its name in `for_each`, then run `mise run agents:apply`. It deletes the
+2. Add `<name>` to `for_each` in `agents.toml`.
+3. Run `mise run agents:apply`, then `mise run -C test integration bootstrap agents-generated`.
+
+To remove an agent, delete its file and its name in `for_each`, then run `mise run agents:apply`. It deletes the
 generated files too, but only those with the `# Generated from` line.
 
 ## Add a tool
@@ -84,7 +90,7 @@ Declare what an agent may do once; each template translates it:
 | `shell` | the same and `Bash` | denies `edit` and `subagent` | instructions only |
 | `full` | every tool | no extra rules | the session's permissions |
 
-An unknown value is treated as `read-only`. `shell` does not mean "no edits": a shell command can still change files.
+The schema rejects any other value; if one slips through, it counts as `read-only`. `shell` does not mean "no edits": a shell command can still change files.
 
 `deny_shell` lists commands the agent may not run. `*` matches anything, and `git push *` also matches a bare
 `git push`. OpenCode has rules for this. Claude Code runs

@@ -27,8 +27,8 @@ for f in "$root"/config/claude/agents/*.md "$root"/config/opencode/agents/*.md "
   [ -f "$f" ] || continue
   name="$(basename "${f%.*}")"
   grep -q "^# Generated from config/agents/agents/$name\." "$f" || continue
-  [ -f "$root/config/agents/agents/$name.toml" ] && continue
+  [ -f "$root/config/agents/agents/$name.yaml" ] && continue
   rm "$f"
-  echo "agents: removed $f (no config/agents/agents/$name.toml)"
+  echo "agents: removed $f (no config/agents/agents/$name.yaml)"
 done
 '''

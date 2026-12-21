@@ -1,6 +1,6 @@
-# Subagents for every coding tool, from one source each: config/agents/agents/<name>.toml (description and settings per
-# tool) and <name>.md (instructions). Each tool wants its own format, so there is one template per tool, shared by all
-# agents. docs/AGENTS-SETUP.md explains how to add an agent or a tool; `mise run agents:apply` applies a change.
+# Subagents for every coding tool, from one source each: config/agents/agents/<name>.yaml (its rules are in
+# agent.schema.json there). Each tool wants its own format, so there is one template per tool, shared by all agents.
+# docs/AGENTS-SETUP.md explains how to add an agent or a tool; `mise run agents:apply` applies a change.
 #
 # mise writes these before it links the dotfiles, so the Claude Code and OpenCode files go to the checkout, where
 # ~/.claude/agents and ~/.config/opencode already point. They are git-ignored there.
@@ -17,10 +17,9 @@ for_each = ["committer", "lookup", "reviewer"]
 [bootstrap.repeat.agents.files."{{ vars.dots }}/config/claude/agents/{{ repeat.item }}.md"]
 template = true
 content = '''
-{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
-{% set a = read_toml(path=src ~ ".toml") -%}
+{% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
 ---
-# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+# Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
 name: {{ repeat.item }}
 description: {{ a.description | json_encode() }}
 {% if a.access == "shell" %}tools: Bash, Read, Grep, Glob
@@ -35,15 +34,14 @@ hooks:
           command: {{ ("'" ~ hook ~ "' '" ~ (a.deny_shell | join(sep="' '")) ~ "'") | json_encode() }}
 {% endif %}---
 
-{{ read_file(path=src ~ ".md") }}'''
+{{ a.instructions }}'''
 
 [bootstrap.repeat.agents.files."{{ vars.dots }}/config/opencode/agents/{{ repeat.item }}.md"]
 template = true
 content = '''
-{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
-{% set a = read_toml(path=src ~ ".toml") -%}
+{% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
 ---
-# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+# Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
 description: {{ a.description | json_encode() }}
 mode: subagent
 {% if a.opencode is defined and a.opencode.model is defined %}model: {{ a.opencode.model }}
@@ -55,17 +53,16 @@ mode: subagent
 {% endfor %}{% endif %}{% if a.opencode is defined and a.opencode.permissions is defined %}{% for p in a.opencode.permissions %}  - { action: {{ p.action | json_encode() }}, resource: {{ p.resource | json_encode() }}, effect: {{ p.effect }} }
 {% endfor %}{% endif %}---
 
-{{ read_file(path=src ~ ".md") }}'''
+{{ a.instructions }}'''
 
 # Codex agents inherit the session's permissions, so `access` and `deny_shell` have no equivalent here.
 [bootstrap.repeat.agents.files."~/.codex/agents/{{ repeat.item }}.toml"]
 template = true
 content = '''
-{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
-{% set a = read_toml(path=src ~ ".toml") -%}
-# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+{% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+# Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
 name = {{ repeat.item | json_encode() }}
 description = {{ a.description | json_encode() }}
 {% if a.codex is defined and a.codex.model is defined %}model = {{ a.codex.model | json_encode() }}
-{% endif %}developer_instructions = {{ read_file(path=src ~ ".md") | json_encode() }}
+{% endif %}developer_instructions = {{ a.instructions | json_encode() }}
 '''

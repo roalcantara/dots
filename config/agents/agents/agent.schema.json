@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Subagent",
+  "description": "One subagent, generated for each coding tool by config/mise/conf.d/agents.toml. Guide: docs/AGENTS-SETUP.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "access", "instructions"],
+  "properties": {
+    "description": {
+      "type": "string",
+      "description": "What the agent does and when to use it. The calling model chooses an agent by this text.",
+      "minLength": 40,
+      "maxLength": 500,
+      "pattern": "^[^\\n]+$"
+    },
+    "access": {
+      "description": "What the agent may do, translated for each tool. Codex agents inherit the session's permissions instead.",
+      "enum": ["read-only", "shell", "full"]
+    },
+    "deny_shell": {
+      "type": "array",
+      "description": "Shell commands the agent may not run. `*` matches anything; `git push *` also matches a bare `git push`. A safety net, not a sandbox.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "description": "Start with the command, so text that only mentions a flag passes. No single quotes: the Claude Code hook uses them.",
+        "pattern": "^[^*'\\s][^'\\n]*$"
+      }
+    },
+    "instructions": {
+      "type": "string",
+      "description": "The agent's system prompt, in Markdown. Every tool gets the same text, so name no tool's own commands.",
+      "minLength": 100
+    },
+    "claude": {
+      "type": "object",
+      "description": "Claude Code settings.",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "An alias or a full model ID. Without it, Claude Code chooses.",
+          "pattern": "^(sonnet|opus|haiku|fable|inherit|claude-[a-z0-9.-]+)$"
+        }
+      }
+    },
+    "opencode": {
+      "type": "object",
+      "description": "OpenCode settings.",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "provider/model, with an optional #variant. OpenCode skips an agent whose model has another form.",
+          "pattern": "^[^/#\\s]+/[^#\\s]+(#[^#\\s]+)?$"
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Extra rules, added after those from `access` and `deny_shell`. The last matching rule wins.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "resource", "effect"],
+            "properties": {
+              "action": { "type": "string", "minLength": 1 },
+              "resource": { "type": "string", "minLength": 1 },
+              "effect": { "enum": ["allow", "ask", "deny"] }
+            }
+          }
+        }
+      }
+    },
+    "codex": {
+      "type": "object",
+      "description": "Codex settings.",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "A Codex model. Without it, the agent uses the session's.",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "if": { "required": ["access"], "properties": { "access": { "const": "read-only" } } },
+  "then": { "not": { "required": ["deny_shell"] } }
+}
