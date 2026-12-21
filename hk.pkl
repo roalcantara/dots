@@ -82,11 +82,32 @@ local stagingLinters = new Mapping<String, Step> {
   }
 }
 
+// Commit messages follow docs/CONTRIBUTING.md section 2; the rules are in .quick-commitlint.json.
+local commitMessageLinters = new Mapping<String, Step> {
+  ["conventional-commit"] {
+    // Messages git writes itself (merge, revert, fixup) are exempt. quick-commitlint reads the file as is, so drop what
+    // git drops (the `commit -v` diff and comments) first, and shorten URLs, which the line limit exempts.
+    check = #"""
+      {% raw %}
+      f="{% endraw %}{{commit_msg_file}}{% raw %}"
+      msg=$(sed -E -e '/^# -+ >8 -+$/,$d' -e '/^#/d' -e 's#https?://[^[:space:]]+#URL#g' "$f" | sed -e '/./,$!d')
+      case "$msg" in
+        Merge\ *|Revert\ *|Reapply\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+      esac
+      printf '%s\n' "$msg" | quick-commitlint --config .quick-commitlint.json
+      {% endraw %}
+      """#
+  }
+}
+
 hooks {
   ["pre-commit"] {
     fix   = true
     stash = "git"
     steps = stagingLinters
+  }
+  ["commit-msg"] {
+    steps = commitMessageLinters
   }
   ["fix"] {
     fix   = true

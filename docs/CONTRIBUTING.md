@@ -34,7 +34,7 @@ g() { git -c filter.sops.clean=cat -c filter.sops.smudge=cat "$@"; }
 
 ## 2. Commit message conventions
 
-Commit messages follow the Conventional Commits specification. No hook enforces it: keep to the format below by hand.
+Commit messages follow the Conventional Commits specification. The `commit-msg` hook in `hk.pkl` checks every message with `quick-commitlint` and blocks the commit when a rule in `.quick-commitlint.json` fails; rules 5 and 7 below are yours to keep. Install the hooks with `mise run setup:hooks`. Merges, reverts and fixups that git writes are exempt.
 
 ### Format
 
