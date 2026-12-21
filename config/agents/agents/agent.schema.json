@@ -31,7 +31,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "description": "Start with the command, so text that only mentions a flag passes. No single quotes: the Claude Code hook uses them.",
+        "description": "Start with the command, so text that only mentions a flag passes. No single quotes: the hook command uses them.",
         "pattern": "^[^*'\\s][^'\\n]*$"
       }
     },
@@ -76,6 +76,17 @@
               "effect": { "enum": ["allow", "ask", "deny"] }
             }
           }
+        }
+      }
+    },
+    "antigravity": {
+      "type": "object",
+      "description": "Antigravity settings.",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "description": "A tier, not an ID from `agy models`: with any other value Antigravity skips the agent silently. It applies when the agent runs as a subagent; `agy --agent` uses the session's model.",
+          "enum": ["inherit", "flash_lite", "flash", "pro"]
         }
       }
     },

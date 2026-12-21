@@ -16,7 +16,7 @@ mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `confi
 | --- | --- |
 | `vars.yaml` | Hard-coded bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting |
 | `bootstrap.toml` | Machine setup: directories, system files, login shell, the phase hooks, and `vars.yaml` loading |
-| `agents.toml` | Subagents generated for Claude Code, OpenCode and Codex from `config/agents/agents` ([`AGENTS-SETUP.md`](AGENTS-SETUP.md)) |
+| `agents.toml` | Subagents generated for Claude Code, OpenCode, Codex and Antigravity from `config/agents/agents` ([`AGENTS-SETUP.md`](AGENTS-SETUP.md)) |
 | `dotfiles.toml` | Symlinks (`[dotfile_groups.config]` for `~/.config/<name>`, plus plain `[dotfiles]` entries outside it) |
 | `macos.toml` | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders) |
 | `system.toml` | Linux apt packages needed before Homebrew |

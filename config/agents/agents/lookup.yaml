@@ -10,6 +10,8 @@ claude:
   model: haiku
 opencode:
   model: opencode/claude-haiku-5-5
+antigravity:
+  model: flash_lite
 
 instructions: |
   You find things and report them. You cannot change files.

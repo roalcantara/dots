@@ -24,6 +24,8 @@ claude:
   model: haiku
 opencode:
   model: opencode/claude-haiku-5-5
+antigravity:
+  model: flash
 
 instructions: |
   You make one git commit from what is already staged, with a message that follows this repository's rules.

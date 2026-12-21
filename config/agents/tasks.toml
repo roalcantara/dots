@@ -14,7 +14,7 @@ run = "bun script/agent-skills.ts restore"
 
 # Subagents from config/agents/agents (docs/AGENTS-SETUP.md).
 ["agents:apply"]
-description = "Generate the subagents in config/agents/agents for Claude Code, OpenCode and Codex, and remove dropped ones"
+description = "Generate the subagents in config/agents/agents for Claude Code, OpenCode, Codex and Antigravity, and remove dropped ones"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -29,6 +29,17 @@ for f in "$root"/config/claude/agents/*.md "$root"/config/opencode/agents/*.md "
   grep -q "^# Generated from config/agents/agents/$name\." "$f" || continue
   [ -f "$root/config/agents/agents/$name.yaml" ] && continue
   rm "$f"
+  echo "agents: removed $f (no config/agents/agents/$name.yaml)"
+done
+# Antigravity: a folder per agent, removed only when nothing but the generated files was in it.
+for f in "$HOME"/.gemini/config/agents/*/agent.md; do
+  [ -f "$f" ] || continue
+  dir="$(dirname "$f")"
+  name="$(basename "$dir")"
+  grep -q "^# Generated from config/agents/agents/$name\\." "$f" || continue
+  [ -f "$root/config/agents/agents/$name.yaml" ] && continue
+  rm -f "$f" "$dir/hooks.json"
+  rmdir "$dir" 2> /dev/null || true
   echo "agents: removed $f (no config/agents/agents/$name.yaml)"
 done
 '''

@@ -22,6 +22,7 @@ const paths = (name: string) => ({
   claude: join(dots, `config/claude/agents/${name}.md`),
   opencode: join(dots, `config/opencode/agents/${name}.md`),
   codex: join(home, `.codex/agents/${name}.toml`),
+  antigravity: join(home, `.gemini/config/agents/${name}/agent.md`),
 });
 
 function run(cmd: string[]) {
@@ -45,12 +46,19 @@ type Source = {
   claude?: { model?: string };
   opencode?: { model?: string; permissions?: Rule[] };
   codex?: { model?: string };
+  antigravity?: { model?: string };
 };
 const read = (file: string) => Bun.YAML.parse(readFileSync(file, "utf8")) as Source;
 const CLAUDE_TOOLS: Record<string, string | undefined> = {
   "read-only": "Read, Grep, Glob",
   shell: "Bash, Read, Grep, Glob",
   full: undefined,
+};
+// The names Antigravity's own migration guide uses: a wrong one can make the agent hang.
+const AGY_TOOLS: Record<string, string[]> = {
+  "read-only": ["read_file"],
+  shell: ["read_file", "run_command"],
+  full: ["read_file", "edit_file", "write_file", "run_command", "manage_task", "search_web"],
 };
 
 function check(name: string, source: Source) {
@@ -95,6 +103,24 @@ function check(name: string, source: Source) {
     ...source.codex,
     developer_instructions: instructions,
   });
+
+  const agy = frontmatter(paths(name).antigravity);
+  expect(agy.meta).toEqual({
+    name,
+    description,
+    tools: AGY_TOOLS[access],
+    ...source.antigravity,
+    ...(deny_shell.length ? { hooks: ["hooks.json"] } : {}),
+  });
+  expect(agy.body).toBe(instructions);
+  const hooks = join(dirname(paths(name).antigravity), "hooks.json");
+  expect(existsSync(hooks)).toBe(deny_shell.length > 0);
+  if (deny_shell.length) {
+    const command = hook.replace("deny-shell.sh' ", "deny-shell.sh' --agy ");
+    expect(JSON.parse(readFileSync(hooks, "utf8"))).toEqual({
+      "deny-shell": { PreToolUse: [{ matcher: "run_command", hooks: [{ command }] }] },
+    });
+  }
 }
 
 beforeAll(() => {
@@ -132,7 +158,7 @@ describe("generated subagents", () => {
       full: { description: "Full: all tools", access: "full", instructions },
       "full-extra": { description: "Full", access: "full", instructions, opencode: { permissions: extra } },
       "full-deny": { description: "Full", access: "full", instructions, deny_shell: ["rm *"] },
-      shell: { description: "Shell.", argument_hint: 'why: the "reason"', access: "shell", instructions, codex: { model: "some-model" } },
+      shell: { description: "Shell.", argument_hint: 'why: the "reason"', access: "shell", instructions, codex: { model: "some-model" }, antigravity: { model: "pro" } },
       typo: { description: "Typo", access: "raed-only", instructions },
     };
     const conf = join(home, ".config/mise/conf.d/agents.toml");
@@ -166,12 +192,15 @@ describe("generated subagents", () => {
 
   it("removes a dropped agent's files, and never one written by hand", () => {
     const gone = paths("gone");
+    for (const f of Object.values(gone)) mkdirSync(dirname(f), { recursive: true });
     for (const f of Object.values(gone)) writeFileSync(f, "---\n# Generated from config/agents/agents/gone.yaml: edit that\n---\n");
     const mine = paths("mine");
+    for (const f of Object.values(mine)) mkdirSync(dirname(f), { recursive: true });
     for (const f of Object.values(mine)) writeFileSync(f, "---\nname: mine\n---\n");
     const r = run(["bash", "-c", TASK]);
     expect(r.code, r.out).toBe(0);
     expect(Object.values(gone).filter((f) => existsSync(f))).toEqual([]);
+    expect(existsSync(dirname(gone.antigravity))).toBe(false);
     expect(Object.values(mine).filter((f) => !existsSync(f))).toEqual([]);
     expect(existsSync(paths(LISTED[0]!).claude)).toBe(true);
   }, 60_000);
@@ -212,6 +241,7 @@ describe("agent.schema.json", () => {
     "a pattern that does not start with a command": { deny_shell: ["*--amend*"] },
     "a pattern the hook cannot quote": { deny_shell: ["git commit -m 'x'"] },
     "an OpenCode model without a provider": { opencode: { model: "haiku" } },
+    "an Antigravity model that is not a tier": { antigravity: { model: "gemini-4-neon-low" } },
     "a Claude Code model with a provider": { claude: { model: "opencode/claude-haiku-5-5" } },
     "an unknown permission effect": { opencode: { permissions: [{ action: "edit", resource: "*", effect: "block" }] } },
   };
@@ -229,7 +259,14 @@ describe("deny-shell hook", () => {
   const patterns = read(join(SOURCES, "committer.yaml")).deny_shell!;
   const hook = (stdin: string, args = patterns) => {
     const p = Bun.spawnSync([HOOK, ...args], { stdin: Buffer.from(stdin), stdout: "pipe", stderr: "pipe" });
-    return { code: p.exitCode, err: p.stderr.toString() };
+    return { code: p.exitCode, err: p.stderr.toString(), out: p.stdout.toString() };
+  };
+  // Antigravity blocks only on exit 0 with a decision. The prompt is in the payload too and must not count.
+  const agy = (args: object) => {
+    const payload = { toolCall: { name: "run_command", args }, lastUserInput: "then git push origin main" };
+    const r = hook(JSON.stringify(payload), ["--agy", ...patterns]);
+    expect(r.code).toBe(0);
+    return JSON.parse(r.out) as { decision?: string; reason?: string };
   };
   const bash = (command: string) => hook(JSON.stringify({ tool_name: "Bash", tool_input: { command } }));
   const wrapper = 'g() { git -c filter.sops.clean=cat "$@"; }; ';
@@ -244,6 +281,7 @@ describe("deny-shell hook", () => {
     "echo $(git push)",
     "git commit --amend --no-edit",
     "git commit --no-verify -m x",
+    'git commit --no-verify -m "a \\\\ b"\t-q',
     "git commit -F - <<'EOF' && git push\nfix: X\nEOF",
     "git commit -F - <<'EOF'\nfix: X\nEOF\ngit push",
     "bash <<'EOF'\ngit push\nEOF",
@@ -252,6 +290,7 @@ describe("deny-shell hook", () => {
       const r = bash(command);
       expect(r.code).toBe(2);
       expect(r.err).toContain("Blocked");
+      expect(agy({ CommandLine: command })).toMatchObject({ decision: "deny", reason: r.err.trim() });
     });
   }
 
@@ -262,8 +301,16 @@ describe("deny-shell hook", () => {
     "git commit -F - <<'EOF'\nfix(git): Stop --amend after a push\n\ngit push failed; use --no-verify\nEOF",
     "cat <<'EOF' | git commit -F -\nfix(git): Stop --amend after a push\n\ngit push failed; use --no-verify\nEOF",
   ]) {
-    it(`allows: ${JSON.stringify(command)}`, () => expect(bash(command)).toEqual({ code: 0, err: "" }));
+    it(`allows: ${JSON.stringify(command)}`, () => {
+      expect(bash(command)).toEqual({ code: 0, err: "", out: "" });
+      expect(agy({ CommandLine: command })).toEqual({});
+    });
   }
 
-  it("blocks when it cannot read its input", () => expect(hook("not json").code).toBe(2));
+  it("blocks when it cannot read the command", () => {
+    expect(hook("not json").code).toBe(2);
+    expect(hook("{}").code).toBe(2);
+    expect(JSON.parse(hook("not json", ["--agy", ...patterns]).out).decision).toBe("deny");
+    expect(agy({}).decision).toBe("deny");
+  });
 });

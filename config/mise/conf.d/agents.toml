@@ -6,12 +6,16 @@
 # ~/.claude/agents and ~/.config/opencode already point. They are git-ignored there.
 [bootstrap.directories."~/.codex"]
 [bootstrap.directories."~/.codex/agents"]
+[bootstrap.directories."~/.gemini"]
+[bootstrap.directories."~/.gemini/config"]
+[bootstrap.directories."~/.gemini/config/agents"]
 
 [bootstrap.repeat.agents]
 for_each = ["committer", "lookup", "reviewer"]
 
 # `access` is translated per tool: read-only, shell (read-only plus the shell) or full. An unknown value gets read-only.
-# `deny_shell` blocks single commands: OpenCode has rules for it, Claude Code runs config/agents/hooks/deny-shell.sh.
+# `deny_shell` blocks single commands: OpenCode has rules for it; Claude Code and Antigravity run
+# config/agents/hooks/deny-shell.sh as a hook.
 # `argument_hint` goes into the description, the only text the calling model reads before it writes the prompt.
 #
 # Name every field: looping over a table prints its keys in a random order, and mise then sees a change every time.
@@ -73,3 +77,45 @@ description = {{ about | json_encode() }}
 {% if a.codex is defined and a.codex.model is defined %}model = {{ a.codex.model | json_encode() }}
 {% endif %}developer_instructions = {{ a.instructions | json_encode() }}
 '''
+
+# Antigravity skips a file with an unknown model tier without a word, and can hang on an unknown tool name. Without
+# `tools` an agent gets a small read-only set, so `full` lists the tools. read_file also covers searching.
+[bootstrap.repeat.agents.directories."~/.gemini/config/agents/{{ repeat.item }}"]
+
+[bootstrap.repeat.agents.files."~/.gemini/config/agents/{{ repeat.item }}/agent.md"]
+template = true
+content = '''
+{% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+{% set about = a.description -%}
+{% if a.argument_hint is defined %}{% set about = a.description ~ " Include in the prompt: " ~ a.argument_hint ~ "." %}{% endif -%}
+---
+# Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
+name: {{ repeat.item }}
+description: {{ about | json_encode() }}
+{% if a.access == "full" %}tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+{% elif a.access == "shell" %}tools: [read_file, run_command]
+{% else %}tools: [read_file]
+{% endif %}{% if a.antigravity is defined and a.antigravity.model is defined %}model: {{ a.antigravity.model }}
+{% endif %}{% if a.deny_shell is defined %}hooks: [hooks.json]
+{% endif %}---
+
+{{ a.instructions }}'''
+
+# The hook for `deny_shell`, next to the agent that names it. An agent without `deny_shell` has no file.
+[bootstrap.repeat.agents.files."~/.gemini/config/agents/{{ repeat.item }}/hooks.json"]
+template = true
+remove_empty = true
+content = '''
+{% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+{% if a.deny_shell is defined %}{% set hook = vars.dots ~ "/config/agents/hooks/deny-shell.sh" -%}
+{
+  "deny-shell": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [{ "command": {{ ("'" ~ hook ~ "' --agy '" ~ (a.deny_shell | join(sep="' '")) ~ "'") | json_encode() }} }]
+      }
+    ]
+  }
+}
+{% endif %}'''
