@@ -70,6 +70,7 @@ Keep every gate green before declaring work complete:
 - [`docs/TESTING.md`](docs/TESTING.md) — test architecture, BDD/Gherkin patterns, and Definition of Done.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — commit conventions, code style standards, and mise task conventions.
 - [`docs/adr/`](docs/adr/README.md) — architecture decisions (ADRs): why things are the way they are.
+- [`docs/AGENTS-SETUP.md`](docs/AGENTS-SETUP.md) — subagents (`config/agents/agents/`): one source each, generated for every coding tool.
 - [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) — what `mise bootstrap` runs, its phase and file tasks, recipes and gotchas.
 - [`docs/DOCKER.md`](docs/DOCKER.md) — Debian container image, `mise doctor project` checks, and GitHub Actions CI pipelines.
 - [`docs/REINSTALL.md`](docs/REINSTALL.md) — backup runbook and clean-machine reinstall procedure.

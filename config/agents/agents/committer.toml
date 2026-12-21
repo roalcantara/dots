@@ -1,0 +1,17 @@
+description = "Commits the staged changes with a message that follows the repository's own conventions. Stage the files first, and tell it why the change was made: it sees the diff, not your conversation. It never pushes, amends or stages."
+
+[claude]
+tools = "Bash, Read, Grep, Glob"
+model = "haiku"
+
+[opencode]
+model = "opencode/claude-haiku-5-5"
+# Patterns match the command text, so they are a safety net; the instructions carry the same rules.
+permissions = [
+  { action = "edit", resource = "*", effect = "deny" },
+  { action = "subagent", resource = "*", effect = "deny" },
+  { action = "shell", resource = "git push *", effect = "deny" },
+  { action = "shell", resource = "git * push *", effect = "deny" },
+  { action = "shell", resource = "*--no-verify*", effect = "deny" },
+  { action = "shell", resource = "*--amend*", effect = "deny" },
+]

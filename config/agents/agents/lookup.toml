@@ -1,0 +1,13 @@
+description = "Read-only search and lookup on a small, fast model. Use it to find where something is defined or used, list files matching a pattern, or read a few files and report what they say. Not for edits, reviews, or design decisions."
+
+[claude]
+tools = "Read, Grep, Glob"
+model = "haiku"
+
+[opencode]
+model = "opencode/claude-haiku-5-5"
+permissions = [
+  { action = "edit", resource = "*", effect = "deny" },
+  { action = "shell", resource = "*", effect = "deny" },
+  { action = "subagent", resource = "*", effect = "deny" },
+]

@@ -1,0 +1,56 @@
+# Subagents for every coding tool, from one source each: config/agents/agents/<name>.toml (description and settings per
+# tool) and <name>.md (instructions). Each tool wants its own format, so there is one template per tool, shared by all
+# agents. docs/AGENTS-SETUP.md explains how to add an agent or a tool; `mise run agents:apply` applies a change.
+#
+# mise writes these before it links the dotfiles, so the Claude Code and OpenCode files go to the checkout, where
+# ~/.claude/agents and ~/.config/opencode already point. They are git-ignored there.
+[bootstrap.directories."~/.codex"]
+[bootstrap.directories."~/.codex/agents"]
+
+[bootstrap.repeat.agents]
+for_each = ["committer", "lookup", "reviewer"]
+
+# Name every field: looping over a table prints its keys in a random order, and mise then sees a change every time.
+[bootstrap.repeat.agents.files."{{ vars.dots }}/config/claude/agents/{{ repeat.item }}.md"]
+template = true
+content = '''
+{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
+{% set a = read_toml(path=src ~ ".toml") -%}
+---
+# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+name: {{ repeat.item }}
+description: {{ a.description | json_encode() }}
+tools: {{ a.claude.tools }}
+{% if a.claude.model is defined %}model: {{ a.claude.model }}
+{% endif %}---
+
+{{ read_file(path=src ~ ".md") }}'''
+
+[bootstrap.repeat.agents.files."{{ vars.dots }}/config/opencode/agents/{{ repeat.item }}.md"]
+template = true
+content = '''
+{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
+{% set a = read_toml(path=src ~ ".toml") -%}
+---
+# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+description: {{ a.description | json_encode() }}
+mode: subagent
+{% if a.opencode.model is defined %}model: {{ a.opencode.model }}
+{% endif %}permissions:
+{% for p in a.opencode.permissions %}  - { action: {{ p.action | json_encode() }}, resource: {{ p.resource | json_encode() }}, effect: {{ p.effect }} }
+{% endfor %}---
+
+{{ read_file(path=src ~ ".md") }}'''
+
+# Codex agents inherit the session's permissions, so there is nothing to set but an optional model.
+[bootstrap.repeat.agents.files."~/.codex/agents/{{ repeat.item }}.toml"]
+template = true
+content = '''
+{% set src = vars.dots ~ "/config/agents/agents/" ~ repeat.item -%}
+{% set a = read_toml(path=src ~ ".toml") -%}
+# Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
+name = {{ repeat.item | json_encode() }}
+description = {{ a.description | json_encode() }}
+{% if a.codex is defined and a.codex.model is defined %}model = {{ a.codex.model | json_encode() }}
+{% endif %}developer_instructions = {{ read_file(path=src ~ ".md") | json_encode() }}
+'''

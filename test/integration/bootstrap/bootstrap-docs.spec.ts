@@ -55,9 +55,9 @@ maybe("bootstrap docs", () => {
     expect(readme).not.toMatch(/dots profile|`profile`\)/);
   });
 
-  it("conf.d is described as six files with one job each", () => {
+  it("conf.d is described as seven files with one job each", () => {
     const doc = read("docs/BOOTSTRAP.md");
-    for (const file of ["bootstrap.toml", "dotfiles.toml", "macos.toml", "system.toml", "tasks.toml", "vars.yaml"]) {
+    for (const file of ["agents.toml", "bootstrap.toml", "dotfiles.toml", "macos.toml", "system.toml", "tasks.toml", "vars.yaml"]) {
       expect(doc, `conf.d/${file}`).toContain(file);
     }
     expect(doc).not.toContain("yabai.toml");
