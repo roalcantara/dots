@@ -1,13 +1,2 @@
 description = "Reviews code for best practices and potential issues. Read-only and without a shell: name the files to review, and paste the diff when the review is about a change."
-
-[claude]
-tools = "Read, Grep, Glob"
-
-[opencode]
-permissions = [
-  { action = "read", resource = "*", effect = "allow" },
-  { action = "edit", resource = "*", effect = "deny" },
-  { action = "shell", resource = "*", effect = "deny" },
-  { action = "grep", resource = "*", effect = "allow" },
-  { action = "glob", resource = "*", effect = "allow" },
-]
+access = "read-only"

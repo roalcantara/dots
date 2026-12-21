@@ -26,7 +26,7 @@ conversation, so tell it what it cannot see in the files, such as the reason for
 
 ```mermaid
 flowchart LR
-  toml["name.toml<br/>description, settings per tool"] --> mise["agents.toml<br/>one template per tool"]
+  toml["name.toml<br/>description, access,<br/>settings per tool"] --> mise["agents.toml<br/>one template per tool"]
   md["name.md<br/>instructions"] --> mise
   mise --> claude["config/claude/agents/name.md"]
   mise --> opencode["config/opencode/agents/name.md"]
@@ -45,18 +45,19 @@ They are git-ignored, and each starts with a `# Generated from` line. Edit the s
 
    ```toml
    description = "What it does and when to use it. The calling model chooses by this text."
+   access = "read-only"                     # or "shell", "full"; see Permissions
+   deny_shell = ["git push *"]              # optional
 
-   [claude]
-   tools = "Read, Grep, Glob"
-   model = "haiku"                          # optional
+   [claude]                                 # each tool's table is optional
+   model = "haiku"
 
    [opencode]
-   model = "opencode/claude-haiku-5-5"      # optional, always provider/model
-   permissions = [
-     { action = "edit", resource = "*", effect = "deny" },
+   model = "opencode/claude-haiku-5-5"      # always provider/model
+   permissions = [                          # extra OpenCode rules, added last
+     { action = "webfetch", resource = "*", effect = "deny" },
    ]
 
-   [codex]                                  # optional table
+   [codex]
    model = "<a Codex model>"
    ```
 
@@ -69,20 +70,32 @@ generated files too, but only those with the `# Generated from` line.
 
 ## Add a tool
 
-Add one `[bootstrap.repeat.agents.files."<path>"]` block to `agents.toml`, a table for the tool in each agent's `.toml`,
-and a case in `test/integration/bootstrap/agents-generated.spec.ts`. Write each field out: a loop over a table prints
+Add one `[bootstrap.repeat.agents.files."<path>"]` block to `agents.toml` that translates `access` and `deny_shell`, and
+a check in `test/integration/bootstrap/agents-generated.spec.ts`. Write each field out: a loop over a table prints
 its keys in a random order, and mise then reports a change every time.
 
-## What each tool can enforce
+## Permissions
 
-| Tool | Limits |
-| --- | --- |
-| Claude Code | `tools` allows or removes a whole tool. `committer` needs the shell, so "never push" is an instruction |
-| OpenCode | `permissions` can also block single commands: `committer` is denied `git push`, `--amend` and `--no-verify` |
-| Codex | Nothing per agent; it inherits the session's sandbox and approvals. Even `lookup` is read-only by instruction |
+Declare what an agent may do once; each template translates it:
 
-OpenCode matches the command's text, so a rule is a safety net and not a sandbox. The `commit-msg` hook in `hk.pkl` is
-what checks the message itself.
+| `access` | Claude Code | OpenCode | Codex |
+| --- | --- | --- | --- |
+| `read-only` | `Read`, `Grep`, `Glob` | denies `edit`, `subagent` and `shell` | instructions only |
+| `shell` | the same and `Bash` | denies `edit` and `subagent` | instructions only |
+| `full` | every tool | no extra rules | the session's permissions |
+
+An unknown value is treated as `read-only`. `shell` does not mean "no edits": a shell command can still change files.
+
+`deny_shell` lists commands the agent may not run. `*` matches anything, and `git push *` also matches a bare
+`git push`. OpenCode has rules for this. Claude Code runs
+[`deny-shell.sh`](../config/agents/hooks/deny-shell.sh) as a `PreToolUse` hook before each shell command.
+
+- **It is a safety net, not a sandbox.** Both read the command's text, so an alias or a script gets past them. Name your
+  git wrapper too: `committer` lists `g push *` next to `git push *`.
+- **Start a pattern with the command** (`git *--amend*`, not `*--amend*`), so text that only mentions a flag passes. For
+  the same reason `committer` pipes its message into `git commit -F -`: OpenCode counts a heredoc as part of its command.
+- **Codex has no such rules per agent.** Its agents inherit the session's sandbox and approvals, and an agent file can
+  only switch off whole features. For one that must not write, start the session with `--sandbox read-only`.
 
 ## Gotchas
 

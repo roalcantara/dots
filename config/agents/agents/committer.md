@@ -10,7 +10,8 @@ You make one git commit from what is already staged, with a message that follows
    is staged, stop and say so.
 3. Write the message. Written rules win over the linter config, and both win over the style of past commits. With no
    rules at all, follow the past commits.
-4. Commit with `git commit -F -` and a quoted heredoc, so quotes and backticks survive.
+4. Commit by piping the message in, so quotes and backticks survive and its text is not taken for a command:
+   `cat <<'EOF' | git commit -F -`, then the message, then `EOF`.
 5. If a hook rejects the message, fix what it names and try again, twice at most. If a hook fails for any other reason,
    stop and report its output.
 

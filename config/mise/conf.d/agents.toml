@@ -10,6 +10,9 @@
 [bootstrap.repeat.agents]
 for_each = ["committer", "lookup", "reviewer"]
 
+# `access` is translated per tool: read-only, shell (read-only plus the shell) or full. An unknown value gets read-only.
+# `deny_shell` blocks single commands: OpenCode has rules for it, Claude Code runs config/agents/hooks/deny-shell.sh.
+#
 # Name every field: looping over a table prints its keys in a random order, and mise then sees a change every time.
 [bootstrap.repeat.agents.files."{{ vars.dots }}/config/claude/agents/{{ repeat.item }}.md"]
 template = true
@@ -20,8 +23,16 @@ content = '''
 # Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
 name: {{ repeat.item }}
 description: {{ a.description | json_encode() }}
-tools: {{ a.claude.tools }}
-{% if a.claude.model is defined %}model: {{ a.claude.model }}
+{% if a.access == "shell" %}tools: Bash, Read, Grep, Glob
+{% elif a.access != "full" %}tools: Read, Grep, Glob
+{% endif %}{% if a.claude is defined and a.claude.model is defined %}model: {{ a.claude.model }}
+{% endif %}{% if a.deny_shell is defined %}{% set hook = vars.dots ~ "/config/agents/hooks/deny-shell.sh" -%}
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: {{ ("'" ~ hook ~ "' '" ~ (a.deny_shell | join(sep="' '")) ~ "'") | json_encode() }}
 {% endif %}---
 
 {{ read_file(path=src ~ ".md") }}'''
@@ -35,14 +46,18 @@ content = '''
 # Generated from config/agents/agents/{{ repeat.item }}.*: edit those, then run `mise run agents:apply`.
 description: {{ a.description | json_encode() }}
 mode: subagent
-{% if a.opencode.model is defined %}model: {{ a.opencode.model }}
-{% endif %}permissions:
-{% for p in a.opencode.permissions %}  - { action: {{ p.action | json_encode() }}, resource: {{ p.resource | json_encode() }}, effect: {{ p.effect }} }
-{% endfor %}---
+{% if a.opencode is defined and a.opencode.model is defined %}model: {{ a.opencode.model }}
+{% endif %}permissions:{% if a.access == "full" and a.deny_shell is not defined and not (a.opencode is defined and a.opencode.permissions is defined) %} []{% endif %}
+{% if a.access != "full" %}  - { action: "edit", resource: "*", effect: deny }
+  - { action: "subagent", resource: "*", effect: deny }
+{% if a.access != "shell" %}  - { action: "shell", resource: "*", effect: deny }
+{% endif %}{% endif %}{% if a.deny_shell is defined %}{% for c in a.deny_shell %}  - { action: "shell", resource: {{ c | json_encode() }}, effect: deny }
+{% endfor %}{% endif %}{% if a.opencode is defined and a.opencode.permissions is defined %}{% for p in a.opencode.permissions %}  - { action: {{ p.action | json_encode() }}, resource: {{ p.resource | json_encode() }}, effect: {{ p.effect }} }
+{% endfor %}{% endif %}---
 
 {{ read_file(path=src ~ ".md") }}'''
 
-# Codex agents inherit the session's permissions, so there is nothing to set but an optional model.
+# Codex agents inherit the session's permissions, so `access` and `deny_shell` have no equivalent here.
 [bootstrap.repeat.agents.files."~/.codex/agents/{{ repeat.item }}.toml"]
 template = true
 content = '''
