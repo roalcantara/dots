@@ -57,68 +57,9 @@
     }
   },
   // AGENTS
-  // Specialized AI assistants that can be configured for specific tasks and workflows
-  // Create new agents: opencode agent create
+  // Subagents are generated for every coding tool from config/agents/agents (docs/AGENTS-SETUP.md); OpenCode reads
+  // its copies from ./agents. The built-in `build` and `plan` agents keep their defaults.
   // https://opencode.ai/docs/agents
-  // ###########################################################################
-  // TYPES OF AGENTS
-  // There are two types of agents in opencode:
-  // primary agents ===>
-  // Main assistants.
-  // There are two built-in primary agents: Build & Plan
-  // subagents agents =>
-  // Specialized in specific tasks. It can be invoked via @agentname.
-  // There is one built-in subagent: General
-  // Some examples agents: https://opencode.ai/docs/agents/#examples
-  // Permissions are an ordered list of { action, resource, effect } rules; the last match wins.
-  // Agent rules are appended after the base policy (allow all, ask on .env reads).
-  // `edit` covers the edit, write and patch tools; `shell` replaces V1 `bash`.
-  // https://opencode.ai/docs/permissions
-  "agents": {
-    "build": {
-      "mode": "primary",
-      "model": "anthropic/claude-sonnet-4-20250514",
-      "system": "{file:./prompts/build.txt}",
-      "permissions": [
-        { "action": "edit", "resource": "*", "effect": "allow" },
-        { "action": "shell", "resource": "*", "effect": "allow" }
-      ]
-    },
-    "plan": {
-      "mode": "primary",
-      "model": "anthropic/claude-haiku-4-20250514",
-      "permissions": [
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" }
-      ]
-    },
-    // Create built-in subagents
-    // https://opencode.ai/docs/agents/#configure
-    "reviewer": {
-      // brief description of what the agent does and when to use it.
-      // https://opencode.ai/docs/agents/#description
-      "description": "Reviews code for best practices and potential issues",
-      // Control the agent’s mode: "primary", "subagent", "all"
-      // https://opencode.ai/docs/agents/#mode
-      "mode": "subagent",
-      // override the default model for this agent
-      // https://opencode.ai/docs/agents/#model
-      // "model": "anthropic/claude-sonnet-4-20250514",
-      // Specify a custom system prompt file containing instructions specific to the agent’s purpose
-      // The path is relative to where the config file is located
-      // "system": "{file:./prompts/code-review.txt}",
-      // https://opencode.ai/docs/agents/#system
-      // What this agent may do (read * allow also skips the default ask on .env reads)
-      // https://opencode.ai/docs/agents/#permissions
-      "permissions": [
-        { "action": "read", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "grep", "resource": "*", "effect": "allow" },
-        { "action": "glob", "resource": "*", "effect": "allow" }
-      ]
-    }
-  },
   "mcp": {
     "servers": {
       "browse": {
