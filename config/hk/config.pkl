@@ -1,10 +1,8 @@
 /// User-level hk configuration.
 /// https://hk.jdx.dev/configuration.html#hkrc
 ///
-/// hk merges this file into every project's hk.pkl, so every repository on this
-/// machine inherits the commit-message policy with no per-repo configuration.
-/// A repo may add, override, or disable any step below from its own hk.pkl -
-/// see config/hk/README.md.
+/// hk merges this file into every project's hk.pkl. It sets defaults only and
+/// defines no hooks: each repository declares its own - see config/hk/README.md.
 ///
 /// Surfaced at ~/.config/hk/config.pkl via the ~/.config/hk directory symlink.
 amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"

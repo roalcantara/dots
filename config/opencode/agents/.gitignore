@@ -1,0 +1,4 @@
+# Generated from config/agents/agents by `mise run agents:apply` (docs/AGENTS-SETUP.md). Only this file is tracked;
+# it also keeps the folder in the repo, because the ~/.claude and ~/.config links point at it.
+*
+!.gitignore

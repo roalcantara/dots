@@ -194,6 +194,7 @@ Skills come from [`config/agents/skill-lock.json`](config/agents/skill-lock.json
 - [`AGENTS.md`](AGENTS.md) — Agent entry point: repository layout, workflow, quality gates, hard rules, and companion skills.
 - [`docs/TESTING.md`](docs/TESTING.md) — Verification gates, Bun integration spec architecture, BDD and Gherkin rules, and Definition of Done.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — Commit conventions, code style standards, and mise task conventions.
+- [`docs/AGENTS-SETUP.md`](docs/AGENTS-SETUP.md) — Subagents for Claude Code, OpenCode, Codex and Antigravity: one source each, how to add one, and limits per tool.
 - [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) — What `mise bootstrap` runs: phases, file tasks, recipes, gotchas and troubleshooting.
 - [`docs/DOCKER.md`](docs/DOCKER.md) — Debian container image, `mise doctor project` checks, and GitHub Actions CI pipelines.
 - [`docs/REINSTALL.md`](docs/REINSTALL.md) — Backup runbook and clean-machine reinstall procedure.

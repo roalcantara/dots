@@ -713,7 +713,8 @@ export const run = (cmd: string[]): { ok: boolean; out: string } => {
   const p = Bun.spawnSync(cmd, { cwd: ROOT, stdout: "pipe", stderr: "pipe" });
   return { ok: p.exitCode === 0, out: p.stdout.toString().trim() };
 };
-export const git = (...args: string[]) => run(["git", "-c", "filter.sops.clean=cat", "-c", "filter.sops.smudge=cat", ...args]);
+const SOPS_BYPASS = ["-c", "filter.sops.clean=cat", "-c", "filter.sops.smudge=cat"];
+export const git = (...args: string[]) => run(["git", ...SOPS_BYPASS, ...args]);
 
 export function gitState(): GitState {
   const upstream = git("rev-parse", "--abbrev-ref", "@{u}").ok;
@@ -830,7 +831,8 @@ export function factsFor(p: Post): Facts {
 export function commitLocal(paths: string[], message: string): boolean {
   git("add", "--", ...paths);
   if (!git("diff", "--cached", "--name-only", "--", ...paths).out) return false;
-  const c = git("commit", "-q", "-m", message, "--", ...paths);
+  // These messages quote post titles and folders of any length, so skip the commit-msg rules; pre-commit still runs.
+  const c = run(["env", "HK_SKIP_HOOK=commit-msg", "git", ...SOPS_BYPASS, "commit", "-q", "-m", message, "--", ...paths]);
   if (!c.ok) throw new Error(`git commit failed for: ${message}`);
   console.log(`committed: ${message} (push when ready)`);
   return true;

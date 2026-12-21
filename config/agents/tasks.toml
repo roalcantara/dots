@@ -11,3 +11,35 @@ run = "bun script/agent-skills.ts audit"
 description = "Install every skill in config/agents/skill-lock.json that is missing from ~/.agents/skills"
 tools = { bun = "1.3.14", node = "22" }
 run = "bun script/agent-skills.ts restore"
+
+# Subagents from config/agents/agents (docs/AGENTS-SETUP.md).
+["agents:apply"]
+description = "Generate the subagents in config/agents/agents for Claude Code, OpenCode, Codex and Antigravity, and remove dropped ones"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mise bootstrap files apply --yes
+
+# mise leaves a file behind when its agent goes away. Remove only files that carry the generated marker, so an agent
+# written by hand in one of these folders stays.
+root="${DOTS_DIR:-$HOME/.local/share/dots}"
+for f in "$root"/config/claude/agents/*.md "$root"/config/opencode/agents/*.md "$HOME"/.codex/agents/*.toml; do
+  [ -f "$f" ] || continue
+  name="$(basename "${f%.*}")"
+  grep -q "^# Generated from config/agents/agents/$name\." "$f" || continue
+  [ -f "$root/config/agents/agents/$name.yaml" ] && continue
+  rm "$f"
+  echo "agents: removed $f (no config/agents/agents/$name.yaml)"
+done
+# Antigravity: a folder per agent, removed only when nothing but the generated files was in it.
+for f in "$HOME"/.gemini/config/agents/*/agent.md; do
+  [ -f "$f" ] || continue
+  dir="$(dirname "$f")"
+  name="$(basename "$dir")"
+  grep -q "^# Generated from config/agents/agents/$name\\." "$f" || continue
+  [ -f "$root/config/agents/agents/$name.yaml" ] && continue
+  rm -f "$f" "$dir/hooks.json"
+  rmdir "$dir" 2> /dev/null || true
+  echo "agents: removed $f (no config/agents/agents/$name.yaml)"
+done
+'''

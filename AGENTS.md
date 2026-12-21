@@ -49,7 +49,7 @@ Keep every gate green before declaring work complete:
 - **Never print or commit secrets:** Files such as `config/ssh/keys/*.key`, `config/ssh/keys/*.pem`, and `config/age/keys.txt` must never be displayed or committed unencrypted.
 - **No unrequested push or PR:** Do not push to remote or open a pull request unless explicitly instructed by the user.
 - **Conventional Commits:** Write commit messages following Conventional Commits with a capitalized description; see [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md).
-- **`.agents` over `.claude`:** Put agent files (commands, skills, agent-agnostic config) in `.agents/` for this project and `~/.agents/` for the user (here `config/agents/`), not in `.claude/` or `~/.claude/`. Add a `.claude/` entry only when Claude Code cannot read the `.agents/` path, and then as a symlink to it (for example `.claude/commands` → `../.agents/commands`, `~/.claude/commands` → `config/agents/commands`). Files only Claude Code reads (`settings.json`) stay in `.claude/`.
+- **`.agents` over `.claude`:** Put agent files (commands, skills, agent-agnostic config) in `.agents/` for this project and `~/.agents/` for the user (here `config/agents/`), not in `.claude/` or `~/.claude/`. Add a `.claude/` entry only when Claude Code cannot read the `.agents/` path, and then as a symlink to it (for example `.claude/commands` → `../.agents/commands`, `~/.claude/commands` → `~/.agents/commands`). `~/.agents/commands` is a real folder: mise links each `config/agents/commands` file into it, and other repos add their own (kb-raycast's `kb`), so no link inside this repo points outside it. Files only Claude Code reads (`settings.json`) stay in `.claude/`.
 
 ## Useful skills
 
@@ -70,6 +70,7 @@ Keep every gate green before declaring work complete:
 - [`docs/TESTING.md`](docs/TESTING.md) — test architecture, BDD/Gherkin patterns, and Definition of Done.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — commit conventions, code style standards, and mise task conventions.
 - [`docs/adr/`](docs/adr/README.md) — architecture decisions (ADRs): why things are the way they are.
+- [`docs/AGENTS-SETUP.md`](docs/AGENTS-SETUP.md) — subagents (`config/agents/agents/`): one source each, generated for every coding tool.
 - [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) — what `mise bootstrap` runs, its phase and file tasks, recipes and gotchas.
 - [`docs/DOCKER.md`](docs/DOCKER.md) — Debian container image, `mise doctor project` checks, and GitHub Actions CI pipelines.
 - [`docs/REINSTALL.md`](docs/REINSTALL.md) — backup runbook and clean-machine reinstall procedure.

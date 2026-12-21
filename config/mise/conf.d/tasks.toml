@@ -9,7 +9,7 @@
 dots_setup_parts = """
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
-app-files|Move app-written copies (VS Code, Karabiner) aside before linking|bootstrap:dotfiles:move-aside
+app-files|Prepare ~/.agents/commands and move app-written copies (VS Code, Karabiner) aside before linking|bootstrap:dotfiles:move-aside
 vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
 lig|Cache Lig's zsh integration|bootstrap:lig:zsh

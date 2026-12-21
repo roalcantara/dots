@@ -1,10 +1,13 @@
 // Opencode | Global configuration
 // https://opencode.ai/docs/config/#global
+// https://opencode.ai/docs/migrate-v1/#install-v2
 {
   "$schema": "https://opencode.ai/config.json",
-  // https://opencode.ai/docs/themes
-  "theme": "tokyonight",
-  "autoupdate": true,
+  // The theme is a terminal client setting: see `theme.name` in ./cli.json
+  // https://opencode.ai/docs/cli/config#appearance
+  // "disable" | "notify" | "auto"
+  // https://opencode.ai/docs/config#updates
+  "update": "auto",
   // opencode comes with several built-in formatters for popular languages and frameworks.
   // https://opencode.ai/docs/formatters
   "formatter": {
@@ -54,64 +57,22 @@
     }
   },
   // AGENTS
-  // Specialized AI assistants that can be configured for specific tasks and workflows
-  // Create new agents: opencode agent create
+  // Subagents are generated for every coding tool from config/agents/agents (docs/AGENTS-SETUP.md); OpenCode reads
+  // its copies from ./agents. The built-in `build` and `plan` agents keep their defaults.
   // https://opencode.ai/docs/agents
-  // ###########################################################################
-  // TYPES OF AGENTS
-  // There are two types of agents in opencode:
-  // primary agents ===>
-  // Main assistants.
-  // There are two built-in primary agents: Build & Plan
-  // subagents agents =>
-  // Specialized in specific tasks. It can be invoked via @agentname.
-  // There is one built-in subagent: General
-  // Some examples agents: https://opencode.ai/docs/agents/#examples
-  "agent": {
-    "build": {
-      "mode": "primary",
-      "model": "anthropic/claude-sonnet-4-20250514",
-      "prompt": "{file:./prompts/build.txt}",
-      "tools": {
-        "write": true,
-        "edit": true,
-        "bash": true
-      }
-    },
-    "plan": {
-      "mode": "primary",
-      "model": "anthropic/claude-haiku-4-20250514",
-      "tools": {
-        "write": false,
-        "edit": false,
-        "bash": false
-      }
-    },
-    // Create built-in subagents
-    // https://opencode.ai/docs/agents/#configure
-    "reviewer": {
-      // brief description of what the agent does and when to use it.
-      // https://opencode.ai/docs/agents/#description
-      "description": "Reviews code for best practices and potential issues",
-      // Control the agent’s mode: "primary", "subagent", "all"
-      // https://opencode.ai/docs/agents/#mode
-      "mode": "subagent",
-      // override the default model for this agent
-      // https://opencode.ai/docs/agents/#model
-      // "model": "anthropic/claude-sonnet-4-20250514",
-      // Specify a custom system prompt file containing instructions specific to the agent’s purpose
-      // The path is relative to where the config file is located
-      // "prompt": "{file:./prompts/code-review.txt}",
-      // https://opencode.ai/docs/agents/#prompt
-      // Which tools are available in this agent
-      // https://opencode.ai/docs/agents/#tools
-      "tools": {
-        "read": true,
-        "write": false,
-        "edit": false,
-        "bash": false,
-        "grep": true,
-        "glob": true
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/Users/roalcantara/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "~",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
       }
     }
   }
