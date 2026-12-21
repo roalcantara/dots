@@ -13,6 +13,13 @@
       "maxLength": 500,
       "pattern": "^[^\\n]+$"
     },
+    "argument_hint": {
+      "type": "string",
+      "description": "What the caller must put in the prompt, as a list of things. The agent starts without the caller's conversation. No tool has this field, so it is added to the description: \"Include in the prompt: <hint>\".",
+      "minLength": 10,
+      "maxLength": 300,
+      "pattern": "^[^\\n]*[^\\s.]$"
+    },
     "access": {
       "description": "What the agent may do, translated for each tool. Codex agents inherit the session's permissions instead.",
       "enum": ["read-only", "shell", "full"]

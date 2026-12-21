@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=./agent.schema.json
 description: >-
-  Reviews code for best practices and potential issues. Read-only and without a shell: name the files to review, and
-  paste the diff when the review is about a change.
+  Reviews code for best practices and potential issues. Read-only and without a shell.
+argument_hint: >-
+  the files to review, what the code is meant to do, the diff when the review is about a change (it cannot run git),
+  and optionally what to focus on
 
 access: read-only
 

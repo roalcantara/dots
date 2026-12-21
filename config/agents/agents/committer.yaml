@@ -1,7 +1,10 @@
 # yaml-language-server: $schema=./agent.schema.json
 description: >-
-  Commits the staged changes with a message that follows the repository's own conventions. Stage the files first,
-  and tell it why the change was made: it sees the diff, not your conversation. It never pushes, amends or stages.
+  Commits the staged changes with a message that follows the repository's own conventions. Stage the files first:
+  it never stages, amends or pushes.
+argument_hint: >-
+  why the change was made (it sees the diff, not your conversation), and optionally an issue to reference or anything
+  the message must mention
 
 access: shell
 # Patterns match the command text, so they are a safety net; the instructions carry the same rules. `g` is the usual

@@ -12,16 +12,19 @@ for_each = ["committer", "lookup", "reviewer"]
 
 # `access` is translated per tool: read-only, shell (read-only plus the shell) or full. An unknown value gets read-only.
 # `deny_shell` blocks single commands: OpenCode has rules for it, Claude Code runs config/agents/hooks/deny-shell.sh.
+# `argument_hint` goes into the description, the only text the calling model reads before it writes the prompt.
 #
 # Name every field: looping over a table prints its keys in a random order, and mise then sees a change every time.
 [bootstrap.repeat.agents.files."{{ vars.dots }}/config/claude/agents/{{ repeat.item }}.md"]
 template = true
 content = '''
 {% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+{% set about = a.description -%}
+{% if a.argument_hint is defined %}{% set about = a.description ~ " Include in the prompt: " ~ a.argument_hint ~ "." %}{% endif -%}
 ---
 # Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
 name: {{ repeat.item }}
-description: {{ a.description | json_encode() }}
+description: {{ about | json_encode() }}
 {% if a.access == "shell" %}tools: Bash, Read, Grep, Glob
 {% elif a.access != "full" %}tools: Read, Grep, Glob
 {% endif %}{% if a.claude is defined and a.claude.model is defined %}model: {{ a.claude.model }}
@@ -40,9 +43,11 @@ hooks:
 template = true
 content = '''
 {% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+{% set about = a.description -%}
+{% if a.argument_hint is defined %}{% set about = a.description ~ " Include in the prompt: " ~ a.argument_hint ~ "." %}{% endif -%}
 ---
 # Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
-description: {{ a.description | json_encode() }}
+description: {{ about | json_encode() }}
 mode: subagent
 {% if a.opencode is defined and a.opencode.model is defined %}model: {{ a.opencode.model }}
 {% endif %}permissions:{% if a.access == "full" and a.deny_shell is not defined and not (a.opencode is defined and a.opencode.permissions is defined) %} []{% endif %}
@@ -60,9 +65,11 @@ mode: subagent
 template = true
 content = '''
 {% set a = read_yaml(path=vars.dots ~ "/config/agents/agents/" ~ repeat.item ~ ".yaml") -%}
+{% set about = a.description -%}
+{% if a.argument_hint is defined %}{% set about = a.description ~ " Include in the prompt: " ~ a.argument_hint ~ "." %}{% endif -%}
 # Generated from config/agents/agents/{{ repeat.item }}.yaml: edit that, then run `mise run agents:apply`.
 name = {{ repeat.item | json_encode() }}
-description = {{ a.description | json_encode() }}
+description = {{ about | json_encode() }}
 {% if a.codex is defined and a.codex.model is defined %}model = {{ a.codex.model | json_encode() }}
 {% endif %}developer_instructions = {{ a.instructions | json_encode() }}
 '''

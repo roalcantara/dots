@@ -20,7 +20,7 @@ wants its own file format in its own folder, and none of them reads `~/.agents/a
 | `reviewer` | Reviews the files it is given; read-only, without a shell |
 
 Ask for one by name: "Use the committer subagent to commit the staged changes. Why: …". It starts without your
-conversation, so tell it what it cannot see in the files, such as the reason for a change.
+conversation, so each agent has an `argument_hint` that says what the prompt must include.
 
 ## How it works
 
@@ -46,6 +46,7 @@ They are git-ignored, and each starts with a `# Generated from` line. Edit the s
    ```yaml
    # yaml-language-server: $schema=./agent.schema.json
    description: What it does and when to use it. The calling model chooses by this text.
+   argument_hint: what the caller must tell it, and optionally what else
    access: shell                            # or read-only, full; see Permissions
    deny_shell:                              # optional
      - git push *
@@ -67,6 +68,10 @@ They are git-ignored, and each starts with a `# Generated from` line. Edit the s
    [`agent.schema.json`](../config/agents/agents/agent.schema.json), which holds every rule. The `agents-schema` step of
    `hk check` and the pre-commit hook apply the same schema. The instructions are Markdown and need no quoting. All
    tools get the same text, so name no tool's own commands.
+
+   `argument_hint` is our own field: no tool has one for subagents. The templates add it to the description as "Include
+   in the prompt: …", because the calling model reads only the description before it writes the prompt. Unlike a
+   command's `argument-hint`, it guides that model and is not shown while you type.
 
 2. Add `<name>` to `for_each` in `agents.toml`.
 3. Run `mise run agents:apply`, then `mise run -C test integration bootstrap agents-generated`.

@@ -38,6 +38,7 @@ function frontmatter(file: string): { meta: Record<string, unknown>; body: strin
 type Rule = { action: string; resource: string; effect: string };
 type Source = {
   description: string;
+  argument_hint?: string;
   access: string;
   instructions: string;
   deny_shell?: string[];
@@ -53,7 +54,9 @@ const CLAUDE_TOOLS: Record<string, string | undefined> = {
 };
 
 function check(name: string, source: Source) {
-  const { description, instructions, deny_shell = [] } = source;
+  const { instructions, deny_shell = [] } = source;
+  const hint = source.argument_hint ? ` Include in the prompt: ${source.argument_hint}.` : "";
+  const description = source.description + hint;
   const access = source.access in CLAUDE_TOOLS ? source.access : "read-only";
   const deny = (action: string, resource = "*") => ({ action, resource, effect: "deny" });
 
@@ -129,7 +132,7 @@ describe("generated subagents", () => {
       full: { description: "Full: all tools", access: "full", instructions },
       "full-extra": { description: "Full", access: "full", instructions, opencode: { permissions: extra } },
       "full-deny": { description: "Full", access: "full", instructions, deny_shell: ["rm *"] },
-      shell: { description: "Shell", access: "shell", instructions, codex: { model: "some-model" } },
+      shell: { description: "Shell.", argument_hint: 'why: the "reason"', access: "shell", instructions, codex: { model: "some-model" } },
       typo: { description: "Typo", access: "raed-only", instructions },
     };
     const conf = join(home, ".config/mise/conf.d/agents.toml");
@@ -185,6 +188,7 @@ describe("agent.schema.json", () => {
   const SCHEMA = join(SOURCES, "agent.schema.json");
   const valid = {
     description: "Does one small job for the specs, and nothing else.",
+    argument_hint: "why the change was made",
     access: "shell",
     deny_shell: ["git push *"],
     instructions: "Do the job, then report what you did. ".repeat(4),
@@ -201,6 +205,7 @@ describe("agent.schema.json", () => {
   const bad: Record<string, object> = {
     "an unknown access level": { access: "raed-only" },
     "an unknown key": { acess: "shell" },
+    "a hint that ends in a period, which the template adds": { argument_hint: "why the change was made." },
     "a short description": { description: "Commits." },
     "empty instructions": { instructions: "" },
     "deny_shell on an agent without a shell": { access: "read-only" },
