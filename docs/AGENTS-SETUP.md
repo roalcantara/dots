@@ -22,6 +22,30 @@ wants its own file format in its own folder, and none of them reads `~/.agents/a
 Ask for one by name: "Use the committer subagent to commit the staged changes. Why: …". It starts without your
 conversation, so each agent has an `argument_hint` that says what the prompt must include.
 
+### Examples
+
+Stage the files first, then run one of these from the repo. Inside an open session, the sentence in quotes is enough;
+for Claude Code and Antigravity, start it with "Use the committer subagent to".
+
+```sh
+# Claude Code
+claude --agent committer -p "Commit the staged changes. Why: slow networks dropped long uploads." --allowedTools Bash
+
+# OpenCode
+opencode run --auto "Use the committer subagent to commit the staged changes. Why: slow networks dropped long uploads."
+
+# Codex
+codex exec --subagents --sandbox workspace-write --add-dir .git \
+  "Use the committer subagent to commit the staged changes and wait for its report. Why: slow networks dropped long uploads."
+
+# Antigravity
+agy --agent committer -p "Commit the staged changes. Why: slow networks dropped long uploads."
+```
+
+- **Claude Code:** keep the prompt before `--allowedTools`, which otherwise takes it as a tool name.
+- **OpenCode:** `--auto` approves whatever is not denied, for the whole run.
+- **Codex:** `--add-dir .git` lets the sandbox write the commit. Without "wait", `codex exec` can end before the agent.
+
 ## How it works
 
 ```mermaid
@@ -120,8 +144,10 @@ The schema rejects any other value; if one slips through, it counts as `read-onl
   and prints its decision, also when it cannot read the command.
 - **A `Co-Authored-By` trailer from Claude Code:** Claude Code adds it on its own, whatever the instructions say. Its
   `attribution.commit` setting changes or hides it.
-- **Codex cannot commit in the `workspace-write` sandbox:** `.git` is read-only there. Approve the command when Codex
-  asks; `codex exec` cannot ask, so `committer` reports the failure and leaves the changes staged.
+- **Codex cannot commit in the `workspace-write` sandbox:** `.git` is read-only there, so `committer` reports the failure
+  and leaves the changes staged. Add `--add-dir .git`, as in the example.
+- **Codex cannot sign commits in that sandbox:** it blocks the SSH agent, so the commit fails in a repo that signs with
+  an SSH key held there, such as this one. Use another tool for those; do not turn signing off.
 - **OpenCode still shows the old agent:** run `/reload`.
 - **An agent written by hand** in `config/claude/agents` or `config/opencode/agents` works, but git ignores it. Move it
   to `config/agents/agents` to keep it.
