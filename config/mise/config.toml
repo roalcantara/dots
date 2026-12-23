@@ -125,6 +125,8 @@ recipients = ["age17q0hc40w3zukdw47zagn5f0rj72ggcu5ygxxpekpua6x3trp6q0syn9lt4"]
 # Saves tracked files as they change and syncs them per history.sync (sync: push after a save, fetch, apply).
 [bootstrap.services.mise-history]
 builtin = "history-watch"
+# A service gets no shell activation: git's credential helper (gh) must be on PATH. Both Homebrew prefixes.
+environment = { PATH = "/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" }
 
 # Secrets that are not in this repo, synced encrypted to the private origin.
 [dotfiles]
