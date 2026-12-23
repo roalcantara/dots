@@ -65,9 +65,13 @@ describe("install mise-own", () => {
     expect(existsSync(curlLog)).toBe(false);
   });
 
-  it("passes MISE_VERSION to the installer", () => {
-    expect(run({ MISE_VERSION: "v2026.12.1" }).code).toBe(0);
-    expect(readFileSync(curlLog, "utf8").trim()).toBe("v2026.12.1");
+  it("defaults MISE_VERSION to the pinned version and lets MISE_VERSION override it", () => {
+    expect(run().code).toBe(0);
+    expect(readFileSync(curlLog, "utf8").trim()).toMatch(/^v\d+\.\d+\.\d+$/);
+    rmSync(ownMise);
+    rmSync(curlLog);
+    expect(run({ MISE_VERSION: "v2026.12.99" }).code).toBe(0);
+    expect(readFileSync(curlLog, "utf8").trim()).toBe("v2026.12.99");
   });
 
   it("runs before the first mise call", () => {

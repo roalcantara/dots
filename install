@@ -1,177 +1,56 @@
 #!/usr/bin/env bash
-# Sets up this machine: mise, the dots checkout, the age key, then mise bootstrap.
+# Sets up this machine: log, mise, sudo unlock, GitHub login, then `mise bootstrap --from`.
 # curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
-# Env: DOTS_BRANCH (an existing checkout's own branch, else main), DOTS_REPO (clone URL), DOTS_HISTORY (the private history origin),
-#      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal),
-#      MISE_VERSION (vYYYY.M.P, read by the mise installer: a way around a broken release; default: the latest).
+# Env: DOTS_PROFILE (desktop | container), DOTS_BRANCH (passed as ?ref=), DOTS_REPO (clone URL),
+#      DOTS_HISTORY (private history origin, read by bootstrap:history:restore),
+#      DOTS_AGE_KEY (age key, read by bootstrap:age:key), MISE_VERSION (default: config/mise min_version).
 set -euo pipefail
 
 DOTS="$HOME/.local/share/dots"
-KEY="$DOTS/config/age/keys.txt"
 REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
 HISTORY="${DOTS_HISTORY:-https://github.com/roalcantara/dots-history.git}"
 PROFILE="${DOTS_PROFILE:-desktop}"
 export PATH="$HOME/.local/bin:$PATH"
 
-# Log the whole run (both mise bootstrap runs included) for debugging; prompts use /dev/tty and stay out of it.
+# Log the whole run for debugging; prompts use /dev/tty and stay out of it.
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dots/logs"
 mkdir -p "$LOG_DIR"
 export DOTS_LOG="$LOG_DIR/bootstrap-$(date +%Y%m%d-%H%M%S).log"
-: >"$DOTS_LOG"
+: > "$DOTS_LOG"
 ln -sfn "$(basename "$DOTS_LOG")" "$LOG_DIR/latest.log"
 exec > >(tee -a "$DOTS_LOG") 2>&1
 export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
 echo "install: log: $DOTS_LOG"
 
-apt_install() {
-  sudo=""
-  [ "$(id -u)" -eq 0 ] || sudo="sudo"
-  $sudo apt-get update -qq
-  $sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@"
-}
-
-# git: this script clones the repo and mise clones the history; mise cannot read its config before both exist.
-# A fresh Ubuntu desktop has curl and sudo but no git.
-if ! command -v git >/dev/null; then
-  if [ "$(uname -s)" = Darwin ]; then
-    echo "install: git is missing; run 'xcode-select --install', then rerun install" >&2
-    exit 2
-  elif command -v apt-get >/dev/null; then
-    apt_install git
-  else
-    echo "install: git is missing; install it, then rerun install" >&2
-    exit 2
-  fi
-fi
-# flatpak: mise skips the flatpak apps when flatpak is missing as packages start, and apt:flatpak installs in that
-# same step, so the first run would leave the apps out.
-if [ "$PROFILE" = desktop ] && command -v apt-get >/dev/null && ! command -v flatpak >/dev/null; then
-  apt_install flatpak
-fi
-
 # mise-own: begin
 # Always use ~/.local/bin/mise, never a system mise on PATH (e.g. distro packages that lag behind our config schema).
+# Pinned to config/mise/config.toml's min_version so mise.run never falls back to an older release.
+export MISE_VERSION="${MISE_VERSION:-v2026.12.1}"
 [ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
 # mise-own: end
-# checkout-update: begin
-# Clone when missing (DOTS_BRANCH, else main). On a rerun, fast-forward a clean checkout on its branch so fixes take
-# effect without manual cleanup: DOTS_BRANCH when set, else the branch the checkout is on (under `curl | bash` the
-# script cannot tell which branch it was fetched from). Never switch branches, reset, stash or discard.
-if [ ! -d "$DOTS/.git" ]; then
-  git clone --branch "${DOTS_BRANCH:-main}" "$REPO" "$DOTS"
-else
-  cur_branch="$(git -C "$DOTS" branch --show-current)"
-  BRANCH="${DOTS_BRANCH:-$cur_branch}"
-  if [ -z "$BRANCH" ]; then
-    echo "install: kept the checkout as it is (detached HEAD; set DOTS_BRANCH to update a branch)" >&2
-  elif [ "$cur_branch" != "$BRANCH" ]; then
-    echo "install: kept the checkout as it is (on branch ${cur_branch:-detached}, not $BRANCH)" >&2
-  elif ! git -C "$DOTS" fetch --quiet origin "$BRANCH"; then
-    echo "install: kept the checkout as it is (fetch of origin/$BRANCH failed)" >&2
-  elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
-    echo "install: kept the checkout as it is (working tree has local changes)" >&2
-  elif ! git -C "$DOTS" merge --ff-only --quiet "origin/$BRANCH" 2>/dev/null; then
-    echo "install: kept the checkout as it is (cannot fast-forward to origin/$BRANCH)" >&2
-  fi
-fi
-# checkout-update: end
-
-if [ ! -s "$KEY" ]; then
-  key="${DOTS_AGE_KEY:-}"
-  if [ -z "$key" ]; then
-    printf 'Paste the age key (AGE-SECRET-KEY-1...) and press Enter: ' >/dev/tty
-    IFS= read -rs key </dev/tty
-    printf '\n' >/dev/tty
-  fi
-  case "$key" in AGE-SECRET-KEY-1*) ;; *) echo "install: that is not an age secret key" >&2; exit 2 ;; esac
-  (umask 077 && printf '%s\n' "$key" >"$KEY")
-fi
-mkdir -p "$DOTS/config/mise"
-if command -v age-keygen >/dev/null 2>&1 && [ -s "$KEY" ]; then
-  pub="$(age-keygen -y "$KEY" 2>/dev/null || true)"
-  if [ -n "$pub" ]; then
-    printf '[history.encryption]\nrecipients = ["%s"]\n' "$pub" > "$DOTS/config/mise/config.local.toml"
-  fi
-fi
-# The first adopt runs before ~/.config/mise links into the repo, so mise finds the key at its default path.
-# Only into a real folder: through the link it would land in the public checkout. The folder is removed below.
-if [ ! -L "$HOME/.config/mise" ]; then
-  mkdir -p "$HOME/.config/mise"
-  [ -e "$HOME/.config/mise/age.txt" ] || (umask 077 && cp "$KEY" "$HOME/.config/mise/age.txt")
-fi
-
-# age-link: begin
-# The key at the path the mise config names ([settings.age] identity_files = ~/.config/age/keys.txt), before
-# `--adopt`: once mise reads that config it looks only there, and the history cannot be decrypted otherwise
-# ("no age identity is available on this machine"). Same link mise dotfiles makes, so it accepts it.
-mkdir -p "$HOME/.config"
-if [ -L "$HOME/.config/age" ] || [ ! -e "$HOME/.config/age" ]; then
-  ln -sfn ../.local/share/dots/config/age "$HOME/.config/age"
-fi
-# age-link: end
-
-# gh-link: begin
-# gh writes its login to ~/.config/gh. Link it to config/gh first (the link mise dotfiles makes), so the login lands
-# in config/gh/hosts.yml (git-ignored) instead of a real folder that `mise bootstrap` then refuses to replace.
-gh_cfg="$HOME/.config/gh"
-if [ -d "$DOTS/config/gh" ]; then
-  if [ -d "$gh_cfg" ] && [ ! -L "$gh_cfg" ]; then
-    # A re-run, or a login made before this link existed: keep this machine's login, set the folder aside.
-    if [ -f "$gh_cfg/hosts.yml" ] && [ ! -e "$DOTS/config/gh/hosts.yml" ]; then
-      (umask 077 && cp "$gh_cfg/hosts.yml" "$DOTS/config/gh/hosts.yml")
-    fi
-    mkdir -p "$HOME/.local/state/dots"
-    mv "$gh_cfg" "$HOME/.local/state/dots/pre-install-gh-$(date +%Y%m%d%H%M%S)"
-  fi
-  mkdir -p "$HOME/.config"
-  [ -e "$gh_cfg" ] || ln -sfn ../.local/share/dots/config/gh "$gh_cfg"
-fi
-# gh-link: end
-
-case "$HISTORY" in
-  https://github.com/*)
-    mise exec gh@latest -- gh auth status >/dev/null 2>&1 ||
-      mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
-    ;;
-esac
-
-# gh-git-helper: begin
-# git reaches GitHub over HTTPS through the gh login. The dots git config (~/.config/git/config) says so, but it is
-# linked only by the bootstrap below, so that run gets the helper through the environment. Never let gh configure git
-# itself: it writes this temporary gh's absolute path into ~/.gitconfig, which outranks the dots config and breaks once
-# that mise install is gone. The empty helper clears system helpers (osxkeychain) for github.com, as the dots config does.
-gh_git_env=()
-case "$HISTORY" in
-  https://github.com/*)
-    gh_git_env=(GIT_CONFIG_COUNT=2
-      GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0=
-      GIT_CONFIG_KEY_1=credential.https://github.com.helper "GIT_CONFIG_VALUE_1=!mise exec gh@latest -- gh auth git-credential")
-    ;;
-esac
-# gh-git-helper: end
 
 # sudo-unlock: begin
 # mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
 # Unlock sudo once on the terminal here and keep the ticket fresh until install exits.
 sudo_tty="${DOTS_TTY:-/dev/tty}"
 sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
-if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
-  if (: <"$sudo_tty") 2>/dev/null; then
+if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
+  if (: < "$sudo_tty") 2> /dev/null; then
     # shellcheck disable=SC2024 # redirect feeds sudo's password prompt, not a command sudo runs
-    if ! sudo -v <"$sudo_tty"; then
+    if ! sudo -v < "$sudo_tty"; then
       echo "install: sudo unlock failed; cannot continue without administrator access" >&2
       exit 2
     fi
     sudo_parent_pid="$$"
     (
       trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
-      while kill -0 "$sudo_parent_pid" 2>/dev/null; do
+      while kill -0 "$sudo_parent_pid" 2> /dev/null; do
         sleep "$sudo_refresh" &
         sleep_pid=$!
-        wait "$sleep_pid" 2>/dev/null || exit 0
-        sudo -n -v 2>/dev/null || exit 0
+        wait "$sleep_pid" 2> /dev/null || exit 0
+        sudo -n -v 2> /dev/null || exit 0
       done
-    ) </dev/null >/dev/null 2>&1 &
+    ) < /dev/null > /dev/null 2>&1 &
     sudo_keepalive_pid=$!
     trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
   else
@@ -180,53 +59,56 @@ if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
 fi
 # sudo-unlock: end
 
-BOOTSTRAP_ARGS=("-E" "$PROFILE" "--yes")
-# Containers only: replace the base image's .bashrc/.profile. On a host, --force-dotfiles would replace a real
-# ~/.ssh or ~/.gnupg folder with a link and delete the keys in it.
-case "$PROFILE" in
-  container) BOOTSTRAP_ARGS+=("--force-dotfiles" "--skip" "user") ;;
-esac
+# handover: begin
+if [ "$PROFILE" != container ]; then
+  case "$HISTORY" in
+    https://github.com/*)
+      mise exec gh@latest -- gh auth status > /dev/null 2>&1 ||
+        mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+      ;;
+  esac
+fi
 
-# Under `curl | bash` stdin is the script: give mise the terminal so prompts (sudo, chsh) can be answered.
+# gh-git-helper: begin
+# git reaches GitHub over HTTPS through the gh login (needed for history restore before ~/.config/git/config is linked).
+# Never let gh configure git itself: it writes this temporary gh's absolute path into ~/.gitconfig, which outranks dots.
+gh_git_env=()
+if [ "${PROFILE:-desktop}" != container ]; then
+  case "$HISTORY" in
+    https://github.com/*)
+      gh_git_env=(GIT_CONFIG_COUNT=2
+        GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0=
+        GIT_CONFIG_KEY_1=credential.https://github.com.helper "GIT_CONFIG_VALUE_1=!mise exec gh@latest -- gh auth git-credential")
+      ;;
+  esac
+fi
+# gh-git-helper: end
+
+BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes)
+# Skip --update on Omarchy: the omarchy pre-packages step refreshes via `omarchy update -y` (direct pacman -Syu is blocked).
+if ! command -v omarchy > /dev/null 2>&1; then
+  BOOTSTRAP_ARGS+=(--update)
+fi
+# Containers only: replace base-image dotfiles and skip login-shell change. On hosts, --force-dotfiles deletes
+# conflicting real folders (Check 1, 2026-12-24); app-files moves them aside instead.
+if [ "$PROFILE" = container ]; then
+  BOOTSTRAP_ARGS+=(--force-dotfiles --skip user)
+fi
+
+# Under `curl | bash` stdin is the script: give mise the terminal so prompts (age key, chsh) can be answered.
 tty_in=/dev/null
-if (: </dev/tty) 2>/dev/null; then tty_in=/dev/tty; fi
+if (: < /dev/tty) 2> /dev/null; then tty_in=/dev/tty; fi
 
-env "${gh_git_env[@]}" mise bootstrap --adopt "$HISTORY" "${BOOTSTRAP_ARGS[@]}" <"$tty_in"
-if [ ! -L "$HOME/.config/mise" ]; then
-  test -f "$HOME/.config/mise/config.local.toml" && cat "$HOME/.config/mise/config.local.toml" >> "$DOTS/config/mise/config.local.toml"
-  rm -rf "$HOME/.config/mise" # with age.txt: from here on the key is read from ~/.config/age/keys.txt
-fi
-ln -sfn ../.local/share/dots/config/mise "$HOME/.config/mise"
-# mise 2026.12.1+ checks the global conf.d files (~/.config/mise/conf.d, through the link) against the trust of
-# their config root, ~/.config, which resolves to config/: trusted_config_paths no longer covers them.
-mise trust -q "$DOTS/config"
-# Remember the profile for this machine: shells and later `mise bootstrap` runs load the same environment. Not
-# `--save-env`: it writes to the mise config directory of the run, the temporary ~/.config/mise replaced above.
-printf 'env = ["%s"]\n' "$PROFILE" > "$DOTS/config/mise/miserc.local.toml"
-# Hosts: a fresh home has its own ~/.bashrc and ~/.profile (from /etc/skel), and ~/.ssh or ~/.gnupg may already be
-# folders. mise refuses to replace them, rightly: forcing it can delete keys. Move them aside instead, once.
-if [ "$PROFILE" = desktop ]; then
-  aside="$HOME/.local/state/dots/pre-install-$(date +%Y%m%d%H%M%S)"
-  for name in .bashrc .profile .zshenv .ssh .gnupg; do
-    path="$HOME/$name"
-    if [ -L "$path" ] || [ ! -e "$path" ]; then continue; fi
-    if [ -d "$path" ] && [ -z "$(ls -A "$path")" ]; then
-      rmdir "$path"
-      continue
-    fi
-    mkdir -p "$aside"
-    mv "$path" "$aside/"
-    echo "install: moved ~/$name to $aside (dots links it to its own copy)"
-  done
-fi
-
-mise bootstrap "${BOOTSTRAP_ARGS[@]}" <"$tty_in"
+env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
+  --from "$REPO${DOTS_BRANCH:+?ref=$DOTS_BRANCH}" --from-dir "$DOTS" --config-dir config/mise \
+  "${BOOTSTRAP_ARGS[@]}" < "$tty_in"
+# handover: end
 
 # mise-cleanup: begin
 # The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
 # run. The shims link to the mise that made them, so rebuild them.
 for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
-  if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version >/dev/null 2>&1; then
+  if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
     rm -f "$HOME/.local/bin/mise"
     "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
   fi

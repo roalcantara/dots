@@ -95,11 +95,11 @@ describe("install sudo-unlock", () => {
     expect(lines).not.toContain("-v");
   });
 
-  it("runs before mise bootstrap --adopt", () => {
-    const ghEnd = INSTALL.indexOf("# gh-git-helper: end");
+  it("runs after mise-own and before mise bootstrap --from", () => {
+    const miseEnd = INSTALL.indexOf("# mise-own: end");
     const begin = INSTALL.indexOf("# sudo-unlock: begin");
-    const adopt = INSTALL.indexOf("mise bootstrap --adopt");
-    expect(begin).toBeGreaterThan(ghEnd);
-    expect(begin).toBeLessThan(adopt);
+    const handover = INSTALL.indexOf("mise bootstrap \\");
+    expect(begin).toBeGreaterThan(miseEnd);
+    expect(begin).toBeLessThan(handover);
   });
 });

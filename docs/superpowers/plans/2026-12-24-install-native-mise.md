@@ -240,7 +240,7 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   `container`), the hand-over, `# mise-cleanup:`; header comment listing the env it reads (`DOTS_PROFILE`,
   `DOTS_BRANCH`, `DOTS_REPO`, `DOTS_HISTORY`, `DOTS_AGE_KEY`, `MISE_VERSION`).
 
-- [ ] **Step 1: Failing spec `install-handover`** (static checks on `install` plus running the hand-over line with a
+- [x] **Step 1: Failing spec `install-handover`** (static checks on `install` plus running the hand-over line with a
   stub `mise` that logs argv):
   - `it("hands over once to mise bootstrap --from with the config dir")`: exactly one `mise bootstrap` call, with
     `--from`, `--from-dir <HOME>/.local/share/dots`, `--config-dir config/mise`, `-E <profile>`, `--save-env`,
@@ -252,17 +252,17 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
     `config/mise/config.toml`.
   - `it("no longer clones, adopts, prompts for the key or writes miserc by hand")`: `install` contains none of
     `git clone`, `--adopt`, `AGE-SECRET-KEY`, `miserc.local.toml`.
-- [ ] **Step 2: Run; expect FAIL.**
-- [ ] **Step 3: Implement** per the design's `install` section; move kept comments, drop the rest. Remove or
+- [x] **Step 2: Run; expect FAIL.**
+- [x] **Step 3: Implement** per the design's `install` section; move kept comments, drop the rest. Remove or
   rewrite the three obsolete specs; `install-mise-own`, `install-sudo-unlock`, `install-mise-cleanup` still pass
   (update `install-mise-own` for the pin).
-- [ ] **Step 4: Run** all `install-*` specs and `hk check install` → PASS.
-- [ ] **Step 5: Commit**: `feat(install): Hand over to mise bootstrap --from`.
+- [x] **Step 4: Run** all `install-*` specs and `hk check install` → PASS.
+- [x] **Step 5: Commit**: `feat(install): Hand over to mise bootstrap --from`.
 
 **Done when:**
 
-- [ ] `install` is under 120 lines (today ~230) and every remaining block is one the design lists.
-- [ ] All `install-*` specs pass; obsolete ones are removed with their replacement named in the commit body.
+- [x] `install` is under 120 lines (today ~230) and every remaining block is one the design lists.
+- [x] All `install-*` specs pass; obsolete ones are removed with their replacement named in the commit body.
 
 ### Task 7: Containers run `install` itself
 

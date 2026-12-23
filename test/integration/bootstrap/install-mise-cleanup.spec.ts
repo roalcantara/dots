@@ -36,7 +36,9 @@ function cleanup() {
 describe("install mise-cleanup", () => {
   it("runs after the last bootstrap", () => {
     expect(SNIPPET).not.toBe("");
-    expect(INSTALL.indexOf("# mise-cleanup: begin")).toBeGreaterThan(INSTALL.lastIndexOf("\nmise bootstrap "));
+    const lastBootstrap = INSTALL.lastIndexOf("mise bootstrap ");
+    expect(lastBootstrap).toBeGreaterThan(0);
+    expect(INSTALL.indexOf("# mise-cleanup: begin")).toBeGreaterThan(lastBootstrap);
   });
 
   it("deletes the copy and rebuilds the shims with Homebrew's mise", () => {
