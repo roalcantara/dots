@@ -7,6 +7,7 @@
 # Drives the Tab list, the name check and the run order below. mise vars hold only strings (no tables), and a help
 # text must not contain `|`.
 dots_setup_parts = """
+apt|Configure apt for noninteractive dpkg installs when apt-get is present|bootstrap:apt:noninteractive
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
 app-files|Prepare ~/.agents/commands and move app-written copies (VS Code, Karabiner) aside before linking|bootstrap:dotfiles:move-aside

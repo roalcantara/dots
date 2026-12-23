@@ -11,6 +11,7 @@ const REPO = join(import.meta.dir, "../../..");
 const STEPS = join(REPO, ".mise/tasks/bootstrap");
 
 const PARTS = [
+  "apt",
   "brew",
   "yabai",
   "app-files",
@@ -29,6 +30,7 @@ const PARTS = [
 ];
 
 const HOOK_PARTS: Record<string, string> = {
+  "pre-packages": "apt",
   "post-packages": "brew yabai",
   "pre-dotfiles": "app-files",
   "post-dotfiles": "vscode bat lig",

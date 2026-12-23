@@ -47,25 +47,13 @@ mode = "0700"
 
 [bootstrap.user]
 # macOS: Homebrew's zsh (the Brewfile installs it before this step). A bare "zsh" resolves PATH first, and during
-# install /bin comes before /opt/homebrew/bin, so it picked the system /bin/zsh. Linux: the apt zsh.
+# install /bin comes before /opt/homebrew/bin, so it picked the system /bin/zsh. Linux: the system package manager's zsh.
 login_shell = '{% if os() == "macos" %}/opt/homebrew/bin/zsh{% else %}zsh{% endif %}'
 
 # macOS: gopass checks this GPG Suite preference now and then and warns "Domain 'org.gpgtools.common' not found"
 # while it is unset. "NO" (a string, as gopass reads it) also keeps pinentry-mac from saving passphrases in Keychain.
 [bootstrap.settings.macos.defaults]
 "org.gpgtools.common" = { UseKeychain = "NO" }
-
-# Linux: apt runs unattended, so dpkg must never ask about a changed config file (it fails without a terminal,
-# e.g. on /etc/zsh/zshenv left by the old install). Keep the existing file; take the package's when untouched.
-[bootstrap.files."/etc/apt/apt.conf.d/90dots-noninteractive"]
-os = "linux"
-phase = "pre-packages"
-owner = "root"
-group = "root"
-mode = "0644"
-content = '''
-Dpkg::Options { "--force-confdef"; "--force-confold"; };
-'''
 
 # Linux desktops: Flathub for the system-wide flatpak apps in config/homebrew/Brewfile. Flatpak reads remotes from this
 # folder; declared before packages so the remote exists when mise installs flatpak and then the apps.
@@ -91,6 +79,12 @@ source = "../files/flathub.flatpakrepo"
 owner = "root"
 group = "root"
 mode = "0644"
+
+# Linux (apt): apt runs unattended, so dpkg must never ask about a changed config file (it fails without a terminal,
+# e.g. on /etc/zsh/zshenv left by the old install). Skipped on non-apt systems.
+[bootstrap.hooks.pre-packages]
+description = "Configure apt for noninteractive dpkg installs when apt-get is present"
+run = "{{ vars.dots_setup }} --no-remind apt"
 
 # Homebrew and every user package, then yabai's scripting addition.
 [bootstrap.hooks.post-packages]

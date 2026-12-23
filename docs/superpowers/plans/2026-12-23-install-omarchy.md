@@ -179,27 +179,27 @@ the PR bootstrap job.
 - Modify: `config/mise/conf.d/bootstrap.toml:58-68` (`/etc/apt/apt.conf.d/90dots-noninteractive`)
 - Test: `test/integration/bootstrap/system-packages.spec.ts` (create)
 
-- [ ] **Step 1: Write the failing spec** (`Bun.TOML.parse` on `system.toml`):
+- [x] **Step 1: Write the failing spec** (`Bun.TOML.parse` on `system.toml`):
   `it("limits every system package to Linux")` (each entry's `os` is `"linux"` or a list containing it) and
   `it("lets mise pick the manager")` (no key contains `:`).
-- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap system-packages`
-- [ ] **Step 3: Rewrite `system.toml`** as the design's Design › mise config section lists (same packages as today,
+- [x] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap system-packages`
+- [x] **Step 3: Rewrite `system.toml`** as the design's Design › mise config section lists (same packages as today,
   unprefixed, `os = "linux"`, `names` for `base-devel`, `procps-ng`, `docker.io`). Header comment: mise picks the
   distribution's manager; `os = "linux"` keeps macOS from picking brew.
-- [ ] **Step 4: Scope the apt file** to machines with apt. Read mise's files doc first
+- [x] **Step 4: Scope the apt file** to machines with apt. Read mise's files doc first
   (`gh api repos/jdx/mise/contents/docs/bootstrap/files.md -H 'Accept: application/vnd.github.raw'`) and use its
   condition if one fits. If none: a hidden step file with `#MISE skip_if='! command -v apt-get >/dev/null'`, run from
   a `[bootstrap.hooks.pre-packages]` hook (one hook per phase, in `bootstrap.toml`, as the others; confirm the phase
   name in mise's docs), same content and mode. Record which one in the commit body.
-- [ ] **Step 5: Verify:** spec PASS; `mise bootstrap plan` on this Mac lists none of the Linux packages;
+- [x] **Step 5: Verify:** spec PASS; `mise bootstrap plan` on this Mac lists none of the Linux packages;
   `hk check config/mise/conf.d/system.toml config/mise/conf.d/bootstrap.toml` clean.
-- [ ] **Step 6: Commit**: `feat(bootstrap): Pick the distribution's package manager`.
+- [x] **Step 6: Commit**: `feat(bootstrap): Pick the distribution's package manager`.
 
 **Done when:**
 
-- [ ] Spec passes; `system.toml` has no `apt:` key; `rg -n 'apt:' config/mise/conf.d` shows none left in package
+- [x] Spec passes; `system.toml` has no `apt:` key; `rg -n 'apt:' config/mise/conf.d` shows none left in package
   keys.
-- [ ] On this Mac, `mise bootstrap plan` shows no Linux package and no `/etc/apt` file.
+- [x] On this Mac, `mise bootstrap plan` shows no Linux package and no `/etc/apt` file.
 - [ ] Task 7's Debian image still installs `build-essential` through apt (checked there).
 
 ### Task 5: Move app-written configs aside on Linux

@@ -5,6 +5,7 @@ import { describe, expect, it } from "bun:test";
 import { parts } from "./parts";
 
 const PART_ORDER = [
+  "apt",
   "brew",
   "yabai",
   "app-files",
@@ -25,6 +26,7 @@ const PART_ORDER = [
 // The baseline order captured from bootstrap:hook:{post-packages,pre-dotfiles,post-dotfiles,post-defaults,final},
 // with bootstrap:zsh:warm-caches moved right after bootstrap:git:hooks per the approved design.
 const EXPECTED_STEPS = [
+  "bootstrap:apt:noninteractive",
   "bootstrap:brew:install",
   "bootstrap:brew:config-link",
   "bootstrap:brew:bundle",

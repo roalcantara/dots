@@ -1,14 +1,16 @@
 # Linux system packages: only what Homebrew needs to install itself, plus desktop services. Every user package,
 # fonts and flatpak apps included, is in config/homebrew/Brewfile (packages.toml was tried and rejected: mise
 # bootstrap stops on the first failed package and cannot install tap formulae; see commit da666c2).
+# Unprefixed keys let mise pick the distribution's package manager (apt, dnf, pacman, zypper, apk); `os = "linux"`
+# keeps macOS from picking brew.
 [bootstrap.packages]
-"apt:build-essential" = "latest"
-"apt:procps" = "latest"
-"apt:curl" = "latest"
-"apt:file" = "latest"
-"apt:git" = "latest"
-"apt:ca-certificates" = "latest"
-"apt:zsh" = "latest"
-"apt:xclip" = "latest"
-"apt:flatpak" = { env = "desktop" }
-"apt:docker.io" = { env = "desktop" }
+build-essential = { os = "linux", names = { pacman = "base-devel" } }
+procps = { os = "linux", names = { pacman = "procps-ng" } }
+curl = { os = "linux" }
+file = { os = "linux" }
+git = { os = "linux" }
+ca-certificates = { os = "linux" }
+zsh = { os = "linux" }
+xclip = { os = "linux" }
+flatpak = { os = "linux", env = "desktop" }
+docker = { os = "linux", env = "desktop", names = { apt = "docker.io" } }
