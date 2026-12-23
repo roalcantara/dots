@@ -239,22 +239,22 @@ the PR bootstrap job.
 - Modify (maybe): `config/ghostty/config.ghostty`
 - Test: the busted spec that covers `core/vi/paths.lua` (find it under `config/nvim/specs/core/`), extended
 
-- [ ] **Step 1: Write the failing busted test:** with `HOMEBREW_PREFIX` unset and the OS stubbed as Linux,
+- [x] **Step 1: Write the failing busted test:** with `HOMEBREW_PREFIX` unset and the OS stubbed as Linux,
   `homebrew_prefix` is `/home/linuxbrew/.linuxbrew`; stubbed as macOS, `/opt/homebrew`. Use `spec_helper.lua`'s OS
   stub.
-- [ ] **Step 2: Run it; expect FAIL:** `mise run busted:run` (from `config/nvim`, per its README).
-- [ ] **Step 3: Implement** the OS-aware fallback with `core/etc/sys/os.lua`'s macOS check.
-- [ ] **Step 4: Run it; expect PASS** (whole busted suite).
-- [ ] **Step 5: ghostty** (design: builder's call, dots' theme must win): keep `macos-*` keys. Add
+- [x] **Step 2: Run it; expect FAIL:** `mise run busted:run` (from `config/nvim`, per its README).
+- [x] **Step 3: Implement** the OS-aware fallback with `core/etc/sys/os.lua`'s macOS check.
+- [x] **Step 4: Run it; expect PASS** (whole busted suite).
+- [x] **Step 5: ghostty** (design: builder's call, dots' theme must win): keep `macos-*` keys. Add
   `config-file = ?~/.config/omarchy/current/theme/ghostty.conf` only if Ghostty's docs confirm that settings after
   it override it, placed before dots' own theme lines; otherwise leave it out. Record the decision and the doc link
   in the commit body.
-- [ ] **Step 6: Commit**: `fix(nvim): Find Homebrew on Linux` (ghostty, if changed: its own `feat(ghostty): …`).
+- [x] **Step 6: Commit**: `fix(nvim): Find Homebrew on Linux` (ghostty, if changed: its own `feat(ghostty): …`).
 
 **Done when:**
 
-- [ ] Busted suite passes; the new test fails without the change (check once, restore).
-- [ ] Ghostty decision recorded with its source; if added, `ghostty +validate-config` passes where Ghostty runs.
+- [x] Busted suite passes; the new test fails without the change (check once, restore).
+- [x] Ghostty decision recorded with its source; if added, `ghostty +validate-config` passes where Ghostty runs.
 
 ### Task 7: Arch container, local and in CI
 
