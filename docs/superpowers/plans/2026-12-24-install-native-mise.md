@@ -335,10 +335,10 @@ report this task as waiting.
 
 ### Task 10: Gates, then the owner's VM run
 
-- [ ] **Step 1:** `mise run test:specs` → PASS (the `rm-guard` failure, if any, reported as environmental).
-- [ ] **Step 2:** `hk check --all` → PASS.
-- [ ] **Step 3:** `mise doctor project` → PASS.
-- [ ] **Step 4:** Task 7 Steps 1–2 again on the final tree → PASS.
+- [x] **Step 1:** `mise run test:specs` → PASS (the `rm-guard` failure, if any, reported as environmental).
+- [x] **Step 2:** `hk check --all` → PASS.
+- [x] **Step 3:** `mise doctor project` → PASS.
+- [x] **Step 4:** Task 7 Steps 1–2 again on the final tree → PASS.
 - [ ] **Step 5: OWNER CHECKPOINT — stop here.** Ask the owner to push the branch (or allow you to), then on the
   Omarchy VM: `bash ~/.local/share/dots/install` after `git -C ~/.local/share/dots pull --ff-only` (the checkout is
   on `fix/install-omarchy`). What the owner should see: the age key is not asked (it exists); the history step
