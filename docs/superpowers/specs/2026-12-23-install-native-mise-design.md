@@ -141,9 +141,23 @@ All parts are hidden step files under `.mise/tasks/bootstrap/`, listed in `vars.
    `[dotfiles]` symlink entry over a real folder, `mise dot apply --force`, then the file is under mise's state
    directory. If it is deleted, keep `install`'s move-aside loop for `.bashrc .profile .zshenv .ssh .gnupg` (as a
    step) and the Linux loop, and drop `--force-dotfiles` on hosts.
+   - Result (2026-12-24): **Deleted — no backup created.** On mise 2026.12.15, both `mise dot apply --force --yes`
+     and `mise bootstrap --only dotfiles --force-dotfiles --yes` over a real `~/.ssh-test` (containing `id_test`) and
+     a real `~/.bashrc-test` ran `rm -rf ~/.ssh-test` and `rm ~/.bashrc-test` before `ln -sf`; neither file appeared
+     under `MISE_STATE_DIR` or `HOME`. **Fallback triggered:** keep the `.bashrc .profile .zshenv .ssh .gnupg`
+     move-aside loop (in `app-files`) and the Linux `~/.config/{nvim,ghostty,git}` loop, and drop `--force-dotfiles`
+     on hosts.
 2. `mise bootstrap packages status` exit code for "something missing".
+   - Result (2026-12-24): `mise bootstrap packages status` exits `0` whether packages are missing or installed.
+     `mise bootstrap packages status --missing` exits `1` when any package is missing (`brew
+     dots-nonexistent-pkg-xyz-99999 missing`) and `0` when all are installed (`brew git 2.98.0 installed`).
 3. `?ref=<branch>` with `--update` switches an existing `--from-dir` checkout made with `--config-dir` to that branch
    (local repos in a temp `HOME`; no network). If it refuses, document "switch the checkout first" instead.
+   - Result (2026-12-24): **Switches.** `mise bootstrap --from file://<bare>?ref=main --from-dir <t>/dots
+     --config-dir config/mise --yes` cloned `main` and linked `~/.config/mise -> <t>/dots/config/mise`; rerunning
+     with `?ref=other --update --yes` exited `0` and switched `<t>/dots` to `other`; rerunning with no `?ref=` and
+     `--update --yes` exited `0` and stayed on `other`. Without `--update`, `?ref=other` left the existing checkout
+     on `main`.
 4. A real `mise dot pull` decrypts with the key at `config/age/keys.txt` through the `~/.config/age` link: only on
    the owner's VM (needs the real key and history), as part of the final VM run.
 

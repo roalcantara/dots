@@ -77,25 +77,25 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
 - Modify: `docs/superpowers/specs/2026-12-23-install-native-mise-design.md` ("Verify before relying on it": add a
   `Result (2026-12-24): …` line under each of checks 1–3)
 
-- [ ] **Step 1: Check 1, backups.** In a temp `HOME` with its own `MISE_CONFIG_DIR` (no network): a real folder
+- [x] **Step 1: Check 1, backups.** In a temp `HOME` with its own `MISE_CONFIG_DIR` (no network): a real folder
   `~/.ssh-test` holding `id_test`, a `[dotfiles]` symlink entry targeting it from a source folder, then
   `mise dot apply --force`. Record where `id_test` went (expected: under mise's state directory, path quoted).
-- [ ] **Step 2: Check 2, packages exit code.** In a temp project whose `mise.toml` declares one missing package for
+- [x] **Step 2: Check 2, packages exit code.** In a temp project whose `mise.toml` declares one missing package for
   a manager this Mac has (e.g. `brew` with a nonexistent-but-valid-looking name, or a `state`-free entry), run
   `mise bootstrap packages status` with and without `--missing` (or the flag the CLI help names); record exit codes
   for "something missing" and "nothing missing". Read `mise bootstrap packages status --help` first.
-- [ ] **Step 3: Check 3, `?ref=` switching.** Local bare repo with `main` and `other`; `mise bootstrap --from
+- [x] **Step 3: Check 3, `?ref=` switching.** Local bare repo with `main` and `other`; `mise bootstrap --from
   file://<bare>?ref=main --from-dir <t>/dots --config-dir config/mise --dry-run` is not enough: run a real bootstrap
   of a config that declares nothing (empty `config/mise/config.toml`), then the same with `?ref=other --update`;
   record the branch of `<t>/dots` afterwards. Temp `HOME`, `MISE_CONFIG_DIR` under it, no network.
-- [ ] **Step 4: Record** each result in the design; if a result triggers a design fallback, say which in the
+- [x] **Step 4: Record** each result in the design; if a result triggers a design fallback, say which in the
   commit body.
-- [ ] **Step 5: Commit** the design: `docs(spec): Record native install checks`.
+- [x] **Step 5: Commit** the design: `docs(spec): Record native install checks`.
 
 **Done when:**
 
-- [ ] Three `Result (2026-12-24):` lines exist, each naming the command run and what it showed.
-- [ ] No file outside the temp folders and the design was created or changed (`g status --short`).
+- [x] Three `Result (2026-12-24):` lines exist, each naming the command run and what it showed.
+- [x] No file outside the temp folders and the design was created or changed (`g status --short`).
 
 ### Task 2: `age` step — ask for the key once, link `~/.config/age`
 
