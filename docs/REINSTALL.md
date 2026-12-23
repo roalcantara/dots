@@ -6,7 +6,7 @@ description: Back up, wipe, reinstall and restore a machine with dots; the backu
 
 # Reinstall and backup guide
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-24
 
 ## 1. Purpose
 
@@ -467,10 +467,12 @@ longer used.
   ```sh
   curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
   ```
-  Besides the age key and the GitHub login, `install` prompts once for `sudo` on the terminal (and on macOS, the
-  GitHub SSH key's passphrase for Keychain). Without a terminal, interactive steps are skipped; the `--only` recipe
-  that finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes). If `install` stops partway through, follow
-  [If install stops](../README.md#install) in the README and rerun the same one-liner.
+  `install` unlocks `sudo` once on the terminal, signs `gh` in to GitHub, and hands over to `mise bootstrap --from`
+  (which asks once for the age key when missing, restores `dots-history`, and on macOS prompts once for the GitHub SSH
+  key's passphrase for Keychain). On Omarchy, if `omarchy update -y` requires a reboot, the run stops and tells you to
+  reboot, then continue with `bash ~/.local/share/dots/install`. Without a terminal, interactive steps are skipped; the
+  `--only` recipe that finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes). If `install` stops partway through,
+  follow [If install stops](../README.md#install) in the README and rerun `bash ~/.local/share/dots/install`.
 - [ ] Trust any third-party taps flagged by the audit:
   ```sh
   brew trust can1357/tap
@@ -544,7 +546,10 @@ A condensed checklist for provisioning a clean machine (macOS, Debian/Ubuntu, or
      ```sh
      curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
      ```
-   - Paste the age key when prompted; `install` unlocks `sudo` once, adopts `dots-history`, and runs `mise bootstrap -E desktop`. If it stops partway through, see [If install stops](../README.md#install) and rerun the same one-liner
+   - Paste the age key when prompted by the bootstrap run; `install` unlocks `sudo` once, signs `gh` in, and hands over
+     to `mise bootstrap --from … -E desktop` (which restores `dots-history` and applies the config). On Omarchy, if an
+     update requires a reboot, reboot and continue with `bash ~/.local/share/dots/install`. If it stops anywhere else,
+     see [If install stops](../README.md#install) and rerun `bash ~/.local/share/dots/install`
    - For the development tools (IDEs, language servers, Docker, coding agents): `brew bundle install --no-upgrade`
      (no profile: the whole Brewfile). Agent skills: `mise run skills:restore`
 3. **Restore data and verify:**

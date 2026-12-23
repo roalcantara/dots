@@ -5,7 +5,7 @@
 Sets up a machine — shell, editor, packages, secrets and agent skills — from one declarative
 [mise](https://mise.jdx.dev) config, on macOS, Debian/Ubuntu, Arch/Omarchy and containers.
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-24
 
 ## Install
 
@@ -15,30 +15,39 @@ On a fresh macOS, Debian/Ubuntu or Arch/Omarchy machine (macOS: run `xcode-selec
 curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
 ```
 
-**If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run the same one-liner again.
-No cleanup is needed: a rerun keeps your age key, GitHub login, and moved-aside files
-(`~/.local/state/dots/pre-install-*`), and fast-forwards a clean `~/.local/share/dots` on the branch it is on.
+**If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run `bash ~/.local/share/dots/install`
+(or the one-liner again). On Omarchy, if a system update needs a reboot, the run stops and tells you to reboot, then:
+`continue with: bash ~/.local/share/dots/install`. No cleanup is needed: a rerun keeps your age key, GitHub login,
+and moved-aside files (`~/.local/state/dots/pre-install-*`).
 
-[`install`](install) then:
+[`install`](install) has five parts, then hands over to mise:
 
-1. installs `git` (Debian/Ubuntu, if missing) and downloads its own latest `mise` into `~/.local/bin` (never relying on a system `mise`);
-2. clones this repo into `~/.local/share/dots`, or fast-forwards a clean checkout on its own branch;
-3. asks for the age key (hidden input; keep it in your password manager);
-4. signs `gh` in to GitHub (a browser device flow);
-5. unlocks `sudo` once on the terminal and refreshes the ticket until `install` exits;
-6. restores the encrypted secrets from the private `dots-history` repo (`mise bootstrap --adopt`);
-7. links `~/.config/mise` to `config/mise/` and records the profile;
-8. runs `mise bootstrap -E <profile>`; what it applies is in [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
+1. logs the whole run to `~/.local/state/dots/logs/latest.log` (`tee`);
+2. downloads its own pinned `mise` into `~/.local/bin` (`MISE_VERSION`, matching `min_version` in `config/mise/config.toml`; never relying on a system `mise`);
+3. unlocks `sudo` once on the terminal and refreshes the ticket until `install` exits;
+4. signs `gh` in to GitHub (desktop only, browser device flow) and passes a run-scoped credential helper via the environment;
+5. runs `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
+   (with `--update` everywhere except Omarchy, and `--force-dotfiles --skip user` for `container`), then deletes
+   `~/.local/bin/mise` once Homebrew's works.
+
+Everything else runs inside `mise bootstrap` (so a plain `mise bootstrap` on a clone behaves the same): cloning or
+updating `~/.local/share/dots` and linking `~/.config/mise`, refreshing Omarchy (`omarchy update -y`) when a package is
+missing, asking once for the age key when missing (hidden input; keep it in your password manager), restoring the
+encrypted `dots-history` (`fetch-only`, `pull`, then `sync`), moving conflicting files aside into
+`~/.local/state/dots/pre-install-<timestamp>/` (and `pre-install-gh-<timestamp>` for `~/.config/gh`; hosts do not pass
+`--force-dotfiles` because mise deletes conflicting targets without backups), and applying packages, dotfiles, tools
+and `mise trust`. See [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
 
 It creates no user and sets no timezone. A second run changes nothing.
 
-| Variable       | Default                                           |                                                                                       |
-| -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                                        |
-| `DOTS_BRANCH`  | the checkout's branch, else `main`                | Branch to clone, or to fast-forward on a rerun (fetch `install` from it too)           |
-| `DOTS_REPO`    | `https://github.com/roalcantara/dots.git`         | Repository to clone                                                                   |
-| `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                                          |
-| `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted                                   |
+| Variable       | Default                                           |                                                                                                              |
+| -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                                                               |
+| `DOTS_BRANCH`  | unset (keeps checkout's branch, else default)     | Passed as `?ref=<branch>`; with `--update` (non-Omarchy) switches an existing checkout and fast-forwards it  |
+| `DOTS_REPO`    | checkout's `origin`, else `…/roalcantara/dots.git` | Repository passed to `--from`                                                                               |
+| `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history URL read by `bootstrap:history:restore`                                                    |
+| `DOTS_AGE_KEY` | —                                                 | The age key itself, for non-interactive runs; otherwise prompted once on `/dev/tty`                          |
+| `MISE_VERSION` | `v<min_version>` from `config/mise/config.toml`   | Pinned mise version downloaded into `~/.local/bin/mise`                                                      |
 
 | Profile     | For            | Skips                                                                                                                        |
 | ----------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -71,7 +80,7 @@ mise run skills:restore            # the agent skills in config/agents/skill-loc
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`config/mise/config.toml`](config/mise/config.toml)                     | Settings (`dotfiles.root`) and the encrypted history (`[dotfiles]` track entries)                                                                                |
 | [`config/homebrew/Brewfile`](config/homebrew/Brewfile)                   | Every user package: formulae, casks, taps, `uv` tools, Flatpak apps. `HOMEBREW_DOTS_PROFILE=container`/`desktop` cut it for the bootstrap; unset is everything   |
-| [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting                                                                               |
+| [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`, `dots_history`), loaded into `{{ vars.* }}` without exporting                                                               |
 | [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | Linux system packages Homebrew needs (mise picks the distribution's manager: apt, pacman, …)                                                                     |
 | [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the five bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
 | [`config/mise/conf.d/dotfiles.toml`](config/mise/conf.d/dotfiles.toml)   | Links from `~/.config/*` into this repo (`[dotfile_groups.config]` plus plain entries outside it)                                                                |
@@ -247,9 +256,9 @@ mise tasks ls                                 # every task below, with its descr
 
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots setup [--dry-run]               # every setup part, in order
-mise run dots setup <part>…                   # apt brew yabai app-files vscode bat lig macos swiftbar git
-                                              # shell bin secrets tiling ai nvim
-mise run bootstrap                            # the final parts (git through nvim), then the Brewfile reminder
+mise run dots setup <part>…                   # apt omarchy age brew yabai history app-files vscode bat lig
+                                              # macos swiftbar trust git shell bin secrets tiling ai nvim
+mise run bootstrap                            # the final parts (trust through nvim), then the Brewfile reminder
 
 # ── mise run dots: back up ────────────────────────────────────────────────────────────────────────
 mise run dots backup init                     # create this machine's restic repository on the backup drive

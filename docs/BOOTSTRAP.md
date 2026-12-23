@@ -1,23 +1,26 @@
 # Bootstrap
 
-`install` prepares mise and clones this repo; `mise bootstrap` applies everything else. Day-to-day setup and backup go
-through one global front door: `mise run dots`. This page is the single source for what that run
-does, how the pieces fit, and how to run or debug a single step.
+`install` logs the run, gets its own pinned `mise`, unlocks `sudo`, signs in to GitHub (desktop), and hands over to
+`mise bootstrap --from … --config-dir config/mise`; `mise bootstrap` applies everything else. Day-to-day setup and
+backup go through one global front door: `mise run dots`. This page is the single source for what that run does, how
+the pieces fit, and how to run or debug a single step.
 
 ## Overview
 
-`install` sets up macOS, Debian/Ubuntu, and Arch/Omarchy: it installs `git` (Debian/Ubuntu, if missing), downloads its
-own latest `mise` into `~/.local/bin` (never relying on a system `mise`), clones the repo into `~/.local/share/dots`
-(or, on a rerun, fast-forwards a clean checkout on its own branch), restores the encrypted secrets, unlocks `sudo` once
-on the terminal and keeps the ticket fresh until exit, links `~/.config/mise`, records the profile in
-`config/mise/miserc.local.toml`, and hands over to `mise bootstrap -E <profile>`. Last, it deletes the mise it
-downloaded (`~/.local/bin/mise`) if Homebrew's works.
+`install` sets up macOS, Debian/Ubuntu, and Arch/Omarchy in one native `mise bootstrap --from` run: it tees output to
+`~/.local/state/dots/logs/latest.log`, downloads its own pinned `mise` into `~/.local/bin` (matching `min_version` in
+`config/mise/config.toml`, never relying on a system `mise`), unlocks `sudo` once on the terminal and refreshes the
+ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
+`mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
+(adding `--update` except on Omarchy, and `--force-dotfiles --skip user` for `container`). Last, it deletes
+`~/.local/bin/mise` once Homebrew's works.
 
-mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `config/mise/conf.d/` file has one job:
+mise clones/updates the repo, links `~/.config/mise` to `config/mise/`, and runs every phase below. Each
+`config/mise/conf.d/` file has one job:
 
 | File | Job |
 | --- | --- |
-| `vars.yaml` | Hard-coded bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting |
+| `vars.yaml` | Hard-coded bootstrap values (`dots_dir`, `dots_history`), loaded into `{{ vars.* }}` without exporting |
 | `bootstrap.toml` | Machine setup: directories, system files, login shell, the phase hooks, and `vars.yaml` loading |
 | `agents.toml` | Subagents generated for Claude Code, OpenCode, Codex and Antigravity from `config/agents/agents` ([`AGENTS-SETUP.md`](AGENTS-SETUP.md)) |
 | `dotfiles.toml` | Symlinks (`[dotfile_groups.config]` for `~/.config/<name>`, plus plain `[dotfiles]` entries outside it) |
@@ -30,13 +33,13 @@ global `bootstrap` task call `mise run dots setup` with the parts of their phase
 
 ```mermaid
 flowchart TD
-  install[install] --> bootstrap[mise bootstrap]
+  install[install] --> bootstrap["mise bootstrap --from"]
   bootstrap --> pre["system files<br/>(pre-packages)"]
-  pre --> prePkg["pre-packages hook<br/>dots setup apt"]
+  pre --> prePkg["pre-packages hook<br/>dots setup apt omarchy age"]
   prePkg --> pkgs[system packages]
   pkgs --> pp["post-packages hook<br/>dots setup brew yabai"]
   pp --> files[system files]
-  files --> preD["pre-dotfiles hook<br/>dots setup app-files"]
+  files --> preD["pre-dotfiles hook<br/>dots setup history app-files"]
   preD --> dots[dotfiles]
   dots --> postD["post-dotfiles hook<br/>dots setup vscode bat lig"]
   postD --> defs[system defaults]
@@ -45,7 +48,7 @@ flowchart TD
   postDef --> launchd[launchd agents]
   launchd --> shell[login shell]
   shell --> tools[tools]
-  tools --> final["bootstrap task<br/>dots setup git shell bin secrets tiling ai nvim"]
+  tools --> final["bootstrap task<br/>dots setup trust git shell bin secrets tiling ai nvim"]
 ```
 
 The front door, the parts table, `[tasks.bootstrap]`, the step template and the doctor checks live in
@@ -91,10 +94,9 @@ Decisions live in [`docs/adr/`](adr/README.md); this page records the mechanics.
 The profile is a validated `--profile` flag (`desktop`, `container`). `dots setup` accepts repeatable
 `--profile` flags or a comma list (`DOTS_PROFILE=desktop,container`), exits 2 on unknown names, and when neither
 `--profile` nor `DOTS_PROFILE` is given uses this run's filtered `mise_env` (`miserc.local.toml` / `-E`), else
-`desktop`. `mise bootstrap -E <profile> --save-env` records it in `config/mise/miserc.local.toml`;
-`mise bootstrap -E <profile>` alone overrides it for one run. `install` writes that file itself: its bootstrap runs
-with a temporary `~/.config/mise`, where `--save-env` would save it. Steps check `has_profile`, which validates
-`usage_profile` and matches whole names (`desk` does not match `desktop`).
+`desktop`. `mise bootstrap -E <profile> --save-env` records it in `config/mise/miserc.local.toml` (through the `~/.config/mise`
+link created by `--from … --config-dir config/mise`); `mise bootstrap -E <profile>` alone overrides it for one run.
+Steps check `has_profile`, which validates `usage_profile` and matches whole names (`desk` does not match `desktop`).
 
 | Profile | What runs |
 | --- | --- |
@@ -106,7 +108,7 @@ The Brewfile's last tier (development tools, linters) is never installed by the 
 
 ## Steps
 
-`mise run dots setup [part]...` runs the parts given (or all 16 when none is given) in this fixed order, whatever
+`mise run dots setup [part]...` runs the parts given (or all 20 when none is given) in this fixed order, whatever
 order you type them in; `mise run dots setup` then Tab lists each part with its help. It ends with
 `bootstrap:brew:remind` once per manual run (and once at the end of `mise bootstrap`, via
 `[tasks.bootstrap]`; the five earlier hooks pass `--no-remind`). The table tells you each part, what each step
@@ -196,17 +198,17 @@ mise bootstrap macos defaults apply
 mise bootstrap macos defaults status --missing
 
 # Secrets history
-mise bootstrap --adopt            # restore the encrypted dots-history repo
+mise run bootstrap:history:restore # connect dots-history fetch-only, pull, then enable sync
+mise dot origin                    # inspect the connected history origin
 ```
 
 **Rerunning install.** If `install` stops partway through, read `~/.local/state/dots/logs/latest.log`, fix the cause,
-and run the same one-liner again (`curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash`,
-or from `…/dots/<branch>/install` to use that branch's `install`). No manual cleanup is needed: a rerun keeps the age
-key, the GitHub login, and any moved-aside files (`~/.local/state/dots/pre-install-*`), and fast-forwards a clean
-`~/.local/share/dots` on the branch it is on (`DOTS_BRANCH`, when set, must match it). A rerun never switches
-branches: to try another branch on a machine that already has the checkout, switch it first
-(`git -C ~/.local/share/dots fetch origin <branch> && git -C ~/.local/share/dots switch <branch>`); `curl | bash`
-gives `install` no way to tell which branch it was fetched from.
+and run `bash ~/.local/share/dots/install` (or the one-liner again). On Omarchy, if `bootstrap:omarchy:update` detects
+a pending reboot, reboot and continue with `bash ~/.local/share/dots/install`. No manual cleanup is needed: a rerun
+keeps the age key, the GitHub login, the connected history, and any moved-aside files
+(`~/.local/state/dots/pre-install-*`). With `--update` (non-Omarchy), `DOTS_BRANCH` (`?ref=<branch>`) switches an
+existing checkout to that branch and fast-forwards it; unset, the checkout stays on its current branch. On Omarchy
+(`--update` is omitted), switch the checkout first if you want a different branch.
 
 **Add a step.** Create `.mise/tasks/bootstrap/<area>/<step>.sh` with `#!/usr/bin/env bash`, `#MISE hide=true`,
 `#MISE extends="bootstrap_step"`, `#MISE description="…"`, `. "${BASH_SOURCE%/*}/../_lib.sh"`, `set -euo pipefail`,
@@ -223,12 +225,30 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **Why a system `mise` is never used.** Distro packages (such as Arch/Omarchy's `/usr/bin/mise`) can lag behind
   `min_version`. `install` always installs and runs `~/.local/bin/mise` (first on `PATH`), then removes it once
   Homebrew's `mise` works.
-- **Why `install` unlocks `sudo` itself.** `install` tees stdout and stderr into its log
-  (`exec > >(tee -a "$DOTS_LOG") 2>&1`), and mise only lets `sudo` prompt when stderr is a terminal. `install`
-  therefore runs `sudo -v </dev/tty` once before the first `mise bootstrap` and refreshes the ticket in the background
-  until it exits (without a terminal, it warns and continues).
-- **mise is not pinned.** `install` and `distros/bootstrap.sh` install the latest release, so CI meets a breaking one
-  before a new machine does. To get around a broken release: `MISE_VERSION=vYYYY.M.P bash install`.
+- **Why `install` still tees and unlocks `sudo`.** `MISE_LOG_FILE` misses task output, so `install` keeps
+  `exec > >(tee -a "$DOTS_LOG") 2>&1` to log the whole run. Because mise only lets `sudo` prompt when stderr is a
+  terminal, `install` runs `sudo -v </dev/tty` once before `mise bootstrap` and refreshes the ticket in the background
+  until exit (without a terminal, it warns and continues).
+- **Why the age key is a bootstrap step.** mise has no write-if-missing primitive for a plain file:
+  `[bootstrap.secrets]` would prompt on every plain `mise bootstrap`, and `merge = "missing"` requires a structured
+  file, while age and SOPS read only the plain identity file (`config/age/keys.txt`). `bootstrap:age:key` asks once
+  when missing, writes it `0600`, and links `~/.config/age` before the dotfiles phase.
+- **Why history connects `fetch-only` first.** On a fresh machine, `bootstrap:history:restore` runs
+  `mise dot origin set <url> --sync fetch-only`, `mise dot pull`, and only after a successful pull switches to
+  `--sync sync`. That guarantees a fresh machine never publishes over remote history; when `mise dot origin` already
+  names the history URL, the step changes nothing.
+- **Why `install` omits `--update` on Omarchy.** Omarchy installs a pacman hook that blocks direct `pacman -Syu`.
+  `install` omits `--update` whenever `omarchy` is on `PATH`, and `bootstrap:omarchy:update` runs `omarchy update -y`
+  only when `mise bootstrap packages status --missing` reports a missing package — stopping with a reboot-and-continue
+  message if the running kernel's modules were removed or `~/.local/state/omarchy/reboot-required` exists.
+- **Why hosts drop `--force-dotfiles`.** On mise 2026.12.15, `mise dot apply --force` and
+  `mise bootstrap --force-dotfiles` remove conflicting real files and folders (`rm` / `rm -rf`) without backing them
+  up. `install` therefore passes `--force-dotfiles` only for `container`, and `bootstrap:dotfiles:move-aside` moves
+  conflicting host files (`.bashrc`, `.profile`, `.zshenv`, `.ssh`, `.gnupg`, `~/.config/gh`, and Linux
+  `~/.config/{nvim,ghostty,git}`) into `~/.local/state/dots/pre-install-<timestamp>/` before linking.
+- **`install` pins `MISE_VERSION` to `min_version`.** `MISE_VERSION` defaults to `v<min_version>` from
+  `config/mise/config.toml` so `mise.run` never falls back to an older release inside its 24-hour minimum release age.
+  Override for a one-off run with `MISE_VERSION=vYYYY.M.P bash install`.
 - **Settings cannot read `vars`, so `dotfiles.root` mirrors `vars.yaml`.** The checkout location lives in
   `config/mise/conf.d/vars.yaml` (`dots_dir`) for hooks and tasks, and in `config/mise/config.toml`
   (`dotfiles.root = "{{ xdg_data_home }}/dots"`) for `[dotfile_groups.config]`. `test/integration/bootstrap/vars.spec.ts`

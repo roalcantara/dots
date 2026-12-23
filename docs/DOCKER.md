@@ -8,7 +8,7 @@ Dots builds reproducible multi-stage Docker development images based on Debian a
 
 | File | Role |
 | --- | --- |
-| `distros/bootstrap.sh` | Shared strict container bootstrap script called by both Dockerfiles and PR CI |
+| `distros/bootstrap.sh` | Shared strict container runner called by both Dockerfiles and PR CI; runs `install` with `DOTS_PROFILE=container` and `DOTS_STRICT=1` |
 | `distros/debian/Dockerfile` | Multi-stage Debian image (`base`, `local`, `remote`, `publish`) |
 | `distros/arch/Dockerfile` | Multi-stage Arch Linux (amd64-only) image (`base`, `local`, `remote`; no `publish`) |
 | `distros/debian/.dockerignore` | Build-context exclusions |
@@ -16,7 +16,7 @@ Dots builds reproducible multi-stage Docker development images based on Debian a
 | `distros/tasks.toml` | Task wrappers: `build`, `test`, `start` |
 | `.github/workflows/` | CI/CD pipelines: `preview.yml`, `publish.yml`, `release.yml` |
 
-The build context is always the repository root (`.`). Neither Dockerfile runs `install`: each stage calls `distros/bootstrap.sh`, which installs the latest `mise` into `~/.local/bin` and executes `DOTS_STRICT=1 mise bootstrap -E container --save-env --force-dotfiles --skip user --yes`. The Arch `base` stage installs Arch's own `mise` package first so builds reproduce the old-system-mise case. The pipeline it runs is documented in [BOOTSTRAP.md](BOOTSTRAP.md).
+The build context is always the repository root (`.`). Both Dockerfiles and PR CI run `install` itself via `distros/bootstrap.sh` (`DOTS_PROFILE=container`, `DOTS_STRICT=1`), testing the real `mise bootstrap --from … --config-dir config/mise` hand-over end to end and checking that `config/mise/miserc.local.toml` saved `"container"`. The Arch `base` stage installs Arch's own `mise` package first so builds reproduce the old-system-mise case. The pipeline it runs is documented in [BOOTSTRAP.md](BOOTSTRAP.md).
 
 ## Distro layout
 
@@ -38,9 +38,9 @@ The Debian Dockerfile defines four targets; the Arch Dockerfile mirrors `base`, 
 | Target | Purpose | Install source | Typical tag |
 | --- | --- | --- | --- |
 | `base` | Upstream base (`mcr.microsoft.com/devcontainers/base:debian` or `archlinux:latest` with `vscode` + passwordless `sudo` + Arch's `mise`) | Upstream registry | — |
-| `local` | Dev iteration with committed changes (excludes uncommitted edits) | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-local`, `dots:arch-local` |
-| `remote` | Branch testing | `git clone` of branch + `distros/bootstrap.sh` | `dots:debian`, `dots:arch` |
-| `publish` | Docker Hub release build (Debian only) | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-<version>` |
+| `local` | Dev iteration with committed changes (excludes uncommitted edits) | `git archive HEAD` → local git repo + `install` via `distros/bootstrap.sh` | `dots:debian-local`, `dots:arch-local` |
+| `remote` | Branch testing | Branch's `install` + `distros/bootstrap.sh` (`--from` GitHub branch) | `dots:debian`, `dots:arch` |
+| `publish` | Docker Hub release build (Debian only) | Same as `local` | `dots:debian-<version>` |
 
 Local and publish builds run `git archive HEAD` with the SOPS smudge filter disabled (`-c filter.sops.smudge=cat`), ensuring encrypted secrets remain encrypted inside the build context. Stages execute as the non-root `vscode` user.
 
@@ -115,7 +115,7 @@ Runs automatically on non-draft pull requests targeting `main`. It also runs on 
 1. **`brewfile` job:** Verifies that `config/homebrew/Brewfile` parses without errors for the `container` and `desktop` tiers (`HOMEBREW_DOTS_PROFILE=<p> brew bundle list`) and for the whole file (no profile).
 2. **`lint` job:** Runs Hadolint against both `distros/debian/Dockerfile` and `distros/arch/Dockerfile`.
 3. **`changes` job:** Pipes changed paths into `.github/needs-bootstrap.sh`; skips bootstrap when every changed file is under `docs/**` or `*.md`. Weekly and manual runs always bootstrap.
-4. **`bootstrap` job:** When `changes` requires it, runs a matrix over Debian (`mcr.microsoft.com/devcontainers/base:debian`) and Arch (`archlinux:latest`, preparing `vscode`, passwordless `sudo`, and Arch's `mise` first). Each leg runs `distros/bootstrap.sh` strictly as `vscode`, followed by `mise doctor project` in a login Zsh shell — no Docker image build on PRs.
+4. **`bootstrap` job:** When `changes` requires it, runs a matrix over Debian (`mcr.microsoft.com/devcontainers/base:debian`) and Arch (`archlinux:latest`, preparing `vscode`, passwordless `sudo`, and Arch's `mise` first). Each leg copies the PR checkout to `/tmp/dots-src` on the PR branch and runs `install` via `distros/bootstrap.sh` (`DOTS_PROFILE=container`, `DOTS_STRICT=1`, `DOTS_REPO=file:///tmp/dots-src`, `DOTS_BRANCH=<branch>`) as `vscode`, followed by `mise doctor project` in a login Zsh shell — no Docker image build on PRs.
 
 ### 2. Publish (`.github/workflows/publish.yml`)
 
@@ -159,7 +159,7 @@ To test the full `install` script and encrypted secrets recovery in a temporary 
    ```sh
    docker run --rm -it -v "$t:/run/s:ro" -u vscode -w /home/vscode \
      mcr.microsoft.com/devcontainers/base:ubuntu bash -c '
-       export DOTS_AGE_KEY="$(cat /run/s/age)" GH_TOKEN="$(cat /run/s/gh)" DOTS_PROFILE=container
+       export DOTS_AGE_KEY="$(cat /run/s/age)" GH_TOKEN="$(cat /run/s/gh)" DOTS_PROFILE=desktop
        bash /run/s/install
        zsh -lic "gopass ls --flat && echo ssh-ok"
      '

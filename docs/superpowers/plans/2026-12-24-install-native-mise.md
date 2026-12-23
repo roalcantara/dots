@@ -293,21 +293,21 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
 - Modify: `README.md` (Install), `docs/BOOTSTRAP.md`, `docs/REINSTALL.md`, `docs/DOCKER.md`, `AGENTS.md` if a gate
   changes
 
-- [ ] **Step 1:** README: what `install` does now (five parts, then mise); the age key is asked by the run; on
+- [x] **Step 1:** README: what `install` does now (five parts, then mise); the age key is asked by the run; on
   Omarchy a reboot may be requested — continue with `bash ~/.local/share/dots/install`; where mise keeps the
   backups of replaced files (path from Task 1); `DOTS_BRANCH` switches an existing checkout (or not, per Task 1).
-- [ ] **Step 2:** BOOTSTRAP: overview and flowchart (the `--from` run, new hooks `apt omarchy age`,
+- [x] **Step 2:** BOOTSTRAP: overview and flowchart (the `--from` run, new hooks `apt omarchy age`,
   `history app-files`), steps table rows for `omarchy`, `age`, `history`, `trust`, Gotchas (why the key is a step,
   why history is fetch-only first, why no `--update` on Omarchy, why `install` still tees and unlocks sudo).
-- [ ] **Step 3:** REINSTALL runbook and Phase 4: the same one-liner; the reboot-and-continue line for Omarchy.
-- [ ] **Step 4:** DOCKER: containers run `install`.
-- [ ] **Step 5: Verify:** `hk check` on the docs; `bootstrap-docs`, `readme-quick-reference` specs pass; every
+- [x] **Step 3:** REINSTALL runbook and Phase 4: the same one-liner; the reboot-and-continue line for Omarchy.
+- [x] **Step 4:** DOCKER: containers run `install`.
+- [x] **Step 5: Verify:** `hk check` on the docs; `bootstrap-docs`, `readme-quick-reference` specs pass; every
   statement matches the committed code.
-- [ ] **Step 6: Commit**: `docs: Describe install on native mise`.
+- [x] **Step 6: Commit**: `docs: Describe install on native mise`.
 
 **Done when:**
 
-- [ ] `rg -n 'mise bootstrap --adopt' README.md docs/BOOTSTRAP.md docs/REINSTALL.md` finds no instruction to run it
+- [x] `rg -n 'mise bootstrap --adopt' README.md docs/BOOTSTRAP.md docs/REINSTALL.md` finds no instruction to run it
   by hand; `rg -n 'continue with: bash ~/.local/share/dots/install' README.md` finds the line.
 
 ### Task 9: mise 2026.12.16 settings (gated)
