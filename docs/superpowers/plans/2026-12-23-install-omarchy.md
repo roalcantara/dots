@@ -200,7 +200,7 @@ the PR bootstrap job.
 - [x] Spec passes; `system.toml` has no `apt:` key; `rg -n 'apt:' config/mise/conf.d` shows none left in package
   keys.
 - [x] On this Mac, `mise bootstrap plan` shows no Linux package and no `/etc/apt` file.
-- [ ] Task 7's Debian image still installs `build-essential` through apt (checked there).
+- [x] Task 7's Debian image still installs `build-essential` through apt (checked there).
 
 ### Task 5: Move app-written configs aside on Linux
 
@@ -274,25 +274,25 @@ the PR bootstrap job.
   `/home/linuxbrew/.linuxbrew/bin`, `ENTRYPOINT ["/usr/bin/zsh", "-il"]`. Arch's own `mise` package is installed in
   `base` (design: reproduce the old-system-mise case).
 
-- [ ] **Step 1: Write `distros/arch/Dockerfile`** from `archlinux:latest`; `hadolint distros/arch/Dockerfile` clean.
-- [ ] **Step 2: Extend `distros/tasks.toml`**; run `mise run build --local --distro arch --tag omarchy`. Expect: the
+- [x] **Step 1: Write `distros/arch/Dockerfile`** from `archlinux:latest`; `hadolint distros/arch/Dockerfile` clean.
+- [x] **Step 2: Extend `distros/tasks.toml`**; run `mise run build --local --distro arch --tag omarchy`. Expect: the
   build succeeds and its log shows pacman installing the system packages, no apt, no `bootstrap.repeat` warning.
-- [ ] **Step 3: Test it:** `mise run test --image dots:arch-omarchy` (runs `mise doctor project` in the image) →
+- [x] **Step 3: Test it:** `mise run test --image dots:arch-omarchy` (runs `mise doctor project` in the image) →
   PASS. A failure is fixed in the task that owns the code, as a separate commit naming that task.
-- [ ] **Step 4: Rerun check:** `docker run --rm dots:arch-omarchy -c 'bash ~/.local/share/dots/distros/bootstrap.sh'`
+- [x] **Step 4: Rerun check:** `docker run --rm dots:arch-omarchy -c 'bash ~/.local/share/dots/distros/bootstrap.sh'`
   → exit `0`.
-- [ ] **Step 5: Debian still green:** `mise run build --local --distro debian --tag omarchy` and
+- [x] **Step 5: Debian still green:** `mise run build --local --distro debian --tag omarchy` and
   `mise run test --image dots:debian-omarchy` → PASS; its log shows `build-essential` installed through apt
   (`docker.io` is desktop-only, so the container does not install it).
-- [ ] **Step 6: CI matrix:** the `bootstrap` job runs once per distribution; the Arch leg prepares `vscode` and its
+- [x] **Step 6: CI matrix:** the `bootstrap` job runs once per distribution; the Arch leg prepares `vscode` and its
   sudo rule in a step, as the Dockerfile's `base` stage does. `hk check --all` (actionlint) clean.
-- [ ] **Step 7: Commit**: `feat(distros): Add an Arch image and test it in PR CI`.
+- [x] **Step 7: Commit**: `feat(distros): Add an Arch image and test it in PR CI`.
 
 **Done when:**
 
-- [ ] Arch and Debian images build and `mise run test --image …` passes for both (outputs quoted in the handoff).
-- [ ] A second `distros/bootstrap.sh` run in the Arch image exits `0`.
-- [ ] `preview.yml` has both legs; `--distro arch` appears in `AGENTS.md`'s quality gate.
+- [x] Arch and Debian images build and `mise run test --image …` passes for both (outputs quoted in the handoff).
+- [x] A second `distros/bootstrap.sh` run in the Arch image exits `0`.
+- [x] `preview.yml` has both legs; `--distro arch` appears in `AGENTS.md`'s quality gate.
 
 ### Task 8: Docs
 

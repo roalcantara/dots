@@ -1,6 +1,6 @@
 # Repo tasks for this topic, included by the root mise.toml (`config/*/tasks.toml`, `*/tasks.toml`); they run from
 # the repo root. Task names are top-level tables here (docs/CONTRIBUTING.md, "Mise task conventions").
-# Docker images: build, run and doctor-check the dots Debian image (distros/debian/Dockerfile).
+# Docker images: build, run and doctor-check the dots Debian and Arch images (distros/{debian,arch}/Dockerfile).
 
 # mise run build
 # mise run build --nocache
@@ -15,7 +15,7 @@ usage = '''
   flag "--publish" help="Publish image to Docker Hub"
   flag "--distro <distro>" {
     help "Distribution"
-    choices "debian"
+    choices "debian" "arch"
     default "debian"
   }
   flag "--platform <platform>" {
@@ -47,6 +47,11 @@ case "${usage_platform?}" in
   386)      PLATFORM_VALUE="linux/386" ;;
   *)        PLATFORM_VALUE="linux/arm64" ;;
 esac
+
+# Official archlinux image is amd64-only.
+if [ "${usage_distro?}" = "arch" ]; then
+  PLATFORM_VALUE="linux/amd64"
+fi
 
 DOCKER_CMD=(
   DOCKER_BUILDKIT=1 docker build
@@ -113,7 +118,7 @@ description = "Start a container"
 usage = '''
   flag "--distro <distro>" {
     help "Distribution"
-    choices "debian"
+    choices "debian" "arch"
     default "debian"
   }
   flag "--tag <tag>" help="Image tag suffix (dots:<distro>-<tag>)"
@@ -131,6 +136,8 @@ DOCKER_CMD=(
 
 if [ -n "${usage_tag:-}" ]; then
   DOCKER_CMD+=(dots:"${usage_distro?}"-"$usage_tag")
+elif [ "${usage_distro?}" = "arch" ]; then
+  DOCKER_CMD+=(--entrypoint='bash' archlinux:latest)
 else
   DOCKER_CMD+=(--entrypoint='zsh' mcr.microsoft.com/devcontainers/base:debian)
 fi
@@ -147,7 +154,7 @@ description = "Run mise doctor project inside a built Docker image"
 usage = '''
   flag "--distro <distro>" {
     help "Distribution"
-    choices "debian"
+    choices "debian" "arch"
     default "debian"
   }
   flag "--platform <platform>" {

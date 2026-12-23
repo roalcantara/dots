@@ -1,0 +1,56 @@
+# syntax=docker/dockerfile:1.7
+
+# An Arch Linux (amd64) development container set up by mise bootstrap.
+# Installs Arch's own mise package in base to reproduce the old-system-mise case (Omarchy).
+# Images never receive secrets; only GITHUB_TOKEN, from a build secret, for GitHub API limits.
+FROM archlinux:latest AS base
+
+ARG TZ=America/Sao_Paulo
+ARG TERM=xterm-256color
+ARG BRANCH=main
+# hadolint ignore=DL3064
+ARG USERNAME=vscode
+ARG GITHUB_REPO=roalcantara/dots
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# DisableSandbox: pacman 7's nested seccomp sandbox fails with EINVAL in amd64 emulation on Apple Silicon containers.
+# Run before setting HOME=/home/$USERNAME so pacman never creates /home/$USERNAME/.cache owned by root before useradd.
+RUN sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf \
+    && pacman -Syu --noconfirm --needed sudo git curl tzdata mise \
+    && rm -rf /var/cache/pacman/pkg/* \
+    && useradd -m -u 1000 -s /bin/bash "$USERNAME" \
+    && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$USERNAME" \
+    && chmod 0440 "/etc/sudoers.d/$USERNAME"
+
+ENV CLICOLOR=1 \
+    TZ=$TZ \
+    TERM="$TERM" \
+    COLORTERM=truecolor \
+    USER="$USERNAME" \
+    HOME="/home/$USERNAME" \
+    GITHUB_REPO="$GITHUB_REPO" \
+    BRANCH="$BRANCH" \
+    PATH="/home/$USERNAME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
+
+# Committed tree (sent by `mise run build --local` as a git archive)
+FROM base AS local
+USER $USERNAME
+COPY --chown=$USERNAME:$USERNAME . /home/$USERNAME/.local/share/dots
+RUN --mount=type=secret,id=github_token,uid=1000 \
+    export GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
+    bash "/home/$USERNAME/.local/share/dots/distros/bootstrap.sh"
+WORKDIR /home/$USERNAME
+SHELL ["/usr/bin/zsh", "-c"]
+ENTRYPOINT ["/usr/bin/zsh", "-il"]
+
+# GitHub branch: mise run build (the default)
+FROM base AS remote
+USER $USERNAME
+RUN --mount=type=secret,id=github_token,uid=1000 \
+    export GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
+    git clone --branch "$BRANCH" "https://github.com/${GITHUB_REPO}.git" "/home/$USERNAME/.local/share/dots" && \
+    bash "/home/$USERNAME/.local/share/dots/distros/bootstrap.sh"
+WORKDIR /home/$USERNAME
+SHELL ["/usr/bin/zsh", "-c"]
+ENTRYPOINT ["/usr/bin/zsh", "-il"]

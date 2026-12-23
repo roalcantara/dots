@@ -53,10 +53,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Lint Dockerfile
+      - name: Lint Debian Dockerfile
         uses: hadolint/hadolint-action@v2.1.0
         with:
           dockerfile: distros/debian/Dockerfile
+          config: ./.hadolint.yaml
+      - name: Lint Arch Dockerfile
+        uses: hadolint/hadolint-action@v2.1.0
+        with:
+          dockerfile: distros/arch/Dockerfile
           config: ./.hadolint.yaml
 
   changes:
@@ -85,12 +90,29 @@ jobs:
           fi
 
   bootstrap:
+    name: Bootstrap (${{ matrix.distro }})
     runs-on: ubuntu-24.04
     needs: [changes, lint, brewfile]
     if: needs.changes.outputs.bootstrap == 'true'
-    container: mcr.microsoft.com/devcontainers/base:debian
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: mcr.microsoft.com/devcontainers/base:debian
+          - distro: arch
+            image: archlinux:latest
+    container: ${{ matrix.image }}
     timeout-minutes: 30
     steps:
+      - name: Prepare Arch container
+        if: matrix.distro == 'arch'
+        run: |
+          sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed sudo git curl tzdata mise
+          useradd -m -u 1000 -s /bin/bash vscode
+          echo 'vscode ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/vscode
+          chmod 0440 /etc/sudoers.d/vscode
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Copy checkout for vscode

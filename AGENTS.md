@@ -39,7 +39,7 @@ Keep every gate green before declaring work complete:
 - `hk check --all` — runs repository linters (shellcheck, shfmt, taplo, tombi, hadolint, markdownlint, yamllint, zsh-syntax).
 - `mise doctor project` — runs project doctor checks (pins, mise diagnostics, git config, and container checks when in a container).
 - `mise run zsh:verify` — runs syntax checks and benchmark verification for Zsh configuration changes.
-- `mise run build --local --distro debian --tag <tag>` and `mise run test --image dots:debian-<tag>` — required for Dockerfile or bootstrap changes.
+- `mise run build --local --distro debian --tag <tag>` / `--distro arch` and `mise run test --image dots:<distro>-<tag>` — required for Dockerfile or bootstrap changes.
 
 ## Hard rules
 
