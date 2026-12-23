@@ -1,0 +1,151 @@
+# Install through native `mise bootstrap --from` — design
+
+Date: 2026-12-23 · Branch: `fix/install-omarchy` · Supersedes the `install` and package-refresh parts of
+`docs/superpowers/specs/2026-12-23-install-omarchy-design.md` (its goals, anti-goals, Arch image, package list,
+nvim/ghostty and docs decisions still hold).
+
+## Intent
+
+Fix `install` for good, not only for one VM: the one-liner stays
+(`curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash`), but `install` shrinks to what
+mise cannot do itself, and everything else becomes declared dots config that a plain `mise bootstrap` also runs.
+"Install takes care of every precondition" (owner): stale package lists, an Omarchy system update, a reboot, the age
+key, the private history.
+
+## What the spike established (2026-12-23)
+
+| Question | Result | Evidence |
+| --- | --- | --- |
+| Clone, link `~/.config/mise`, branch, update | Native: `mise bootstrap --from <url>[?ref=<branch>] --from-dir <dir> --config-dir config/mise`; mise never switches an existing checkout's branch, `--update` fast-forwards the branch it is on (the rule `b4ce7df7` built by hand) | mise docs, `bootstrap/from-repository.md` |
+| `git` missing | Native: `--from` with `--yes` installs it through the system package manager | same |
+| History with `--adopt` in that layout | **Refused** on a fresh machine: `~/.config/mise has origin ".../dots.git", expected ".../dots-history.git"` | spike, throwaway `HOME` |
+| History restored from inside the run | **Works**: `mise dot origin set <history> --sync fetch-only` adopts the remote history on a machine with none ("nothing new to publish"); `mise dot pull --dry-run` lists every `~/.config/ssh` and `~/.config/gnupg` file as `create` | spike, throwaway `HOME`, dry run |
+| Age key as a declared secret | No write-if-missing for a plain file: `[bootstrap.files]` has none, `merge = "missing"` needs a structured file. Every plain `mise bootstrap` would stop for the key | mise docs, `bootstrap/files.md`, `dotfiles/edits.md` |
+| Real `~/.ssh`, `~/.bashrc`, Omarchy's `~/.config/nvim` | `--force-dotfiles` moves the old file or folder into mise's state directory before linking (docs) | `dotfiles/managed.md` › Backups |
+| Logging with `MISE_LOG_FILE` | **No**: task output never reaches the file (tested; the file stayed empty) | local test |
+| Trust | `--from` trusts the config for that run only | `from-repository.md` |
+| Omarchy refresh | Direct `pacman -Syu` is blocked by an Omarchy hook ("Woah partner"); `omarchy update -y` is unattended, never reboots, still needs sudo; a reboot is needed when the running kernel's modules are gone or `~/.local/state/omarchy/reboot-required` exists | VM run; `basecamp/omarchy` `bin/omarchy-update*` |
+| Plain Arch refresh | `mise bootstrap --update` plus `system_packages.pacman_full_upgrade = true` runs one `pacman -Syu` when a package is missing; the setting exists from **mise 2026.12.16** (2026-12-23) | mise docs, `bootstrap/packages/pacman.md`; `settings.toml` at `v2026.12.16` |
+
+## Goals
+
+- `install` has five parts only: log the run, get its own mise, unlock sudo, log in to GitHub, hand over to
+  `mise bootstrap --from …`.
+- Every other precondition is a dots bootstrap step or mise config, so `mise bootstrap` on a fresh clone works too.
+- The age key is asked for once, by mise's run, only when missing; never again on a rerun or a later bootstrap.
+- The private history is restored inside the run, never published from a fresh machine.
+- Omarchy: refreshed through `omarchy update -y`; when it needs a reboot, the run stops and says how to continue.
+- Plain Arch: refreshed by mise's full upgrade. Debian/Ubuntu, macOS: `--update`.
+- Rerun is the recovery: `bash ~/.local/share/dots/install` (the checkout's own `install`, so the same branch) or the
+  one-liner; no cleanup.
+
+## Non-goals and anti-goals
+
+- No new mise-like machinery in dots where mise has the feature (clone, link, branch, update, git, backups).
+- Never publish history from a machine that has not pulled it (`fetch-only` until the pull is done).
+- Never bypass Omarchy's update path (`OMARCHY_ALLOW_DIRECT_PACMAN`), never reboot on the owner's behalf.
+- Never print the age key or a decrypted file; never write the key anywhere but `config/age/keys.txt` (git-ignored).
+
+## Approaches (picked by the owner)
+
+- **History: Y (fully native), picked.** Restore it from a dots step with `mise dot origin set … --sync fetch-only`
+  and `mise dot pull`. Rejected: X, adopting the history in `install` before the `--from` run (works, but keeps the
+  age-key prompt and a second bootstrap in `install`).
+- **Age key: a dots step, picked**, since mise has no write-if-missing for a plain file. Rejected: a
+  `[bootstrap.secrets]` input with `--prompt-secrets` (every later plain `mise bootstrap` would stop for it); moving
+  the key into a structured file for `merge = "missing"` (age and SOPS read only the plain identity file).
+- **Logging: keep `install`'s `tee`**, and with it the sudo unlock (both built in `b9fc6d02`). Rejected:
+  `MISE_LOG_FILE` (misses task output).
+- **Omarchy refresh: a pre-packages step, picked**, so `install` and plain `mise bootstrap` behave the same.
+  Rejected: an `install`-only block (to be moved later anyway).
+
+## Design
+
+### `install` (what stays)
+
+1. Log: `tee` into `~/.local/state/dots/logs/` (as now).
+2. `# mise-own:` its own mise in `~/.local/bin` (as now, `30fba2a7`).
+3. `# sudo-unlock:` (as now, `b9fc6d02`), before the bootstrap.
+4. GitHub: `gh auth login` and the run-scoped credential helper env (as now). `dots` is public; the helper is for
+   the history fetch inside the run.
+5. Hand over (one run):
+
+   ```sh
+   mise bootstrap --from "$REPO${DOTS_BRANCH:+?ref=$DOTS_BRANCH}" --from-dir "$DOTS" --config-dir config/mise \
+     -E "$PROFILE" --save-env --yes --force-dotfiles [--update] [--skip user, container only]
+   ```
+
+   - `--update` everywhere except Omarchy (`command -v omarchy`): there the Omarchy step refreshes, and mise's
+     `pacman -Syu` would hit Omarchy's hook.
+   - `--force-dotfiles` on every profile: mise backs up what it replaces (verify first, below).
+   - `--save-env` writes `config/mise/miserc.local.toml` through the link (the old reason for writing it by hand,
+     a temporary `~/.config/mise`, is gone).
+6. `# mise-cleanup:` (as now).
+
+Removed from `install`: the apt `git`/`flatpak` pre-steps, the clone and `# checkout-update:` block (including the
+`b4ce7df7` branch default), the age-key prompt, the `config.local.toml` recipients (already in `config.toml`), the
+temporary `~/.config/mise` and `age.txt`, the `# age-link:` and `# gh-link:` blocks (moved into steps), the
+`--adopt` run, `mise trust`, the hand-written `miserc.local.toml`, the `.bashrc`/`.ssh` move-aside loop. Their specs
+go with them or move to the steps that take the logic over.
+
+### New and changed bootstrap parts
+
+All parts are hidden step files under `.mise/tasks/bootstrap/`, listed in `vars.dots_setup_parts`
+(`config/mise/conf.d/tasks.toml`), run from the phase hooks in `config/mise/conf.d/bootstrap.toml`, as today.
+
+- **pre-packages hook: `apt omarchy age`** (order matters: refresh, then ask for the key before the long installs).
+  - `omarchy` (`bootstrap:omarchy:update`): skips unless `omarchy` is on `PATH`; runs `omarchy update -y` only when
+    a system package is missing (`mise bootstrap packages status` with its missing-only exit code; builder confirms
+    the flag); then, if Omarchy's reboot conditions hold, prints
+    `Omarchy updated the system and needs a reboot. Reboot, then continue with: bash ~/.local/share/dots/install`
+    and exits non-zero, which stops the run.
+  - `age` (`bootstrap:age:key`, desktop): when `config/age/keys.txt` is missing or empty, read `DOTS_AGE_KEY` or ask
+    on `/dev/tty` (hidden), require `AGE-SECRET-KEY-1…`, write it `0600`; then link `~/.config/age` →
+    `config/age` when that path is a link or missing (the old `# age-link:` logic), so `age.identity_files` resolves
+    before the dotfiles phase. No terminal and no `DOTS_AGE_KEY`: fail with a message naming `DOTS_AGE_KEY`.
+- **pre-dotfiles hook: `history app-files`**.
+  - `history` (`bootstrap:history:restore`, desktop): skips when `mise dot origin` already names the history
+    repository. Otherwise `mise dot origin set <history> --sync fetch-only`, `mise dot pull`, then
+    `mise dot origin set <history> --sync sync`. The history URL lives in one place (a `vars` entry), as
+    `DOTS_HISTORY` does today, with `DOTS_HISTORY` overriding it.
+  - `app-files` (`bootstrap:dotfiles:move-aside`): gains the old `# gh-link:` logic: a real `~/.config/gh` with a
+    `hosts.yml` and no `config/gh/hosts.yml` → copy the login into `config/gh` (`0600`) before the dotfiles phase
+    links `~/.config/gh`. The Linux nvim/ghostty/git loop (`722fcb7f`) is removed if the backup check below passes
+    (mise's backups replace it); the macOS VS Code/Karabiner moves stay (apps rewrite them after install).
+- **trust:** one step in the final `bootstrap` task runs `mise trust -q {{ vars.dots }}/config` (later shells need
+  it; `--from` trusts only the run).
+
+### mise config
+
+- `config/mise/config.toml`: `min_version = "2026.12.16"`; `[settings]` `system_packages.pacman_full_upgrade = true`.
+  Do not commit either until mise 2026.12.16 is past mise.run's 24-hour minimum release age and in Homebrew:
+  an older mise rejects the whole settings file (seen on 2026-12-23).
+- The history URL as a var in `config/mise/conf.d/vars.yaml` (or `tasks.toml` vars), read by the `history` step.
+
+### Verify before relying on it (builder, first task)
+
+1. `--force-dotfiles` backs up a real `~/.ssh` folder with a key file instead of deleting it: in a temp `HOME`, a
+   `[dotfiles]` symlink entry over a real folder, `mise dot apply --force`, then the file is under mise's state
+   directory. If it is deleted, keep `install`'s move-aside loop for `.bashrc .profile .zshenv .ssh .gnupg` (as a
+   step) and the Linux loop, and drop `--force-dotfiles` on hosts.
+2. `mise bootstrap packages status` exit code for "something missing".
+3. A real `mise dot pull` decrypts with the key at `config/age/keys.txt` through the `~/.config/age` link: only on
+   the owner's VM (needs the real key and history), as part of the final VM run.
+
+## Order of work
+
+1. Verifications 1–2; record results in the commit body of the first step that relies on them.
+2. Steps `age`, `history`, `omarchy`, `trust`; `app-files` gh logic; hooks and parts table; specs per step.
+3. `install` slimmed to the five parts; specs for what remains and for the hand-over flags.
+4. Containers: Arch and Debian images still build and pass (`distros/bootstrap.sh` unchanged unless the steps need
+   it; the container profile skips `age` and `history`).
+5. Docs: README Install (what install does, the reboot-and-continue line, where mise keeps backups), BOOTSTRAP
+   (overview, steps table, Gotchas), REINSTALL runbook.
+6. After mise 2026.12.16 is generally available: `min_version`, `pacman_full_upgrade`, the `--update` hand-over spec.
+7. Owner's VM run over its current state, then on a fresh Omarchy VM if possible.
+
+## Left to the builder
+
+- Exact names of vars and step files beyond those above; message wording; spec layout per step.
+- How the `omarchy` step reads Omarchy's reboot conditions (replicate the two checks or call
+  `omarchy update restart --reboot-only` and inspect its output).
