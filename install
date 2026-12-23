@@ -54,7 +54,23 @@ fi
 # Always use ~/.local/bin/mise, never a system mise on PATH (e.g. distro packages that lag behind our config schema).
 [ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
 # mise-own: end
-[ -d "$DOTS/.git" ] || git clone --branch "$BRANCH" "$REPO" "$DOTS"
+# checkout-update: begin
+# Clone when missing; on a rerun, fast-forward a clean checkout on $BRANCH so fixes take effect without manual cleanup.
+if [ ! -d "$DOTS/.git" ]; then
+  git clone --branch "$BRANCH" "$REPO" "$DOTS"
+elif ! git -C "$DOTS" fetch --quiet origin "$BRANCH"; then
+  echo "install: kept the checkout as it is (fetch of origin/$BRANCH failed)" >&2
+else
+  cur_branch="$(git -C "$DOTS" branch --show-current)"
+  if [ "$cur_branch" != "$BRANCH" ]; then
+    echo "install: kept the checkout as it is (on branch ${cur_branch:-detached}, not $BRANCH)" >&2
+  elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
+    echo "install: kept the checkout as it is (working tree has local changes)" >&2
+  elif ! git -C "$DOTS" merge --ff-only --quiet "origin/$BRANCH" 2>/dev/null; then
+    echo "install: kept the checkout as it is (cannot fast-forward to origin/$BRANCH)" >&2
+  fi
+fi
+# checkout-update: end
 
 if [ ! -s "$KEY" ]; then
   key="${DOTS_AGE_KEY:-}"

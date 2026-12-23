@@ -150,26 +150,26 @@ the PR bootstrap job.
   checkout → clone. Clean, on `$BRANCH`, behind `origin/$BRANCH` → fast-forward. Otherwise one stderr line starting
   `install: kept the checkout as it is (` followed by the reason, and the block exits `0`.
 
-- [ ] **Step 1: Write the failing spec** on temp repos (a bare `origin` with branch `main`; `$DOTS` cloned from it),
+- [x] **Step 1: Write the failing spec** on temp repos (a bare `origin` with branch `main`; `$DOTS` cloned from it),
   git run with the SOPS wrapper flags and a temp `HOME`. Tests:
   - `it("clones when the checkout is missing")`.
   - `it("fast-forwards a clean checkout behind origin")`: HEAD equals origin's new commit; `git status --porcelain`
     empty.
   - `it("keeps a dirty checkout")`, `it("keeps a checkout on another branch")`, `it("keeps a diverged checkout")`:
     HEAD and work tree unchanged, stderr contains `kept the checkout as it is`, exit `0`.
-- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-checkout-update`
-- [ ] **Step 3: Implement** with `fetch`, `status --porcelain`, `branch --show-current`, `merge --ff-only`. Never
+- [x] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-checkout-update`
+- [x] **Step 3: Implement** with `fetch`, `status --porcelain`, `branch --show-current`, `merge --ff-only`. Never
   `reset`, `stash`, `checkout --`, `clean`.
-- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
-- [ ] **Step 5: SOPS check** on a scratch clone of this repo (never the real checkout): fast-forward it over a commit
+- [x] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
+- [x] **Step 5: SOPS check** on a scratch clone of this repo (never the real checkout): fast-forward it over a commit
   that changes a SOPS-encrypted file, then `git status --porcelain` must be empty. Put the result in the commit body.
-- [ ] **Step 6: Commit**: `fix(install): Update the checkout on a rerun`.
+- [x] **Step 6: Commit**: `fix(install): Update the checkout on a rerun`.
 
 **Done when:**
 
-- [ ] All 5 tests pass.
-- [ ] `install` contains none of `reset`, `stash`, `checkout --`, `clean -` in the block.
-- [ ] The SOPS check result is in the commit body.
+- [x] All 5 tests pass.
+- [x] `install` contains none of `reset`, `stash`, `checkout --`, `clean -` in the block.
+- [x] The SOPS check result is in the commit body.
 
 ### Task 4: One Linux package list; apt-only file only with apt
 
