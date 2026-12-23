@@ -1,8 +1,8 @@
 # MISE GLOBAL CONFIG FILE
 # https://mise.jdx.dev/configuration.html#global-config-config-mise-config-toml
 
-# First release with bootstrap.settings (where the macOS preferences live); an older mise misreads them.
-min_version = "2026.11.8"
+# Floor for bootstrap.repeat and config-root trust checks; an older mise stops here instead of ignoring fields.
+min_version = "2026.12.1"
 
 [settings]
 

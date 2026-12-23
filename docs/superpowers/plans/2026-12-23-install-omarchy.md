@@ -78,7 +78,7 @@ the PR bootstrap job.
 - Produces: block `# mise-own: begin` … `# mise-own: end` in `install`. After it, `$HOME/.local/bin/mise` exists;
   `PATH` already starts with `$HOME/.local/bin` (set at the top of `install`).
 
-- [ ] **Step 1: Write the failing spec.** Extract the block like `install-age-link.spec.ts`; run it with
+- [x] **Step 1: Write the failing spec.** Extract the block like `install-age-link.spec.ts`; run it with
   `HOME=<t>`, `PATH=<t>/stub:<t>/sys/bin:/usr/bin:/bin`. `<t>/stub/curl` prints a script that writes an executable
   `$HOME/.local/bin/mise` and logs each call to `<t>/curl.log`. Tests:
   - `it("downloads its own mise even when the system has one")`: `<t>/sys/bin/mise` exists → afterwards
@@ -86,17 +86,17 @@ the PR bootstrap job.
   - `it("reuses ~/.local/bin/mise without downloading")`: pre-created → `curl.log` absent.
   - `it("passes MISE_VERSION to the installer")`: `MISE_VERSION=v2026.12.1` is visible to the stub's script.
   - `it("runs before the first mise call")`: index of `# mise-own: begin` < index of `mise exec gh@latest`.
-- [ ] **Step 2: Run it; expect FAIL** (no block): `mise run -C test integration bootstrap install-mise-own`
-- [ ] **Step 3: Implement** the block (`[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh`) with a
+- [x] **Step 2: Run it; expect FAIL** (no block): `mise run -C test integration bootstrap install-mise-own`
+- [x] **Step 3: Implement** the block (`[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh`) with a
   comment saying why a system mise is never used. Set `min_version = "2026.12.1"`.
-- [ ] **Step 4: Run it and `install-mise-cleanup`; expect PASS.** shellcheck/shfmt clean.
-- [ ] **Step 5: Commit**: `fix(install): Use its own mise, never the system one`.
+- [x] **Step 4: Run it and `install-mise-cleanup`; expect PASS.** shellcheck/shfmt clean.
+- [x] **Step 5: Commit**: `fix(install): Use its own mise, never the system one`.
 
 **Done when:**
 
-- [ ] `install` contains no `command -v mise` check; the only mise it runs is `~/.local/bin/mise`.
-- [ ] `config/mise/config.toml` has `min_version = "2026.12.1"`.
-- [ ] `install-mise-own` (4 tests) and `install-mise-cleanup` pass; each new test fails if the block is removed
+- [x] `install` contains no `command -v mise` check; the only mise it runs is `~/.local/bin/mise`.
+- [x] `config/mise/config.toml` has `min_version = "2026.12.1"`.
+- [x] `install-mise-own` (4 tests) and `install-mise-cleanup` pass; each new test fails if the block is removed
   (check once by commenting the block out, then restore).
 
 ### Task 2: `install` unlocks sudo for the bootstrap runs
