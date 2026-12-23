@@ -36,7 +36,10 @@ mode = "0700"
 [bootstrap.directories."~/Pictures"]
 mode = "0700"
 [bootstrap.directories."~/Projects"]
+# macOS only: on Linux ~/Work may be a VM's shared-folder link (Try Omarchy: ~/Work -> /mnt/mac), which mise refuses
+# to replace, and must not.
 [bootstrap.directories."~/Work"]
+os = "macos"
 
 # Real folders the ~/.ssh and ~/.gnupg links point to; install --secrets fills them.
 [bootstrap.directories."~/.config/ssh"]
