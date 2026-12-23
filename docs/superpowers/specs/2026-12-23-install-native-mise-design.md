@@ -56,6 +56,12 @@ key, the private history.
   the key into a structured file for `merge = "missing"` (age and SOPS read only the plain identity file).
 - **Logging: keep `install`'s `tee`**, and with it the sudo unlock (both built in `b9fc6d02`). Rejected:
   `MISE_LOG_FILE` (misses task output).
+- **Getting mise: `install`'s own download with a pinned version, picked.** `MISE_VERSION` defaults to the
+  version `min_version` names (mise.run reads it), so `install` never falls back to an older release inside mise.run's
+  24-hour minimum release age, and stays in step with the config. Rejected: `mise generate install-script` (a
+  committed `bin/mise` that downloads a pinned mise into mise's data directory): `install` arrives alone through
+  `curl` and would have to fetch it too, the copy would not land in `~/.local/bin` where `# mise-cleanup:` swaps it
+  for Homebrew's, and regenerating it overwrites any edit.
 - **Omarchy refresh: a pre-packages step, picked**, so `install` and plain `mise bootstrap` behave the same.
   Rejected: an `install`-only block (to be moved later anyway).
 
@@ -64,7 +70,9 @@ key, the private history.
 ### `install` (what stays)
 
 1. Log: `tee` into `~/.local/state/dots/logs/` (as now).
-2. `# mise-own:` its own mise in `~/.local/bin` (as now, `30fba2a7`).
+2. `# mise-own:` its own mise in `~/.local/bin` (as now, `30fba2a7`), pinned:
+   `MISE_VERSION="${MISE_VERSION:-v<min_version>}"`, the same version as `min_version` in `config/mise/config.toml`
+   (a spec keeps the two equal).
 3. `# sudo-unlock:` (as now, `b9fc6d02`), before the bootstrap.
 4. GitHub: `gh auth login` and the run-scoped credential helper env (as now). `dots` is public; the helper is for
    the history fetch inside the run.
@@ -78,6 +86,9 @@ key, the private history.
    - `--update` everywhere except Omarchy (`command -v omarchy`): there the Omarchy step refreshes, and mise's
      `pacman -Syu` would hit Omarchy's hook.
    - `--force-dotfiles` on every profile: mise backs up what it replaces (verify first, below).
+   - `DOTS_BRANCH` becomes `?ref=<branch>`: per mise's docs ("Bootstrap project"), with `--update` mise checks that
+     branch out and fast-forwards it, so `DOTS_BRANCH` switches an existing checkout; unset, the checkout stays on
+     its branch (`--update` fast-forwards it). Verify that this also holds with `--config-dir` (check 3).
    - `--save-env` writes `config/mise/miserc.local.toml` through the link (the old reason for writing it by hand,
      a temporary `~/.config/mise`, is gone).
 6. `# mise-cleanup:` (as now).
@@ -118,8 +129,9 @@ All parts are hidden step files under `.mise/tasks/bootstrap/`, listed in `vars.
 ### mise config
 
 - `config/mise/config.toml`: `min_version = "2026.12.16"`; `[settings]` `system_packages.pacman_full_upgrade = true`.
-  Do not commit either until mise 2026.12.16 is past mise.run's 24-hour minimum release age and in Homebrew:
-  an older mise rejects the whole settings file (seen on 2026-12-23).
+  Do not commit either until mise 2026.12.16 is in Homebrew (the owner's Mac) and past mise.run's 24-hour minimum
+  release age (CI's `distros/bootstrap.sh` installs the latest release on purpose), so after 2026-12-24 18:15 UTC:
+  an older mise rejects the whole settings file (seen on 2026-12-23). The `install` pin moves with `min_version`.
 - The history URL as a var in `config/mise/conf.d/vars.yaml` (or `tasks.toml` vars), read by the `history` step.
 
 ### Verify before relying on it (builder, first task)
@@ -129,12 +141,14 @@ All parts are hidden step files under `.mise/tasks/bootstrap/`, listed in `vars.
    directory. If it is deleted, keep `install`'s move-aside loop for `.bashrc .profile .zshenv .ssh .gnupg` (as a
    step) and the Linux loop, and drop `--force-dotfiles` on hosts.
 2. `mise bootstrap packages status` exit code for "something missing".
-3. A real `mise dot pull` decrypts with the key at `config/age/keys.txt` through the `~/.config/age` link: only on
+3. `?ref=<branch>` with `--update` switches an existing `--from-dir` checkout made with `--config-dir` to that branch
+   (local repos in a temp `HOME`; no network). If it refuses, document "switch the checkout first" instead.
+4. A real `mise dot pull` decrypts with the key at `config/age/keys.txt` through the `~/.config/age` link: only on
    the owner's VM (needs the real key and history), as part of the final VM run.
 
 ## Order of work
 
-1. Verifications 1–2; record results in the commit body of the first step that relies on them.
+1. Verifications 1–3; record results in the commit body of the first step that relies on them.
 2. Steps `age`, `history`, `omarchy`, `trust`; `app-files` gh logic; hooks and parts table; specs per step.
 3. `install` slimmed to the five parts; specs for what remains and for the hand-over flags.
 4. Containers: Arch and Debian images still build and pass (`distros/bootstrap.sh` unchanged unless the steps need
