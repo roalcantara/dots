@@ -41,6 +41,7 @@ zmodule completion
 # Must come after `completion`, which defines compdef.
 zmodule ${ZDOTDIR:-$HOME/.config/zsh}/opt/zim/lazy-completion --fpath functions --autoload lazy-completion --cmd "lazy-completion \
   'xc completion zsh' \
+  'yb completion zsh' \
   'gopass completion zsh' \
   'bun completions zsh'"
 
