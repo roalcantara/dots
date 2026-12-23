@@ -1,42 +1,67 @@
 # Install on Omarchy (Arch) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
-> superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> Steps use checkbox (`- [ ]`) syntax for tracking: tick each step (`- [x]`) when it is done, before the next task.
 
 **Goal:** `curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash` sets up an Omarchy/Arch
-machine (desktop profile) as it does macOS and Debian, and rerunning it is the recovery from a failed run.
+machine (desktop profile) as it does macOS and Debian, and rerunning the same one-liner is the recovery from a failed
+run.
 
 **Architecture:** `install` gains three marked blocks (own mise, sudo unlock, checkout update), each tested by a Bun
-spec that extracts the block, as `install-age-link.spec.ts` does. The Linux package list loses its `apt:` prefixes
-so mise picks the distribution's manager. An Arch container mirrors the Debian one and joins the PR bootstrap job.
+spec that extracts the block, as `test/integration/bootstrap/install-age-link.spec.ts` does. The Linux package list
+loses its `apt:` prefixes so mise picks the distribution's manager. An Arch container mirrors the Debian one and joins
+the PR bootstrap job.
 
-**Tech Stack:** bash, mise bootstrap (TOML), Bun specs (`bun:test`), Docker, GitHub Actions.
+**Tech Stack:** bash, mise bootstrap (TOML), Bun specs (`bun:test`), busted (nvim), Docker, GitHub Actions.
 
 **Spec:** `docs/superpowers/specs/2026-12-23-install-omarchy-design.md`
+
+## Source of decisions
+
+- The design (Spec above) is the **only** source of architectural decisions. Read its Intent, Goals, Non-goals,
+  Anti-goals and Design before Task 1.
+- This plan only sequences the design and adds test seams and acceptance criteria. Where this plan and the design
+  disagree, the design wins: follow it and record `Deviation: …, because …` in the commit body.
+- Anything neither document decides is listed in the design's "Left to the builder": decide it, and record the
+  decision in the commit body. Anything else undecided: stop and ask the owner.
 
 ## Global Constraints
 
 - Git always through the SOPS wrapper: `g() { git -c filter.sops.clean=cat -c filter.sops.smudge=cat "$@"; }`.
-- Stage named paths only; never `git add -A` / `git add .`. No push, no PR.
-- Commits: Conventional Commits, capitalized description, body lines ≤ 70 chars, ending with
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- Work on branch `fix/install-omarchy` in `~/.local/share/dots`; no worktree.
-- `config/zsh/.zprofile` and `config/.profile` have uncommitted changes that are not ours: never stage or edit them.
-- `min_version` floor: `2026.12.1` (mise `[bootstrap.repeat]` needs 2026.11.16; `install` assumes 2026.12.1+).
-- Moved-aside files go to `~/.local/state/dots/pre-install-<YYYYmmddHHMMSS>/`; never delete or merge.
-- Tests check behaviour, never the owner's config values (package names, themes).
-- Run one spec: `mise run -C test integration bootstrap <name>` (name without `.spec.ts`).
-- Tick each step (`- [x]`) in this plan when it is done, before the next task.
+- Stage named paths only (`g add <paths>`, then `g commit`); never `git add -A`, `git add .`, `git commit -a`.
+- No push, no PR, unless the owner says so in this session.
+- Commits: Conventional Commits, capitalized description, body lines ≤ 70 chars (the commit hook rejects longer),
+  ending with `Co-Authored-By: <your model> <noreply@anthropic.com>`. One commit per task unless the task says two.
+- Branch `fix/install-omarchy` in `~/.local/share/dots`; no worktree.
+- Uncommitted files you did not change belong to the owner or another agent: never stage, edit or revert them.
+- `min_version` floor: `2026.12.1`.
+- Moved-aside files go to `~/.local/state/dots/pre-install-<YYYYmmddHHMMSS>/`; never delete or merge them.
+- Tests check behaviour, never the owner's config values (package names, theme names, versions).
+- The Bun specs run only on the owner's Mac (CI does not run them): every spec must pass on macOS. For Linux-only
+  behaviour, use the seams named in the task (`DOTS_UNAME`, stubs on `PATH`), never `skipIf` on the host OS.
+- Run one Bun spec: `mise run -C test integration bootstrap <name>` (name without `.spec.ts`).
+- Shell changes: `shellcheck <file>` and `shfmt -d <file>` print nothing.
+- Never touch the real `~/.zsh_history`, `~/.config`, or `~/.local` of this Mac from a spec: every spec uses a temp
+  `HOME`.
+
+## Definition of Done (whole plan)
+
+- Every task's **Done when** list holds, each with the command output that shows it.
+- `mise run test:specs`, `hk check --all`, `mise doctor project`, `mise run zsh:verify` pass on the final tree.
+- `mise run build --local --distro arch --tag omarchy` + `mise run test --image dots:arch-omarchy` pass, and the
+  same for `--distro debian`.
+- The owner has rerun the one-liner on the Omarchy VM (Task 9). The implementer never writes that it passed.
 
 ## Review Focus
 
 - `install` with no terminal (CI, `ssh -T`, `bash < install`): sudo unlock warns and the run continues — Task 2.
-- `install` interrupted (Ctrl-C, failure): the sudo refresher must not outlive it — Task 2.
-- Rerun over a checkout with local edits, local commits, or another branch (`DOTS_BRANCH` differs): warn, change
+- `install` interrupted or failing: the sudo refresher must not outlive it — Task 2.
+- Rerun over a checkout with local edits, local commits, or on another branch (`DOTS_BRANCH` differs): warn, change
   nothing — Task 3.
-- macOS: none of the unprefixed Linux packages is ever installed through brew — Task 4.
-- Rerun after a run that already linked `~/.config/mise` and moved `~/.bashrc`: completes with no manual cleanup —
-  Task 7 (container rerun) and Task 9 (VM).
+- macOS: none of the Linux packages is ever installed through brew — Task 4.
+- Rerun of `install` after a run that already linked `~/.config/mise` and moved `~/.bashrc`: no automated test can
+  run `install` end to end (it needs the age key and the private history). The container rerun (Task 7) covers the
+  bootstrap half; only the VM (Task 9) covers `install` itself.
 
 ---
 
@@ -50,57 +75,67 @@ so mise picks the distribution's manager. An Arch container mirrors the Debian o
 
 **Interfaces:**
 
-- Produces: block `# mise-own: begin` … `# mise-own: end` in `install`; after it, `mise` on `PATH` is
-  `$HOME/.local/bin/mise`. The block reads `$HOME` and `MISE_VERSION` (passed through to the installer).
+- Produces: block `# mise-own: begin` … `# mise-own: end` in `install`. After it, `$HOME/.local/bin/mise` exists;
+  `PATH` already starts with `$HOME/.local/bin` (set at the top of `install`).
 
-- [ ] **Step 1: Write the failing spec.** Extract the block as `install-age-link.spec.ts` does; run it with
-  `PATH=<t>/sys/bin:/usr/bin:/bin`, `HOME=<t>`, and a stub `curl` on `PATH` that prints a script creating
-  `$HOME/.local/bin/mise` (executable, prints `own`). Tests:
-  - `it("downloads its own mise even when the system has one")`: `<t>/sys/bin/mise` exists (prints `system`); after
-    the block, `<t>/.local/bin/mise` exists and the stub `curl` was called once.
-  - `it("reuses ~/.local/bin/mise without downloading")`: pre-create it; stub `curl` is not called.
-  - `it("passes MISE_VERSION to the installer")`: with `MISE_VERSION=v2026.12.1`, the stub installer sees it.
+- [ ] **Step 1: Write the failing spec.** Extract the block like `install-age-link.spec.ts`; run it with
+  `HOME=<t>`, `PATH=<t>/stub:<t>/sys/bin:/usr/bin:/bin`. `<t>/stub/curl` prints a script that writes an executable
+  `$HOME/.local/bin/mise` and logs each call to `<t>/curl.log`. Tests:
+  - `it("downloads its own mise even when the system has one")`: `<t>/sys/bin/mise` exists → afterwards
+    `<t>/.local/bin/mise` is executable and `curl.log` has one line.
+  - `it("reuses ~/.local/bin/mise without downloading")`: pre-created → `curl.log` absent.
+  - `it("passes MISE_VERSION to the installer")`: `MISE_VERSION=v2026.12.1` is visible to the stub's script.
   - `it("runs before the first mise call")`: index of `# mise-own: begin` < index of `mise exec gh@latest`.
-- [ ] **Step 2: Run it, expect FAIL** (no `# mise-own` block): `mise run -C test integration bootstrap install-mise-own`
-- [ ] **Step 3: Implement the block:** `[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh`, with a
-  comment: a system mise (Omarchy's `/usr/bin/mise`) may be older than `min_version`; the `mise-cleanup` block swaps
-  this copy for Homebrew's at the end. Set `min_version = "2026.12.1"` in `config/mise/config.toml`.
-- [ ] **Step 4: Run it, expect PASS;** also `mise run -C test integration bootstrap install-mise-cleanup` still PASS.
-- [ ] **Step 5: Commit** `install`, `config/mise/config.toml`, the spec: `fix(install): Use its own mise, never the system one`.
+- [ ] **Step 2: Run it; expect FAIL** (no block): `mise run -C test integration bootstrap install-mise-own`
+- [ ] **Step 3: Implement** the block (`[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh`) with a
+  comment saying why a system mise is never used. Set `min_version = "2026.12.1"`.
+- [ ] **Step 4: Run it and `install-mise-cleanup`; expect PASS.** shellcheck/shfmt clean.
+- [ ] **Step 5: Commit**: `fix(install): Use its own mise, never the system one`.
+
+**Done when:**
+
+- [ ] `install` contains no `command -v mise` check; the only mise it runs is `~/.local/bin/mise`.
+- [ ] `config/mise/config.toml` has `min_version = "2026.12.1"`.
+- [ ] `install-mise-own` (4 tests) and `install-mise-cleanup` pass; each new test fails if the block is removed
+  (check once by commenting the block out, then restore).
 
 ### Task 2: `install` unlocks sudo for the bootstrap runs
 
 **Files:**
 
-- Modify: `install` (new block after the `gh-git-helper` block, before `BOOTSTRAP_ARGS=`)
+- Modify: `install` (new block after `# gh-git-helper: end`, before `BOOTSTRAP_ARGS=`)
+- Modify: `.mise/tasks/bootstrap/brew/install.sh:12-13` (comment only)
 - Test: `test/integration/bootstrap/install-sudo-unlock.spec.ts` (create)
 
 **Interfaces:**
 
-- Consumes: `tty_in` is computed later in `install`; this block computes its own terminal check.
-- Produces: block `# sudo-unlock: begin` … `# sudo-unlock: end`. Overridable in tests through env: `DOTS_TTY`
-  (default `/dev/tty`), `DOTS_SUDO_REFRESH` (seconds, default `60`). Exit code 2 when unlocking fails.
+- Produces: block `# sudo-unlock: begin` … `# sudo-unlock: end`. Test seams (env, with defaults): `DOTS_TTY`
+  (`/dev/tty`), `DOTS_SUDO_REFRESH` (seconds, `60`). Exits `2` when `sudo -v` fails.
 
-- [ ] **Step 1: Write the failing spec.** A stub `sudo` on `PATH` logs its args to `<t>/sudo.log`; its behaviour
-  is set by env: `SUDO_NOPASS=1` makes `-n true` succeed, `SUDO_FAIL=1` makes `-v` fail. Use `id -u` as is (tests
-  run as non-root); for root, a stub `id` printing `0`. `DOTS_TTY` points to a readable temp file (terminal) or a
-  missing path (no terminal). Tests:
-  - `it("skips as root")`: no `sudo` call.
-  - `it("skips when sudo needs no password")`: only `-n true` logged.
-  - `it("unlocks on the terminal and refreshes until install exits")`: with `DOTS_SUDO_REFRESH=1`, script runs the
-    block then `sleep 3`; log has `-v` then at least one `-n -v`; 2 s after the script exits, no new log line.
-  - `it("exits 2 when unlocking fails")`: `SUDO_FAIL=1` → exit 2, stderr mentions sudo.
-  - `it("warns and continues without a terminal")`: missing `DOTS_TTY` → exit 0, stderr has a warning, no `-v`.
+- [ ] **Step 1: Write the failing spec.** `<t>/stub/sudo` logs its arguments to `<t>/sudo.log`; `SUDO_NOPASS=1`
+  makes `sudo -n true` succeed (else it fails), `SUDO_FAIL=1` makes `sudo -v` fail. `<t>/stub/id` prints `0` only in
+  the root test. `DOTS_TTY` is a readable temp file (terminal) or a missing path (no terminal). Tests:
+  - `it("skips as root")`: `sudo.log` absent.
+  - `it("skips when sudo needs no password")`: `sudo.log` is exactly `-n true`.
+  - `it("unlocks on the terminal and refreshes until install exits")`: `DOTS_SUDO_REFRESH=1`; script = block +
+    `sleep 3`; `sudo.log` has `-v` then ≥ 1 `-n -v`; its line count is unchanged 2 s after the script exits.
+  - `it("exits 2 when unlocking fails")`: `SUDO_FAIL=1` → exit `2`, stderr contains `sudo`.
+  - `it("warns and continues without a terminal")`: exit `0`, stderr non-empty, no `-v` in `sudo.log`.
   - `it("runs before mise bootstrap --adopt")`: block index < index of `mise bootstrap --adopt`.
-- [ ] **Step 2: Run it, expect FAIL:** `mise run -C test integration bootstrap install-sudo-unlock`
-- [ ] **Step 3: Implement the block.** Comment the why: mise lets sudo prompt only when stderr is a terminal, and
-  `install` tees stderr into the log. Refresher: a background subshell looping `sudo -n -v; sleep $DOTS_SUDO_REFRESH`
-  that exits when `kill -0 $$` fails; `trap 'kill <pid> 2>/dev/null' EXIT`. Leave stdin of `sudo -v` on `$DOTS_TTY`.
-- [ ] **Step 4: Run it, expect PASS.** Also `shellcheck install` and `shfmt -d install` clean.
-- [ ] **Step 5: Update the comment in `.mise/tasks/bootstrap/brew/install.sh:12-13`** (the ticket now comes from
-  `install`'s unlock on every platform when run through `install`).
-- [ ] **Step 6: Commit** `install`, `.mise/tasks/bootstrap/brew/install.sh`, the spec:
-  `fix(install): Unlock sudo before mise bootstrap`.
+- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-sudo-unlock`
+- [ ] **Step 3: Implement** the block. Comment the why in two lines (mise lets sudo prompt only when stderr is a
+  terminal; `install` tees stderr into its log). The refresher is a background loop that also ends when `install`'s
+  PID is gone; an `EXIT` trap kills it. If `install` already has an `EXIT` trap, chain, do not replace it.
+- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
+- [ ] **Step 5: Reword the comment** in `.mise/tasks/bootstrap/brew/install.sh:12-13`: the sudo ticket comes from
+  `install`'s unlock, not from apt.
+- [ ] **Step 6: Commit**: `fix(install): Unlock sudo before mise bootstrap`.
+
+**Done when:**
+
+- [ ] All 6 tests pass, and the refresher test fails if the `EXIT` trap is removed (check once, restore).
+- [ ] With no terminal and no passwordless sudo, `install` still reaches `mise bootstrap` (warning only).
+- [ ] No leftover background process after the spec run: `pgrep -f 'sudo -n -v'` prints nothing.
 
 ### Task 3: A rerun updates the checkout
 
@@ -111,89 +146,115 @@ so mise picks the distribution's manager. An Arch container mirrors the Debian o
 
 **Interfaces:**
 
-- Produces: block `# checkout-update: begin` … `# checkout-update: end`; reads `DOTS`, `BRANCH`, `REPO`. Clones when
-  missing; otherwise fetches and fast-forwards only when clean and on `$BRANCH`; else prints
-  `install: kept the checkout as it is (<reason>)` to stderr and exits the block 0.
+- Produces: block `# checkout-update: begin` … `# checkout-update: end`; reads `DOTS`, `BRANCH`, `REPO`. Missing
+  checkout → clone. Clean, on `$BRANCH`, behind `origin/$BRANCH` → fast-forward. Otherwise one stderr line starting
+  `install: kept the checkout as it is (` followed by the reason, and the block exits `0`.
 
-- [ ] **Step 1: Write the failing spec** on temp repos: a bare `origin` with `main`, and `$DOTS` cloned from it.
-  Run git inside the spec with `-c filter.sops.clean=cat -c filter.sops.smudge=cat` and a temp `HOME`. Tests:
+- [ ] **Step 1: Write the failing spec** on temp repos (a bare `origin` with branch `main`; `$DOTS` cloned from it),
+  git run with the SOPS wrapper flags and a temp `HOME`. Tests:
   - `it("clones when the checkout is missing")`.
-  - `it("fast-forwards a clean checkout behind origin")`: new commit on origin → `$DOTS` HEAD equals it.
+  - `it("fast-forwards a clean checkout behind origin")`: HEAD equals origin's new commit; `git status --porcelain`
+    empty.
   - `it("keeps a dirty checkout")`, `it("keeps a checkout on another branch")`, `it("keeps a diverged checkout")`:
-    HEAD and work tree unchanged, stderr contains `kept the checkout`, exit 0.
-- [ ] **Step 2: Run it, expect FAIL:** `mise run -C test integration bootstrap install-checkout-update`
-- [ ] **Step 3: Implement the block** with `git -C "$DOTS" fetch origin "$BRANCH"`, `git status --porcelain`,
-  `git branch --show-current`, `git merge --ff-only "origin/$BRANCH"`. The checkout's own git config has the SOPS
-  filters; plain `git` here is fine because `merge --ff-only` on a clean tree re-smudges as configured (verify on a
-  checkout with an encrypted file changed upstream; note the result in the commit body).
-- [ ] **Step 4: Run it, expect PASS;** `shellcheck install` clean.
-- [ ] **Step 5: Commit** `install`, the spec: `fix(install): Update the checkout on a rerun`.
+    HEAD and work tree unchanged, stderr contains `kept the checkout as it is`, exit `0`.
+- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-checkout-update`
+- [ ] **Step 3: Implement** with `fetch`, `status --porcelain`, `branch --show-current`, `merge --ff-only`. Never
+  `reset`, `stash`, `checkout --`, `clean`.
+- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
+- [ ] **Step 5: SOPS check** on a scratch clone of this repo (never the real checkout): fast-forward it over a commit
+  that changes a SOPS-encrypted file, then `git status --porcelain` must be empty. Put the result in the commit body.
+- [ ] **Step 6: Commit**: `fix(install): Update the checkout on a rerun`.
+
+**Done when:**
+
+- [ ] All 5 tests pass.
+- [ ] `install` contains none of `reset`, `stash`, `checkout --`, `clean -` in the block.
+- [ ] The SOPS check result is in the commit body.
 
 ### Task 4: One Linux package list; apt-only file only with apt
 
 **Files:**
 
 - Modify: `config/mise/conf.d/system.toml`
-- Modify: `config/mise/conf.d/bootstrap.toml:58-68` (the `/etc/apt/apt.conf.d/90dots-noninteractive` entry)
+- Modify: `config/mise/conf.d/bootstrap.toml:58-68` (`/etc/apt/apt.conf.d/90dots-noninteractive`)
 - Test: `test/integration/bootstrap/system-packages.spec.ts` (create)
 
-- [ ] **Step 1: Write the failing spec** parsing `system.toml` with `Bun.TOML.parse`:
-  `it("limits every system package to Linux")` (each entry's `os` is `"linux"` or contains it) and
+- [ ] **Step 1: Write the failing spec** (`Bun.TOML.parse` on `system.toml`):
+  `it("limits every system package to Linux")` (each entry's `os` is `"linux"` or a list containing it) and
   `it("lets mise pick the manager")` (no key contains `:`).
-- [ ] **Step 2: Run it, expect FAIL:** `mise run -C test integration bootstrap system-packages`
-- [ ] **Step 3: Rewrite `system.toml`** with the spec's list: `build-essential` (`names = { pacman = "base-devel" }`),
-  `procps` (`names = { pacman = "procps-ng" }`), `curl`, `file`, `git`, `ca-certificates`, `zsh`, `xclip`, all
-  `os = "linux"`; `flatpak` and `docker` (`names = { apt = "docker.io" }`) also `env = "desktop"`. Keep the header
-  comment, saying the distribution's manager is picked.
-- [ ] **Step 4: Scope the apt file** to machines with apt: check `mise` docs for a `[bootstrap.files]` condition
-  (`gh api repos/jdx/mise/contents/docs/bootstrap/files.md -H 'Accept: application/vnd.github.raw'`). If one exists,
-  use it; if not, move the file into a new hidden step `.mise/tasks/bootstrap/apt/noninteractive.sh`
-  (`#MISE skip_if='! command -v apt-get'`) run by the pre-packages phase hook, keeping the same content and mode.
-- [ ] **Step 5: Verify:** spec PASS; `mise bootstrap plan --only packages` on this Mac lists none of these packages;
+- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap system-packages`
+- [ ] **Step 3: Rewrite `system.toml`** as the design's Design › mise config section lists (same packages as today,
+  unprefixed, `os = "linux"`, `names` for `base-devel`, `procps-ng`, `docker.io`). Header comment: mise picks the
+  distribution's manager; `os = "linux"` keeps macOS from picking brew.
+- [ ] **Step 4: Scope the apt file** to machines with apt. Read mise's files doc first
+  (`gh api repos/jdx/mise/contents/docs/bootstrap/files.md -H 'Accept: application/vnd.github.raw'`) and use its
+  condition if one fits. If none: a hidden step file with `#MISE skip_if='! command -v apt-get >/dev/null'`, run from
+  a `[bootstrap.hooks.pre-packages]` hook (one hook per phase, in `bootstrap.toml`, as the others; confirm the phase
+  name in mise's docs), same content and mode. Record which one in the commit body.
+- [ ] **Step 5: Verify:** spec PASS; `mise bootstrap plan` on this Mac lists none of the Linux packages;
   `hk check config/mise/conf.d/system.toml config/mise/conf.d/bootstrap.toml` clean.
-- [ ] **Step 6: Commit** the changed files and spec: `feat(bootstrap): Pick the distribution's package manager`.
+- [ ] **Step 6: Commit**: `feat(bootstrap): Pick the distribution's package manager`.
 
-### Task 5: Move Omarchy's nvim, ghostty and git configs aside on Linux
+**Done when:**
+
+- [ ] Spec passes; `system.toml` has no `apt:` key; `rg -n 'apt:' config/mise/conf.d` shows none left in package
+  keys.
+- [ ] On this Mac, `mise bootstrap plan` shows no Linux package and no `/etc/apt` file.
+- [ ] Task 7's Debian image still installs `build-essential` through apt (checked there).
+
+### Task 5: Move app-written configs aside on Linux
 
 **Files:**
 
-- Modify: `.mise/tasks/bootstrap/dotfiles/move-aside.sh` (after the `~/.agents/commands` part, before `is_macos || exit 0`)
+- Modify: `.mise/tasks/bootstrap/dotfiles/move-aside.sh` (Linux part after the `~/.agents/commands` part, before
+  `is_macos || exit 0`)
 - Modify: `docs/BOOTSTRAP.md` (the `app-files` row of the step table)
 - Test: `test/integration/bootstrap/move-aside-linux.spec.ts` (create)
 
 **Interfaces:**
 
-- Produces: on Linux, real `~/.config/{nvim,ghostty,git}` move to `$HOME/.local/state/dots/pre-install-<stamp>/`.
-  Overridable in tests: `DOTS_OS` if `_lib.sh` offers an OS override (check `is_macos`); otherwise run the spec only
-  where `uname` is Linux and skip it on macOS with `it.skipIf`.
+- Consumes: `_lib.sh`'s `is_macos`, which honours `DOTS_UNAME` (`[ "${DOTS_UNAME:-$(uname -s)}" = Darwin ]`).
+- Produces: on Linux, each real (non-link) `~/.config/nvim`, `~/.config/ghostty`, `~/.config/git` moves to
+  `$HOME/.local/state/dots/pre-install-<stamp>/`, one stamp per run, with one stderr line per move.
 
-- [ ] **Step 1: Write the failing spec:** `it("moves a real config folder aside, dated")`,
-  `it("leaves a link alone")`, `it("leaves a missing path alone")`, `it("never touches them on macOS")`.
-- [ ] **Step 2: Run it, expect FAIL:** `mise run -C test integration bootstrap move-aside-linux`
-- [ ] **Step 3: Implement** the Linux loop with one `stamp`, `mkdir -p` the folder only when something moves, and a
-  stderr line per move like the macOS ones. Update the `#MISE description` and the doc row.
-- [ ] **Step 4: Run it, expect PASS;** `shellcheck`, `shfmt -d` on the step clean.
+- [ ] **Step 1: Write the failing spec** with temp `HOME` and `DOTS_UNAME=Linux` (or `Darwin` for the last test):
+  `it("moves a real config folder aside, dated")`, `it("leaves a link alone")`, `it("leaves a missing path alone")`,
+  `it("never touches them on macOS")`.
+- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap move-aside-linux`
+- [ ] **Step 3: Implement**; create the folder only when something moves; update `#MISE description` and the doc row.
+- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean; existing move-aside specs (if any) still pass.
 - [ ] **Step 5: Commit**: `feat(bootstrap): Move app-written configs aside on Linux`.
+
+**Done when:**
+
+- [ ] 4 tests pass on this Mac (through `DOTS_UNAME`); none is skipped.
+- [ ] The step never deletes: `rg -n 'rm ' .mise/tasks/bootstrap/dotfiles/move-aside.sh` shows only the existing
+  `~/.agents/commands` link removal.
 
 ### Task 6: nvim and ghostty work on Linux
 
 **Files:**
 
 - Modify: `config/nvim/lua/core/vi/paths.lua:16`
-- Modify: `config/ghostty/config.ghostty`
-- Test: `config/nvim/specs/` (the existing spec for `paths.lua`, if any; find with `rg -l "paths" config/nvim/specs`)
+- Modify (maybe): `config/ghostty/config.ghostty`
+- Test: the busted spec that covers `core/vi/paths.lua` (find it under `config/nvim/specs/core/`), extended
 
-- [ ] **Step 1: Write the failing nvim spec**: with `HOMEBREW_PREFIX` unset and the OS reported as Linux,
-  `homebrew_prefix` is `/home/linuxbrew/.linuxbrew`; on macOS it stays `/opt/homebrew`. Use the spec helper's OS
-  stub (`spec_helper.lua` already fakes `Darwin`).
-- [ ] **Step 2: Run it, expect FAIL** (the nvim spec runner named in `config/nvim/README.md`).
-- [ ] **Step 3: Implement** the OS-aware fallback using `core/etc/sys/os.lua`'s macOS check.
-- [ ] **Step 4: Run it, expect PASS.**
-- [ ] **Step 5: ghostty:** in the Arch container (Task 7) or on Linux, run `ghostty +validate-config` if Ghostty is
-  available; confirm `macos-*` keys raise no error. Decide the Omarchy theme fallback: add
-  `config-file = ?~/.config/omarchy/current/theme/ghostty.conf` before dots' own theme lines only if Ghostty applies
-  later lines over earlier ones (so dots' theme wins); otherwise leave it out. Record the decision in the commit body.
-- [ ] **Step 6: Commit**: `fix(nvim): Find Homebrew on Linux` (and `feat(ghostty): …` separately if changed).
+- [ ] **Step 1: Write the failing busted test:** with `HOMEBREW_PREFIX` unset and the OS stubbed as Linux,
+  `homebrew_prefix` is `/home/linuxbrew/.linuxbrew`; stubbed as macOS, `/opt/homebrew`. Use `spec_helper.lua`'s OS
+  stub.
+- [ ] **Step 2: Run it; expect FAIL:** `mise run busted:run` (from `config/nvim`, per its README).
+- [ ] **Step 3: Implement** the OS-aware fallback with `core/etc/sys/os.lua`'s macOS check.
+- [ ] **Step 4: Run it; expect PASS** (whole busted suite).
+- [ ] **Step 5: ghostty** (design: builder's call, dots' theme must win): keep `macos-*` keys. Add
+  `config-file = ?~/.config/omarchy/current/theme/ghostty.conf` only if Ghostty's docs confirm that settings after
+  it override it, placed before dots' own theme lines; otherwise leave it out. Record the decision and the doc link
+  in the commit body.
+- [ ] **Step 6: Commit**: `fix(nvim): Find Homebrew on Linux` (ghostty, if changed: its own `feat(ghostty): …`).
+
+**Done when:**
+
+- [ ] Busted suite passes; the new test fails without the change (check once, restore).
+- [ ] Ghostty decision recorded with its source; if added, `ghostty +validate-config` passes where Ghostty runs.
 
 ### Task 7: Arch container, local and in CI
 
@@ -202,66 +263,84 @@ so mise picks the distribution's manager. An Arch container mirrors the Debian o
 - Create: `distros/arch/Dockerfile`
 - Modify: `distros/tasks.toml` (`choices "debian"` → `choices "debian" "arch"` in `build`, `run`, `test`; `arch`
   forces `linux/amd64`)
-- Modify: `distros/bootstrap.sh` (only if something assumes apt)
-- Modify: `.github/workflows/preview.yml` (`bootstrap` job: matrix over the two containers)
-- Modify: `AGENTS.md` (quality gate: also `--distro arch`)
+- Modify (only if it assumes apt): `distros/bootstrap.sh`
+- Modify: `.github/workflows/preview.yml` (`bootstrap` job → matrix over both distributions)
+- Modify: `AGENTS.md` (quality gate's container line covers `--distro arch`)
 
 **Interfaces:**
 
-- Produces: image `dots:arch-<tag>`; same stages as Debian (`base`, `local`, `remote`, `publish` may be omitted),
-  user `vscode` (uid 1000) with passwordless sudo, `HOME=/home/vscode`, `PATH` with `~/.local/bin` and
-  `/home/linuxbrew/.linuxbrew/bin`, `ENTRYPOINT ["/usr/bin/zsh", "-il"]`.
+- Produces: image `dots:arch-<tag>`, built like Debian's (`base`, `local`, `remote` stages; no `publish`), user
+  `vscode` (uid 1000) with passwordless sudo, `HOME=/home/vscode`, `PATH` starting with `~/.local/bin` and
+  `/home/linuxbrew/.linuxbrew/bin`, `ENTRYPOINT ["/usr/bin/zsh", "-il"]`. Arch's own `mise` package is installed in
+  `base` (design: reproduce the old-system-mise case).
 
-- [ ] **Step 1: Write `distros/arch/Dockerfile`** from `archlinux:latest`: `pacman -Syu --noconfirm sudo git curl
-  zsh mise` (Arch's mise, to show it is not used), create `vscode` with a `/etc/sudoers.d/vscode` NOPASSWD rule, then
-  the `local` and `remote` stages as in `distros/debian/Dockerfile`. `hadolint distros/arch/Dockerfile` clean.
-- [ ] **Step 2: Extend `distros/tasks.toml`** and run: `mise run build --local --distro arch --tag omarchy`.
-  Expected: the image builds; the bootstrap log shows `pacman` installing the system packages and no `apt`.
-- [ ] **Step 3: Test it:** `mise run test --image dots:arch-omarchy` → all checks PASS (set `DOCKER_HOST` from the
-  docker context first, or CST fails). Fix what fails here, in the task that owns the code.
-- [ ] **Step 4: Rerun check:** run `distros/bootstrap.sh` a second time inside the built container
-  (`docker run --rm dots:arch-omarchy -c 'bash ~/.local/share/dots/distros/bootstrap.sh'`) → exit 0.
+- [ ] **Step 1: Write `distros/arch/Dockerfile`** from `archlinux:latest`; `hadolint distros/arch/Dockerfile` clean.
+- [ ] **Step 2: Extend `distros/tasks.toml`**; run `mise run build --local --distro arch --tag omarchy`. Expect: the
+  build succeeds and its log shows pacman installing the system packages, no apt, no `bootstrap.repeat` warning.
+- [ ] **Step 3: Test it:** `mise run test --image dots:arch-omarchy` (runs `mise doctor project` in the image) →
+  PASS. A failure is fixed in the task that owns the code, as a separate commit naming that task.
+- [ ] **Step 4: Rerun check:** `docker run --rm dots:arch-omarchy -c 'bash ~/.local/share/dots/distros/bootstrap.sh'`
+  → exit `0`.
 - [ ] **Step 5: Debian still green:** `mise run build --local --distro debian --tag omarchy` and
-  `mise run test --image dots:debian-omarchy` → PASS.
-- [ ] **Step 6: CI matrix:** `bootstrap` job `strategy.matrix.include` with `container:
-  mcr.microsoft.com/devcontainers/base:debian` and an Arch container prepared like the Dockerfile's `base` stage
-  (create `vscode` and its sudo rule in a step when the image lacks them). `actionlint` (via `hk check`) clean.
-- [ ] **Step 7: Commit** the files: `feat(distros): Add an Arch image and test it in PR CI`.
+  `mise run test --image dots:debian-omarchy` → PASS; its log shows `build-essential` installed through apt
+  (`docker.io` is desktop-only, so the container does not install it).
+- [ ] **Step 6: CI matrix:** the `bootstrap` job runs once per distribution; the Arch leg prepares `vscode` and its
+  sudo rule in a step, as the Dockerfile's `base` stage does. `hk check --all` (actionlint) clean.
+- [ ] **Step 7: Commit**: `feat(distros): Add an Arch image and test it in PR CI`.
+
+**Done when:**
+
+- [ ] Arch and Debian images build and `mise run test --image …` passes for both (outputs quoted in the handoff).
+- [ ] A second `distros/bootstrap.sh` run in the Arch image exits `0`.
+- [ ] `preview.yml` has both legs; `--distro arch` appears in `AGENTS.md`'s quality gate.
 
 ### Task 8: Docs
 
 **Files:**
 
-- Modify: `README.md` (Install section), `docs/BOOTSTRAP.md`, `docs/REINSTALL.md`, `docs/DOCKER.md`
-- Maybe create: `docs/adr/NNNN-install-owns-mise-and-sudo.md` (only if `docs/adr/README.md`'s criteria call for it)
+- Modify: `README.md` (Install), `docs/BOOTSTRAP.md`, `docs/REINSTALL.md`, `docs/DOCKER.md`
+- Create (maybe): an ADR in `docs/adr/`, only if `docs/adr/README.md`'s criteria call for one
 
-- [ ] **Step 1: `README.md`:** "On a fresh macOS, Debian/Ubuntu or Arch/Omarchy machine"; a short, prominent
-  **If install stops** note right after the one-liner: read `~/.local/state/dots/logs/latest.log`, fix the cause,
-  run the same one-liner again; no cleanup needed; a rerun keeps the age key, the GitHub login and moved-aside files
-  (`~/.local/state/dots/pre-install-*`), and fast-forwards a clean checkout. `DOTS_BRANCH` row: a rerun
-  fast-forwards to it.
+- [ ] **Step 1: `README.md`:** name macOS, Debian/Ubuntu and Arch/Omarchy; a short **If install stops** note right
+  after the one-liner: read `~/.local/state/dots/logs/latest.log`, fix the cause, run the same one-liner again; no
+  cleanup needed; a rerun keeps the age key, the GitHub login and the moved-aside files
+  (`~/.local/state/dots/pre-install-*`) and fast-forwards a clean checkout. `DOTS_BRANCH` row: a rerun fast-forwards
+  to it.
 - [ ] **Step 2: `docs/BOOTSTRAP.md`:** Overview (own mise, sudo unlock, checkout update, Arch); Linux packages come
-  from the distribution's manager; a **Rerunning install** recipe; two Gotchas: why `install` unlocks sudo (stderr
-  goes to the log, so mise sees no terminal) and why a system mise is never used.
-- [ ] **Step 3: `docs/REINSTALL.md`:** Phase 4 one-liner as `curl … | bash` (same as the runbook); Phase 4 and the
-  runbook point at README's rerun note; name Linux where the text is macOS-only only by habit.
+  from the distribution's manager; a **Rerunning install** recipe; Gotchas: why `install` unlocks sudo, why a system
+  mise is never used.
+- [ ] **Step 3: `docs/REINSTALL.md`:** the Phase 4 one-liner in the same `curl … | bash` form as the runbook; Phase 4
+  and the runbook point at README's rerun note; Linux named where macOS is said only by habit.
 - [ ] **Step 4: `docs/DOCKER.md`:** the Arch image, `--distro arch` commands, amd64-only, the CI matrix.
-- [ ] **Step 5: ADR decision** per `docs/adr/README.md`; write it if warranted.
-- [ ] **Step 6: Verify:** `hk check` on the changed docs clean; every link resolves (`rg -o '\]\([^)#]+' …`).
+- [ ] **Step 5: ADR** decision per `docs/adr/README.md`; write it if warranted, else say why not in the commit body.
+- [ ] **Step 6: Verify:** `hk check` on the changed docs clean; every relative link in them resolves.
 - [ ] **Step 7: Commit**: `docs: Cover Arch, rerunning install and the Arch image`.
 
-### Task 9: Gates, then the VM
+**Done when:**
+
+- [ ] `rg -n 'If install stops' README.md` and `rg -n 'Rerunning install' docs/BOOTSTRAP.md` each find one heading
+  or bold lead.
+- [ ] `rg -n 'bash -c "\$\(curl' docs/REINSTALL.md` finds nothing.
+- [ ] Every statement in the docs matches the code as committed (own mise, sudo unlock, checkout update, pacman).
+
+### Task 9: Gates, then the owner's VM run
 
 - [ ] **Step 1:** `mise run test:specs` → PASS.
 - [ ] **Step 2:** `hk check --all` → PASS.
 - [ ] **Step 3:** `mise doctor project` → PASS.
 - [ ] **Step 4:** `mise run zsh:verify` → PASS.
-- [ ] **Step 5:** Arch and Debian image build + test (Task 7 steps 2, 3, 5) rerun on the final tree → PASS.
-- [ ] **Step 6: Hand to the owner for the VM** (needs the age key and a terminal; not automatable here). On the
-  Omarchy VM, over its failed state:
-  `curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/fix/install-omarchy/install | DOTS_BRANCH=fix/install-omarchy bash`
-  (requires the branch pushed — ask the owner first). Expected: one sudo prompt, no `bootstrap.repeat` warning, the
-  run completes; `mise bootstrap status --missing` empty after a new shell; `flatpak list` shows the Brewfile's
-  flatpak apps (the containers use the `container` profile, which has no flatpak, so only the VM checks this; if
-  they are missing, add a pacman flatpak pre-step next to `install`'s apt one).
-- [ ] **Step 7:** Fix what only arm64/Omarchy shows, each as its own commit with a spec where testable.
+- [ ] **Step 5:** Task 7 steps 2, 3 and 5 again on the final tree → PASS.
+- [ ] **Step 6: OWNER CHECKPOINT — stop here.** Ask the owner to push the branch (or to allow you to), then to run
+  on the Omarchy VM, over its failed state:
+  `curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/fix/install-omarchy/install | DOTS_BRANCH=fix/install-omarchy bash`.
+  What the owner should see: one sudo prompt; no `bootstrap.repeat` warning; the run completes;
+  `mise bootstrap status --missing` empty in a new shell; `flatpak list` shows the Brewfile's flatpak apps (if not,
+  the design says to add a pacman flatpak pre-step next to `install`'s apt one). Ask for
+  `~/.local/state/dots/logs/latest.log` if anything fails.
+- [ ] **Step 7:** Fix what only arm64/Omarchy shows, one commit each, with a spec where testable; then Steps 1–5
+  again.
+
+**Done when:**
+
+- [ ] Steps 1–5 pass, with outputs in the handoff.
+- [ ] The owner reports the VM result in their own words. Never write that the VM run passed on their behalf.
