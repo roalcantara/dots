@@ -180,6 +180,9 @@ brew "zizmor"  # GitHub Actions security linter (kb repo gates)
 brew "biome"  # TypeScript formatter and linter (kb repo gates)
 brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
 brew "container-structure-test" # Validate the structure of your container images
+brew "fselect" # Find files with SQL-like queries
+brew "pandoc" # Swiss-army knife of markup format conversion
+# DEVTOOLS: Rust tools
 cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.1.0"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 cargo "toma", source: "https://github.com/roalcantara/toma?tag=v0.2.0"  # toma: plain English to a shell command, on ⌃X⌃X (built from git, needs rust above)
 cargo "yb", source: "https://github.com/roalcantara/yb?tag=v1.0.0"  # yb: the fn layer's yabai actions (built from git, needs rust above)
@@ -197,5 +200,3 @@ npm "quick-commitlint"
 npm "react-doctor"
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
 cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)
-# Find files with SQL-like queries
-brew "fselect"

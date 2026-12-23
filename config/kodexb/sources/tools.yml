@@ -156,7 +156,38 @@ bookmarks:
 
           ## Delete a paste
           curl -X POST -d "api_dev_key=$(gopass show --password tokens/pastebin.com)" -d 'api_user_key=YOUR API USER KEY' -d 'api_option=delete' -d 'api_paste_key=API PASTE KEY' "https://pastebin.com/api/api_post.php"
+  https://imarkmd.com:
+    desc: Native Markdown reader for macOS.
+    tags: [md, macos]
+    links:
+      - GitHub: https://github.com/migsilva89/imark
+  https://marktext.me:
+    desc: A simple, elegant open-source Markdown editor. Made by the community, free forever.
+    tags: [md]
+    links:
+      - GitHub: https://github.com/marktext/marktext
+      - Website: https://github.com/marktext/marktext/releases
+    notes:
+      - md: | #markdown
+          Builds are unsigned (no Apple Developer ID). After dragging MarkText into Applications, clear the quarantine flag once:
+          ```sh
+          xattr -d com.apple.quarantine /Applications/MarkText.app
+          ```
+  https://pandoc.org:
+    desc: Universal document converter.
+    tags: [md, pandoc]
+    links:
+      - GitHub: https://github.com/jgm/pandoc
+      - Website: https://pandoc.org
+    notes:
+      - sh: | #shell
+          #!/bin/bash
 
+          # Install pandoc using Homebrew
+          brew install pandoc
+
+          # Example usage of pandoc
+          pandoc -s example.md -o example.pdf
   ## ATLASIAN
   https://rovodevagents-beta.atlassian.net/wiki/external/Yzc2NzI4MTk3YTBhNDdiYjkzZDhhZTc3MjE0ZmE4Y2Q:
     desc: Rovodev | Atlassian CLI Reference | How to Use

@@ -309,6 +309,11 @@ local function set_keymaps(fn)
       --- @see docs http://github.com/folke/snacks.nvim/blob/main/docs/picker.md#lsp_type_definitions
       type_definitions = keymap_cmd(Snacks.picker.lsp_type_definitions),
 
+      --- Show hover documentation without moving the cursor into it
+      hover = function()
+        return vim.lsp.buf.hover({ focusable = false, focus = false })
+      end,
+
       --- Show signature help
       --- @see docs http://github.com/folke/snacks.nvim/blob/main/docs/picker.md#lsp_signature_help
       signature_help = function()
