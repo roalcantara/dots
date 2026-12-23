@@ -198,8 +198,11 @@ Confirm with the measurements before committing to it.
 - [x] Measure: idle RSS with each model loaded, RSS after the TTL, first and warm latency on a commit prompt, against
       today's `mlx` path
 - [x] ~~Repeat for mlx-serve~~: not needed, oMLX met the latency and idle-memory targets
-- [ ] Choose the guard tier and TTL for daily use (see Decision), and the provider order in `commits.lua`
-- [ ] If adopted: Brewfile entry, `brew services` step in bootstrap, provider order in `commits.lua`, `fm` comment (8k)
+- [x] Choose the guard tier and TTL for daily use: `aggressive`, `idle_timeout_seconds = 600`; `commits.lua` tries
+      `omlx` first (end to end: 0.8 s warm, Neovim startup included)
+- [ ] Keep those two settings in the repo: `~/.omlx/settings.json` also holds a `secret_key`, so a bootstrap step
+      should set the keys, not link the file
+- [x] If adopted: Brewfile entry (with `restart_service`), provider order in `commits.lua`, `fm` comment (8k)
 - [ ] Then run the commit-message PoC against the chosen server
 
 ## Status History
