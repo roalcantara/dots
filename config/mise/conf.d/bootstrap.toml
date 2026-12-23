@@ -80,11 +80,10 @@ owner = "root"
 group = "root"
 mode = "0644"
 
-# Linux (apt): apt runs unattended, so dpkg must never ask about a changed config file (it fails without a terminal,
-# e.g. on /etc/zsh/zshenv left by the old install). Skipped on non-apt systems.
+# Pre-packages: apt noninteractive (Linux/apt), then the age key before long package installs.
 [bootstrap.hooks.pre-packages]
-description = "Configure apt for noninteractive dpkg installs when apt-get is present"
-run = "{{ vars.dots_setup }} --no-remind apt"
+description = "Configure apt for noninteractive dpkg installs and ensure the age key is in place"
+run = "{{ vars.dots_setup }} --no-remind apt age"
 
 # Homebrew and every user package, then yabai's scripting addition.
 [bootstrap.hooks.post-packages]

@@ -6,6 +6,7 @@ import { parts } from "./parts";
 
 const PART_ORDER = [
   "apt",
+  "age",
   "brew",
   "yabai",
   "app-files",
@@ -27,6 +28,7 @@ const PART_ORDER = [
 // with bootstrap:zsh:warm-caches moved right after bootstrap:git:hooks per the approved design.
 const EXPECTED_STEPS = [
   "bootstrap:apt:noninteractive",
+  "bootstrap:age:key",
   "bootstrap:brew:install",
   "bootstrap:brew:config-link",
   "bootstrap:brew:bundle",

@@ -113,7 +113,7 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   `DOTS_AGE_KEY`. Writes `$DOTS_DIR/config/age/keys.txt` mode `0600`; links `~/.config/age` →
   `../.local/share/dots/config/age` (relative, as the old `# age-link:` block) when it is a link or missing.
 
-- [ ] **Step 1: Failing spec** (`DOTS_DIR` = temp checkout, `HOME` = temp, `DOTS_PROFILE=desktop` unless stated):
+- [x] **Step 1: Failing spec** (`DOTS_DIR` = temp checkout, `HOME` = temp, `DOTS_PROFILE=desktop` unless stated):
   - `it("writes the key from DOTS_AGE_KEY, mode 0600")`.
   - `it("asks on the terminal when DOTS_AGE_KEY is unset")`: `DOTS_TTY` = a temp file holding the key line.
   - `it("never asks again when the key exists")`: existing file unchanged (content and mtime), `DOTS_TTY` missing.
@@ -121,16 +121,16 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   - `it("fails naming DOTS_AGE_KEY without a terminal")`: stderr contains `DOTS_AGE_KEY`.
   - `it("links ~/.config/age and leaves a real folder alone")`.
   - `it("does nothing in the container profile")`.
-- [ ] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap age-key`
-- [ ] **Step 3: Implement** the step (`#MISE` header like the other steps; `has_profile desktop || exit 0`).
+- [x] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap age-key`
+- [x] **Step 3: Implement** the step (`#MISE` header like the other steps; `has_profile desktop || exit 0`).
   Wire the part and the hook.
-- [ ] **Step 4: Run; expect PASS.** Also `part-order`, `bootstrap-structure`, `bootstrap-docs` specs.
-- [ ] **Step 5: Commit**: `feat(bootstrap): Ask for the age key once`.
+- [x] **Step 4: Run; expect PASS.** Also `part-order`, `bootstrap-structure`, `bootstrap-docs` specs.
+- [x] **Step 5: Commit**: `feat(bootstrap): Ask for the age key once`.
 
 **Done when:**
 
-- [ ] 7 tests pass; each fails if its behaviour is removed (check the "never asks again" one by deleting the guard).
-- [ ] `rg -n 'AGE-SECRET-KEY-1[A-Z0-9]{20,}' .mise test config` finds no real-looking key.
+- [x] 7 tests pass; each fails if its behaviour is removed (check the "never asks again" one by deleting the guard).
+- [x] `rg -n 'AGE-SECRET-KEY-1[A-Z0-9]{20,}' .mise test config` finds no real-looking key.
 
 ### Task 3: `history` step — restore the private history inside the run
 
