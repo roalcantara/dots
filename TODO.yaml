@@ -119,7 +119,7 @@ tasks:
   comments:
   - lGfi
 - id: vak1
-  status: Todo
+  status: Done
   description: 'Local LLM: install oMLX by hand (xcode-select, license, Metal toolchain, brew bundle the oMLX entries)'
   priority: High
   tags:
@@ -128,7 +128,7 @@ tasks:
   comments:
   - O6aB
 - id: 6R53
-  status: Todo
+  status: Done
   description: 'Local LLM: measure oMLX (idle RSS, RSS after TTL, cold and warm latency) against the one-shot mlx provider'
   priority: Medium
   tags:
@@ -136,6 +136,7 @@ tasks:
   - research
   comments:
   - JvaE
+  - vQQD
 - id: 9d7V
   status: Todo
   description: 'GenerateGitCommit: PoC harness regenerating real history; score hook pass rate and type match per option'
@@ -192,4 +193,7 @@ comments:
 - id: P0Ss
   text: 'Spec path: docs/superpowers/specs/2026-12-23-generic-commit-message-design.md. Informed by the PoC.'
   task_id: 3Tfz
+- id: vQQD
+  text: 'Measured 2026-12-23: warm 4-10x faster than one-shot, TTL frees memory; default guard refuses 3k-token prompts under load. Results in the spike.'
+  task_id: 6R53
 project: dots

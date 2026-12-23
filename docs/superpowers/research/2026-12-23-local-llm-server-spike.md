@@ -1,7 +1,7 @@
 ---
 title: "A resident local LLM server on a 16 GB Mac"
 category: "Platform & Infrastructure"
-status: "🟡 In Progress"
+status: "🟢 Complete"
 priority: "Medium"
 timebox: "2 days"
 created: 2026-12-23
@@ -45,7 +45,7 @@ endpoint that every tool can use (commit CLIs, zsh-ai, aichat), not only our Lua
 
 - [x] Survey MLX servers and general local servers with an MLX engine
 - [x] Check what the repo already has (providers, models, bootstrap)
-- [ ] Measure on this Mac: idle RAM, RAM after TTL, cold and warm latency on a ~4k-token commit prompt
+- [x] Measure on this Mac: idle RAM, RAM after TTL, cold and warm latency on a ~4k-token commit prompt
 - [x] Document findings and recommendation
 
 ### Success Criteria
@@ -54,7 +54,7 @@ endpoint that every tool can use (commit CLIs, zsh-ai, aichat), not only our Lua
 
 - [x] Each candidate is checked against the criteria below
 - [x] A recommendation is documented
-- [ ] Measurements exist for today's per-request path and for the top two servers
+- [x] Measurements exist for today's per-request path and for oMLX (mlx-serve not needed: oMLX met the targets)
 
 ## Technical Context
 
@@ -122,7 +122,39 @@ Setup state on 2026-12-23:
   install needs either the kernels (full Xcode + Metal toolchain) or `echo y`. `mise bootstrap` could declare the
   tap, the formula's options and Xcode (`mas:`), but has no ordering between packages, no Xcode license or Metal
   step and no `brew services`; kept in the Brewfile.
-- **Measurements:** not started.
+- **Measurements:** below.
+
+#### Measurements (2026-12-23)
+
+oMLX 0.8.8 (Homebrew, native kernels), `idle_timeout_seconds = 120`, VS Code, browsers and agents open as usual.
+Prompts built like `:GenerateGitCommit` (rules, 12 recent subjects, diff cut at 12000 characters): **big** is
+`550bb1ca` (3.2–3.5k tokens), **small** `40e3558b` (~1.4k), **other** `f3964c00` (~1.7k). Temperature 0, 300 tokens
+max. Memory is the server's `footprint` (unified memory included). Script: session scratchpad, not kept.
+
+| | Qwen3-4B 4-bit | Gemma-4-E2B oQ4e + MTP | One-shot `mlx_lm.generate` (Qwen3-4B) |
+| --- | --- | --- | --- |
+| Server idle, no model | 0.2 GB | 0.2 GB | — |
+| Cold request, big (load + answer) | 12.5 s (load 2.1 s) | 15.1 s (load 6.1 s) | **16.9 s** (peak 3.4 GB) |
+| Warm, same prompt again | 1.5 s (3072 tokens cached) | **0.8 s** (3484 cached) | — |
+| Warm, small diff | 4.3 s | **1.1 s** | **7.2 s** (peak 3.2 GB) |
+| Warm, other diff | 5.4 s | **1.7 s** | — |
+| Loaded | 2.9–3.1 GB | 4.5 GB | freed on exit |
+| After the TTL | 0.45 GB | 0.54 GB | — |
+
+Findings:
+
+- **Warm requests are 4–10× faster** than today's one-shot path (Gemma 1.1–1.7 s vs 7–17 s). A cold request costs
+  about what the one-shot path costs every time.
+- **The TTL works:** 120 s after the last request the server drops back to ~0.5 GB.
+- **Gemma E2B with MTP decodes ~4× faster than Qwen3-4B** but holds 1.5 GB more while loaded. It also typed the docs
+  commit correctly (`docs`), where Qwen said `feat`.
+- **The default memory guard refused the big prompt.** With `memory_guard_tier = "balanced"`, macOS and the open apps
+  left oMLX 2.57 GB; Qwen3-4B already used 2.65 GB, so the 3.2k-token prefill (~3.1 GB peak) got HTTP 400 and the model
+  was evicted under hard pressure. The machine had 5.5 GB compressed, 5.3 GB wired and 57k pageouts at the time. The
+  measurements above ran with `aggressive`. The one-shot path has the same physical limit; it swaps instead of refusing.
+- **The prefix cache only hits identical prompts.** A repeat hit 3–3.5k cached tokens, even after the model was unloaded
+  and reloaded (the SSD tier). The same system part with a different diff got 0 cached tokens, so the rules and
+  subjects are not reused across commits.
 
 ### External Resources
 
@@ -148,6 +180,11 @@ Confirm with the measurements before committing to it.
 
 ### Implementation Notes
 
+- **From the measurements:** a resident server pays off only with `aggressive` (or a custom ceiling), or with a
+  smaller prompt: cutting the diff from 12000 to ~6000 characters would bring the big prompt near 2k tokens. Gemma is
+  the better first model for speed and type accuracy if its 4.5 GB fits; Qwen3-4B is the lighter fallback, the order
+  the `omlx` provider already uses. A TTL of 5–10 min keeps a burst of commits warm without holding memory all day.
+
 - A model held for 1 hour after a commit is ~2–3 GB of a 16 GB machine; start with a short TTL (5–15 min) and measure
   the cold-start cost after expiry.
 - With a server on, the nvim chain becomes `omlx` → `fm` → remote; `mlx` (one-shot) stays as the fallback when the
@@ -157,10 +194,11 @@ Confirm with the measurements before committing to it.
 ### Follow-up Actions
 
 - [x] Download the models; install Xcode
-- [ ] Finish the Xcode setup and install oMLX (by hand, see Prototype/Testing Notes)
-- [ ] Measure: idle RSS with each model loaded, RSS after the TTL, first and warm latency on a commit prompt, against
+- [x] Finish the Xcode setup and install oMLX (by hand, see Prototype/Testing Notes)
+- [x] Measure: idle RSS with each model loaded, RSS after the TTL, first and warm latency on a commit prompt, against
       today's `mlx` path
-- [ ] Repeat for mlx-serve if oMLX misses the memory or latency target; check its licence and network calls
+- [x] ~~Repeat for mlx-serve~~: not needed, oMLX met the latency and idle-memory targets
+- [ ] Choose the guard tier and TTL for daily use (see Decision), and the provider order in `commits.lua`
 - [ ] If adopted: Brewfile entry, `brew services` step in bootstrap, provider order in `commits.lua`, `fm` comment (8k)
 - [ ] Then run the commit-message PoC against the chosen server
 
@@ -171,6 +209,7 @@ Confirm with the measurements before committing to it.
 | 2026-12-23 | 🔴 Not Started | Spike created and scoped |
 | 2026-12-23 | 🟡 In Progress | Survey done; provisional pick oMLX (Homebrew, TTL), mlx-serve as challenger; measurements open |
 | 2026-12-23 | 🟡 In Progress | oMLX chosen; Brewfile entries, Xcode and models in place; oMLX install left by hand |
+| 2026-12-23 | 🟢 Complete | Measured: warm 4–10× faster than one-shot, TTL frees memory; default guard refuses 3k-token prompts under load |
 
 ---
 
