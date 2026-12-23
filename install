@@ -122,12 +122,12 @@ if (: < /dev/tty) 2> /dev/null; then tty_in=/dev/tty; fi
 
 env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
   --from "$REPO${DOTS_BRANCH:+?ref=$DOTS_BRANCH}" --from-dir "$DOTS" --config-dir config/mise \
-  "${BOOTSTRAP_ARGS[@]}" < "$tty_in"
+  "${BOOTSTRAP_ARGS[@]}" < "$tty_in" || bootstrap_status=$?
 # handover: end
 
 # mise-cleanup: begin
 # The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
-# run. The shims link to the mise that made them, so rebuild them.
+# run, even after a failed bootstrap (else it stays first on PATH). The shims link to the mise that made them.
 for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
   if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
     rm -f "$HOME/.local/bin/mise"
@@ -135,3 +135,4 @@ for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
   fi
 done
 # mise-cleanup: end
+exit "${bootstrap_status:-0}"
