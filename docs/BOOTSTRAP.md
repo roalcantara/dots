@@ -12,7 +12,7 @@ the pieces fit, and how to run or debug a single step.
 `config/mise/config.toml`, never relying on a system `mise`), unlocks `sudo` once on the terminal and refreshes the
 ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
 `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
-(adding `--update` except on Omarchy, and `--force-dotfiles --skip user` for `container`). Last, it deletes
+(adding `--update` except on Omarchy, and `--force-dotfiles --skip user,services` for `container`). Last, it deletes
 `~/.local/bin/mise` once Homebrew's works.
 
 mise clones/updates the repo, links `~/.config/mise` to `config/mise/`, and runs every phase below. Each
@@ -124,7 +124,7 @@ does, when it skips, and whether it can ask for input.
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
-| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | Connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync` | `mise dot origin` names the history URL | no |
+| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | Connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync` | `mise dot status` lists the history URL | no |
 | `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on macOS, moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated | — | no |
 | `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |
@@ -236,8 +236,12 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   when missing, writes it `0600`, and links `~/.config/age` before the dotfiles phase.
 - **Why history connects `fetch-only` first.** On a fresh machine, `bootstrap:history:restore` runs
   `mise dot origin set <url> --sync fetch-only`, `mise dot pull`, and only after a successful pull switches to
-  `--sync sync`. That guarantees a fresh machine never publishes over remote history; when `mise dot origin` already
-  names the history URL, the step changes nothing.
+  `--sync sync`. That guarantees a fresh machine never publishes over remote history; when `mise dot status` already
+  lists the history URL, the step changes nothing (`mise dot origin` can say nothing is connected when it is).
+- **What keeps the history in sync.** `[bootstrap.services.mise-history]` (`builtin = "history-watch"`, in
+  `config/mise/config.toml`) runs `mise dot watch` as a LaunchAgent (macOS) or systemd user unit (Linux): it saves
+  tracked files as they change and, in `sync` mode, pushes after a save and fetches on an interval. Containers skip
+  it (`--skip user,services`). Check it with `mise bootstrap services status`.
 - **Why `install` omits `--update` on Omarchy.** Omarchy installs a pacman hook that blocks direct `pacman -Syu`.
   `install` omits `--update` whenever `omarchy` is on `PATH`, and `bootstrap:omarchy:update` runs `omarchy update -y`
   only when `mise bootstrap packages status --missing` reports a missing package — stopping with a reboot-and-continue

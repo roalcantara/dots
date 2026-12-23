@@ -110,10 +110,10 @@ BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes)
 if ! command -v omarchy > /dev/null 2>&1; then
   BOOTSTRAP_ARGS+=(--update)
 fi
-# Containers only: replace base-image dotfiles and skip login-shell change. On hosts, --force-dotfiles deletes
+# Containers only: replace base-image dotfiles; skip the login shell and user services. On hosts, --force-dotfiles deletes
 # conflicting real folders (Check 1, 2026-12-24); app-files moves them aside instead.
 if [ "$PROFILE" = container ]; then
-  BOOTSTRAP_ARGS+=(--force-dotfiles --skip user)
+  BOOTSTRAP_ARGS+=(--force-dotfiles --skip user,services)
 fi
 
 # Under `curl | bash` stdin is the script: give mise the terminal so prompts (age key, chsh) can be answered.

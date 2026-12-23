@@ -119,11 +119,11 @@ describe("install handover", () => {
     expect(r.calls.some((c) => c.includes("gh@latest"))).toBe(false);
   });
 
-  it("adds --skip user for the container profile", () => {
+  it("adds --skip user,services for the container profile", () => {
     const r = runHandover({ DOTS_PROFILE: "container" });
     expect(r.code, r.err).toBe(0);
     const boot = r.calls.find((c) => c.startsWith("bootstrap ")) ?? "";
-    expect(boot).toContain("--skip user");
+    expect(boot).toContain("--skip user,services");
     expect(boot).toContain("--force-dotfiles");
   });
 
