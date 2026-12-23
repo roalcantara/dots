@@ -7,11 +7,14 @@
 set -euo pipefail
 
 DOTS="$HOME/.local/share/dots"
-REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
+if [ -z "${DOTS_REPO:-}" ] && [ -d "$DOTS/.git" ]; then
+  REPO="$(git -C "$DOTS" remote get-url origin 2> /dev/null || echo 'https://github.com/roalcantara/dots.git')"
+else
+  REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
+fi
 HISTORY="${DOTS_HISTORY:-https://github.com/roalcantara/dots-history.git}"
 PROFILE="${DOTS_PROFILE:-desktop}"
 export PATH="$HOME/.local/bin:$PATH"
-
 # Log the whole run for debugging; prompts use /dev/tty and stay out of it.
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dots/logs"
 mkdir -p "$LOG_DIR"

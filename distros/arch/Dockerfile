@@ -36,10 +36,15 @@ ENV CLICOLOR=1 \
 # Committed tree (sent by `mise run build --local` as a git archive)
 FROM base AS local
 USER $USERNAME
-COPY --chown=$USERNAME:$USERNAME . /home/$USERNAME/.local/share/dots
+COPY --chown=$USERNAME:$USERNAME . /tmp/dots-src
 RUN --mount=type=secret,id=github_token,uid=1000 \
     export GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
-    bash "/home/$USERNAME/.local/share/dots/distros/bootstrap.sh"
+    git -C /tmp/dots-src init -b main \
+    && git -C /tmp/dots-src add -A \
+    && git -C /tmp/dots-src -c user.name=dots -c user.email=dots@local commit -qm local \
+    && DOTS_REPO="file:///tmp/dots-src" bash /tmp/dots-src/distros/bootstrap.sh \
+    && git -C "/home/$USERNAME/.local/share/dots" remote set-url origin "file:///home/$USERNAME/.local/share/dots" \
+    && rm -rf /tmp/dots-src
 WORKDIR /home/$USERNAME
 SHELL ["/usr/bin/zsh", "-c"]
 ENTRYPOINT ["/usr/bin/zsh", "-il"]
@@ -49,8 +54,10 @@ FROM base AS remote
 USER $USERNAME
 RUN --mount=type=secret,id=github_token,uid=1000 \
     export GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
-    git clone --branch "$BRANCH" "https://github.com/${GITHUB_REPO}.git" "/home/$USERNAME/.local/share/dots" && \
-    bash "/home/$USERNAME/.local/share/dots/distros/bootstrap.sh"
+    curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPO}/${BRANCH}/install" -o /tmp/dots-install \
+    && DOTS_INSTALL=/tmp/dots-install DOTS_REPO="https://github.com/${GITHUB_REPO}.git" DOTS_BRANCH="$BRANCH" \
+       bash <(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPO}/${BRANCH}/distros/bootstrap.sh") \
+    && rm -f /tmp/dots-install
 WORKDIR /home/$USERNAME
 SHELL ["/usr/bin/zsh", "-c"]
 ENTRYPOINT ["/usr/bin/zsh", "-il"]

@@ -274,17 +274,17 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
 - Modify: `distros/bootstrap.sh`, `.github/workflows/preview.yml` (both legs run `install` with
   `DOTS_PROFILE=container`, `DOTS_REPO` = the PR checkout as a `file://` URL, `DOTS_BRANCH` = the PR branch)
 
-- [ ] **Step 1:** `mise run build --local --distro arch --tag native` and `mise run test --image dots:arch-native`
+- [x] **Step 1:** `mise run build --local --distro arch --tag native` and `mise run test --image dots:arch-native`
   → PASS; the build log shows `mise bootstrap --from`, no history step, no key prompt.
-- [ ] **Step 2:** Same for `--distro debian`.
-- [ ] **Step 3:** Rerun inside the Arch image (`bash ~/.local/share/dots/install` with `DOTS_PROFILE=container`) →
+- [x] **Step 2:** Same for `--distro debian`.
+- [x] **Step 3:** Rerun inside the Arch image (`bash ~/.local/share/dots/install` with `DOTS_PROFILE=container`) →
   exit `0`.
-- [ ] **Step 4:** CI legs updated; `hk check --all` (actionlint) clean.
-- [ ] **Step 5: Commit**: `ci(distros): Run install in both containers`.
+- [x] **Step 4:** CI legs updated; `hk check --all` (actionlint) clean.
+- [x] **Step 5: Commit**: `ci(distros): Run install in both containers`.
 
 **Done when:**
 
-- [ ] Both images build and test green with outputs quoted; the rerun exits `0`.
+- [x] Both images build and test green with outputs quoted; the rerun exits `0`.
 
 ### Task 8: Docs
 
