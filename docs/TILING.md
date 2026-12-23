@@ -100,7 +100,10 @@ cannot do itself.
 `yb` is a native binary from [roalcantara/yb](https://github.com/roalcantara/yb), built by the Brewfile's
 `cargo "yb"` line into `$CARGO_HOME/bin/yb`; `bootstrap:yabai:yb-link` links `~/.local/bin/yb` to it, the path
 Karabiner, yabai, SwiftBar and Raycast call. It needs neither `usage` nor `jq` at run time, and `yb --version` prints
-`0.0.0` because it is built from source (only the release archives carry their version).
+`0.0.0` because it is built from source (only the release archives carry their version). yb keeps its own state
+in `~/.local/state/yb/` and reads optional settings from `~/.config/yb/config.toml`; its
+[guide](https://github.com/roalcantara/yb/blob/main/docs/guide.md) covers both, and its behaviour tests live in
+that repository.
 
 - **Update:** change the tag on the Brewfile line, then `brew bundle --file config/homebrew/Brewfile`.
 - **Roll back to the zsh script** (one step, from the dots checkout):
@@ -130,7 +133,7 @@ Karabiner, yabai, SwiftBar and Raycast call. It needs neither `usage` nor `jq` a
 yabai 7.1.25 rejects macOS 27, so its scripting addition loads and does nothing. Until a release supports
 it, a fork can stand in ([asmvik/yabai#2802](https://github.com/asmvik/yabai/issues/2802) lists the offsets;
 read the fork's diff before building it). The agent and yabairc's `yb load-sa` both use the
-binary `yb use` chose on this machine (`~/.local/state/dots/yabai-bin`), so switching is:
+binary `yb use` chose on this machine (`yb which` prints it), so switching is:
 
 1. Build the fork outside the repo and copy `bin/yabai` somewhere that lasts, e.g. `~/.local/share/yabai-fork/`.
 2. Stop yabai first: `launchctl bootout gui/$(id -u)/dev.mise.yabai`. Changing Accessibility while yabai runs
@@ -277,7 +280,7 @@ OS), so expect them to fail there unless `yb use` runs a build that supports it 
 ### Recovery
 
 - [ ] `pkill yabai`: it is back within seconds (LaunchAgent).
-- [ ] A failing key leaves a line in `~/.local/state/dots/yb.log`.
+- [ ] A failing key leaves a line in `~/.local/state/yb/yb.log`.
 
 ## QUICK REFERENCE
 
@@ -388,7 +391,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | Symptom                                              | Check                                                                                                               |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Which key did what                                   | `yb log -f`: each fn key, its yb call and result, and yabai's window events                                         |
-| A fn key does nothing                                | `~/.local/state/dots/yb.log` has the failed yabai call; `yb space 1` in a terminal shows the error                  |
+| A fn key does nothing                                | `~/.local/state/yb/yb.log` has the failed yabai call; `yb space 1` in a terminal shows the error                  |
 | fn + E opens emoji, or fn + F goes native fullscreen | Karabiner is not running or the `dots` profile is not selected (Karabiner-Elements → Profiles)                      |
 | Spaces still slide, or the scratchpad does nothing   | The scripting addition is not loaded: `yb load-sa`; if it fails, run `yb sa` (or see the macOS 27 section)          |
 | fn + ⇧ + 1…0 leaves the window where it was          | `yb.log` says "did not reach": macOS refused the move (see the macOS 27.3 note above)                               |
@@ -397,7 +400,7 @@ CHECK: `✓` works today; `S` needs space switching; `A` needs the scripting add
 | The screen froze after changing Accessibility        | yabai was running: kill it, then stop the agent before changing Accessibility (macOS 27 section)                    |
 | Wrong number of spaces, or labels missing            | `yb spaces`, then `yabai -m query --spaces \| jq '.[] \| {index, label, display}'`                                  |
 | A Chrome web app floats over the tiles after login   | Chrome reopened it before yabai could reach its window: quit it (⌘Q) and open it again                              |
-| No outline on the focused window                     | borders missed a change (e.g. left fullscreen through Mission Control): `rm ~/.local/state/dots/border; yb border`  |
+| No outline on the focused window                     | borders missed a change (e.g. left fullscreen through Mission Control): `rm ~/.local/state/yb/border; yb border`  |
 | The menu bar strip is stale or missing               | `open -g 'swiftbar://refreshplugin?name=spaces'`; `yb bar` in a terminal shows what SwiftBar gets                   |
 | yabai stopped                                        | `launchctl kickstart -k gui/$(id -u)/dev.mise.yabai`                                                                |
 | yabai quits at every start                           | Accessibility refused: `log show --last 5m --predicate 'process == "yabai"' \| grep event=trusted` shows `result=0`; `src` must be yabai's own pid (the agent must exec it, not run it under usage) |
