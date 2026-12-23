@@ -4,7 +4,7 @@
 -- hint), else the most recent ones.
 local MAX_CHANGES_CHARS = 12000
 local RECENT_SUBJECTS = 12
-local SIMILAR_PATHS = 10 -- changed files looked up
+local SIMILAR_PATHS = 10   -- changed files looked up
 local SIMILAR_PER_PATH = 3 -- subjects taken per file
 local SIMILAR_SUBJECTS = 10
 local HISTORY_SUBJECTS = 300
@@ -18,7 +18,7 @@ Rules:
   prefer the scope earlier commits to these files used; omit it if no single area fits
 - Subject: imperative mood, capitalized, no period
 - Optionally a blank line and a short body explaining why
-- Body: wrap every line at 72 characters
+- Body: wrap every line at 70 characters
 - If multiple changes exist, cover the primary one in the subject and mention others in the body
 - Return ONLY the commit message: no markdown fences, no explanations, no alternatives]]
 
