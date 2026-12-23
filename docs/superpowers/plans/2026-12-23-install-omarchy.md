@@ -217,18 +217,18 @@ the PR bootstrap job.
 - Produces: on Linux, each real (non-link) `~/.config/nvim`, `~/.config/ghostty`, `~/.config/git` moves to
   `$HOME/.local/state/dots/pre-install-<stamp>/`, one stamp per run, with one stderr line per move.
 
-- [ ] **Step 1: Write the failing spec** with temp `HOME` and `DOTS_UNAME=Linux` (or `Darwin` for the last test):
+- [x] **Step 1: Write the failing spec** with temp `HOME` and `DOTS_UNAME=Linux` (or `Darwin` for the last test):
   `it("moves a real config folder aside, dated")`, `it("leaves a link alone")`, `it("leaves a missing path alone")`,
   `it("never touches them on macOS")`.
-- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap move-aside-linux`
-- [ ] **Step 3: Implement**; create the folder only when something moves; update `#MISE description` and the doc row.
-- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean; existing move-aside specs (if any) still pass.
-- [ ] **Step 5: Commit**: `feat(bootstrap): Move app-written configs aside on Linux`.
+- [x] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap move-aside-linux`
+- [x] **Step 3: Implement**; create the folder only when something moves; update `#MISE description` and the doc row.
+- [x] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean; existing move-aside specs (if any) still pass.
+- [x] **Step 5: Commit**: `feat(bootstrap): Move app-written configs aside on Linux`.
 
 **Done when:**
 
-- [ ] 4 tests pass on this Mac (through `DOTS_UNAME`); none is skipped.
-- [ ] The step never deletes: `rg -n 'rm ' .mise/tasks/bootstrap/dotfiles/move-aside.sh` shows only the existing
+- [x] 4 tests pass on this Mac (through `DOTS_UNAME`); none is skipped.
+- [x] The step never deletes: `rg -n 'rm ' .mise/tasks/bootstrap/dotfiles/move-aside.sh` shows only the existing
   `~/.agents/commands` link removal.
 
 ### Task 6: nvim and ghostty work on Linux

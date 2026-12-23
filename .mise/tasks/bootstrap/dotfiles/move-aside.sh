@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #MISE hide=true
 #MISE extends="bootstrap_step"
-#MISE description="Prepare ~/.agents/commands, and move app-written VS Code and Karabiner files aside, before the dots links"
-# A link never replaces a real file, and VS Code (or Settings Sync) and Karabiner-Elements write real ones on first
-# launch. Move them aside, never delete, so the links apply. Also runs before mise dot apply.
+#MISE description="Prepare ~/.agents/commands and move app-written configs aside (macOS: VS Code, Karabiner; Linux: nvim, ghostty, git)"
+# A link never replaces a real file or folder, and apps or distros (VS Code, Karabiner-Elements, Omarchy) write real
+# ones on first launch. Move them aside, never delete, so the links apply. Also runs before mise dot apply.
 . "${BASH_SOURCE%/*}/../_lib.sh"
 set -euo pipefail
 
@@ -17,7 +17,19 @@ if [ -L "$commands" ]; then
 fi
 mkdir -p "$commands"
 
-is_macos || exit 0
+if ! is_macos; then
+  aside="$HOME/.local/state/dots/pre-install-$(date +%Y%m%d%H%M%S)"
+  for app in nvim ghostty git; do
+    p="$HOME/.config/$app"
+    if [ -d "$p" ] && [ ! -L "$p" ]; then
+      mkdir -p "$aside"
+      mv "$p" "$aside/"
+      echo "bootstrap: moved ~/.config/$app to $aside/$app; dots links it to the repo" >&2
+    fi
+  done
+  exit 0
+fi
+
 bootstrap_init
 
 user="${DOTS_VSCODE_USER:-$HOME/Library/Application Support/Code/User}"
