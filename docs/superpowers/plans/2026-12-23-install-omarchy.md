@@ -325,11 +325,11 @@ the PR bootstrap job.
 
 ### Task 9: Gates, then the owner's VM run
 
-- [ ] **Step 1:** `mise run test:specs` → PASS.
-- [ ] **Step 2:** `hk check --all` → PASS.
-- [ ] **Step 3:** `mise doctor project` → PASS.
-- [ ] **Step 4:** `mise run zsh:verify` → PASS.
-- [ ] **Step 5:** Task 7 steps 2, 3 and 5 again on the final tree → PASS.
+- [x] **Step 1:** `mise run test:specs` → PASS.
+- [x] **Step 2:** `hk check --all` → PASS.
+- [x] **Step 3:** `mise doctor project` → PASS.
+- [x] **Step 4:** `mise run zsh:verify` → PASS.
+- [x] **Step 5:** Task 7 steps 2, 3 and 5 again on the final tree → PASS.
 - [ ] **Step 6: OWNER CHECKPOINT — stop here.** Ask the owner to push the branch (or to allow you to), then to run
   on the Omarchy VM, over its failed state:
   `curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/fix/install-omarchy/install | DOTS_BRANCH=fix/install-omarchy bash`.
@@ -342,5 +342,5 @@ the PR bootstrap job.
 
 **Done when:**
 
-- [ ] Steps 1–5 pass, with outputs in the handoff.
+- [x] Steps 1–5 pass, with outputs in the handoff.
 - [ ] The owner reports the VM result in their own words. Never write that the VM run passed on their behalf.
