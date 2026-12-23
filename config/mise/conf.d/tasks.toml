@@ -8,6 +8,7 @@
 # text must not contain `|`.
 dots_setup_parts = """
 apt|Configure apt for noninteractive dpkg installs when apt-get is present|bootstrap:apt:noninteractive
+omarchy|Refresh Omarchy before installing packages and stop if a reboot is required|bootstrap:omarchy:update
 age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:key
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition

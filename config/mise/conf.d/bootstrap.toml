@@ -80,10 +80,11 @@ owner = "root"
 group = "root"
 mode = "0644"
 
-# Pre-packages: apt noninteractive (Linux/apt), then the age key before long package installs.
+# Pre-packages: apt noninteractive (Linux/apt), Omarchy refresh (when installed and a package is missing), then the
+# age key before long package installs.
 [bootstrap.hooks.pre-packages]
-description = "Configure apt for noninteractive dpkg installs and ensure the age key is in place"
-run = "{{ vars.dots_setup }} --no-remind apt age"
+description = "Configure apt, refresh Omarchy if needed, and ensure the age key is in place"
+run = "{{ vars.dots_setup }} --no-remind apt omarchy age"
 
 # Homebrew and every user package, then yabai's scripting addition.
 [bootstrap.hooks.post-packages]

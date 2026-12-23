@@ -12,6 +12,7 @@ const STEPS = join(REPO, ".mise/tasks/bootstrap");
 
 const PARTS = [
   "apt",
+  "omarchy",
   "age",
   "brew",
   "yabai",
@@ -32,7 +33,7 @@ const PARTS = [
 ];
 
 const HOOK_PARTS: Record<string, string> = {
-  "pre-packages": "apt age",
+  "pre-packages": "apt omarchy age",
   "post-packages": "brew yabai",
   "pre-dotfiles": "history app-files",
   "post-dotfiles": "vscode bat lig",

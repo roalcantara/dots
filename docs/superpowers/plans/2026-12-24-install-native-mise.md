@@ -180,7 +180,7 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   `/usr/lib/modules`) and `uname -r` via a stub; reboot marker `~/.local/state/omarchy/reboot-required`.
   Stop message, verbatim: `Omarchy updated the system and needs a reboot. Reboot, then continue with: bash ~/.local/share/dots/install`.
 
-- [ ] **Step 1: Failing spec:**
+- [x] **Step 1: Failing spec:**
   - `it("skips when omarchy is not installed")`.
   - `it("skips the update when no system package is missing")`: stub `mise` reports nothing missing (exit code from
     Task 1's check 2) → no `omarchy` call.
@@ -188,14 +188,14 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   - `it("stops with the reboot message when the running kernel's modules are gone")`.
   - `it("stops with the reboot message when Omarchy marked a reboot")`.
   - `it("continues when no reboot is needed")`, `it("fails when omarchy update fails")`.
-- [ ] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap omarchy-update`
-- [ ] **Step 3: Implement; wire.** Comment the why: Omarchy blocks a direct `pacman -Syu`.
-- [ ] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`).
-- [ ] **Step 5: Commit**: `feat(bootstrap): Update Omarchy before packages`.
+- [x] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap omarchy-update`
+- [x] **Step 3: Implement; wire.** Comment the why: Omarchy blocks a direct `pacman -Syu`.
+- [x] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`).
+- [x] **Step 5: Commit**: `feat(bootstrap): Update Omarchy before packages`.
 
 **Done when:**
 
-- [ ] 7 tests pass; the stop message matches the design verbatim; the step never calls `omarchy-system reboot`,
+- [x] 7 tests pass; the stop message matches the design verbatim; the step never calls `omarchy-system reboot`,
   `reboot`, or sets `OMARCHY_ALLOW_DIRECT_PACMAN`.
 
 ### Task 5: `app-files` keeps a pre-clone GitHub login; `trust` step
