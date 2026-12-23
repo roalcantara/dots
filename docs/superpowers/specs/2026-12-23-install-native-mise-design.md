@@ -86,6 +86,11 @@ key, the private history.
 
    - `--update` everywhere except Omarchy (`command -v omarchy`): there the Omarchy step refreshes, and mise's
      `pacman -Syu` would hit Omarchy's hook.
+   - Omarchy, being without `--update`, also loses what `--update` does to the checkout. Review finding
+     (2026-12-24): reruns on the VM would apply the new `install` to a stale checkout and ignore `DOTS_BRANCH`. So
+     `# omarchy-checkout:` (Omarchy only, checkout present) checks out `DOTS_BRANCH` (else stays on its branch) and
+     fast-forwards it before the hand-over; dirty, detached or diverged checkouts are kept. It must stay in
+     `install`: mise reads the config from the checkout as it starts. Mise 2026.12.15 has no checkout-only update.
    - `--force-dotfiles` on every profile: mise backs up what it replaces (verify first, below).
    - `DOTS_BRANCH` becomes `?ref=<branch>`: per mise's docs ("Bootstrap project"), with `--update` mise checks that
      branch out and fast-forwards it, so `DOTS_BRANCH` switches an existing checkout; unset, the checkout stays on

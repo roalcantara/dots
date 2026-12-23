@@ -62,6 +62,24 @@ if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
 fi
 # sudo-unlock: end
 
+# omarchy-checkout: begin
+# On Omarchy install leaves out --update (the Omarchy step owns package refreshes), and --update is also what moves
+# the checkout. Do that part here, as --update would: on a rerun, check out DOTS_BRANCH (else stay on the current
+# branch) and fast-forward it. A dirty, detached or diverged checkout is kept as it is.
+if command -v omarchy > /dev/null 2>&1 && [ -d "$DOTS/.git" ]; then
+  branch="${DOTS_BRANCH:-$(git -C "$DOTS" branch --show-current)}"
+  if [ -z "$branch" ]; then
+    echo "install: kept the checkout as it is (detached HEAD; set DOTS_BRANCH to pick a branch)" >&2
+  elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
+    echo "install: kept the checkout as it is (working tree has local changes)" >&2
+  elif ! git -C "$DOTS" fetch --quiet origin "$branch"; then
+    echo "install: kept the checkout as it is (fetch of origin/$branch failed)" >&2
+  elif ! { git -C "$DOTS" checkout --quiet "$branch" && git -C "$DOTS" merge --ff-only --quiet "origin/$branch"; } 2> /dev/null; then
+    echo "install: kept the checkout at $(git -C "$DOTS" rev-parse --short HEAD) (cannot move to origin/$branch)" >&2
+  fi
+fi
+# omarchy-checkout: end
+
 # handover: begin
 if [ "$PROFILE" != container ]; then
   case "$HISTORY" in

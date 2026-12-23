@@ -206,9 +206,10 @@ mise dot origin                    # inspect the connected history origin
 and run `bash ~/.local/share/dots/install` (or the one-liner again). On Omarchy, if `bootstrap:omarchy:update` detects
 a pending reboot, reboot and continue with `bash ~/.local/share/dots/install`. No manual cleanup is needed: a rerun
 keeps the age key, the GitHub login, the connected history, and any moved-aside files
-(`~/.local/state/dots/pre-install-*`). With `--update` (non-Omarchy), `DOTS_BRANCH` (`?ref=<branch>`) switches an
-existing checkout to that branch and fast-forwards it; unset, the checkout stays on its current branch. On Omarchy
-(`--update` is omitted), switch the checkout first if you want a different branch.
+(`~/.local/state/dots/pre-install-*`). `DOTS_BRANCH` switches an existing checkout to that branch and fast-forwards
+it; unset, the checkout stays on its current branch and is fast-forwarded. Mise's `--update` (`?ref=<branch>`) does
+this everywhere but Omarchy, where `install`'s `# omarchy-checkout:` block does it (`--update` is omitted there). A
+checkout with local changes, a detached HEAD or local commits is kept as it is.
 
 **Add a step.** Create `.mise/tasks/bootstrap/<area>/<step>.sh` with `#!/usr/bin/env bash`, `#MISE hide=true`,
 `#MISE extends="bootstrap_step"`, `#MISE description="…"`, `. "${BASH_SOURCE%/*}/../_lib.sh"`, `set -euo pipefail`,

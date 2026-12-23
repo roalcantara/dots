@@ -43,7 +43,7 @@ It creates no user and sets no timezone. A second run changes nothing.
 | Variable       | Default                                           |                                                                                                              |
 | -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                                                               |
-| `DOTS_BRANCH`  | unset (keeps checkout's branch, else default)     | Passed as `?ref=<branch>`; with `--update` (non-Omarchy) switches an existing checkout and fast-forwards it  |
+| `DOTS_BRANCH`  | unset (keeps checkout's branch, else default)     | Switches an existing checkout to it and fast-forwards it (`?ref=` with `--update`; on Omarchy, `install`)    |
 | `DOTS_REPO`    | checkout's `origin`, else `…/roalcantara/dots.git` | Repository passed to `--from`                                                                               |
 | `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history URL read by `bootstrap:history:restore`                                                    |
 | `DOTS_AGE_KEY` | —                                                 | The age key itself, for non-interactive runs; otherwise prompted once on `/dev/tty`                          |
