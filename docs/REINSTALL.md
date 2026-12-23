@@ -1,19 +1,19 @@
 ---
 title: Reinstall and backup guide
-description: Back up, wipe, reinstall and restore a Mac with dots; the backup drive layout and the backup manifest
+description: Back up, wipe, reinstall and restore a machine with dots; the backup drive layout and the backup manifest
 ---
 <!-- markdownlint-disable-file -->
 
 # Reinstall and backup guide
 
-> Last reviewed: 2026-11-06
+> Last reviewed: 2026-12-23
 
 ## 1. Purpose
 
-This guide provides instructions for routine backups, clean macOS reinstalls, and machine migrations using dots and restic.
+This guide provides instructions for routine backups, clean reinstalls, and machine migrations using dots and restic.
 
-- **What it covers:** Clean macOS reinstalls, routine encrypted backups to external storage, verifying backups, and restoring data into a freshly provisioned system.
-- **What it does not cover:** Linux installations (see repo root `README.md` for Linux installation instructions) or Time Machine configuration (Time Machine is an optional extra, not managed by dots).
+- **What it covers:** Clean macOS reinstalls, routine encrypted backups to external storage, verifying backups, and restoring data into a freshly provisioned system. `install` and `mise bootstrap` also support Linux (Debian/Ubuntu and Arch/Omarchy); macOS-specific steps (FileVault, Xcode CLT, Full Disk Access, Time Machine) are noted where they apply.
+- **What it does not cover:** Time Machine configuration (Time Machine is an optional extra, not managed by dots).
 
 > *dots restores config, packages and secrets; restic restores your data.*
 
@@ -465,11 +465,12 @@ longer used.
   ```
 - [ ] Bootstrap dots using the one-liner:
   ```sh
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install)"
+  curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
   ```
-  Besides the age key and the GitHub login, two prompts may appear once each: your macOS password for `sudo`, and
-  the GitHub SSH key's passphrase for Keychain. Without a terminal both are skipped; the `--only` recipe that
-  finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes).
+  Besides the age key and the GitHub login, `install` prompts once for `sudo` on the terminal (and on macOS, the
+  GitHub SSH key's passphrase for Keychain). Without a terminal, interactive steps are skipped; the `--only` recipe
+  that finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes). If `install` stops partway through, follow
+  [If install stops](../README.md#install) in the README and rerun the same one-liner.
 - [ ] Trust any third-party taps flagged by the audit:
   ```sh
   brew trust can1357/tap
@@ -530,21 +531,20 @@ DOTS_BACKUP_HOST=<old host> mise run dots backup restore --include Work --includ
 
 ## Bootstrap runbook
 
-A condensed checklist for provisioning a clean machine from scratch:
+A condensed checklist for provisioning a clean machine (macOS, Debian/Ubuntu, or Arch/Omarchy) from scratch:
 
-1. **Before wiping the old Mac:**
+1. **Before wiping the old machine:**
    - Push secrets history: `mise dot sync`
    - Run the reinstall audit: `mise run dots backup audit`
    - Run a full restic backup: `mise run dots backup backup`
    - Confirm age root secret (`config/age/keys.txt`, recipient `config/age/recipient.txt`) is in your password manager
-2. **On the new Mac:**
-   - Complete macOS Setup Assistant; sign in to Apple Account and App Store
-   - Install command-line tools: `xcode-select --install`
+2. **On the new machine:**
+   - macOS only: complete macOS Setup Assistant, sign in to Apple Account and App Store, and install command-line tools (`xcode-select --install`)
    - Run the bootstrap script:
      ```sh
      curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
      ```
-   - Paste the age key when prompted; `install` adopts `dots-history` and runs `mise bootstrap -E desktop`
+   - Paste the age key when prompted; `install` unlocks `sudo` once, adopts `dots-history`, and runs `mise bootstrap -E desktop`. If it stops partway through, see [If install stops](../README.md#install) and rerun the same one-liner
    - For the development tools (IDEs, language servers, Docker, coding agents): `brew bundle install --no-upgrade`
      (no profile: the whole Brewfile). Agent skills: `mise run skills:restore`
 3. **Restore data and verify:**

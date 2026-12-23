@@ -3,37 +3,43 @@
 [![Preview](https://github.com/roalcantara/dots/actions/workflows/preview.yml/badge.svg)](https://github.com/roalcantara/dots/actions/workflows/preview.yml)
 
 Sets up a machine — shell, editor, packages, secrets and agent skills — from one declarative
-[mise](https://mise.jdx.dev) config, on macOS, Debian/Ubuntu and containers.
+[mise](https://mise.jdx.dev) config, on macOS, Debian/Ubuntu, Arch/Omarchy and containers.
 
-> Last reviewed: 2026-11-04
+> Last reviewed: 2026-12-23
 
 ## Install
 
-On a fresh macOS or Debian/Ubuntu machine (macOS: run `xcode-select --install` first, for `git`):
+On a fresh macOS, Debian/Ubuntu or Arch/Omarchy machine (macOS: run `xcode-select --install` first, for `git`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
 ```
 
+**If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run the same one-liner again.
+No cleanup is needed: a rerun keeps your age key, GitHub login, and moved-aside files
+(`~/.local/state/dots/pre-install-*`), and fast-forwards `~/.local/share/dots` when the checkout is clean and on
+`DOTS_BRANCH`.
+
 [`install`](install) then:
 
-1. installs `git` (Linux, if missing) and the pinned mise;
-2. clones this repo into `~/.local/share/dots`;
+1. installs `git` (Debian/Ubuntu, if missing) and downloads its own latest `mise` into `~/.local/bin` (never relying on a system `mise`);
+2. clones this repo into `~/.local/share/dots`, or fast-forwards a clean checkout on `DOTS_BRANCH`;
 3. asks for the age key (hidden input; keep it in your password manager);
 4. signs `gh` in to GitHub (a browser device flow);
-5. restores the encrypted secrets from the private `dots-history` repo (`mise bootstrap --adopt`);
-6. links `~/.config/mise` to `config/mise/` and records the profile;
-7. runs `mise bootstrap -E <profile>`; what it applies is in [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
+5. unlocks `sudo` once on the terminal and refreshes the ticket until `install` exits;
+6. restores the encrypted secrets from the private `dots-history` repo (`mise bootstrap --adopt`);
+7. links `~/.config/mise` to `config/mise/` and records the profile;
+8. runs `mise bootstrap -E <profile>`; what it applies is in [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).
 
 It creates no user and sets no timezone. A second run changes nothing.
 
-| Variable       | Default                                           |                                                               |
-| -------------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                |
-| `DOTS_BRANCH`  | `main`                                            | Branch to clone; to try a branch, fetch `install` from it too |
-| `DOTS_REPO`    | `https://github.com/roalcantara/dots.git`         | Repository to clone                                           |
-| `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                  |
-| `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted           |
+| Variable       | Default                                           |                                                                                       |
+| -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                                        |
+| `DOTS_BRANCH`  | `main`                                            | Branch to clone; a rerun fast-forwards a clean checkout to it (fetch `install` from it too) |
+| `DOTS_REPO`    | `https://github.com/roalcantara/dots.git`         | Repository to clone                                                                   |
+| `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                                          |
+| `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted                                   |
 
 | Profile     | For            | Skips                                                                                                                        |
 | ----------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -67,8 +73,8 @@ mise run skills:restore            # the agent skills in config/agents/skill-loc
 | [`config/mise/config.toml`](config/mise/config.toml)                     | Settings (`dotfiles.root`) and the encrypted history (`[dotfiles]` track entries)                                                                                |
 | [`config/homebrew/Brewfile`](config/homebrew/Brewfile)                   | Every user package: formulae, casks, taps, `uv` tools, Flatpak apps. `HOMEBREW_DOTS_PROFILE=container`/`desktop` cut it for the bootstrap; unset is everything   |
 | [`config/mise/conf.d/vars.yaml`](config/mise/conf.d/vars.yaml)           | Shared bootstrap values (`dots_dir`), loaded into `{{ vars.* }}` without exporting                                                                               |
-| [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | apt packages Homebrew needs on Linux                                                                                                                             |
-| [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the four bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
+| [`config/mise/conf.d/system.toml`](config/mise/conf.d/system.toml)       | Linux system packages Homebrew needs (mise picks the distribution's manager: apt, pacman, …)                                                                     |
+| [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the five bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
 | [`config/mise/conf.d/dotfiles.toml`](config/mise/conf.d/dotfiles.toml)   | Links from `~/.config/*` into this repo (`[dotfile_groups.config]` plus plain entries outside it)                                                                |
 | [`config/mise/conf.d/macos.toml`](config/mise/conf.d/macos.toml)         | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders)                                                                    |
 | [`config/mise/conf.d/tasks.toml`](config/mise/conf.d/tasks.toml)         | The `mise run dots` front door (`setup`, `backup`)                                                                                                               |
@@ -148,7 +154,7 @@ Skills come from [`config/agents/skill-lock.json`](config/agents/skill-lock.json
 | Playbook                                            | Where                                                         |
 | --------------------------------------------------- | ------------------------------------------------------------- |
 | Test `install` in a container                       | [Docker guide](docs/DOCKER.md#testing-install-in-a-container) |
-| Build, run and doctor-check the Debian Docker image | [Docker guide](docs/DOCKER.md)                                |
+| Build, run and doctor-check the Debian and Arch Docker images | [Docker guide](docs/DOCKER.md) |
 | Run the tests (BDD and integration specs)           | [Testing guide](docs/TESTING.md#verification-gates)           |
 | Verify and benchmark zsh startup                    | [Testing guide](docs/TESTING.md#zsh-startup)                  |
 | Prepare a reinstall (backups, new-Mac runbook)      | [Reinstall guide](docs/REINSTALL.md)                          |

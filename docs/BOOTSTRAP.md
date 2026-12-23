@@ -6,9 +6,12 @@ does, how the pieces fit, and how to run or debug a single step.
 
 ## Overview
 
-`install` installs `git` (Linux) and the latest mise, clones the repo into `~/.local/share/dots`, restores the
-encrypted secrets, links `~/.config/mise`, records the profile in `config/mise/miserc.local.toml`, and hands over to
-`mise bootstrap -E <profile>`. Last, it deletes the mise it downloaded (`~/.local/bin/mise`) if Homebrew's works.
+`install` sets up macOS, Debian/Ubuntu, and Arch/Omarchy: it installs `git` (Debian/Ubuntu, if missing), downloads its
+own latest `mise` into `~/.local/bin` (never relying on a system `mise`), clones the repo into `~/.local/share/dots`
+(or fast-forwards a clean checkout on `$DOTS_BRANCH` on a rerun), restores the encrypted secrets, unlocks `sudo` once
+on the terminal and keeps the ticket fresh until exit, links `~/.config/mise`, records the profile in
+`config/mise/miserc.local.toml`, and hands over to `mise bootstrap -E <profile>`. Last, it deletes the mise it
+downloaded (`~/.local/bin/mise`) if Homebrew's works.
 
 mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `config/mise/conf.d/` file has one job:
 
@@ -19,7 +22,7 @@ mise reads `~/.config/mise` (linked to `config/mise/` in this repo). Each `confi
 | `agents.toml` | Subagents generated for Claude Code, OpenCode, Codex and Antigravity from `config/agents/agents` ([`AGENTS-SETUP.md`](AGENTS-SETUP.md)) |
 | `dotfiles.toml` | Symlinks (`[dotfile_groups.config]` for `~/.config/<name>`, plus plain `[dotfiles]` entries outside it) |
 | `macos.toml` | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders) |
-| `system.toml` | Linux apt packages needed before Homebrew |
+| `system.toml` | Linux system packages needed before Homebrew; unprefixed keys let mise pick the distribution's package manager (apt, pacman, …) |
 | `tasks.toml` | Every bootstrap task, declared once: the `mise run dots` front door (`setup`, `backup`), the parts table `dots setup` runs (`vars.dots_setup_parts`), the final `bootstrap` task, the `bootstrap_step` template, and the `mise doctor` checks |
 
 Declarative parts (directories, files, packages, dotfiles, settings) come from those TOML files; each hook and the
@@ -29,7 +32,8 @@ global `bootstrap` task call `mise run dots setup` with the parts of their phase
 flowchart TD
   install[install] --> bootstrap[mise bootstrap]
   bootstrap --> pre["system files<br/>(pre-packages)"]
-  pre --> pkgs[system packages]
+  pre --> prePkg["pre-packages hook<br/>dots setup apt"]
+  prePkg --> pkgs[system packages]
   pkgs --> pp["post-packages hook<br/>dots setup brew yabai"]
   pp --> files[system files]
   files --> preD["pre-dotfiles hook<br/>dots setup app-files"]
@@ -102,14 +106,15 @@ The Brewfile's last tier (development tools, linters) is never installed by the 
 
 ## Steps
 
-`mise run dots setup [part]...` runs the parts given (or all 15 when none is given) in this fixed order, whatever
+`mise run dots setup [part]...` runs the parts given (or all 16 when none is given) in this fixed order, whatever
 order you type them in; `mise run dots setup` then Tab lists each part with its help. It ends with
 `bootstrap:brew:remind` once per manual run (and once at the end of `mise bootstrap`, via
-`[tasks.bootstrap]`; the four earlier hooks pass `--no-remind`). The table tells you each part, what each step
+`[tasks.bootstrap]`; the five earlier hooks pass `--no-remind`). The table tells you each part, what each step
 does, when it skips, and whether it can ask for input.
 
 | Part | Task | Phase | Platform / profile | What it does | Up-to-date check | May prompt |
 | --- | --- | --- | --- | --- | --- | --- |
+| `apt` | `bootstrap:apt:noninteractive` | pre-packages | Linux with apt | Writes `/etc/apt/apt.conf.d/90dots-noninteractive` so unattended dpkg never prompts on changed config files | `skip_if`: `apt-get` missing | no |
 | `brew` | `bootstrap:brew:install` | post-packages | all, when brew is missing | Installs Homebrew | `skip_if`: any brew on PATH or in a prefix | yes (sudo) |
 | `brew` | `bootstrap:brew:config-link` | post-packages | all | Links `~/.config/homebrew` into the repo for brew's trust store | `skip_if`: the path exists | no |
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
@@ -190,6 +195,12 @@ mise bootstrap macos defaults status --missing
 mise bootstrap --adopt            # restore the encrypted dots-history repo
 ```
 
+**Rerunning install.** If `install` stops partway through, read `~/.local/state/dots/logs/latest.log`, fix the cause,
+and run the same one-liner again (`curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash`,
+or with `DOTS_BRANCH=<branch>` fetching `install` from that branch). No manual cleanup is needed: a rerun keeps the
+age key, the GitHub login, and any moved-aside files (`~/.local/state/dots/pre-install-*`), and fast-forwards
+`~/.local/share/dots` when the checkout is clean and on `$DOTS_BRANCH`.
+
 **Add a step.** Create `.mise/tasks/bootstrap/<area>/<step>.sh` with `#!/usr/bin/env bash`, `#MISE hide=true`,
 `#MISE extends="bootstrap_step"`, `#MISE description="…"`, `. "${BASH_SOURCE%/*}/../_lib.sh"`, `set -euo pipefail`,
 the profile/platform guard (`has_profile desktop || exit 0`, `is_macos || exit 0`), and `bootstrap_init`. Add it to
@@ -199,8 +210,16 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 
 ## Gotchas
 
-- **The new config keys need mise ≥ 2026.11.8.** `bootstrap.settings.macos.*` does not exist in older schemas; the
-  `min_version` in `config/mise/config.toml` makes an older mise stop with an error.
+- **The config needs mise ≥ 2026.12.1.** `bootstrap.repeat`, `bootstrap.settings.macos.*`, and config-root trust
+  behavior do not exist in older releases; `min_version = "2026.12.1"` in `config/mise/config.toml` makes an older
+  mise stop with an error instead of silently ignoring fields.
+- **Why a system `mise` is never used.** Distro packages (such as Arch/Omarchy's `/usr/bin/mise`) can lag behind
+  `min_version`. `install` always installs and runs `~/.local/bin/mise` (first on `PATH`), then removes it once
+  Homebrew's `mise` works.
+- **Why `install` unlocks `sudo` itself.** `install` tees stdout and stderr into its log
+  (`exec > >(tee -a "$DOTS_LOG") 2>&1`), and mise only lets `sudo` prompt when stderr is a terminal. `install`
+  therefore runs `sudo -v </dev/tty` once before the first `mise bootstrap` and refreshes the ticket in the background
+  until it exits (without a terminal, it warns and continues).
 - **mise is not pinned.** `install` and `distros/bootstrap.sh` install the latest release, so CI meets a breaking one
   before a new machine does. To get around a broken release: `MISE_VERSION=vYYYY.M.P bash install`.
 - **Settings cannot read `vars`, so `dotfiles.root` mirrors `vars.yaml`.** The checkout location lives in

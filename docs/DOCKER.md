@@ -4,18 +4,19 @@ Operational manual for Dots container images under `distros/` and GitHub Actions
 
 ## Overview
 
-Dots builds a reproducible multi-stage Docker development image based on Debian:
+Dots builds reproducible multi-stage Docker development images based on Debian and Arch Linux:
 
 | File | Role |
 | --- | --- |
-| `distros/bootstrap.sh` | Shared strict container bootstrap script called by both the Dockerfile and PR CI |
-| `distros/debian/Dockerfile` | Multi-stage image definition (`base`, `local`, `remote`, `publish`) |
+| `distros/bootstrap.sh` | Shared strict container bootstrap script called by both Dockerfiles and PR CI |
+| `distros/debian/Dockerfile` | Multi-stage Debian image (`base`, `local`, `remote`, `publish`) |
+| `distros/arch/Dockerfile` | Multi-stage Arch Linux (amd64-only) image (`base`, `local`, `remote`; no `publish`) |
 | `distros/debian/.dockerignore` | Build-context exclusions |
-| `.hadolint.yaml` | Lint rules for the Dockerfile |
+| `.hadolint.yaml` | Lint rules for both Dockerfiles |
 | `distros/tasks.toml` | Task wrappers: `build`, `test`, `start` |
 | `.github/workflows/` | CI/CD pipelines: `preview.yml`, `publish.yml`, `release.yml` |
 
-The build context is always the repository root (`.`). The Dockerfile does not run `install`: each stage calls `distros/bootstrap.sh`, which installs the pinned `mise` and executes `DOTS_STRICT=1 mise bootstrap -E container --save-env --force-dotfiles --skip user --yes`. The pipeline it runs is documented in [BOOTSTRAP.md](BOOTSTRAP.md).
+The build context is always the repository root (`.`). Neither Dockerfile runs `install`: each stage calls `distros/bootstrap.sh`, which installs the latest `mise` into `~/.local/bin` and executes `DOTS_STRICT=1 mise bootstrap -E container --save-env --force-dotfiles --skip user --yes`. The Arch `base` stage installs Arch's own `mise` package first so builds reproduce the old-system-mise case. The pipeline it runs is documented in [BOOTSTRAP.md](BOOTSTRAP.md).
 
 ## Distro layout
 
@@ -23,6 +24,8 @@ The build context is always the repository root (`.`). The Dockerfile does not r
 distros/
 ├── bootstrap.sh
 ├── tasks.toml
+├── arch/
+│   └── Dockerfile
 └── debian/
     ├── Dockerfile
     └── .dockerignore
@@ -30,14 +33,14 @@ distros/
 
 ### Multi-stage targets
 
-The Debian Dockerfile defines four build targets:
+The Debian Dockerfile defines four targets; the Arch Dockerfile mirrors `base`, `local`, and `remote` (no `publish` target, since Docker Hub publishing stays Debian-only) and is **amd64-only** because the official `archlinux:latest` image is `linux/amd64` only:
 
 | Target | Purpose | Install source | Typical tag |
 | --- | --- | --- | --- |
-| `base` | Microsoft base image (`mcr.microsoft.com/devcontainers/base:debian`) | Upstream registry | — |
-| `local` | Dev iteration with committed changes (excludes uncommitted edits) | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-local` |
-| `remote` | Branch testing | `git clone` of branch + `distros/bootstrap.sh` | `dots:debian` |
-| `publish` | Docker Hub release build | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-<version>` |
+| `base` | Upstream base (`mcr.microsoft.com/devcontainers/base:debian` or `archlinux:latest` with `vscode` + passwordless `sudo` + Arch's `mise`) | Upstream registry | — |
+| `local` | Dev iteration with committed changes (excludes uncommitted edits) | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-local`, `dots:arch-local` |
+| `remote` | Branch testing | `git clone` of branch + `distros/bootstrap.sh` | `dots:debian`, `dots:arch` |
+| `publish` | Docker Hub release build (Debian only) | `git archive HEAD` + `distros/bootstrap.sh` | `dots:debian-<version>` |
 
 Local and publish builds run `git archive HEAD` with the SOPS smudge filter disabled (`-c filter.sops.smudge=cat`), ensuring encrypted secrets remain encrypted inside the build context. Stages execute as the non-root `vscode` user.
 
@@ -53,8 +56,9 @@ Builds a Docker image using BuildKit:
 # Default: remote install, debian, linux/arm64
 mise run build
 
-# Local dev iteration with committed tree
+# Local dev iteration with committed tree (Debian or Arch)
 mise run build --local --distro debian --tag local
+mise run build --local --distro arch --tag local
 
 # Specific platform or branch
 mise run build --distro debian --platform amd64 --branch main
@@ -62,11 +66,11 @@ mise run build --distro debian --platform amd64 --branch main
 
 Key flags:
 
-- `--distro`: `debian` (default).
-- `--platform`: `arm64` (default), `amd64`, etc.
+- `--distro`: `debian` (default) or `arch` (`arch` forces `linux/amd64` since `archlinux:latest` is amd64-only).
+- `--platform`: `arm64` (default), `amd64`, etc. (ignored when `--distro arch`).
 - `--local`: build target `local` from git archive.
-- `--publish`: build target `publish`.
-- `--tag`: suffix appended to image name (`dots:debian-<tag>`).
+- `--publish`: build target `publish` (Debian only).
+- `--tag`: suffix appended to image name (`dots:<distro>-<tag>`).
 - `--nocache`: pass `--no-cache` to docker build.
 
 ### `mise run test`
@@ -79,6 +83,7 @@ mise run test
 
 # Test a specific image
 mise run test --image dots:debian-local
+mise run test --image dots:arch-local
 ```
 
 ### `mise run start`
@@ -86,7 +91,8 @@ mise run test --image dots:debian-local
 Runs an interactive container:
 
 ```sh
-mise run start --tag local --user vscode --workdir /home/vscode
+mise run start --distro debian --tag local --user vscode --workdir /home/vscode
+mise run start --distro arch --tag local --user vscode --workdir /home/vscode
 ```
 
 ### Hadolint Dockerfile linting
@@ -94,7 +100,7 @@ mise run start --tag local --user vscode --workdir /home/vscode
 Hadolint rules are configured in `.hadolint.yaml`. Run locally via:
 
 ```sh
-hadolint --config .hadolint.yaml distros/debian/Dockerfile
+hadolint --config .hadolint.yaml distros/debian/Dockerfile distros/arch/Dockerfile
 ```
 
 ## Continuous Integration (CI)
@@ -107,9 +113,9 @@ Runs automatically on non-draft pull requests targeting `main`. It also runs on 
 (`gh workflow run preview.yml`): versions float, so a breaking release shows up here before a new machine meets it.
 
 1. **`brewfile` job:** Verifies that `config/homebrew/Brewfile` parses without errors for the `container` and `desktop` tiers (`HOMEBREW_DOTS_PROFILE=<p> brew bundle list`) and for the whole file (no profile).
-2. **`lint` job:** Runs Hadolint against `distros/debian/Dockerfile`.
+2. **`lint` job:** Runs Hadolint against both `distros/debian/Dockerfile` and `distros/arch/Dockerfile`.
 3. **`changes` job:** Pipes changed paths into `.github/needs-bootstrap.sh`; skips bootstrap when every changed file is under `docs/**` or `*.md`. Weekly and manual runs always bootstrap.
-4. **`bootstrap` job:** When `changes` requires it, runs `distros/bootstrap.sh` strictly inside `mcr.microsoft.com/devcontainers/base:debian` as `vscode`, followed by `mise doctor project` in a login Zsh shell — no Docker image build on PRs.
+4. **`bootstrap` job:** When `changes` requires it, runs a matrix over Debian (`mcr.microsoft.com/devcontainers/base:debian`) and Arch (`archlinux:latest`, preparing `vscode`, passwordless `sudo`, and Arch's `mise` first). Each leg runs `distros/bootstrap.sh` strictly as `vscode`, followed by `mise doctor project` in a login Zsh shell — no Docker image build on PRs.
 
 ### 2. Publish (`.github/workflows/publish.yml`)
 

@@ -301,27 +301,27 @@ the PR bootstrap job.
 - Modify: `README.md` (Install), `docs/BOOTSTRAP.md`, `docs/REINSTALL.md`, `docs/DOCKER.md`
 - Create (maybe): an ADR in `docs/adr/`, only if `docs/adr/README.md`'s criteria call for one
 
-- [ ] **Step 1: `README.md`:** name macOS, Debian/Ubuntu and Arch/Omarchy; a short **If install stops** note right
+- [x] **Step 1: `README.md`:** name macOS, Debian/Ubuntu and Arch/Omarchy; a short **If install stops** note right
   after the one-liner: read `~/.local/state/dots/logs/latest.log`, fix the cause, run the same one-liner again; no
   cleanup needed; a rerun keeps the age key, the GitHub login and the moved-aside files
   (`~/.local/state/dots/pre-install-*`) and fast-forwards a clean checkout. `DOTS_BRANCH` row: a rerun fast-forwards
   to it.
-- [ ] **Step 2: `docs/BOOTSTRAP.md`:** Overview (own mise, sudo unlock, checkout update, Arch); Linux packages come
+- [x] **Step 2: `docs/BOOTSTRAP.md`:** Overview (own mise, sudo unlock, checkout update, Arch); Linux packages come
   from the distribution's manager; a **Rerunning install** recipe; Gotchas: why `install` unlocks sudo, why a system
   mise is never used.
-- [ ] **Step 3: `docs/REINSTALL.md`:** the Phase 4 one-liner in the same `curl … | bash` form as the runbook; Phase 4
+- [x] **Step 3: `docs/REINSTALL.md`:** the Phase 4 one-liner in the same `curl … | bash` form as the runbook; Phase 4
   and the runbook point at README's rerun note; Linux named where macOS is said only by habit.
-- [ ] **Step 4: `docs/DOCKER.md`:** the Arch image, `--distro arch` commands, amd64-only, the CI matrix.
-- [ ] **Step 5: ADR** decision per `docs/adr/README.md`; write it if warranted, else say why not in the commit body.
-- [ ] **Step 6: Verify:** `hk check` on the changed docs clean; every relative link in them resolves.
-- [ ] **Step 7: Commit**: `docs: Cover Arch, rerunning install and the Arch image`.
+- [x] **Step 4: `docs/DOCKER.md`:** the Arch image, `--distro arch` commands, amd64-only, the CI matrix.
+- [x] **Step 5: ADR** decision per `docs/adr/README.md`; write it if warranted, else say why not in the commit body.
+- [x] **Step 6: Verify:** `hk check` on the changed docs clean; every relative link in them resolves.
+- [x] **Step 7: Commit**: `docs: Cover Arch, rerunning install and the Arch image`.
 
 **Done when:**
 
-- [ ] `rg -n 'If install stops' README.md` and `rg -n 'Rerunning install' docs/BOOTSTRAP.md` each find one heading
+- [x] `rg -n 'If install stops' README.md` and `rg -n 'Rerunning install' docs/BOOTSTRAP.md` each find one heading
   or bold lead.
-- [ ] `rg -n 'bash -c "\$\(curl' docs/REINSTALL.md` finds nothing.
-- [ ] Every statement in the docs matches the code as committed (own mise, sudo unlock, checkout update, pacman).
+- [x] `rg -n 'bash -c "\$\(curl' docs/REINSTALL.md` finds nothing.
+- [x] Every statement in the docs matches the code as committed (own mise, sudo unlock, checkout update, pacman).
 
 ### Task 9: Gates, then the owner's VM run
 
