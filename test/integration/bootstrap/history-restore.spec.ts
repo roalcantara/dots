@@ -38,7 +38,7 @@ beforeEach(() => {
       `printf '%s\\n' "$*" >> "${log}"`,
       'if [ "$1" = "dot" ] && [ "$2" = "status" ]; then',
       '  printf "%s\\n" "Tracking" "  ✓ 2 entries"',
-      '  [ -n "${STUB_REPO:-}" ] && printf "%s\\n" "" "Repository" "  ${STUB_REPO}" "  Branch: main · Mode: sync"',
+      '  [ -n "${STUB_REPO:-}" ] && printf "%s\\n" "" "Repository" "  ${STUB_REPO}" "  Branch: main · Mode: ${STUB_MODE:-sync}"',
       "  exit 0",
       "fi",
       'if [ "$1" = "dot" ] && [ "$2" = "pull" ] && [ "${STUB_FAIL_PULL:-0}" = "1" ]; then',
@@ -90,6 +90,12 @@ describe("bootstrap:history:restore", () => {
     });
     expect(r.code, r.err).toBe(0);
     expect(loggedCalls()).toEqual(["dot status"]);
+  });
+
+  it("finishes a restore an earlier run left in fetch-only", () => {
+    const r = run({ STUB_REPO: DEFAULT_URL, STUB_MODE: "fetch-only" });
+    expect(r.code, r.err).toBe(0);
+    expect(loggedCalls()).toEqual(["dot status", "dot pull", `dot origin set ${DEFAULT_URL} --sync sync`]);
   });
 
   it("reconnects when another history is connected", () => {

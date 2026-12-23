@@ -19,13 +19,16 @@ if [ -z "$history_url" ]; then
   exit 2
 fi
 
-# mise dot status lists the connected repository on the line after "Repository" (mise dot origin can report no
-# connection on a machine whose history is connected, so it is not trusted here).
-current_url="$(mise dot status 2> /dev/null | awk '/^Repository/ { getline; print $1; exit }' || true)"
+# mise dot status lists the connected repository on the line after "Repository", then its mode (mise dot origin can
+# report no connection on a machine whose history is connected, so it is not trusted here).
+status="$(mise dot status 2> /dev/null || true)"
+current_url="$(printf '%s\n' "$status" | awk '/^Repository/ { getline; print $1; exit }')"
+mode="$(printf '%s\n' "$status" | sed -nE 's/.*Mode: ([a-z-]+).*/\1/p' | head -n 1)"
 if [ -n "$current_url" ] && [ "${current_url%.git}" = "${history_url%.git}" ]; then
-  exit 0
+  # Connected and syncing: done. Connected but not syncing: an earlier run stopped before the pull; finish it.
+  [ "$mode" = sync ] && exit 0
+else
+  mise dot origin set "$history_url" --sync fetch-only
 fi
-
-mise dot origin set "$history_url" --sync fetch-only
 mise dot pull
 mise dot origin set "$history_url" --sync sync
