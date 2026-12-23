@@ -75,7 +75,8 @@ key, the private history.
    (a spec keeps the two equal).
 3. `# sudo-unlock:` (as now, `b9fc6d02`), before the bootstrap.
 4. GitHub: `gh auth login` and the run-scoped credential helper env (as now). `dots` is public; the helper is for
-   the history fetch inside the run.
+   the history fetch inside the run, so the `container` profile (no `history` step) skips both. That lets CI run
+   `install` itself with `DOTS_PROFILE=container`, testing the real hand-over end to end.
 5. Hand over (one run):
 
    ```sh
