@@ -52,22 +52,8 @@ describe('#core.etc.git.format_conventional_commit', function()
       assert.are.equal('ref(nvim): Improve setup', result)
     end)
 
-    it('falls back to the term matching most changed paths', function()
-      local paths = { 'config/nvim/init.lua', 'config/zsh/.zshrc', 'config/zsh/aliases.zsh' }
-      assert.are.equal('fix(zsh): Fix it', format('fix(nvim, zsh): Fix it', { paths = paths }))
-    end)
-
-    it('replaces a scope that names nothing in the changes', function()
-      local paths = { 'config/nvim/a.lua', 'config/nvim/b.lua', 'config/zsh/.zshrc', 'docs/x.txt' }
-      local result =
-        format('feat(bin): Add x', { scopes = { bin = 34, nvim = 28, zsh = 33, config = 4 }, paths = paths })
-      assert.are.equal('feat(nvim): Add x', result)
-    end)
-
-    it('ignores terms shared by nearly every changed path when replacing', function()
-      local paths = { 'config/nvim/a.lua', 'config/nvim/b.lua', 'config/zsh/.zshrc', 'config/zsh/x', 'config/zsh/y' }
-      local result = format('feat(bin): Add x', { scopes = { config = 9, nvim = 1, zsh = 1 }, paths = paths })
-      assert.are.equal('feat(zsh): Add x', result)
+    it('keeps a scope the repository never used, as the model chose it', function()
+      assert.are.equal('chore(kb): Add x', format('chore(kb): Add x', { scopes = { nvim = 28, zsh = 74 } }))
     end)
 
     it('falls back to the first term without hints', function()

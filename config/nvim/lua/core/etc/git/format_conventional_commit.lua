@@ -8,7 +8,6 @@
 --- @field max_header? integer Limit for the whole first line (default 50)
 --- @field max_body? integer Limit for each body line (default 72)
 --- @field scopes? table<string, integer> How often the repository used each scope
---- @field paths? string[] Changed file paths, to pick a scope the history does not settle
 
 local DEFAULTS = { max_header = 50, max_body = 72 }
 
@@ -76,63 +75,22 @@ local function shorten(subject, max)
   return (table.concat(words, ' '):gsub('[%s%p]+$', ''))
 end
 
---- Number of `paths` that contain `term` as a path segment.
---- @param term string
---- @param paths string[]
---- @return integer
-local function path_matches(term, paths)
-  local count = 0
-  for _, path in ipairs(paths) do
-    for segment in path:gmatch('[^/]+') do
-      if segment:lower() == term then
-        count = count + 1
-        break
-      end
-    end
-  end
-  return count
-end
-
---- Share of changed paths above which a term (e.g. a top-level "config/") no
---- longer tells areas apart.
-local UNIVERSAL = 0.8
-
---- Pick the scope to keep.
---- A list-like scope ("config, nvim, llm") is reduced to the term the repository
---- used most, then the one matching most changed paths, then the first. A scope
---- that names nothing in the changes is replaced by the known scope with the
---- highest (changed paths matched x times used), ignoring terms shared by nearly
---- every path.
+--- Pick the scope to keep: a list-like scope ("config, nvim, llm") is reduced
+--- to the term the repository used most, else the first. The scope itself comes
+--- from the model, which sees the subjects of earlier commits to the same files.
 --- @param scope string
 --- @param opts FormatConventionalCommitOptions
 --- @return string
 local function pick_scope(scope, opts)
-  local scopes, paths = opts.scopes or {}, opts.paths or {}
-  local terms = {}
+  local scopes = opts.scopes or {}
+  local best, best_used = '', -1
   for term in scope:lower():gmatch('[^,%s|+&]+') do
-    table.insert(terms, term)
-  end
-
-  local best, best_used, best_paths = terms[1] or '', -1, -1
-  for _, term in ipairs(terms) do
-    local used, matched = scopes[term] or 0, path_matches(term, paths)
-    if used > best_used or (used == best_used and matched > best_paths) then
-      best, best_used, best_paths = term, used, matched
+    local used = scopes[term] or 0
+    if used > best_used then
+      best, best_used = term, used
     end
   end
-  if #paths == 0 or best_paths > 0 then
-    return best
-  end
-
-  local replacement, replacement_score = best, 0
-  for known, used in pairs(scopes) do
-    local matched = path_matches(known, paths)
-    local score = matched < UNIVERSAL * #paths and matched * used or 0
-    if score > replacement_score or (score == replacement_score and score > 0 and known < replacement) then
-      replacement, replacement_score = known, score
-    end
-  end
-  return replacement
+  return best
 end
 
 --- Wrap one body line at `max` characters, indenting continuations of list items.

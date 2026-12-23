@@ -197,6 +197,9 @@ Techniques to adopt, each from a tool or paper above:
       rate and type match for: current command, + techniques 1–4, OpenCommit `@commitlint` on Ollama, and
       `KarRak007/qwen2.5-3b-git-ai-commit` on MLX
 - [x] Fix the drift now: body limit 72, drop the `git` type
+- [x] Technique 3 first: the prompt gives the subjects of the last commits to the changed files (a new file takes its
+      closest folder with history); the formatter no longer swaps the scope by folder name. A new
+      `config/kodexb/sources/mlx.yml` went from `docs(nvim): …` to `chore(kb): Add MLX and mlx-serve bookmarks`
 - [ ] Write the design spec (`docs/superpowers/specs/2026-12-23-generic-commit-message-design.md`)
 - [ ] Add a TODO.yaml task for the implementation
 
