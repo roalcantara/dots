@@ -149,21 +149,21 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
   does not already name the history URL: `mise dot origin set <url> --sync fetch-only`, `mise dot pull`,
   `mise dot origin set <url> --sync sync`.
 
-- [ ] **Step 1: Failing spec** with a stub `mise` on `PATH` that logs argv and answers `dot origin` from an env var:
+- [x] **Step 1: Failing spec** with a stub `mise` on `PATH` that logs argv and answers `dot origin` from an env var:
   - `it("restores fetch-only, pulls, then turns sync on")`: exact three calls in that order.
   - `it("changes nothing when the history is already connected")`: only the `dot origin` query logged.
   - `it("stops before turning sync on when the pull fails")`: stub fails `dot pull` → step exits non-zero, no
     `--sync sync` call.
   - `it("honours DOTS_HISTORY")`, `it("does nothing in the container profile")`.
-- [ ] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap history-restore`
-- [ ] **Step 3: Implement; wire part and hook.** Read `mise dot origin --help` for the query's output format.
-- [ ] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`).
-- [ ] **Step 5: Commit**: `feat(bootstrap): Restore the history in the run`.
+- [x] **Step 2: Run; expect FAIL:** `mise run -C test integration bootstrap history-restore`
+- [x] **Step 3: Implement; wire part and hook.** Read `mise dot origin --help` for the query's output format.
+- [x] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`).
+- [x] **Step 5: Commit**: `feat(bootstrap): Restore the history in the run`.
 
 **Done when:**
 
-- [ ] 5 tests pass; no code path calls `mise dot sync` or `origin set … --sync sync` before a successful pull.
-- [ ] The real `dots-history` was never contacted (only stubs).
+- [x] 5 tests pass; no code path calls `mise dot sync` or `origin set … --sync sync` before a successful pull.
+- [x] The real `dots-history` was never contacted (only stubs).
 
 ### Task 4: `omarchy` step — update through Omarchy, stop for a reboot
 

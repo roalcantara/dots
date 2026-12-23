@@ -90,12 +90,11 @@ run = "{{ vars.dots_setup }} --no-remind apt age"
 description = "Install Homebrew and every user package, then yabai's scripting addition"
 run = "{{ vars.dots_setup }} --no-remind brew yabai"
 
-# A link never replaces a real file, and VS Code (or Settings Sync) and Karabiner-Elements write real ones on first
-# launch, so `app-files` moves them aside. It also makes ~/.agents/commands a real folder for the symlink-each entry.
-# It also runs before mise dot apply.
+# Pre-dotfiles: restore the encrypted history (desktop, fetch-only first), prepare ~/.agents/commands, and move
+# conflicting app-written files aside before linking. Runs before mise dot apply.
 [bootstrap.hooks.pre-dotfiles]
-description = "Prepare ~/.agents/commands; move app-written copies (VS Code settings, keybindings, snippets; ~/.config/karabiner) aside for the dots links"
-run = "{{ vars.dots_setup }} --no-remind app-files"
+description = "Restore private dotfile history, prepare ~/.agents/commands, and move conflicting files aside"
+run = "{{ vars.dots_setup }} --no-remind history app-files"
 
 # Settings Sync would merge the cloud copy back into the linked files, so `vscode` turns it off for settings,
 # keybindings and snippets, then `bat` builds bat's theme cache and `lig` caches Lig's zsh integration.

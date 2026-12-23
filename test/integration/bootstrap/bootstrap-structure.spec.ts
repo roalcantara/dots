@@ -15,6 +15,7 @@ const PARTS = [
   "age",
   "brew",
   "yabai",
+  "history",
   "app-files",
   "vscode",
   "bat",
@@ -33,7 +34,7 @@ const PARTS = [
 const HOOK_PARTS: Record<string, string> = {
   "pre-packages": "apt age",
   "post-packages": "brew yabai",
-  "pre-dotfiles": "app-files",
+  "pre-dotfiles": "history app-files",
   "post-dotfiles": "vscode bat lig",
   "post-defaults": "macos swiftbar",
 };

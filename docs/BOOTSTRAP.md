@@ -121,6 +121,7 @@ does, when it skips, and whether it can ask for input.
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
+| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | Connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync` | `mise dot origin` names the history URL | no |
 | `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder (replacing the old link into the repo); on macOS, moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated; on Linux, moves real `~/.config/{nvim,ghostty,git}` folders to `~/.local/state/dots/pre-install-<timestamp>/` | — | no |
 | `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |

@@ -11,6 +11,7 @@ apt|Configure apt for noninteractive dpkg installs when apt-get is present|boots
 age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:key
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
+history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
 app-files|Prepare ~/.agents/commands and move app-written copies (macOS: VS Code, Karabiner; Linux: nvim, ghostty, git) aside before linking|bootstrap:dotfiles:move-aside
 vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
@@ -32,7 +33,7 @@ nvim|Neovim providers and plugins|bootstrap:nvim:providers bootstrap:nvim:plugin
 # to profile names (a trailing comma is skipped), then to desktop, as `dots setup` does. No default= here: usage would never apply it to an empty
 # DOTS_PROFILE.
 [task_templates.bootstrap_step]
-env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}' }
+env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}', DOTS_HISTORY_DEFAULT = '{% if vars.dots_history is defined %}{{ vars.dots_history }}{% endif %}' }
 usage = '''
 flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (desktop, container; defaults to mise_env, else desktop)"
 '''

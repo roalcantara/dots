@@ -43,7 +43,7 @@ maybe("bootstrap docs", () => {
       expect(doc, `subcommand ${sub}`).toContain(`dots ${sub}`);
     }
     const parts = setupPartNames();
-    expect(parts.length).toBe(17);
+    expect(parts.length).toBe(18);
     for (const part of parts) {
       expect(doc, `part ${part}`).toContain(`\`${part}\``);
     }
