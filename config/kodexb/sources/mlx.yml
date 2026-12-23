@@ -164,7 +164,8 @@ bookmarks:
           mlx-serve serve               # serve everything you downloaded; models load when asked for
   https://omlx.ai:
     desc: LLM inference server with continuous batching & SSD caching for Apple Silicon — managed from the macOS menu bar
-    tags: [platform, models, experiments]
+    hint: OpenAI + Anthropic APIs at localhost:8000/v1, admin UI at /admin, chat at /admin/chat
+    tags: [ai, server, platform, models, experiments]
     links:
       - https://github.com/jundot/omlx
     notes:
@@ -204,3 +205,361 @@ bookmarks:
           brew services stop omlx     # Stop
           brew services restart omlx  # Restart
           brew services info omlx     # Check status
+  https://github.com/jundot/omlx/blob/main/docs/admin-api.md:
+    desc: oMLX | Admin API reference (settings, load/unload, downloads, quantization, benchmarks)
+    hint: Takes the main API key as a Bearer token; also works in headless mode
+    tags: [ai, mlx, server]
+  https://lmstudio.ai/docs/app/api/ttl-and-auto-evict:
+    desc: LM Studio | Idle TTL and Auto-Evict for JIT-loaded models
+    hint: JIT models default to a 60 min TTL; auto-evict keeps one JIT model loaded
+    tags: [ai, server, memory]
+  https://github.com/mostlygeek/llama-swap:
+    desc: llama-swap | Proxy that loads models on demand and unloads them after a TTL, in front of any OpenAI-compatible server
+    hint: Adds idle unloading to servers that lack it, such as mlx_lm.server
+    tags: [ai, server, memory]
+  https://github.com/Arthur-Ficial/apfel:
+    desc: Apfel | Apple's on-device model as a CLI and an OpenAI-compatible server
+    hint: Context is 4096 tokens on M1/M2 or macOS 26, 8192 on M3+ with macOS 27 and 12 GB+; default port 11434 collides with Ollama
+    tags: [ai, macos, server]
+  https://github.com/jnsahaj/lumen:
+    desc: lumen | Rust CLI whose `lumen draft` prints an AI commit message to stdout
+    hint: Ollama supported; ignores the repository's conventions
+    tags: [ai, git, cli]
+  https://github.com/ElsiKora/Commitizen-Plugin-Commitlint-AI:
+    desc: Commitizen plugin that generates commit messages with AI, validates them against commitlint and retries
+    hint: The only tool found (2026-12) that checks its output against the repo's rules; interactive only
+    tags: [ai, git, prompts]
+  https://huggingface.co/KarRak007/qwen2.5-3b-git-ai-commit:
+    desc: Qwen2.5-3B LoRA fine-tuned for Conventional Commit titles from staged diffs, on MLX
+    hint: Trained on a generic style, not the repository's; untested here
+    tags: [ai, mlx, models, git]
+  https://arxiv.org/abs/2203.02700:
+    desc: 'RACE: Retrieval-augmented Commit Message Generation (EMNLP 2022)'
+    hint: A retrieved similar past commit, used as the exemplar, improves generated messages
+    tags: [ai, git, rag]
+  https://arxiv.org/abs/2502.18904:
+    desc: An Empirical Study on Commit Message Generation using LLMs via In-Context Learning (2025)
+    hint: ICL with chosen exemplars beats earlier trained models; ERICommiter picks exemplars by retrieval
+    tags: [ai, git, rag, prompts]
+
+commands:
+  curl -s http://127.0.0.1:8000/v1/models:
+    desc: List the models oMLX serves
+    hint: Ids are folder names (or aliases) under ~/.omlx/models; GET /v1/models/<MODEL_ID> shows one
+    tags: [ai, mlx, server]
+  'curl -s http://127.0.0.1:8000/v1/tokenize -H ''Content-Type: application/json'' -d ''{"model":"<MODEL_ID>","prompt":"<TEXT>"}''':
+    desc: Count a text's tokens for an oMLX model
+    hint: Loads the model if it is not loaded; ids from /v1/models
+    tags: [ai, mlx, server]
+  omlx launch list:
+    desc: List the coding tools oMLX can configure and launch against its server
+    hint: Claude Code, Claude Desktop, Codex, Codex App, OpenCode, OpenClaw, Hermes, Pi, Copilot, Mistral Vibe, DeepSeek Harness
+    tags: [ai, mlx, agents]
+  omlx launch claude --model <MODEL_ID>:
+    desc: Run Claude Code against a local oMLX model
+    hint: Untested. oMLX reports the model's real context window so Claude Code auto-compacts; SSE keep-alive covers long prefills
+    tags: [ai, mlx, claude, agents]
+  'curl -s -H "Authorization: Bearer $OMLX_API_KEY" http://127.0.0.1:8000/admin/api/activity':
+    desc: Show the models oMLX has loaded and their live activity
+    hint: Untested; needs the main API key (401 without it). Cheap enough to poll
+    tags: [ai, mlx, server]
+  'curl -s -X POST -H "Authorization: Bearer $OMLX_API_KEY" http://127.0.0.1:8000/admin/api/models/<MODEL_ID>/unload':
+    desc: Free an oMLX model's memory now
+    hint: Untested; needs the main API key. .../load loads it (sub keys allowed for load)
+    tags: [ai, mlx, server, memory]
+  'curl -s -X POST -H "Authorization: Bearer $OMLX_API_KEY" -H ''Content-Type: application/json'' -d ''{"repo_id":"<HF_REPO>"}'' http://127.0.0.1:8000/admin/api/hf/download':
+    desc: Download a Hugging Face model into oMLX
+    hint: Untested; needs the main API key. Progress at GET /admin/api/hf/tasks; one download per repo
+    tags: [ai, mlx, models]
+  tail -f "$(brew --prefix)/var/log/omlx.log" ~/.omlx/logs/server.log:
+    desc: Follow the oMLX service log and its structured server log
+    hint: Memory-guard rejections and model loads/evictions show up here; crashes go to ~/.omlx/logs/crash.log
+    tags: [mlx, server, macos]
+  footprint -p <PID>:
+    desc: Show a process's physical memory footprint, unified (GPU) memory included
+    hint: ps RSS misses Metal allocations; footprint counts them, so use it to size MLX servers
+    tags: [macos, memory]
+  mas get <APP_ID>:
+    desc: Install an App Store app from the terminal
+    hint: Xcode is 497799835; needs the App Store signed in; install mas with brew first
+    tags: [macos, mas]
+  # Managed background server (macOS app or Homebrew install)
+  omlx start:
+    desc: Start the oMLX service
+    tags: [ai, mlx, server]
+  omlx stop:
+    desc: Stop the oMLX service
+    tags: [ai, mlx, server]
+  omlx restart:
+    desc: Restart the oMLX service
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models:
+    desc: Start with default settings (memory guard tier = balanced, manage via admin UI)
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --memory-guard safe:
+    desc: Choose a memory guard tier at startup
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --memory-guard-gb 48:
+    desc: Set a custom memory guard ceiling in GB
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --paged-ssd-cache-dir ~/.omlx/cache:
+    desc: Enable SSD cache for KV blocks
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --hot-cache-max-size 20%:
+    desc: Set in-memory hot cache size
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --max-concurrent-requests 16:
+    desc: Adjust max concurrent requests (default:8)
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --mcp-config mcp.json:
+    desc: With MCP tools
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --hf-endpoint https://hf-mirror.com:
+    desc: HuggingFace mirror endpoint (for restricted regions)
+    tags: [ai, mlx, server]
+  omlx serve --model-dir ~/models --api-key your-secret-key:
+    desc: API key authentication | Localhost-only - skip verification via admin panel global settings
+    tags: [ai, mlx, server, auth]
+  omlx serve --model-dir ~/models --host 0.0.0.0 --api-key your-secret-key:
+    desc: Serve the API and dashboard on the configured host with network access requiring authentication
+    tags: [ai, mlx, server, auth]
+  omlx serve --model-dir ~/models --host 0.0.0.0 --api-key your-secret-key --tls-port 8443 --tls-cert ~/certs/chain.pem --tls-key ~/certs/key.pem:
+    desc: Serve the API and dashboard over HTTPS on the configured host
+    tags: [ai, mlx, server, https]
+  omlx serve --model-dir ~/models --headless:
+    desc: Run oMLX in headless mode, serving only the inference and admin APIs without the web UI
+    tags: [ai, mlx, server, headless]
+
+cheats:
+  'oMLX on a 16 GB Mac: use the aggressive memory guard and an idle timeout':
+    desc: With the default guard, oMLX refuses a 3k-token prompt under normal desktop load; an idle timeout frees the model again
+    tags: [ai, mlx, server, memory, macos]
+    content:
+      - md: | #markdown
+          ### oMLX settings for a 16 GB Mac
+
+          Edit `~/.omlx/settings.json` (it also holds `auth.secret_key`, so set keys, don't link the file), then restart:
+
+          ```json
+          { "memory": { "memory_guard_tier": "aggressive" },
+            "idle_timeout": { "idle_timeout_seconds": 600 } }
+          ```
+
+          ```sh
+          brew services restart omlx
+          curl -s localhost:8000/v1/models   # lists the models in ~/.omlx/models
+          ```
+
+          - **Why the guard:** under `balanced` (default), macOS and open apps left oMLX 2.57 GB of a 16 GB M3 Air;
+            Qwen3-4B 4-bit used 2.65 GB loaded, so a 3.2k-token prefill (~3.1 GB peak) got HTTP 400
+            ("prefill memory guard rejected this prompt") and the model was evicted. The reason is in
+            `/opt/homebrew/var/log/omlx.log`.
+          - **Why the timeout:** without `idle_timeout_seconds` (default `null`) a model stays loaded until memory
+            pressure evicts it. With it, the server drops back to ~0.5 GB (checked every second).
+          - Per model instead: `ttl_seconds` in `~/.omlx/model_settings.json`.
+          - Alternative to the guard: send smaller prompts (e.g. cut a diff from 12000 to ~6000 characters).
+          - Guard tiers, least to most permissive: `safe` → `balanced` → `aggressive`; or a fixed ceiling:
+            `omlx serve --memory-guard aggressive` / `--memory-guard-gb <GB>` (CLI flags beat settings.json).
+          - The process memory limit defaults to system RAM − 8 GB; least-recently-used models are evicted when
+            memory runs low. Pin a model (admin panel) to keep it loaded.
+  'oMLX from Homebrew with native kernels: full Xcode, license, Metal toolchain, then the formula':
+    desc: Unattended install of oMLX with its custom kernels; without them the formula blocks on a 30 s [y/N] prompt
+    tags: [mlx, brew, mas, macos]
+    content:
+      - md: | #markdown
+          ### Install oMLX (Homebrew, kernels)
+
+          ```sh
+          brew install mas && mas get 497799835            # Xcode from the App Store (signed in)
+          sudo xcode-select -s /Applications/Xcode.app
+          sudo xcodebuild -license accept                   # until then brew AND /usr/bin/git refuse to run
+          xcodebuild -downloadComponent MetalToolchain      # `xcrun metal --version` must work
+          brew tap jundot/omlx https://github.com/jundot/omlx   # formula lives in the main repo
+          brew install jundot/omlx/omlx --with-custom-kernel
+          brew services start omlx                          # launchd, KeepAlive, localhost:8000
+          /opt/homebrew/opt/omlx/libexec/bin/python -c \
+            "from omlx.custom_kernels import native_kernel_status; print(native_kernel_status())"
+          ```
+
+          - Without kernels: `echo y | brew install jundot/omlx/omlx` answers the prompt (slower Qwen3.5+/GLM paths).
+          - `brew tap jundot/omlx` alone fails: there is no `homebrew-omlx` repo, the tap needs the URL.
+          - Brewfile form (args and mas entries install in file order, after batched entries, so Xcode first):
+
+          ```ruby
+          brew "mas" if OS.mac?
+          mas "Xcode", id: 497799835 if OS.mac?
+          tap "jundot/omlx", "https://github.com/jundot/omlx" if OS.mac?
+          brew "jundot/omlx/omlx", args: ["with-custom-kernel"], trusted: true, restart_service: :changed if OS.mac?
+          ```
+
+          The license and Metal steps cannot go in a Brewfile; run them once by hand.
+  'brew bundle order: plain brews and casks install batched first; entries with args, and mas, install one by one in file order':
+    desc: How Homebrew 7 orders a Brewfile, for entries that depend on each other (e.g. Xcode before a source build)
+    tags: [brew, mas]
+    content:
+      - md: | #markdown
+          ### brew bundle install order (Homebrew 7.0, read from Library/Homebrew/bundle)
+
+          1. `tap` lines first.
+          2. Batchable entries, grouped by kind: a `brew` whose options are only `full_name`/`trusted`, a `cask`
+             without nested args. They install in batches.
+          3. Everything else in **file order**: `brew` entries with `args:` (or `restart_service:` etc.), `mas`, and
+             other non-batchable entries.
+
+          So put a dependency (e.g. `mas "Xcode"`) **above** the entry that needs it, and give that entry an option
+          so it is not batched. Taps whose repo is not `homebrew-<name>` need `tap "user/name", "<url>"`.
+  'mise bootstrap packages: tap URLs, formula options and mas apps work, but no ordering and no brew services':
+    desc: What [bootstrap.packages] can and cannot do for a Homebrew app that needs Xcode first (mise 2026.12)
+    tags: [mise, brew, mas]
+    content:
+      - md: | #markdown
+          ### mise bootstrap for Homebrew/App Store apps
+
+          ```toml
+          [bootstrap.brew.taps]
+          "jundot/omlx" = "https://github.com/jundot/omlx.git"   # only GitHub taps
+
+          [bootstrap.packages]
+          "mas:497799835" = "latest"                              # Xcode; App Store must be signed in
+          "brew:jundot/omlx/omlx" = { options = ["with-custom-kernel"], os = "macos" }  # builds from source
+          ```
+
+          Gaps (docs, 2026-12): no order between packages; no Xcode license or Metal toolchain step (only
+          `[bootstrap.macos] command_line_tools`, the CLT); "mise does not implement `brew services`" — use
+          `[bootstrap.services.<name>] scope = "user"` (a `dev.mise.<name>` LaunchAgent) or a hook. Hooks have no
+          `creates`/`unless`: guard them in shell. A Homebrew-only install: keep it in the Brewfile.
+  'Local LLM commit messages: show the subjects of earlier commits to the same files':
+    desc: Path-based retrieval fixes scope and type for small models, with no index or embeddings
+    tags: [ai, git, rag, prompts]
+    content:
+      - md: | #markdown
+          ### Exemplars from the same files
+
+          For each changed file (cap ~10), take the last 3 subjects; a new file walks up to its closest folder with
+          history:
+
+          ```sh
+          git log -3 --format=%s -- <PATH>          # empty for a new file → try its parent folder, and so on
+          ```
+
+          Put them in the system prompt: "Subjects of earlier commits to these files; follow their type and scope
+          where the change is alike:" — fall back to the 12 most recent subjects only when nothing is found.
+
+          - Measured: a new `config/kodexb/sources/mlx.yml` went from `docs(nvim): …` (recent subjects were all
+            nvim) to `chore(kb): Add MLX and mlx-serve bookmarks`, 3 of 3 runs, Gemma-4-E2B on oMLX, ~1 s warm.
+          - Do not post-correct the scope by folder name: `kb` is not spelled like `kodexb`.
+          - Research backing: RACE (arXiv 2203.02700), ERICommiter (arXiv 2502.18904). Embedding retrieval (FAISS)
+            only helps when the closest change lives in another folder.
+  'Claude Code subagents write their own model in commit trailers, even when told otherwise':
+    desc: A committer subagent follows the attribution line for the model it runs on, not the one in your prompt
+    tags: [claude, agents, git]
+    content:
+      - md: | #markdown
+          ### Subagent commit trailers
+
+          Observed with a Haiku 5.5 committer subagent called from an Opus 5.5 session: 2 of 5 commits got
+          `Co-Authored-By: Claude Haiku 5.5`, once even with "required exactly as written, whatever model you run as".
+
+          - Check after each subagent commit: `git log -1 --format='%(trailers:key=Co-Authored-By,valueonly)'`
+          - Fix an unpushed commit:
+
+          ```sh
+          git log -1 --format=%B | sed 's/^Co-Authored-By: Claude Haiku 5.5 /Co-Authored-By: Claude Opus 5.5 /' \
+            | git commit --amend -F -
+          ```
+
+          - Lasting fix: a rule in the subagent's own instructions that a trailer given in the request wins.
+  'oMLX auth: inference works keyless on localhost, but the admin API needs the main API key':
+    desc: Which oMLX endpoints need which key, and the settings that relax it
+    tags: [ai, mlx, server]
+    content:
+      - md: | #markdown
+          ### oMLX authentication
+
+          - With no main key (`auth.api_key: null`) on a loopback bind, `/v1/*` answers and `/admin/api/*` returns
+            401 `{"detail":"Admin authentication required"}` (verified, v0.8.8).
+          - Set one with `omlx serve --api-key <KEY>` or the admin panel; send `Authorization: Bearer $OMLX_API_KEY`.
+          - Sub keys work for `/v1/*` only (plus model load); admin needs the main key, or a browser session from
+            `POST /admin/api/login` (24 h, 30 days with `"remember": true`).
+          - A non-loopback `--host` (LAN, `0.0.0.0`) refuses to start without a main key.
+          - `skip_api_key_verification` ("Disable all authentication") turns off inference and admin auth, loopback
+            binds only. `allow_unauthenticated_inference` opens inference on a network bind, never admin.
+  'oMLX settings at runtime: POST /admin/api/global-settings applies most changes without a restart':
+    desc: Change oMLX global settings from a script, and know what persists where
+    tags: [ai, mlx, server]
+    content:
+      - md: | #markdown
+          ### oMLX settings
+
+          ```bash
+          export OMLX=http://127.0.0.1:8000 AUTH="Authorization: Bearer $OMLX_API_KEY"
+          curl -s -H "$AUTH" "$OMLX/admin/api/global-settings"            # current values
+          curl -s -X POST -H "$AUTH" -H "Content-Type: application/json" \
+            -d '{"max_concurrent_requests": 16}' "$OMLX/admin/api/global-settings"
+          ```
+
+          - Partial updates with flat fields; `runtime_applied` in the response lists what took effect live.
+          - Per model: `PUT /admin/api/models/<MODEL_ID>/settings` (sampling, context, alias, TTL); applies without
+            a restart.
+          - Everything persists in `~/.omlx/settings.json` (per model: `model_settings.json`); CLI flags win over it.
+          - `POST /admin/api/server/restart` works only under a supervisor (the macOS app or `brew services`);
+            otherwise `brew services restart omlx`.
+          - Untested here: the admin calls need a main API key, which this setup does not set.
+  'oMLX KV cache: hot RAM plus cold SSD, restored even after a restart':
+    desc: How oMLX reuses prompt prefixes, how to size the tiers, and what actually hits
+    tags: [ai, mlx, caching]
+    content:
+      - md: | #markdown
+          ### oMLX tiered KV cache
+
+          - Block-based (vLLM-style) with prefix sharing: blocks spill from RAM to SSD as safetensors and are
+            restored on a matching prefix, even after a server restart.
+          - Sizes (CLI, or the admin panel; persisted in `~/.omlx/settings.json`):
+
+          ```bash
+          omlx serve --paged-ssd-cache-max-size 20GB   # default `auto`: 50% of free disk + existing cache files
+          omlx serve --hot-cache-max-size 20%          # in-memory tier
+          omlx serve --paged-ssd-cache-dir ~/.omlx/cache
+          ```
+
+          - Clear: `POST /admin/api/ssd-cache/clear`, `POST /admin/api/hot-cache/clear` (main API key).
+          - Measured (v0.8.8, Gemma-4-E2B and Qwen3-4B): a repeated prompt hit 3-3.5k cached tokens, also after the
+            model was unloaded and reloaded; the same system prompt with a different user message hit 0.
+  'oMLX model folders: subfolders are auto-detected; aliases and profiles add model ids':
+    desc: How oMLX finds and names models, and how one engine serves several setting bundles
+    tags: [ai, mlx, models]
+    content:
+      - md: | #markdown
+          ### oMLX models
+
+          - Every subfolder of the model dir (`~/.omlx/models`, or `--model-dir`) is a model: LLM, VLM, OCR,
+            embedding, reranker; type auto-detected (override per model). Two-level `org/model` folders work: the id
+            is the leaf name (`mlx-community/Qwen3-4B-Instruct-2507-4bit` → `Qwen3-4B-Instruct-2507-4bit`).
+          - GGUF files are listed one model per file and run on the external Splash engine.
+          - After adding folders by hand: `POST /admin/api/reload` rescans (main API key), or restart the server.
+          - **Alias:** a custom API-visible name; requests accept the alias and the folder name.
+          - **Profiles:** named per-model setting bundles; exposed ones appear as `<model>:<profile>` in
+            `/v1/models` (e.g. `qwen3-8b:thinking`), same engine, no extra memory, no reload.
+          - Download from the admin dashboard, `POST /admin/api/hf/download`, or `hf download <REPO> --local-dir
+            ~/.omlx/models/<REPO>`.
+  oMLX vs one-shot mlx_lm.generate on a 16 GB M3 MacBook Air:
+    desc: Measured latency and memory of a resident MLX server against loading the model per request (2026-12-23)
+    tags: [mlx, perf, memory, server]
+    notes:
+      - md: | #markdown
+          oMLX 0.8.8 (Homebrew, native kernels), macOS 27.3, desktop apps open; commit-message prompts of 1.4k-3.5k
+          tokens, temperature 0, 300 tokens max; memory from `footprint -p`.
+
+          | | Gemma-4-E2B oQ4e + MTP | Qwen3-4B 4-bit | one-shot `mlx_lm.generate` (Qwen3-4B) |
+          | --- | --- | --- | --- |
+          | Server idle, no model | 0.2 GB | 0.2 GB | — |
+          | Cold, 3.2k-token prompt | 15.1 s (load 6.1 s) | 12.5 s (load 2.1 s) | 16.9 s, peak 3.4 GB |
+          | Warm, typical diff | 1.1-1.7 s | 4.3-5.4 s | 7.2 s (small diff), peak 3.2 GB |
+          | Loaded | 4.5 GB | 2.9-3.1 GB | freed on exit |
+          | After idle timeout | 0.54 GB | 0.45 GB | — |
+
+          - Warm is 4-10x faster; cold costs what one-shot costs every time.
+          - Gemma decodes ~4x faster than Qwen (MTP) but holds 1.5 GB more.
+          - Prefix cache: an identical prompt hit 3-3.5k cached tokens, even after an unload (SSD tier); the same
+            system part with a different diff hit 0.
+          - End to end in Neovim (`:GenerateGitCommit`, headless): 0.8 s warm, startup included.
