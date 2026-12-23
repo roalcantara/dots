@@ -1,0 +1,331 @@
+bookmarks:
+  https://fselect.rocks:
+    desc: fselect — find files with SQL-like queries
+    hint: brew install fselect
+    tags: [cli, find, sql, fselect]
+    links:
+      - Playground: https://fselect.rocks/playground.html
+      - GitHub: https://github.com/jhspetersson/fselect
+  https://github.com/jhspetersson/fselect:
+    desc: fselect source — README with examples, changelog and releases
+    tags: [cli, find, sql, fselect]
+    links:
+      - Usage guide: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md
+      - Changelog: https://github.com/jhspetersson/fselect/blob/master/CHANGELOG.md
+  https://github.com/jhspetersson/fselect/blob/master/docs/usage.md:
+    desc: fselect usage guide — every column, function, operator, root option and output format
+    hint: Offline equivalent — fselect --help
+    tags: [cli, find, doc, fselect]
+  https://fselect.rocks/playground.html:
+    desc: fselect playground — try queries in the browser
+    tags: [cli, find, repl, fselect]
+commands:
+  fselect -i:
+    desc: Open a prompt that runs queries one after another, with history
+    hint: No shell quoting needed inside; cd, pwd, errors off and exit work there
+    tags: [cli, find, repl, fselect]
+  fselect "fsize, path from . where is_file order by size desc limit 20":
+    desc: List the 20 largest files under the current folder
+    tags: [cli, find, disk, fselect]
+  fselect "modified, path from . gitignore where is_file and modified gte -7 order by modified desc":
+    desc: List files changed in the last 7 days, newest first
+    hint: A negative number is an offset in days
+    tags: [cli, find, files, fselect]
+  fselect "path from . gitignore where is_source and contains('TODO')":
+    desc: List source files that contain a text
+    hint: Returns file names only; use rg to see the matching lines
+    tags: [cli, find, search, fselect]
+  fselect "path from . where is_dir and is_empty":
+    desc: List folders with nothing in them
+    tags: [cli, find, files, fselect]
+  fselect "path, link_target from . where is_broken_symlink":
+    desc: List symlinks whose target does not exist
+    tags: [cli, find, files, fselect]
+  fselect "mode, user, path from . where is_file and other_write":
+    desc: List files that anyone can write to
+    tags: [cli, find, perms, fselect]
+  fselect "path from . archives where name = '*.txt'":
+    desc: Search file names inside zip archives too
+    hint: Only zip-type archives are opened (.zip, .jar, .war, .ear), not .tar.gz or .7z
+    tags: [cli, find, zip, fselect]
+  fselect "path, size, modified from . where is_file limit 10 into json":
+    desc: Print results as JSON
+    hint: Other formats — csv, html, lines, list (NUL-separated) and tabs (default)
+    tags: [cli, find, json, fselect]
+  fselect name from ~ where name = '*.jpg':
+    desc: List JPEG files in the home directory
+    tags: [cli, find, files, fselect]
+  fselect fsize, path from . where name = '*.cfg' or name = '*.tmp':
+    desc: List files that match either of two patterns
+    tags: [cli, find, files, fselect]
+  fselect path from ~/old, ~/new where name = '*.jpg':
+    desc: Search several folders in one query
+    hint: path leaves the folder out; use abspath to tell them apart
+    tags: [cli, find, files, fselect]
+  fselect "path from . where name like '%report-2026-__-__%'":
+    desc: Match a name with SQL wildcards
+    hint: Any text is %, exactly one character is _
+    tags: [cli, find, files, fselect]
+  fselect "path from . where path =~ '.*(test|spec).*'":
+    desc: Match the path with a regex
+    hint: Rust regex, case-sensitive; negate with !=~
+    tags: [cli, find, regex, fselect]
+  fselect path from . where modified = today:
+    desc: List what changed today
+    hint: yesterday and a date such as 2026-12-01 work too
+    tags: [cli, find, files, fselect]
+  fselect "path from . where modified between 2026-12-01 and 2026-12-31":
+    desc: List what changed in a date range
+    tags: [cli, find, files, fselect]
+  fselect "path from . where is_file and modified gte '2 hours ago'":
+    desc: List files changed in the last 2 hours
+    tags: [cli, find, files, fselect]
+  fselect "fsize, path from . where size between 1mb and 6mb":
+    desc: List files within a size range
+    tags: [cli, find, disk, fselect]
+  fselect "ext, count(*) from . group by ext order by 2 desc":
+    desc: Count files per extension
+    tags: [cli, find, files, fselect]
+  fselect "line_count, path from . gitignore where is_source order by line_count desc limit 10":
+    desc: List the 10 longest source files
+    tags: [cli, find, files, fselect]
+  fselect "path from . gitignore where is_file and eol = CRLF":
+    desc: List files with Windows line endings
+    hint: Other values — LF, CR, Mixed
+    tags: [cli, find, files, fselect]
+  fselect abspath from . gitignore where is_file into list | xargs -0 grep -l TODO:
+    desc: Pass the files found to another tool
+    hint: into list with xargs -0 is safe for names with spaces
+    tags: [cli, find, files, fselect]
+  fselect path from ~/Downloads where sha256 = <HASH>:
+    desc: Find a file by its checksum
+    hint: sha1, sha512 and sha3 work too
+    tags: [cli, find, files, fselect]
+  fselect "path from . where is_file and is_shebang and not user_exec":
+    desc: List scripts that are missing chmod +x
+    tags: [cli, find, perms, fselect]
+  fselect name from /usr/bin where suid:
+    desc: List programs that run as their owner (SUID)
+    tags: [cli, find, perms, fselect]
+  fselect "path from ~/Downloads where has_xattr(com.apple.quarantine)":
+    desc: List files that macOS has quarantined
+    tags: [cli, find, macos, fselect]
+  fselect path from ~/Pictures where width = height:
+    desc: List square images
+    tags: [cli, find, img, fselect]
+  fselect "path from ~/Music where is_audio order by rand() limit 10":
+    desc: Pick 10 random tracks
+    tags: [cli, find, files, fselect]
+  fselect path from /home/user where modified = today:
+    desc: List files modified today
+    tags: [cli, find, files, fselect]
+  fselect path from /home/user where accessed = yesterday:
+    desc: List files accessed yesterday
+    tags: [cli, find, files, fselect]
+  fselect path from /home/user where modified = 'last fri':
+    desc: List files modified last Friday
+    tags: [cli, find, files, fselect]
+  fselect path from /home/user where modified gte 2024-01-01:
+    desc: List files modified on or after 2024-01-01
+    tags: [cli, find, files, fselect]
+  fselect name, size from ./tmp where size between 5mb and 6mb:
+    desc: List files in ./tmp with size between 5MB and 6MB
+    tags: [cli, find, files, fselect]
+  fselect fsize, path from /home/user where size gt 2g:
+    desc: List files larger than 2GB
+    tags: [cli, find, files, fselect]
+  fselect hsize, path from /home/user where size lt 8k:
+    desc: List files smaller than 8KB
+    tags: [cli, find, files, fselect]
+  fselect path, size where name = '*.jpg':
+    desc: List JPEG images with their size
+    tags: [cli, find, img, fselect]
+  fselect size path from /home/user where name = '*.cfg' or name = '*.tmp':
+    desc: List configuration and temporary files with their size
+    tags: [cli, find, files, fselect]
+  fselect name from /home/user where name = '*.jpg':
+    desc: List JPEG images by name
+    tags: [cli, find, img, fselect]
+  fselect path from /home/user where created = '2024-05-01 15':
+    desc: List everything created between 3PM and 4PM on May 1st
+    tags: [cli, find, files, fselect]
+  fselect path from /home/user where created = '2024-05-01 15:10':
+    desc: List everything created at 15:10 on May 1st down to the minute
+    tags: [cli, find, files, fselect]
+
+cheats:
+  'fselect query anatomy: columns from roots where conditions':
+    desc: The parts of a query in order, with the options and operators used most
+    hint: Like SQL without the select; from defaults to the current folder
+    tags: [cli, find, sql, fselect]
+    content:
+      bash: |
+        # fselect [ARGS] COLUMNS [from ROOTS] [where] [group by] [having] [order by] [limit] [offset] [into FORMAT]
+        fselect "fsize, path from ~/Work depth 3 gitignore, ~/Downloads where is_file and size > 10mb order by size desc limit 20"
+
+        # Root options, after each root:
+        #   mindepth N, maxdepth N (= depth)   symlinks   archives   gitignore   dfs
+        # Columns:
+        #   name filename ext path abspath dir depth   size fsize   created modified accessed
+        #   mode user group   mime line_count sha256
+        # Yes/no columns, usable alone in where:
+        #   is_file is_dir is_symlink is_hidden is_empty   is_source is_image is_video is_audio is_doc is_archive
+        # Operators (word forms are safe without shell quotes):
+        #   = eq   != ne   > gt   >= gte   < lt   <= lte   between   in (a, b)   is null
+        #   = with * and ?  → glob     like with % and _  → SQL pattern
+        #   =~ → Rust regex            === → exact text, no patterns
+        # Combine with and, or, not and ( )
+        fselect "path from . where (ext in (yml, yaml) or name like '%.config.%') and not is_empty"
+    links:
+      - Columns: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#columns-and-fields
+      - Search roots: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#search-roots
+      - Operators: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#operators
+  'fselect duplicates: group by sha256, then list every copy':
+    desc: Find files with the same content and print the path of each copy
+    hint: Hashing reads whole files, so filter by size first on big folders
+    tags: [cli, find, disk, fselect]
+    content:
+      bash: |
+        # 1. Which hashes repeat, and how often
+        fselect "sha256, count(*) from ~/Downloads where is_file and size > 1mb group by sha256 having count(*) > 1 order by 2 desc"
+
+        # 2. Every copy, with equal files next to each other
+        fselect "sha256, fsize, abspath from ~/Downloads where is_file and size > 1mb
+          and sha256 in (select sha256 from ~/Downloads where is_file and size > 1mb group by sha256 having count(*) > 1)
+          order by sha256"
+    links:
+      - Having: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#basic-usage
+  'fselect backup check: not exists lists what is missing':
+    desc: Compare two folders by name or content with a subquery
+    hint: Prefer not exists over not in, which selects nothing when the subquery returns an empty value
+    tags: [cli, find, sql, fselect]
+    content:
+      bash: |
+        # In data, but no file with that name in backup
+        fselect "data.abspath from ~/data as data where is_file
+          and not exists (select * from /backup as bak where bak.name = data.name)"
+
+        # Same name in both, different content
+        fselect "data.abspath from ~/data as data where is_file
+          and exists (select * from /backup as bak where bak.name = data.name and bak.sha256 != data.sha256)"
+
+        # Both roots need an alias (as …), or the query fails with "Invalid root alias"
+    links:
+      - Subqueries: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#subqueries-for-in-and-exists
+  'fselect disk usage: sum(size) by extension, folder or month':
+    desc: See what takes up space by grouping files and adding up their sizes
+    hint: Sort by sum(size), not by the formatted text
+    tags: [cli, find, disk, fselect]
+    content:
+      bash: |
+        # By extension
+        fselect "ext, count(*), format_size(sum(size)) from . where is_file group by ext order by sum(size) desc limit 15"
+
+        # By folder: files directly inside each one, subfolders not included
+        fselect "dir, count(*), format_size(sum(size)) from . where is_file group by dir order by sum(size) desc limit 15"
+
+        # By month of last change
+        fselect "date_trunc('month', modified) as m, count(*), format_size(sum(size)) from . where is_file group by m order by m desc"
+
+        # Only groups over 100 MB: where filters files, having filters groups
+        fselect "ext, format_size(sum(size)) from . where is_file group by ext having sum(size) > 100mb"
+    links:
+      - Functions: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#functions
+  'fselect git: query status, branch and last commit':
+    desc: Filter files by git state, or list the repos under a folder
+    hint: git_last_commit_* walks the history, so narrow the files first on large repos
+    tags: [cli, find, git, fselect]
+    content:
+      bash: |
+        # Quote the status: clean, modified, staged, untracked, conflicted, ignored
+        fselect "path from . gitignore where is_file and git_status = 'modified'"
+
+        # Large files that git does not track or ignore
+        fselect "fsize, path from . where is_file and git_status = 'untracked' and size > 1mb order by size desc"
+
+        # Repos up to two levels down, with their branch
+        fselect "path, git_branch from ~/Work depth 2 where is_git_repo"
+
+        # Who last touched each file, oldest first
+        fselect "git_last_commit_date, git_last_commit_author, path from src where is_file and is_git_tracked order by 1"
+
+        # Lines of code by extension
+        fselect "ext, count(*), sum(line_count) from . gitignore where is_source group by ext order by 3 desc"
+    links:
+      - Git fields: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#git-fields
+  'fselect media: find photos, audio and video by metadata':
+    desc: Search by dimensions, camera, duration, artist or bitrate
+    hint: is_image, is_audio and is_video go by file extension, not content
+    tags: [cli, find, img, fselect]
+    content:
+      bash: |
+        # Images at least 4K wide
+        fselect "width, height, path from ~/Pictures where is_image and width gte 3840 order by width desc"
+
+        # Photos by camera and date taken
+        fselect "exif_datetime_original, exif_model, path from ~/Pictures where is_image and exif_model is not null"
+
+        # Photos that carry a GPS position (check before sharing)
+        fselect "exif_latitude, exif_longitude, path from ~/Pictures where is_image and exif_latitude is not null"
+
+        # Music under 192 kbps
+        fselect "bitrate, artist, title, path from ~/Music where is_audio and bitrate lt 192"
+
+        # Longest videos; duration is in seconds
+        fselect "format_time(duration), path from ~/Movies where is_video order by duration desc limit 10"
+    links:
+      - Audio support: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#audio-support
+  'fselect pipes: into list for xargs, into json for jq':
+    desc: Pass results to other tools without breaking on spaces in names
+    hint: Run the query alone and read the list before piping it to anything that deletes
+    tags: [cli, find, json, fselect]
+    content:
+      bash: |
+        # list separates values with NUL, so select one column and use xargs -0
+        fselect "abspath from . where ext = log and modified lt '30 days ago' into list" | xargs -0 ls -lh
+
+        # Select abspath, not path: path leaves out the search root
+        fselect "abspath from src where is_source into list" | xargs -0 grep -n TODO
+
+        # JSON: a plain column such as size is a string, so convert before doing math
+        fselect "path, size from . where is_file into json" | jq 'map(.size | tonumber) | add'
+
+        # Pick a file with fzf
+        fselect "abspath from . gitignore where is_file" | fzf
+    links:
+      - Output formats: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#output-formats
+  'fselect gotchas: quote the query, use abspath in pipes':
+    desc: What surprises you coming from find or SQL (checked on 0.10.5)
+    tags: [cli, find, debug, fselect]
+    content:
+      bash: |
+        # Quote the whole query: an unquoted > makes the shell write a file named 100
+        fselect "name from . where size > 100"     # or: fselect name where size gt 100
+
+        # path is relative to the root and leaves the root out, so pipe abspath
+        fselect "abspath from src where is_empty and is_file into list" | xargs -0 ls -l
+
+        # maxdepth 1 is the folder itself; 2 adds its subfolders
+        fselect "name from . maxdepth 1"
+
+        # name = '*.txt' and like ignore case; ext = txt and =~ do not
+        fselect "name from . where name = '*.txt'"  # also finds A.TXT
+
+        # Quote values that are also column names: bare modified matches nothing
+        fselect "path from . where git_status = 'modified'"
+
+        # Reading contents (eol, sha256, contains) hangs on a named pipe: put is_file first
+        fselect "path from . where is_file and contains('TODO')"
+
+        # No distinct: group by instead
+        fselect "ext from . group by ext"
+
+        # Options go before the query; .gitignore is ignored unless you ask
+        fselect --no-errors "path from . gitignore where is_source"
+
+        # Units: 5m = 5 MiB, 5mb = 5 MB. Dates are day/month unless --us-dates
+        fselect "path from . where size > 5mb and modified gte '7 days ago'"
+
+        # Exit 1 = some file or folder could not be read (results still print); 2 = bad query
+    links:
+      - Not a real SQL: https://github.com/jhspetersson/fselect/blob/master/docs/usage.md#its-not-a-real-sql

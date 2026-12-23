@@ -53,10 +53,11 @@ function M.generate_conventional_commit_message()
 
   local provider = require('core/opt/llm/commons/call.provider')
 
-  -- Local models first: MLX in a one-shot process (swap 'mlx' for 'omlx' to use
-  -- a running oMLX server instead), then Apple's on-device fm (~4k-token
-  -- context), then race the remote providers.
-  local chain = { 'mlx', 'fm', 'all' }
+  -- Local models first: the resident oMLX server (warm requests take 1-2 s,
+  -- docs/superpowers/research/2026-12-23-local-llm-server-spike.md), MLX in a
+  -- one-shot process when the server is down, then Apple's on-device fm (4k-token
+  -- context, 8k on M3+ with macOS 27), then race the remote providers.
+  local chain = { 'omlx', 'mlx', 'fm', 'all' }
   local ok, result
   for i, name in ipairs(chain) do
     ok, result = pcall(provider.call, name, instructions)

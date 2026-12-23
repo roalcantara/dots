@@ -1679,6 +1679,9 @@ bookmarks:
     notes:
       - md: | #markdown
           ([Preview](https://github.com/eRom/orca-plugin-agent-progress-sp/blob/main/cover.png?raw=true))
+  https://github.com/fmind/supagents:
+    desc: Maintain shared subagent instructions across AI coding tools.
+    tags: [ai, agents]
 cheats:
   Brief, high-level explanation of the main LLM/AI concepts:
     desc: good for interviews or quick intros
@@ -3003,7 +3006,7 @@ commands:
       - https://antigravity.google/docs/cli/headless#continue-a-conversation
   'agy -p "Summarize what we discussed" --conversation 055a398f-db14-4c5f-abbb-1bf03f8120a7':
     desc: Resume a specific conversation by ID in headless mode
-    hint: 'Take the ID from a previous run''s conversation_id; aliases -r and --resume'
+    hint: "Take the ID from a previous run's conversation_id; aliases -r and --resume"
     tags: [ai, antigravity, headless, sessions]
     links:
       - https://antigravity.google/docs/cli/headless#continue-a-conversation
@@ -3014,7 +3017,7 @@ commands:
     links:
       - https://antigravity.google/docs/cli/headless#stream-prompts-from-stdin
   'printf ''%s\n'' ''{"event":"user","message":{"content":"Reply with exactly: one"}}'' ''{"event":"user","message":{"content":"Reply with exactly: two"}}'' | agy --input-format stream-json --output-format stream-json | jq -r ''select(.event=="result") | "\(.result.num_turns): \(.result.response)"''':
-    desc: 'Print only each turn''s response from a streamed multi-turn session'
+    desc: "Print only each turn's response from a streamed multi-turn session"
     hint: 'num_turns, usage and duration are cumulative over the session'
     tags: [ai, antigravity, headless, json]
     links:
@@ -3079,7 +3082,7 @@ commands:
       - https://antigravity.google/docs/cli/reference
   agy -p /model:
     desc: Run a CLI-handled slash command as its own headless call
-    hint: 'Also /usage; these can''t go into a stream-json session'
+    hint: "Also /usage; these can't go into a stream-json session"
     cmd: agy -p /model
     tags: [ai, antigravity, headless, slash]
     links:
@@ -3087,7 +3090,7 @@ commands:
   # Antigravity CLI (agy): ACP
   agy acp:
     desc: Start the Agent Client Protocol (ACP) stdio server
-    hint: 'Editors launch it as a subprocess with JSON-RPC over stdin/stdout; you don''t run it yourself'
+    hint: "Editors launch it as a subprocess with JSON-RPC over stdin/stdout; you don't run it yourself"
     tags: [ai, antigravity, acp]
     links:
       - https://antigravity.google/docs/ide/extensions/acp
@@ -3127,7 +3130,7 @@ commands:
     links:
       - https://antigravity.google/docs/ide/extensions/acp#flags
   agy acp --ide-mcp-port <port>:
-    desc: 'Expose the editor''s MCP server tools to the agent'
+    desc: "Expose the editor's MCP server tools to the agent"
     hint: Requires nc on PATH
     tags: [ai, antigravity, acp, mcp]
     links:
@@ -3139,7 +3142,7 @@ commands:
     links:
       - https://antigravity.google/docs/ide/extensions/acp#flags
   which agy:
-    desc: 'Print the absolute path to agy for editors that don''t inherit PATH'
+    desc: "Print the absolute path to agy for editors that don't inherit PATH"
     hint: JetBrains and Xcode need the absolute path
     tags: [ai, antigravity, acp, ide]
     links:
@@ -3197,7 +3200,7 @@ commands:
       - https://antigravity.google/docs/cli/conversations
   agy conversations clean 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08:
     desc: Delete a specific conversation by ID or unique prefix
-    hint: 'IDs can''t be combined with rule filters'
+    hint: "IDs can't be combined with rule filters"
     tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
@@ -3235,7 +3238,7 @@ commands:
     links:
       - https://antigravity.google/docs/cli/conversations
   agy conversations compact --delete-backups 0f6f107f-c720-4c9a-8e12-7d4b1f9a2c08 --yes:
-    desc: 'Delete one conversation''s pre-compact backup without confirming'
+    desc: "Delete one conversation's pre-compact backup without confirming"
     tags: [ai, antigravity, sessions, disk]
     links:
       - https://antigravity.google/docs/cli/conversations
@@ -3335,7 +3338,7 @@ commands:
     links:
       - https://antigravity.google/docs/cli/reference
   agy server status:
-    desc: 'Show the shared server''s status, skew and active turns'
+    desc: "Show the shared server's status, skew and active turns"
     tags: [ai, antigravity, cli]
     links:
       - https://antigravity.google/docs/cli/reference
@@ -3379,7 +3382,7 @@ commands:
     links:
       - https://antigravity.google/docs/remote-control?tab=cli
   agy remote-control status:
-    desc: 'Show the remote-control daemon''s status'
+    desc: "Show the remote-control daemon's status"
     tags: [ai, antigravity, cli]
     links:
       - https://antigravity.google/docs/remote-control?tab=cli
@@ -3456,7 +3459,7 @@ commands:
     links:
       - https://antigravity.google/docs/install?tab=cli
   agy mic-serve:
-    desc: 'Serve this machine''s microphone to a CLI on another host'
+    desc: "Serve this machine's microphone to a CLI on another host"
     hint: Listens on 127.0.0.1:4713 by default; keep --addr on loopback
     tags: [ai, antigravity, cli]
     links:
@@ -3502,7 +3505,7 @@ commands:
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#advanced-stdin-piping
   'curl -vv https://api.example.com/health 2>&1 | codex exec "explain the TLS or HTTP failure and suggest the most likely fix" > tls-debug.md':
-    desc: 'Explain a TLS or HTTP failure from curl''s verbose output'
+    desc: "Explain a TLS or HTTP failure from curl's verbose output"
     tags: [ai, codex, headless, debug]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#advanced-stdin-piping
@@ -3579,7 +3582,7 @@ commands:
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#make-output-machine-readable
   'codex exec --json "summarize the repo structure" | jq -r ''select(.type=="item.completed" and .item.type=="agent_message") | .item.text''':
-    desc: 'Print only the agent''s messages from the JSON event stream'
+    desc: "Print only the agent's messages from the JSON event stream"
     tags: [ai, codex, headless, json]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#make-output-machine-readable
@@ -3614,7 +3617,7 @@ commands:
       - https://learn.chatgpt.com/docs/non-interactive-mode#resume-a-non-interactive-session
   'codex exec resume <SESSION_ID> "<prompt>"':
     desc: Continue a specific non-interactive session by ID
-    hint: 'Reuses the session''s directory, roots and sandbox'
+    hint: "Reuses the session's directory, roots and sandbox"
     tags: [ai, codex, headless, sessions]
     links:
       - https://learn.chatgpt.com/docs/non-interactive-mode#resume-a-non-interactive-session
@@ -3760,7 +3763,7 @@ commands:
     links:
       - https://learn.chatgpt.com/docs/extend/mcp?surface=cli
   codex mcp get <name> --json:
-    desc: 'Show one MCP server''s configuration as JSON'
+    desc: "Show one MCP server's configuration as JSON"
     tags: [ai, codex, mcp]
     links:
       - https://learn.chatgpt.com/docs/extend/mcp?surface=cli
@@ -3792,7 +3795,7 @@ commands:
     links:
       - https://learn.chatgpt.com/docs/extend/mcp?surface=cli
   codex mcp logout <name>:
-    desc: 'Remove an MCP server''s OAuth credentials'
+    desc: "Remove an MCP server's OAuth credentials"
     tags: [ai, codex, mcp, auth]
     links:
       - https://learn.chatgpt.com/docs/extend/mcp?surface=cli
@@ -3859,7 +3862,7 @@ commands:
     links:
       - https://learn.chatgpt.com/docs/app-server#protocol
   codex app-server --listen unix://:
-    desc: 'Serve the app server on Codex''s default Unix socket'
+    desc: "Serve the app server on Codex's default Unix socket"
     hint: Or unix:///absolute/path.sock
     tags: [ai, codex, app-server]
     links:
@@ -3998,6 +4001,7 @@ commands:
     tags: [ai, codex, cli]
     links:
       - https://learn.chatgpt.com/docs/codex/cli#getting-started
+
   # Codex ACP adapter (codex-acp)
   npx -y @agentclientprotocol/codex-acp:
     desc: Run the Codex ACP adapter as a stdio ACP agent
@@ -4044,3 +4048,21 @@ commands:
     tags: [ai, codex, acp, auth]
     links:
       - https://github.com/agentclientprotocol/codex-acp#authentication
+
+  # Headless agents
+  claude --agent committer -p "Commit the staged changes. Why:…" --allowedTools Bash:
+    desc: Run the Claude Code agent to commit staged changes
+    hint: Uses the committer subagent with Bash allowed
+    tags: [ai, headless, cli, claude]
+  opencode run --auto "Use the committer subagent to commit the staged changes. Why:…":
+    desc: Run the OpenCode agent to commit staged changes
+    hint: Uses the committer subagent automatically
+    tags: [ai, headless, cli, opencode]
+  codex exec --subagents --sandbox workspace-write --add-dir .git "Use the committer subagent to commit the staged changes and wait for its report. Why:…":
+    desc: Run the Codex agent to commit staged changes
+    hint: Uses the committer subagent with workspace-write sandbox
+    tags: [ai, headless, cli, codex]
+  agy --agent committer -p "Commit the staged changes. Why:…":
+    desc: Run the Antigravity agent to commit staged changes
+    hint: Uses the committer subagent with the given prompt
+    tags: [ai, headless, cli, agy]

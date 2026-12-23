@@ -118,6 +118,43 @@ tasks:
   - upstream
   comments:
   - lGfi
+- id: vak1
+  status: Done
+  description: 'Local LLM: install oMLX by hand (xcode-select, license, Metal toolchain, brew bundle the oMLX entries)'
+  priority: High
+  tags:
+  - local-llm
+  - bootstrap
+  comments:
+  - O6aB
+- id: 6R53
+  status: Done
+  description: 'Local LLM: measure oMLX (idle RSS, RSS after TTL, cold and warm latency) against the one-shot mlx provider'
+  priority: Medium
+  tags:
+  - local-llm
+  - research
+  comments:
+  - JvaE
+  - vQQD
+- id: 9d7V
+  status: Todo
+  description: 'GenerateGitCommit: PoC harness regenerating real history; score hook pass rate and type match per option'
+  priority: Medium
+  tags:
+  - commit-msg
+  - research
+  comments:
+  - kv5C
+- id: 3Tfz
+  status: Todo
+  description: 'GenerateGitCommit: design spec for a generic, repo-aware command (linter rules, history shape, same-file exemplars, commit-msg hook check)'
+  priority: Medium
+  tags:
+  - commit-msg
+  - docs
+  comments:
+  - P0Ss
 actors: []
 comments:
 - id: TjEs
@@ -144,4 +181,19 @@ comments:
 - id: lGfi
   text: 'With completers=["shell"], a command with no lig spec completed by zsh''s own completion inserts the match with a trailing backslash: before 6a826ee, ''gca --no-'' + Tab inserted ''--no-verify\''. Reproduce before filing: a command with no spec (lig complete prints 0 suggestions) whose zsh completion offers an option; record the line, zsh''s match (_lig_matches) and lig''s insertion.'
   task_id: f2Yv
+- id: O6aB
+  text: 'Spike: docs/superpowers/research/2026-12-23-local-llm-server-spike.md (Prototype/Testing Notes). Xcode 27.3 and the models are already in place.'
+  task_id: vak1
+- id: JvaE
+  text: 'After the oMLX install. Spike: docs/superpowers/research/2026-12-23-local-llm-server-spike.md'
+  task_id: 6R53
+- id: kv5C
+  text: 'Against the oMLX server. Spike: docs/superpowers/research/2026-12-23-commit-message-tools-spike.md (Follow-up Actions)'
+  task_id: 9d7V
+- id: P0Ss
+  text: 'Spec path: docs/superpowers/specs/2026-12-23-generic-commit-message-design.md. Informed by the PoC.'
+  task_id: 3Tfz
+- id: vQQD
+  text: 'Measured 2026-12-23: warm 4-10x faster than one-shot, TTL frees memory; default guard refuses 3k-token prompts under load. Results in the spike.'
+  task_id: 6R53
 project: dots

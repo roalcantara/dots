@@ -144,11 +144,11 @@ vim.schedule(function()
       -- LSP
       -- ===========================================================================
       ['<D-.>'] = { { n = vim.lsp.buf.code_action, i = vim.lsp.buf.code_action }, 'Code Actions', { cmd = 'LspCodeActions' } },
-      ['<D-M-k>'] = { { n = vim.lsp.buf.hover, i = vim.lsp.buf.hover }, 'Hover information on symbol under the cursor', { cmd = 'LspHover' } },
+      ['<D-M-k>'] = { { n = lsp.hover, i = lsp.hover }, 'Hover information on symbol under the cursor', { cmd = 'LspHover' } },
       ['<D-M-f>'] = { { n = vim.lsp.buf.format, i = vim.lsp.buf.format }, 'Format Document', { cmd = 'LspFormat' } },
       ['<D-S-M-f>'] = { { n = buf.format, i = buf.format }, 'Format Current Selection or buffer', { cmd = 'LspFormatRange', range = true } },
       ['<D-M-CR>'] = { { n = vim.lsp.buf.rename, i = vim.lsp.buf.rename }, 'Rename Symbol', { cmd = 'LspRename' } },
-      ['<C-Space>'] = { { n = vim.lsp.completion.get, i = vim.lsp.completion.get }, 'Trigger LSP Autocompletion', { cmd = 'LspSuggestions' } },
+      ['<C-Space>'] = { { n = lsp.hover }, 'Hover information on symbol under the cursor', { cmd = 'LspHoverDocs' } },
       ['<D-M-Space>'] = { { n = lsp.signature_help, i = lsp.signature_help }, 'Trigger LSP Signature Help', { cmd = 'LspSignatureHelp' } },
       ['<D-d>'] = { { n = pick.diagnostics_buffer, i = pick.diagnostics_buffer, v = pick.diagnostics_buffer }, 'Toggle Problems (Local)', { cmd = 'LspToggleDiagnostics' } },
       ['<D-S-d>'] = { { n = pick.diagnostics, i = pick.diagnostics, v = pick.diagnostics }, 'Toggle Problems (Global)', { cmd = 'LspToggleDiagnosticsGlobal' } },

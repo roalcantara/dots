@@ -62,6 +62,11 @@ bookmarks:
           ```sh
           brew install --cask antigravity
           ```
+  https://github.com/martanne/vis:
+    desc: A modern, legacy-free, and efficient text editor
+    tags: [ide, vim]
+    links:
+      - https://youtu.be/oopWPNA04yI
 cheats:
   Neovim Providers:
     desc: Neovim Providers
