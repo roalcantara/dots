@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #MISE hide=true
 #MISE extends="bootstrap_step"
-#MISE description="Prepare ~/.agents/commands and move app-written configs aside (macOS: VS Code, Karabiner; Linux: nvim, ghostty, git)"
-# A link never replaces a real file or folder, and apps or distros (VS Code, Karabiner-Elements, Omarchy) write real
-# ones on first launch. Move them aside, never delete, so the links apply. Also runs before mise dot apply.
+#MISE description="Prepare ~/.agents/commands, keep pre-clone gh login, and move conflicting dotfiles/configs aside"
+# A link never replaces a real file or folder, and mise --force-dotfiles deletes conflicting targets without backups
+# (Check 1, 2026-12-24). Move conflicting real files/folders aside, never delete, so the links apply safely.
 . "${BASH_SOURCE%/*}/../_lib.sh"
 set -euo pipefail
 
@@ -17,8 +17,37 @@ if [ -L "$commands" ]; then
 fi
 mkdir -p "$commands"
 
+stamp="$(date +%Y%m%d%H%M%S)"
+aside="$HOME/.local/state/dots/pre-install-$stamp"
+
+# Pre-clone GitHub login: copy ~/.config/gh/hosts.yml into config/gh (0600, never overwriting) and move the real
+# ~/.config/gh folder aside so mise's dotfiles phase can link ~/.config/gh -> config/gh.
+gh_cfg="$HOME/.config/gh"
+if [ -d "$DOTS_DIR/config/gh" ] && [ -d "$gh_cfg" ] && [ ! -L "$gh_cfg" ]; then
+  if [ -f "$gh_cfg/hosts.yml" ] && [ ! -e "$DOTS_DIR/config/gh/hosts.yml" ]; then
+    (umask 077 && cp "$gh_cfg/hosts.yml" "$DOTS_DIR/config/gh/hosts.yml")
+    chmod 0600 "$DOTS_DIR/config/gh/hosts.yml"
+  fi
+  mkdir -p "$HOME/.local/state/dots"
+  mv "$gh_cfg" "$HOME/.local/state/dots/pre-install-gh-$stamp"
+  echo "bootstrap: moved ~/.config/gh to ~/.local/state/dots/pre-install-gh-$stamp; dots links it to the repo" >&2
+fi
+
+# Home dotfiles and key dirs: a fresh home has /etc/skel files and may already have ~/.ssh or ~/.gnupg.
+# Move non-empty ones aside instead of using --force-dotfiles (which deletes them without backup).
+for name in .bashrc .profile .zshenv .ssh .gnupg; do
+  path="$HOME/$name"
+  if [ -L "$path" ] || [ ! -e "$path" ]; then continue; fi
+  if [ -d "$path" ] && [ -z "$(ls -A "$path")" ]; then
+    rmdir "$path"
+    continue
+  fi
+  mkdir -p "$aside"
+  mv "$path" "$aside/"
+  echo "bootstrap: moved ~/$name to $aside/$name; dots links it to the repo" >&2
+done
+
 if ! is_macos; then
-  aside="$HOME/.local/state/dots/pre-install-$(date +%Y%m%d%H%M%S)"
   for app in nvim ghostty git; do
     p="$HOME/.config/$app"
     if [ -d "$p" ] && [ ! -L "$p" ]; then
@@ -34,7 +63,6 @@ bootstrap_init
 
 user="${DOTS_VSCODE_USER:-$HOME/Library/Application Support/Code/User}"
 mkdir -p "$user"
-stamp="$(date +%Y%m%d%H%M%S)"
 for p in "$user/settings.json" "$user/keybindings.json" "$user/snippets" "$HOME/.config/karabiner"; do
   if [ -e "$p" ] && [ ! -L "$p" ]; then
     mv "$p" "$p.pre-dots-$stamp"

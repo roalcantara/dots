@@ -13,12 +13,13 @@ age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:ke
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
 history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
-app-files|Prepare ~/.agents/commands and move app-written copies (macOS: VS Code, Karabiner; Linux: nvim, ghostty, git) aside before linking|bootstrap:dotfiles:move-aside
+app-files|Prepare ~/.agents/commands, adopt pre-clone gh login, and move conflicting dotfiles/configs aside before linking|bootstrap:dotfiles:move-aside
 vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
 lig|Cache Lig's zsh integration|bootstrap:lig:zsh
 macos|Apply macOS settings that need the home path and restart Dock, Finder and menu bar|bootstrap:macos:activate
 swiftbar|Point SwiftBar at its plugins folder|bootstrap:macos:swiftbar
+trust|Trust the checkout's config directory for later shells|bootstrap:mise:trust
 git|Git SOPS filters, ~/.gitconfig check, and hk git hooks|bootstrap:git:filters bootstrap:git:home-config bootstrap:git:hooks
 shell|Warm Zsh plugin and completion caches|bootstrap:zsh:warm-caches
 bin|Install the Bun modules config/bin's scripts need|bootstrap:bin:deps
@@ -42,8 +43,8 @@ flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (deskt
 # Runs last on every `mise bootstrap` (after the phase hooks in bootstrap.toml): git's filters and hooks first, then
 # the remaining tools, then the Brewfile reminder.
 [tasks.bootstrap]
-description = "Run the final dots setup parts (git through nvim), then the Brewfile reminder"
-run = "{{ vars.dots_setup }} git shell bin secrets tiling ai nvim"
+description = "Run the final dots setup parts (trust through nvim), then the Brewfile reminder"
+run = "{{ vars.dots_setup }} trust git shell bin secrets tiling ai nvim"
 
 [tasks.dots]
 description = "Set up this machine and back it up"

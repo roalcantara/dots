@@ -210,19 +210,19 @@ Bun spec that runs the step with stubs on `PATH` (pattern: `test/integration/boo
 - Test: `test/integration/bootstrap/move-aside-gh.spec.ts` (create); `move-aside-linux.spec.ts` (update or remove
   with the loop); `mise-trust.spec.ts` (create)
 
-- [ ] **Step 1: Failing specs:** gh: `it("copies a pre-clone login into config/gh, mode 0600")`,
+- [x] **Step 1: Failing specs:** gh: `it("copies a pre-clone login into config/gh, mode 0600")`,
   `it("never overwrites config/gh/hosts.yml")`, `it("moves the real ~/.config/gh aside so the link applies")`,
   `it("leaves a ~/.config/gh link alone")`. trust: `it("trusts the checkout's config")` (stub `mise` logs
   `trust -q <DOTS_DIR>/config`).
-- [ ] **Step 2: Run; expect FAIL.**
-- [ ] **Step 3: Implement** (gh logic from the old `# gh-link:` block in `git show 20be81a5:install`); wire `trust`.
-- [ ] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`, `bootstrap-docs`, `vscode-links`,
+- [x] **Step 2: Run; expect FAIL.**
+- [x] **Step 3: Implement** (gh logic from the old `# gh-link:` block in `git show 20be81a5:install`); wire `trust`.
+- [x] **Step 4: Run; expect PASS** (plus `part-order`, `bootstrap-structure`, `bootstrap-docs`, `vscode-links`,
   `agents-commands`).
-- [ ] **Step 5: Commit**: `feat(bootstrap): Keep the gh login, trust config`.
+- [x] **Step 5: Commit**: `feat(bootstrap): Keep the gh login, trust config`.
 
 **Done when:**
 
-- [ ] New specs pass; the Linux loop is gone only with Task 1's backup result cited in the commit body (else kept).
+- [x] New specs pass; the Linux loop is gone only with Task 1's backup result cited in the commit body (else kept).
 
 ### Task 6: Slim `install` to the hand-over
 
