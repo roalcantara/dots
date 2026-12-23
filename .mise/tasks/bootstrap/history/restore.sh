@@ -19,8 +19,9 @@ if [ -z "$history_url" ]; then
   exit 2
 fi
 
-origin="$(mise dot origin 2> /dev/null || true)"
-current_url="${origin%%[[:space:]]*}"
+# mise dot status lists the connected repository on the line after "Repository" (mise dot origin can report no
+# connection on a machine whose history is connected, so it is not trusted here).
+current_url="$(mise dot status 2> /dev/null | awk '/^Repository/ { getline; print $1; exit }' || true)"
 if [ -n "$current_url" ] && [ "${current_url%.git}" = "${history_url%.git}" ]; then
   exit 0
 fi

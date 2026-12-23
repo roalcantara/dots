@@ -36,8 +36,9 @@ beforeEach(() => {
     [
       "#!/bin/sh",
       `printf '%s\\n' "$*" >> "${log}"`,
-      'if [ "$1" = "dot" ] && [ "$2" = "origin" ] && [ "$#" -eq 2 ]; then',
-      '  printf "%s\\n" "${STUB_ORIGIN:-no setup repository is connected; \`mise dot origin set <url>\` connects one}"',
+      'if [ "$1" = "dot" ] && [ "$2" = "status" ]; then',
+      '  printf "%s\\n" "Tracking" "  ✓ 2 entries"',
+      '  [ -n "${STUB_REPO:-}" ] && printf "%s\\n" "" "Repository" "  ${STUB_REPO}" "  Branch: main · Mode: sync"',
       "  exit 0",
       "fi",
       'if [ "$1" = "dot" ] && [ "$2" = "pull" ] && [ "${STUB_FAIL_PULL:-0}" = "1" ]; then',
@@ -76,7 +77,7 @@ describe("bootstrap:history:restore", () => {
     const r = run();
     expect(r.code, r.err).toBe(0);
     expect(loggedCalls()).toEqual([
-      "dot origin",
+      "dot status",
       `dot origin set ${DEFAULT_URL} --sync fetch-only`,
       "dot pull",
       `dot origin set ${DEFAULT_URL} --sync sync`,
@@ -85,10 +86,16 @@ describe("bootstrap:history:restore", () => {
 
   it("changes nothing when the history is already connected", () => {
     const r = run({
-      STUB_ORIGIN: `${DEFAULT_URL} (branch main) declared in ~/.config/mise/config.local.toml; mode sync`,
+      STUB_REPO: DEFAULT_URL,
     });
     expect(r.code, r.err).toBe(0);
-    expect(loggedCalls()).toEqual(["dot origin"]);
+    expect(loggedCalls()).toEqual(["dot status"]);
+  });
+
+  it("reconnects when another history is connected", () => {
+    const r = run({ STUB_REPO: "https://example.com/other-history.git" });
+    expect(r.code, r.err).toBe(0);
+    expect(loggedCalls()[1]).toBe(`dot origin set ${DEFAULT_URL} --sync fetch-only`);
   });
 
   it("stops before turning sync on when the pull fails", () => {
@@ -96,7 +103,7 @@ describe("bootstrap:history:restore", () => {
     expect(r.code).not.toBe(0);
     const calls = loggedCalls();
     expect(calls).toEqual([
-      "dot origin",
+      "dot status",
       `dot origin set ${DEFAULT_URL} --sync fetch-only`,
       "dot pull",
     ]);
@@ -108,7 +115,7 @@ describe("bootstrap:history:restore", () => {
     const r = run({ DOTS_HISTORY: custom });
     expect(r.code, r.err).toBe(0);
     expect(loggedCalls()).toEqual([
-      "dot origin",
+      "dot status",
       `dot origin set ${custom} --sync fetch-only`,
       "dot pull",
       `dot origin set ${custom} --sync sync`,
