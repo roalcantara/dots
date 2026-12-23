@@ -331,7 +331,9 @@ the PR bootstrap job.
 - [x] **Step 4:** `mise run zsh:verify` → PASS.
 - [x] **Step 5:** Task 7 steps 2, 3 and 5 again on the final tree → PASS.
 - [ ] **Step 6: OWNER CHECKPOINT — stop here.** Ask the owner to push the branch (or to allow you to), then to run
-  on the Omarchy VM, over its failed state:
+  on the Omarchy VM, over its failed state. The VM's checkout is on `main`, and a rerun never switches branches, so
+  switch it first: `git -C ~/.local/share/dots fetch origin fix/install-omarchy && git -C ~/.local/share/dots switch
+  fix/install-omarchy`. Then:
   `curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/fix/install-omarchy/install | DOTS_BRANCH=fix/install-omarchy bash`.
   What the owner should see: one sudo prompt; no `bootstrap.repeat` warning; the run completes;
   `mise bootstrap status --missing` empty in a new shell; `flatpak list` shows the Brewfile's flatpak apps (if not,

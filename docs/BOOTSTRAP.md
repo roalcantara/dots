@@ -199,7 +199,9 @@ mise bootstrap --adopt            # restore the encrypted dots-history repo
 and run the same one-liner again (`curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash`,
 or with `DOTS_BRANCH=<branch>` fetching `install` from that branch). No manual cleanup is needed: a rerun keeps the
 age key, the GitHub login, and any moved-aside files (`~/.local/state/dots/pre-install-*`), and fast-forwards
-`~/.local/share/dots` when the checkout is clean and on `$DOTS_BRANCH`.
+`~/.local/share/dots` when the checkout is clean and on `$DOTS_BRANCH`. A rerun never switches branches: to try
+another branch on a machine that already has the checkout, switch it first
+(`git -C ~/.local/share/dots fetch origin <branch> && git -C ~/.local/share/dots switch <branch>`).
 
 **Add a step.** Create `.mise/tasks/bootstrap/<area>/<step>.sh` with `#!/usr/bin/env bash`, `#MISE hide=true`,
 `#MISE extends="bootstrap_step"`, `#MISE description="…"`, `. "${BASH_SOURCE%/*}/../_lib.sh"`, `set -euo pipefail`,
