@@ -6,11 +6,11 @@
 
 --- @class FormatConventionalCommitOptions
 --- @field max_header? integer Limit for the whole first line (default 50)
---- @field max_body? integer Limit for each body line (default 70)
+--- @field max_body? integer Limit for each body line (default 72)
 --- @field scopes? table<string, integer> How often the repository used each scope
 --- @field paths? string[] Changed file paths, to pick a scope the history does not settle
 
-local DEFAULTS = { max_header = 50, max_body = 70 }
+local DEFAULTS = { max_header = 50, max_body = 72 }
 
 --- Types models emit that this repository spells differently.
 local TYPE_ALIASES = { refactor = 'ref' }

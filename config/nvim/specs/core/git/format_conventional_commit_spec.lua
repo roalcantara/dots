@@ -80,7 +80,8 @@ describe('#core.etc.git.format_conventional_commit', function()
       local result = format(
         'ref(nvim): Improve setup\n\n'
           .. 'Updates configuration files, including adding LM Studio CLI path to PATH, updating Homebrew casks.\n'
-          .. 'Refactors Lua files.\n\n\n'
+          .. 'Refactors Lua files.\n\n\n',
+        { max_body = 70 }
       )
       assert.are.equal(
         'ref(nvim): Improve setup\n\n'
@@ -92,7 +93,7 @@ describe('#core.etc.git.format_conventional_commit', function()
     end)
 
     it('indents the continuation of list items', function()
-      local result = format('feat(bin): Add x\n\n- ' .. string.rep('word ', 16) .. 'end')
+      local result = format('feat(bin): Add x\n\n- ' .. string.rep('word ', 16) .. 'end', { max_body = 70 })
       assert.are.equal('feat(bin): Add x\n\n- ' .. string.rep('word ', 12) .. 'word\n  word word word end', result)
     end)
 

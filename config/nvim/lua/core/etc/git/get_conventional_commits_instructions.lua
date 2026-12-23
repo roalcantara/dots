@@ -8,12 +8,12 @@ local KNOWN_SCOPES = 15
 local rules = [[
 Rules:
 - First line: <type>(<scope>): <Subject>, at most 50 characters in total
-- Types: feat, fix, docs, style, ref, test, revert, chore, ci, build, perf, git
+- Types: feat, fix, docs, style, ref, perf, test, build, ci, chore, revert
 - Scope: exactly one lowercase word for the main area changed, never a list;
   prefer a scope this repository already uses; omit it if no single area fits
 - Subject: imperative mood, capitalized, no period
 - Optionally a blank line and a short body explaining why
-- Body: wrap every line at 70 characters
+- Body: wrap every line at 72 characters
 - If multiple changes exist, cover the primary one in the subject and mention others in the body
 - Return ONLY the commit message: no markdown fences, no explanations, no alternatives]]
 
