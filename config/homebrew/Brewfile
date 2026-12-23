@@ -8,7 +8,8 @@ profile = ENV["HOMEBREW_DOTS_PROFILE"]
 
 # No `tap` lines: brew bundle taps a third-party tap when an entry names it in full (user/tap/name). A `tap` line
 # would tap it in every tier, while that entry's `trusted: true` applies only in its own tier, so brew warns
-# "taps are not trusted" (can1357/tap on desktop, where omp is not listed).
+# "taps are not trusted" (can1357/tap on desktop, where omp is not listed). The one exception, jundot/omlx, keeps its
+# formula in its main repo rather than a homebrew-* one, so it needs the URL; its line sits in the last tier only.
 
 # Everywhere, containers included: the minimal shell set
 brew "zoxide"
@@ -182,6 +183,15 @@ brew "fallow"  # Architecture and dead-code guardrails (kb repo gates)
 brew "container-structure-test" # Validate the structure of your container images
 brew "fselect" # Find files with SQL-like queries
 brew "pandoc" # Swiss-army knife of markup format conversion
+# LOCAL AI: oMLX, a resident MLX model server (docs/superpowers/research/2026-12-23-local-llm-server-spike.md).
+# Its native kernels need full Xcode with the Metal toolchain. Once, after Xcode installs:
+#   sudo xcode-select -s /Applications/Xcode.app && sudo xcodebuild -license accept
+#   xcodebuild -downloadComponent MetalToolchain
+# Entries with args and mas entries install one by one in file order, after the rest: Xcode before oMLX.
+brew "mas" if OS.mac?  # Mac App Store CLI (Xcode below)
+mas "Xcode", id: 497799835 if OS.mac?
+tap "jundot/omlx", "https://github.com/jundot/omlx" if OS.mac?
+brew "jundot/omlx/omlx", args: ["with-custom-kernel"], trusted: true, restart_service: :changed if OS.mac?  # MLX model server on localhost:8000, as a `brew services` service
 # DEVTOOLS: Rust tools
 cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.1.0"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 cargo "toma", source: "https://github.com/roalcantara/toma?tag=v0.2.0"  # toma: plain English to a shell command, on ⌃X⌃X (built from git, needs rust above)
