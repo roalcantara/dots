@@ -130,6 +130,36 @@ case "$HISTORY" in
 esac
 # gh-git-helper: end
 
+# sudo-unlock: begin
+# mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
+# Unlock sudo once on the terminal here and keep the ticket fresh until install exits.
+sudo_tty="${DOTS_TTY:-/dev/tty}"
+sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
+if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+  if (: <"$sudo_tty") 2>/dev/null; then
+    # shellcheck disable=SC2024 # redirect feeds sudo's password prompt, not a command sudo runs
+    if ! sudo -v <"$sudo_tty"; then
+      echo "install: sudo unlock failed; cannot continue without administrator access" >&2
+      exit 2
+    fi
+    sudo_parent_pid="$$"
+    (
+      trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
+      while kill -0 "$sudo_parent_pid" 2>/dev/null; do
+        sleep "$sudo_refresh" &
+        sleep_pid=$!
+        wait "$sleep_pid" 2>/dev/null || exit 0
+        sudo -n -v 2>/dev/null || exit 0
+      done
+    ) </dev/null >/dev/null 2>&1 &
+    sudo_keepalive_pid=$!
+    trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
+  else
+    echo "install: warning: no terminal available to unlock sudo; steps requiring root may fail" >&2
+  fi
+fi
+# sudo-unlock: end
+
 BOOTSTRAP_ARGS=("-E" "$PROFILE" "--yes")
 # Containers only: replace the base image's .bashrc/.profile. On a host, --force-dotfiles would replace a real
 # ~/.ssh or ~/.gnupg folder with a link and delete the keys in it.

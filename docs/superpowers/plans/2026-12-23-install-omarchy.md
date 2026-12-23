@@ -112,7 +112,7 @@ the PR bootstrap job.
 - Produces: block `# sudo-unlock: begin` … `# sudo-unlock: end`. Test seams (env, with defaults): `DOTS_TTY`
   (`/dev/tty`), `DOTS_SUDO_REFRESH` (seconds, `60`). Exits `2` when `sudo -v` fails.
 
-- [ ] **Step 1: Write the failing spec.** `<t>/stub/sudo` logs its arguments to `<t>/sudo.log`; `SUDO_NOPASS=1`
+- [x] **Step 1: Write the failing spec.** `<t>/stub/sudo` logs its arguments to `<t>/sudo.log`; `SUDO_NOPASS=1`
   makes `sudo -n true` succeed (else it fails), `SUDO_FAIL=1` makes `sudo -v` fail. `<t>/stub/id` prints `0` only in
   the root test. `DOTS_TTY` is a readable temp file (terminal) or a missing path (no terminal). Tests:
   - `it("skips as root")`: `sudo.log` absent.
@@ -122,20 +122,20 @@ the PR bootstrap job.
   - `it("exits 2 when unlocking fails")`: `SUDO_FAIL=1` → exit `2`, stderr contains `sudo`.
   - `it("warns and continues without a terminal")`: exit `0`, stderr non-empty, no `-v` in `sudo.log`.
   - `it("runs before mise bootstrap --adopt")`: block index < index of `mise bootstrap --adopt`.
-- [ ] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-sudo-unlock`
-- [ ] **Step 3: Implement** the block. Comment the why in two lines (mise lets sudo prompt only when stderr is a
+- [x] **Step 2: Run it; expect FAIL:** `mise run -C test integration bootstrap install-sudo-unlock`
+- [x] **Step 3: Implement** the block. Comment the why in two lines (mise lets sudo prompt only when stderr is a
   terminal; `install` tees stderr into its log). The refresher is a background loop that also ends when `install`'s
   PID is gone; an `EXIT` trap kills it. If `install` already has an `EXIT` trap, chain, do not replace it.
-- [ ] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
-- [ ] **Step 5: Reword the comment** in `.mise/tasks/bootstrap/brew/install.sh:12-13`: the sudo ticket comes from
+- [x] **Step 4: Run it; expect PASS.** shellcheck/shfmt clean.
+- [x] **Step 5: Reword the comment** in `.mise/tasks/bootstrap/brew/install.sh:12-13`: the sudo ticket comes from
   `install`'s unlock, not from apt.
-- [ ] **Step 6: Commit**: `fix(install): Unlock sudo before mise bootstrap`.
+- [x] **Step 6: Commit**: `fix(install): Unlock sudo before mise bootstrap`.
 
 **Done when:**
 
-- [ ] All 6 tests pass, and the refresher test fails if the `EXIT` trap is removed (check once, restore).
-- [ ] With no terminal and no passwordless sudo, `install` still reaches `mise bootstrap` (warning only).
-- [ ] No leftover background process after the spec run: `pgrep -f 'sudo -n -v'` prints nothing.
+- [x] All 6 tests pass, and the refresher test fails if the `EXIT` trap is removed (check once, restore).
+- [x] With no terminal and no passwordless sudo, `install` still reaches `mise bootstrap` (warning only).
+- [x] No leftover background process after the spec run: `pgrep -f 'sudo -n -v'` prints nothing.
 
 ### Task 3: A rerun updates the checkout
 

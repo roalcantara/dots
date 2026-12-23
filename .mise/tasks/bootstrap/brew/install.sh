@@ -9,8 +9,8 @@
 set -euo pipefail
 bootstrap_init
 
-# The installer runs sudo without prompting under NONINTERACTIVE=1, so it needs a sudo ticket already. Linux has
-# one from the apt packages; macOS has no earlier sudo step, so ask here, on the terminal.
+# The installer runs sudo without prompting under NONINTERACTIVE=1, so it needs a sudo ticket already. Running
+# through install provides one from its sudo-unlock step; a standalone `mise bootstrap` asks here, on the terminal.
 if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
   if (: < /dev/tty) 2> /dev/null; then
     echo "Homebrew needs administrator access to create its prefix; enter your password:" >&2
