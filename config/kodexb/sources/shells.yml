@@ -123,25 +123,17 @@ bookmarks:
   https://github.com/jarun/Buku:
     desc: Buku | A powerful command-line bookmark manager
     tags: [shell, zsh]
-  https://github.com/jhspetersson/fselect:
-    desc: Fselect | A command-line tool for quickly finding files using SQL-like queries
-    tags: [shell, zsh]
   https://github.com/nvbn/thefuck:
     desc: The Fuck | Corrects your previous console command
     tags: [shell, zsh]
   https://github.com/geo-fer/deja:
     desc: Deja | Predictive inline suggestions
     tags: [shell, zsh]
-  https://fselect.rocks:
-    desc: Fselect | A command-line tool for quickly finding files using SQL-like queries
-    tags: [shell, zsh]
   https://github.com/turbot/steampipe:
     desc: Steampipe | Query cloud APIs with SQL
     tags: [shell, zsh]
     notes:
       - sh: | #shell
-
-
           # Install Steampipe from the [downloads](https://steampipe.io/downloads) page:
           brew install turbot/tap/steampipe
 
