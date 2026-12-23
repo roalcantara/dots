@@ -94,11 +94,11 @@ run = "{{ vars.dots_setup }} --no-remind apt omarchy age"
 description = "Install Homebrew and every user package, then yabai's scripting addition"
 run = "{{ vars.dots_setup }} --no-remind brew yabai"
 
-# Pre-dotfiles: restore the encrypted history (desktop, fetch-only first), prepare ~/.agents/commands, and move
-# conflicting app-written files aside before linking. Runs before mise dot apply.
+# Pre-dotfiles: prepare ~/.agents/commands and move conflicting app-written files aside, then restore the encrypted
+# history (desktop, fetch-only first): its setup needs ~/.agents/commands, or mise marks every file a conflict.
 [bootstrap.hooks.pre-dotfiles]
-description = "Restore private dotfile history, prepare ~/.agents/commands, and move conflicting files aside"
-run = "{{ vars.dots_setup }} --no-remind history app-files"
+description = "Prepare ~/.agents/commands, move conflicting files aside, then restore private dotfile history"
+run = "{{ vars.dots_setup }} --no-remind app-files history"
 
 # Settings Sync would merge the cloud copy back into the linked files, so `vscode` turns it off for settings,
 # keybindings and snippets, then `bat` builds bat's theme cache and `lig` caches Lig's zsh integration.

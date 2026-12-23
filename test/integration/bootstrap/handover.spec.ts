@@ -79,24 +79,24 @@ describe.skipIf(!MISE)("bootstrap hand-over", () => {
   });
 
   it("-E container gives --profile container", () => {
-    expect(bootstrap(["-E", "container"])).toBe("run dots setup --profile container --no-remind history app-files");
+    expect(bootstrap(["-E", "container"])).toBe("run dots setup --profile container --no-remind app-files history");
   });
 
   it("-E desktop,dev gives only desktop (dev is no longer a profile)", () => {
-    expect(bootstrap(["-E", "desktop,dev"])).toBe("run dots setup --profile desktop --no-remind history app-files");
+    expect(bootstrap(["-E", "desktop,dev"])).toBe("run dots setup --profile desktop --no-remind app-files history");
   });
 
   it("-E desktop,macos gives only desktop (ignores non-profile envs)", () => {
-    expect(bootstrap(["-E", "desktop,macos"])).toBe("run dots setup --profile desktop --no-remind history app-files");
+    expect(bootstrap(["-E", "desktop,macos"])).toBe("run dots setup --profile desktop --no-remind app-files history");
   });
 
   it("miserc env reaches the hook", () => {
     writeFileSync(join(t, "cfg", "miserc.local.toml"), 'env = ["desktop", "dev"]\n');
-    expect(bootstrap([])).toBe("run dots setup --profile desktop --no-remind history app-files");
+    expect(bootstrap([])).toBe("run dots setup --profile desktop --no-remind app-files history");
   });
 
   it("no environment gives no --profile (flag default applies)", () => {
-    expect(bootstrap([])).toBe("run dots setup --no-remind history app-files");
+    expect(bootstrap([])).toBe("run dots setup --no-remind app-files history");
   });
 
   it("every hook skips remind while [tasks.bootstrap] runs remind once at the end", () => {
