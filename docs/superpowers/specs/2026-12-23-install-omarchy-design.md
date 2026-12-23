@@ -81,8 +81,10 @@ A first run on the VM failed in two ways (log of 2026-12-23):
     its own message).
 - **Rerun is the recovery** (marked block `# checkout-update: begin/end`). Today a rerun skips the clone and keeps an
   old checkout, so the fixed `install` would run against the old config. When `~/.local/share/dots` exists:
-  fetch, and fast-forward to `origin/$DOTS_BRANCH` when the work tree is clean and on that branch; otherwise warn
-  (dirty, other branch, or not a fast-forward) and use the checkout as it is. Never reset, stash or discard.
+  fetch, and fast-forward to `origin/<branch>` when the work tree is clean and on that branch; otherwise warn
+  (dirty, other branch, detached, or not a fast-forward) and use the checkout as it is. `<branch>` is
+  `DOTS_BRANCH` when set, else the branch the checkout is on (owner's decision, 2026-12-23: under `curl | bash`
+  `install` cannot tell which branch it was fetched from, and a rerun should keep the branch the owner chose). Never reset, stash or discard.
   Every other step is already safe to repeat (key kept, links re-made, `.bashrc`/`.ssh` moved aside once); the
   builder confirms on the VM that rerunning the one-liner over the failed 2026-12-23 state completes with no
   manual cleanup. If some state does need cleaning, `install` handles it itself, rather than the docs listing

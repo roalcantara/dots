@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
-// On a rerun, install fast-forwards a clean checkout on DOTS_BRANCH and leaves dirty, other-branch, or diverged checkouts alone.
+// On a rerun, install fast-forwards a clean checkout on its branch (DOTS_BRANCH when set, else the branch the checkout
+// is on) and leaves dirty, other-branch, detached, or diverged checkouts alone. A missing checkout is cloned (main).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,11 +33,12 @@ function git(cwd: string, ...args: string[]) {
   return p.stdout.toString().trim();
 }
 
-function advanceOrigin(file: string, content: string, msg: string) {
+function advanceOrigin(file: string, content: string, msg: string, branch = "main") {
+  git(seedDir, "checkout", "-B", branch);
   writeFileSync(join(seedDir, file), content);
   git(seedDir, "add", file);
   git(seedDir, "commit", "-m", msg);
-  git(seedDir, "push", "origin", "main");
+  git(seedDir, "push", "origin", branch);
   return git(seedDir, "rev-parse", "HEAD");
 }
 
@@ -52,15 +54,16 @@ beforeEach(() => {
 
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
-function run(branch = "main") {
+// branch: DOTS_BRANCH, or undefined to leave it unset.
+function run(branch?: string) {
   expect(SNIPPET).not.toBe("");
   const p = Bun.spawnSync(["bash", "-c", `set -euo pipefail\n${SNIPPET}`], {
     env: {
       PATH: "/usr/bin:/bin:/opt/homebrew/bin",
       HOME: t,
       DOTS: dotsDir,
-      BRANCH: branch,
       REPO: originDir,
+      ...(branch === undefined ? {} : { DOTS_BRANCH: branch }),
     },
     stdout: "pipe",
     stderr: "pipe",
@@ -109,6 +112,30 @@ describe("install checkout-update", () => {
     expect(r.code).toBe(0);
     expect(r.err).toContain("install: kept the checkout as it is (");
     expect(git(dotsDir, "branch", "--show-current")).toBe("other");
+    expect(git(dotsDir, "rev-parse", "HEAD")).toBe(before);
+  });
+
+  it("fast-forwards a clean checkout on its own branch when DOTS_BRANCH is unset", () => {
+    advanceOrigin("README.md", "other v1\n", "Other branch", "other");
+    git(t, "clone", "--branch", "other", originDir, dotsDir);
+    const latest = advanceOrigin("README.md", "other v2\n", "Other branch again", "other");
+
+    const r = run();
+    expect(r.code).toBe(0);
+    expect(r.err).toBe("");
+    expect(git(dotsDir, "branch", "--show-current")).toBe("other");
+    expect(git(dotsDir, "rev-parse", "HEAD")).toBe(latest);
+  });
+
+  it("keeps a detached checkout when DOTS_BRANCH is unset", () => {
+    git(t, "clone", "--branch", "main", originDir, dotsDir);
+    git(dotsDir, "checkout", "--detach");
+    const before = git(dotsDir, "rev-parse", "HEAD");
+    advanceOrigin("README.md", "v2\n", "Second commit");
+
+    const r = run();
+    expect(r.code).toBe(0);
+    expect(r.err).toContain("install: kept the checkout as it is (");
     expect(git(dotsDir, "rev-parse", "HEAD")).toBe(before);
   });
 

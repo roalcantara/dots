@@ -17,13 +17,12 @@ curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bas
 
 **If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run the same one-liner again.
 No cleanup is needed: a rerun keeps your age key, GitHub login, and moved-aside files
-(`~/.local/state/dots/pre-install-*`), and fast-forwards `~/.local/share/dots` when the checkout is clean and on
-`DOTS_BRANCH`.
+(`~/.local/state/dots/pre-install-*`), and fast-forwards a clean `~/.local/share/dots` on the branch it is on.
 
 [`install`](install) then:
 
 1. installs `git` (Debian/Ubuntu, if missing) and downloads its own latest `mise` into `~/.local/bin` (never relying on a system `mise`);
-2. clones this repo into `~/.local/share/dots`, or fast-forwards a clean checkout on `DOTS_BRANCH`;
+2. clones this repo into `~/.local/share/dots`, or fast-forwards a clean checkout on its own branch;
 3. asks for the age key (hidden input; keep it in your password manager);
 4. signs `gh` in to GitHub (a browser device flow);
 5. unlocks `sudo` once on the terminal and refreshes the ticket until `install` exits;
@@ -36,7 +35,7 @@ It creates no user and sets no timezone. A second run changes nothing.
 | Variable       | Default                                           |                                                                                       |
 | -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `DOTS_PROFILE` | `desktop`                                         | Which profile to apply (below)                                                        |
-| `DOTS_BRANCH`  | `main`                                            | Branch to clone; a rerun fast-forwards a clean checkout to it (fetch `install` from it too) |
+| `DOTS_BRANCH`  | the checkout's branch, else `main`                | Branch to clone, or to fast-forward on a rerun (fetch `install` from it too)           |
 | `DOTS_REPO`    | `https://github.com/roalcantara/dots.git`         | Repository to clone                                                                   |
 | `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history to restore                                                          |
 | `DOTS_AGE_KEY` | —                                                 | The key itself, for tests; otherwise it is prompted                                   |

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Sets up this machine: mise, the dots checkout, the age key, then mise bootstrap.
 # curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
-# Env: DOTS_BRANCH (main), DOTS_REPO (clone URL), DOTS_HISTORY (the private history origin),
+# Env: DOTS_BRANCH (an existing checkout's own branch, else main), DOTS_REPO (clone URL), DOTS_HISTORY (the private history origin),
 #      DOTS_PROFILE (desktop | container), DOTS_AGE_KEY (the key, for tests; otherwise it is read from the terminal),
 #      MISE_VERSION (vYYYY.M.P, read by the mise installer: a way around a broken release; default: the latest).
 set -euo pipefail
 
 DOTS="$HOME/.local/share/dots"
 KEY="$DOTS/config/age/keys.txt"
-BRANCH="${DOTS_BRANCH:-main}"
 REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
 HISTORY="${DOTS_HISTORY:-https://github.com/roalcantara/dots-history.git}"
 PROFILE="${DOTS_PROFILE:-desktop}"
@@ -55,15 +54,20 @@ fi
 [ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
 # mise-own: end
 # checkout-update: begin
-# Clone when missing; on a rerun, fast-forward a clean checkout on $BRANCH so fixes take effect without manual cleanup.
+# Clone when missing (DOTS_BRANCH, else main). On a rerun, fast-forward a clean checkout on its branch so fixes take
+# effect without manual cleanup: DOTS_BRANCH when set, else the branch the checkout is on (under `curl | bash` the
+# script cannot tell which branch it was fetched from). Never switch branches, reset, stash or discard.
 if [ ! -d "$DOTS/.git" ]; then
-  git clone --branch "$BRANCH" "$REPO" "$DOTS"
-elif ! git -C "$DOTS" fetch --quiet origin "$BRANCH"; then
-  echo "install: kept the checkout as it is (fetch of origin/$BRANCH failed)" >&2
+  git clone --branch "${DOTS_BRANCH:-main}" "$REPO" "$DOTS"
 else
   cur_branch="$(git -C "$DOTS" branch --show-current)"
-  if [ "$cur_branch" != "$BRANCH" ]; then
+  BRANCH="${DOTS_BRANCH:-$cur_branch}"
+  if [ -z "$BRANCH" ]; then
+    echo "install: kept the checkout as it is (detached HEAD; set DOTS_BRANCH to update a branch)" >&2
+  elif [ "$cur_branch" != "$BRANCH" ]; then
     echo "install: kept the checkout as it is (on branch ${cur_branch:-detached}, not $BRANCH)" >&2
+  elif ! git -C "$DOTS" fetch --quiet origin "$BRANCH"; then
+    echo "install: kept the checkout as it is (fetch of origin/$BRANCH failed)" >&2
   elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
     echo "install: kept the checkout as it is (working tree has local changes)" >&2
   elif ! git -C "$DOTS" merge --ff-only --quiet "origin/$BRANCH" 2>/dev/null; then

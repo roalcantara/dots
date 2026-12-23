@@ -8,7 +8,7 @@ does, how the pieces fit, and how to run or debug a single step.
 
 `install` sets up macOS, Debian/Ubuntu, and Arch/Omarchy: it installs `git` (Debian/Ubuntu, if missing), downloads its
 own latest `mise` into `~/.local/bin` (never relying on a system `mise`), clones the repo into `~/.local/share/dots`
-(or fast-forwards a clean checkout on `$DOTS_BRANCH` on a rerun), restores the encrypted secrets, unlocks `sudo` once
+(or, on a rerun, fast-forwards a clean checkout on its own branch), restores the encrypted secrets, unlocks `sudo` once
 on the terminal and keeps the ticket fresh until exit, links `~/.config/mise`, records the profile in
 `config/mise/miserc.local.toml`, and hands over to `mise bootstrap -E <profile>`. Last, it deletes the mise it
 downloaded (`~/.local/bin/mise`) if Homebrew's works.
@@ -197,11 +197,12 @@ mise bootstrap --adopt            # restore the encrypted dots-history repo
 
 **Rerunning install.** If `install` stops partway through, read `~/.local/state/dots/logs/latest.log`, fix the cause,
 and run the same one-liner again (`curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash`,
-or with `DOTS_BRANCH=<branch>` fetching `install` from that branch). No manual cleanup is needed: a rerun keeps the
-age key, the GitHub login, and any moved-aside files (`~/.local/state/dots/pre-install-*`), and fast-forwards
-`~/.local/share/dots` when the checkout is clean and on `$DOTS_BRANCH`. A rerun never switches branches: to try
-another branch on a machine that already has the checkout, switch it first
-(`git -C ~/.local/share/dots fetch origin <branch> && git -C ~/.local/share/dots switch <branch>`).
+or from `…/dots/<branch>/install` to use that branch's `install`). No manual cleanup is needed: a rerun keeps the age
+key, the GitHub login, and any moved-aside files (`~/.local/state/dots/pre-install-*`), and fast-forwards a clean
+`~/.local/share/dots` on the branch it is on (`DOTS_BRANCH`, when set, must match it). A rerun never switches
+branches: to try another branch on a machine that already has the checkout, switch it first
+(`git -C ~/.local/share/dots fetch origin <branch> && git -C ~/.local/share/dots switch <branch>`); `curl | bash`
+gives `install` no way to tell which branch it was fetched from.
 
 **Add a step.** Create `.mise/tasks/bootstrap/<area>/<step>.sh` with `#!/usr/bin/env bash`, `#MISE hide=true`,
 `#MISE extends="bootstrap_step"`, `#MISE description="…"`, `. "${BASH_SOURCE%/*}/../_lib.sh"`, `set -euo pipefail`,
