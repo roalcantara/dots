@@ -155,6 +155,24 @@ tasks:
   - docs
   comments:
   - P0Ss
+- id: VDI7
+  status: Todo
+  description: 'mise history: declare the history-watch service (desktop only) so sync mode really syncs, plus a mise doctor project check for paused sync'
+  priority: High
+  tags:
+  - mise
+  - history
+  comments:
+  - PGMV
+- id: B4Rz
+  status: Todo
+  description: 'SOPS guard: hk pre-commit step rejecting staged filter=sops files that are not SOPS-encrypted; then decide whether the g() wrapper rule can leave AGENTS.md'
+  priority: Medium
+  tags:
+  - sops
+  - git
+  comments:
+  - LWuc
 actors: []
 comments:
 - id: TjEs
@@ -196,4 +214,10 @@ comments:
 - id: vQQD
   text: 'Measured 2026-12-23: warm 4-10x faster than one-shot, TTL frees memory; default guard refuses 3k-token prompts under load. Results in the spike.'
   task_id: 6R53
+- id: PGMV
+  text: 'Mode is sync but no watcher runs: last publish 2026-11-06, latest local checkpoint 2026-12-20. Add [bootstrap.services.mise-history] builtin = "history-watch" for desktop; Homebrew mise shows no desktop notifications, so surface a paused sync in mise doctor project. After the native-install branch is reviewed.'
+  task_id: VDI7
+- id: LWuc
+  text: The wrapper (clean=cat, smudge=cat) stages plaintext for filter=sops paths and writes ciphertext on checkout (verified in a scratch repo, 2026-12-23). Ask the owner why the wrapper was added (likely sandboxes without the age key) before removing it.
+  task_id: B4Rz
 project: dots
