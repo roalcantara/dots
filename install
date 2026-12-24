@@ -128,6 +128,15 @@ env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
   "${BOOTSTRAP_ARGS[@]}" < "$tty_in" || bootstrap_status=$?
 # handover: end
 
+# history-after: begin
+# mise cannot pull the history inside its own bootstrap (bootstrap:history:restore defers), so restore it now, then
+# rerun the parts that need its GPG and SSH keys. A plain `mise run` opens no history operation.
+if [ -z "${bootstrap_status:-}" ] && [ "$PROFILE" != container ]; then
+  (cd "$HOME" && env ${gh_git_env[@]+"${gh_git_env[@]}"} mise run dots setup --profile "$PROFILE" --no-remind \
+    history secrets < "$tty_in") || bootstrap_status=$?
+fi
+# history-after: end
+
 # mise-cleanup: begin
 # The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
 # run, even after a failed bootstrap (else it stays first on PATH). The shims link to the mise that made them.

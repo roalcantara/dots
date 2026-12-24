@@ -153,7 +153,7 @@ describe("install handover", () => {
     expect(INSTALL).not.toContain("--adopt");
     expect(INSTALL).not.toContain("AGE-SECRET-KEY");
     expect(INSTALL).not.toContain("miserc.local.toml");
-    // 120 in the plan; the Omarchy checkout block (review, 2026-12-24) adds about 18, the reboot stop about 9, DOTS_SKIP 3.
-    expect(INSTALL.split("\n").length).toBeLessThanOrEqual(155);
+    // 120 in the plan; the Omarchy checkout block (review, 2026-12-24) adds about 18, the reboot stop about 9, DOTS_SKIP 3, the history restore 9.
+    expect(INSTALL.split("\n").length).toBeLessThanOrEqual(165);
   });
 });
