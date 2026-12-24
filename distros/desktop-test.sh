@@ -54,15 +54,16 @@ echo "== desktop-test: links"; for p in ~/.ssh ~/.config/git ~/.config/nvim ~/.z
 done
 echo "== desktop-test: done $status"'
 
+# MISE_VERSION, when set, is passed to install (the mise that runs the outer bootstrap).
 # DOTS_TEST_KEEP=1 keeps the container (dots-desktop-test) for `docker exec`; remove it after: it holds the secrets.
 if [ "${DOTS_TEST_KEEP:-0}" = 1 ]; then
   docker rm -f dots-desktop-test > /dev/null 2>&1 || true
-  docker run -d --name dots-desktop-test --platform linux/amd64 --user vscode \
+  docker run -d --name dots-desktop-test --platform linux/amd64 --user vscode ${MISE_VERSION:+-e MISE_VERSION} \
     -v "$work:/run/dots:ro" -v "$key:/run/dots-age-key:ro" \
     "$image" bash -c "$inside; sleep infinity" > /dev/null
   docker logs -f dots-desktop-test 2>&1 | awk '{ print } /^== desktop-test: done/ { exit }'
   exit 0
 fi
-docker run --rm --platform linux/amd64 --user vscode \
+docker run --rm --platform linux/amd64 --user vscode ${MISE_VERSION:+-e MISE_VERSION} \
   -v "$work:/run/dots:ro" -v "$key:/run/dots-age-key:ro" \
   "$image" bash -c "$inside; exit \$status"
