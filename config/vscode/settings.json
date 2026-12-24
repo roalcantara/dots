@@ -1224,73 +1224,7 @@
   "cloudcode.project": "evo-staging-361013",
   "chat.editing.alwaysSaveWithGeneratedChanges": true,
   "svg.preview.mode": "img",
-  "gitlens.menus": {
-    "editor": {
-      "blame": true,
-      "clipboard": true,
-      "compare": true,
-      "history": true,
-      "remote": true
-    },
-    "editorGroup": {
-      "blame": true,
-      "compare": true
-    },
-    "editorGutter": {
-      "compare": true,
-      "remote": true,
-      "share": true
-    },
-    "editorTab": {
-      "clipboard": true,
-      "compare": true,
-      "history": true,
-      "remote": true
-    },
-    "explorer": {
-      "clipboard": true,
-      "compare": true,
-      "history": true,
-      "remote": true
-    },
-    "ghpr": {
-      "worktree": true
-    },
-    "scm": {
-      "graph": true
-    },
-    "scmRepositoryInline": {
-      "graph": true,
-      "stash": false
-    },
-    "scmRepository": {
-      "authors": true,
-      "generateCommitMessage": true,
-      "patch": true,
-      "graph": false
-    },
-    "scmGroupInline": {
-      "stash": true
-    },
-    "scmGroup": {
-      "compare": true,
-      "openClose": true,
-      "patch": true,
-      "stash": true
-    },
-    "scmItemInline": {
-      "stash": false
-    },
-    "scmItem": {
-      "clipboard": true,
-      "compare": true,
-      "history": true,
-      "patch": true,
-      "remote": true,
-      "share": true,
-      "stash": true
-    }
-  },
+  "gitlens.menus": false,
   "extensions.trustedPublishers": [
     "aaron-bond",
     "agilelog-org",
@@ -1791,5 +1725,61 @@
       "colors": "css"
     }
   ],
-  "gitlens.graph.details.location": "auto"
+  "gitlens.graph.details.location": "auto",
+  "gitlens.virtualRepositories.enabled": false,
+  "gitlens.ai.enabled": false,
+  "gitlens.launchpad.indicator.enabled": false,
+  "gitlens.launchpad.indicator.polling.enabled": false,
+  "gitlens.launchpad.allowMultiple": false,
+  "gitlens.cloudPatches.enabled": false,
+  "gitlens.views.scm.grouped.views": {
+    "contributors": false,
+    "repositories": false,
+    "remotes": false,
+    "fileHistory": true
+  },
+  "gitlens.views.multiselect": false,
+  "gitlens.views.showCurrentBranchOnTop": false,
+  "gitlens.views.showComparisonContributors": false,
+  "gitlens.views.showRelativeDateMarkers": false,
+  "gitlens.views.commits.pullRequests.showForBranches": false,
+  "gitlens.views.commitDetails.pullRequests.enabled": false,
+  "gitlens.views.commitDetails.autolinks.enhanced": false,
+  "gitlens.views.repositories.includeWorkingTree": true,
+  "gitlens.views.repositories.pullRequests.showForBranches": false,
+  "gitlens.integrations.enabled": false,
+  "gitlens.liveshare.enabled": false,
+  "gitlens.liveshare.allowGuestAccess": false,
+  "gitlens.codeLens.authors.enabled": false,
+  "gitlens.hovers.avatars": false,
+  "gitlens.hovers.autolinks.enabled": false,
+  "gitlens.hovers.autolinks.enhanced": false,
+  "gitlens.hovers.annotations.enabled": false,
+  "gitlens.hovers.annotations.details": false,
+  "gitlens.hovers.annotations.changes": false,
+  "gitlens.blame.heatmap.enabled": false,
+  "gitlens.blame.avatars": false,
+  "gitlens.graph.allowMultiple": false,
+  "gitlens.graph.minimap.enabled": false,
+  "gitlens.graph.minimap.defaultVisibility": "hidden",
+  "gitlens.graph.scrollMarkers.enabled": false,
+  "gitlens.graph.sidebar.enabled": false,
+  "gitlens.graph.branchesVisibility": "smart",
+  "gitlens.graph.dimMergeCommits": true,
+  "gitlens.graph.showAgentAttribution": false,
+  "gitlens.graph.issues.enabled": false,
+  "gitlens.graph.lanes.folding.enabled": false,
+  "gitlens.graph.showWorkingTreeBadge": false,
+  "gitlens.graph.stickyTimeline": false,
+  "gitlens.graph.showWorktreeWipStats": false,
+  "gitlens.graph.timelineSeparators": false,
+  "gitlens.graph.overviewBar.visibility": "never",
+  "gitlens.graph.searchAutocompleteOnFocus": false,
+  "gitlens.launchpad.indicator.label": false,
+  "gitlens.views.commitDetails.autolinks.enabled": false,
+  "gitlens.views.commitDetails.files.layout": "auto",
+  "gitlens.heatmap.locations": [
+    "gutter",
+    "overview"
+  ]
 }
