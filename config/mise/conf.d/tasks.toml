@@ -12,8 +12,8 @@ omarchy|Refresh Omarchy before installing packages and stop if a reboot is requi
 age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:key
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
-history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
 app-files|Prepare ~/.agents/commands, adopt pre-clone gh login, and move conflicting dotfiles/configs aside before linking|bootstrap:dotfiles:move-aside
+history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
 vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
 lig|Cache Lig's zsh integration|bootstrap:lig:zsh
