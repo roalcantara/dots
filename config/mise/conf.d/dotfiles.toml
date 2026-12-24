@@ -123,8 +123,10 @@ variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/keybindings.json" },
 ]
 
+# The repository, not the ~/.config/snippets link: mise refuses a source that is itself a dotfile not linked yet (it
+# does not order entries), and history checks every source the same way, so a fresh machine failed both.
 [dotfiles.vscode-snippets]
-source = "~/.config/snippets"
+source = "~/.local/share/dots/config/snippets"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/snippets" },
