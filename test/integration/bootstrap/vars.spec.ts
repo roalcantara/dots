@@ -146,6 +146,7 @@ describe.skipIf(!MISE)("conf.d/vars.yaml and dots location", () => {
       "~/.claude/CLAUDE.md",
       "vscode-settings",
       "vscode-keybindings",
+      "vscode-snippets",
     ]);
 
     // Check config/mise/config.toml: only trusted_config_paths (which mise does not template-expand) may carry it.
