@@ -12,5 +12,7 @@ git = { os = "linux" }
 ca-certificates = { os = "linux" }
 zsh = { os = "linux" }
 xclip = { os = "linux" }
+# Homebrew unpacks the Linux font casks with the system unzip (desktop test, 2026-12-24: "exited with 127").
+unzip = { os = "linux", env = "desktop" }
 flatpak = { os = "linux", env = "desktop" }
 docker = { os = "linux", env = "desktop", names = { apt = "docker.io" } }
