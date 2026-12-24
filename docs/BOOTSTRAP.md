@@ -245,7 +245,9 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **Why `install` omits `--update` on Omarchy.** Omarchy installs a pacman hook that blocks direct `pacman -Syu`.
   `install` omits `--update` whenever `omarchy` is on `PATH`, and `bootstrap:omarchy:update` runs `omarchy update -y`
   only when `mise bootstrap packages status --missing` reports a missing package — stopping with a reboot-and-continue
-  message if the running kernel's modules were removed or `~/.local/state/omarchy/reboot-required` exists.
+  message if the running kernel's modules were removed or `~/.local/state/omarchy/reboot-required` exists. The step
+  leaves `~/.local/state/dots/reboot-required`; `install` removes it, prints the reboot line last and exits 0, so
+  mise's `ERROR task failed` lines above it are expected.
 - **Why hosts drop `--force-dotfiles`.** On mise 2026.12.15, `mise dot apply --force` and
   `mise bootstrap --force-dotfiles` remove conflicting real files and folders (`rm` / `rm -rf`) without backing them
   up. `install` therefore passes `--force-dotfiles` only for `container`, and `bootstrap:dotfiles:move-aside` moves

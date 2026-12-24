@@ -3,7 +3,7 @@
 // and stops with the reboot-and-continue message if the running kernel's modules were removed or Omarchy
 // wrote its reboot-required marker.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runStep } from "./step";
@@ -124,6 +124,18 @@ describe("bootstrap:omarchy:update", () => {
     const r = run({ STUB_PACKAGES_RC: "1", STUB_REMOVE_KERNEL: "1" });
     expect(r.code).not.toBe(0);
     expect(r.err).toContain(STOP_MSG);
+  });
+
+  it("leaves install's reboot marker when it stops", () => {
+    const r = run({ STUB_PACKAGES_RC: "1", STUB_REMOVE_KERNEL: "1" });
+    expect(r.code).not.toBe(0);
+    expect(existsSync(join(home, ".local", "state", "dots", "reboot-required"))).toBe(true);
+  });
+
+  it("leaves no reboot marker when it continues", () => {
+    const r = run({ STUB_PACKAGES_RC: "1" });
+    expect(r.code, r.err).toBe(0);
+    expect(existsSync(join(home, ".local", "state", "dots", "reboot-required"))).toBe(false);
   });
 
   it("stops with the reboot message when Omarchy marked a reboot", () => {

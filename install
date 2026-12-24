@@ -135,4 +135,13 @@ for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
   fi
 done
 # mise-cleanup: end
+# reboot-stop: begin
+# A step (bootstrap:omarchy:update) stopped on purpose for a reboot: end with what to do next, not mise's errors.
+reboot_marker="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
+if [ -e "$reboot_marker" ]; then
+  rm -f "$reboot_marker"
+  printf '\ninstall: reboot needed: run omarchy-system reboot, then: bash ~/.local/share/dots/install\n' >&2
+  exit 0
+fi
+# reboot-stop: end
 exit "${bootstrap_status:-0}"

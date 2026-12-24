@@ -20,6 +20,9 @@ omarchy update -y
 modules_dir="${DOTS_KERNEL_MODULES:-/usr/lib/modules}"
 reboot_marker="$HOME/.local/state/omarchy/reboot-required"
 if [ ! -d "$modules_dir/$(uname -r)" ] || [ -e "$reboot_marker" ]; then
+  # install reads this marker after mise returns and ends with the reboot line instead of an error.
+  marker="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
+  mkdir -p "${marker%/*}" && : > "$marker"
   echo "Omarchy updated the system and needs a reboot. Reboot, then continue with: bash ~/.local/share/dots/install" >&2
   exit 1
 fi
