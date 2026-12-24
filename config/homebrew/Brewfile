@@ -119,8 +119,8 @@ cask "font-cascadia-code-pl"
 cask "font-caskaydia-mono-nerd-font"
 cask "font-fira-code"
 cask "font-fira-code-nerd-font"
-cask "font-hack-nerd-font"
-cask "font-jetbrains-mono-nerd-font"
+cask "font-hack-nerd-font" if OS.mac?
+cask "font-jetbrains-mono-nerd-font" if OS.mac?
 # Desktop: Linux apps (system-wide; Flathub comes from /etc/flatpak/remotes.d, declared in bootstrap.toml)
 # flatpak "org.chromium.Chromium" unless OS.mac?  # Chromium browser
 flatpak "com.visualstudio.code" unless OS.mac?  # VS Code editor
