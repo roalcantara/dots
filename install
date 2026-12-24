@@ -3,7 +3,8 @@
 # curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
 # Env: DOTS_PROFILE (desktop | container), DOTS_BRANCH (passed as ?ref=), DOTS_REPO (clone URL),
 #      DOTS_HISTORY (private history origin, read by bootstrap:history:restore),
-#      DOTS_AGE_KEY (age key, read by bootstrap:age:key), MISE_VERSION (default: config/mise min_version).
+#      DOTS_AGE_KEY (age key, read by bootstrap:age:key), MISE_VERSION (default: config/mise min_version),
+#      DOTS_SKIP (bootstrap parts to skip on a host, e.g. user,services in a desktop test container).
 set -euo pipefail
 
 DOTS="$HOME/.local/share/dots"
@@ -114,6 +115,8 @@ fi
 # conflicting real folders (Check 1, 2026-12-24); app-files moves them aside instead.
 if [ "$PROFILE" = container ]; then
   BOOTSTRAP_ARGS+=(--force-dotfiles --skip user,services)
+elif [ -n "${DOTS_SKIP:-}" ]; then
+  BOOTSTRAP_ARGS+=(--skip "$DOTS_SKIP")
 fi
 
 # Under `curl | bash` stdin is the script: give mise the terminal so prompts (age key, chsh) can be answered.

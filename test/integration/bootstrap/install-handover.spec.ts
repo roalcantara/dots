@@ -127,6 +127,21 @@ describe("install handover", () => {
     expect(boot).toContain("--force-dotfiles");
   });
 
+  it("passes DOTS_SKIP as --skip on a host, without --force-dotfiles", () => {
+    const r = runHandover({ DOTS_PROFILE: "desktop", DOTS_SKIP: "user,services" });
+    expect(r.code, r.err).toBe(0);
+    const boot = r.calls.find((c) => c.startsWith("bootstrap ")) ?? "";
+    expect(boot).toContain("--skip user,services");
+    expect(boot).not.toContain("--force-dotfiles");
+  });
+
+  it("skips nothing on a host without DOTS_SKIP", () => {
+    const r = runHandover({ DOTS_PROFILE: "desktop" });
+    expect(r.code, r.err).toBe(0);
+    const boot = r.calls.find((c) => c.startsWith("bootstrap ")) ?? "";
+    expect(boot).not.toContain("--skip");
+  });
+
   it("pins MISE_VERSION to min_version", () => {
     expect(CONFIG.min_version).toBeTruthy();
     const match = INSTALL.match(/MISE_VERSION="\$\{MISE_VERSION:-(v[^}]+)\}"/);
@@ -138,7 +153,7 @@ describe("install handover", () => {
     expect(INSTALL).not.toContain("--adopt");
     expect(INSTALL).not.toContain("AGE-SECRET-KEY");
     expect(INSTALL).not.toContain("miserc.local.toml");
-    // 120 in the plan; the Omarchy checkout block (review, 2026-12-24) adds about 18, the reboot stop about 9.
-    expect(INSTALL.split("\n").length).toBeLessThanOrEqual(150);
+    // 120 in the plan; the Omarchy checkout block (review, 2026-12-24) adds about 18, the reboot stop about 9, DOTS_SKIP 3.
+    expect(INSTALL.split("\n").length).toBeLessThanOrEqual(155);
   });
 });
