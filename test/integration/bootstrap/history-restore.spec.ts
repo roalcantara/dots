@@ -41,6 +41,10 @@ beforeEach(() => {
       '  [ -n "${STUB_REPO:-}" ] && printf "%s\\n" "" "Repository" "  ${STUB_REPO}" "  Branch: main · Mode: ${STUB_MODE:-sync}"',
       "  exit 0",
       "fi",
+      'if [ "$1" = "dot" ] && [ -n "${__MISE_HISTORY_OPERATION:-}" ]; then',
+      '  echo "stub: attached to the parent bootstrap operation" >&2',
+      "  exit 1",
+      "fi",
       'if [ "$1" = "dot" ] && [ "$2" = "pull" ] && [ "${STUB_FAIL_PULL:-0}" = "1" ]; then',
       '  echo "stub: pull failed" >&2',
       "  exit 1",
@@ -82,6 +86,12 @@ describe("bootstrap:history:restore", () => {
       "dot pull",
       `dot origin set ${DEFAULT_URL} --sync sync`,
     ]);
+  });
+
+  it("runs mise dot outside the parent bootstrap's operation", () => {
+    const r = run({ __MISE_HISTORY_OPERATION: "00000000-0000-0000-0000-000000000000" });
+    expect(r.code, r.err).toBe(0);
+    expect(loggedCalls()).toContain("dot pull");
   });
 
   it("changes nothing when the history is already connected", () => {

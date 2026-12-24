@@ -9,6 +9,10 @@
 set -euo pipefail
 has_profile desktop || exit 0
 bootstrap_init
+# mise bootstrap exports this so the mise its hooks start attach to its operation and record nothing; `mise dot pull`
+# then has no recovery operation of its own and refuses to apply ("incoming application requires an active recovery
+# operation", mise 2026.12.16 history/scope.rs). The outer bootstrap takes the lock only at its first write.
+unset __MISE_HISTORY_OPERATION
 
 history_url="${DOTS_HISTORY:-${DOTS_HISTORY_DEFAULT:-}}"
 if [ -z "$history_url" ] && [ -r "$DOTS_DIR/config/mise/conf.d/vars.yaml" ]; then
