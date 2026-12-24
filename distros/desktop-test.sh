@@ -26,7 +26,7 @@ chmod 700 "$work"
 mkdir "$work/src"
 git -C "$root" -c filter.sops.smudge=cat -c filter.sops.required=false archive --format=tar HEAD | tar -x -C "$work/src"
 git -C "$work/src" init -q -b main
-git -C "$work/src" add -A
+git -C "$work/src" add -A -f # -f: the host's global gitignore must not drop tracked files
 git -C "$work/src" -c user.name=dots -c user.email=dots@local commit -qm local
 git clone -q --mirror "$history" "$work/history.git"
 (umask 077 && {
