@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 // install restores the dotfile history after `mise bootstrap` returns (mise cannot pull it inside its own run), then
-// reruns the parts that need its keys; never after a failed or stopped bootstrap, never in containers.
+// reruns the parts that need its keys: after a clean bootstrap, and after a failed one once the dotfiles phase linked
+// ~/.ssh; never before that phase, never when a step stopped for a reboot, never in containers.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -23,7 +24,12 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
-function finish(opts: { status?: number; profile?: string; rc?: number; gh?: boolean } = {}) {
+function finish(opts: { status?: number; profile?: string; rc?: number; gh?: boolean; linked?: boolean; reboot?: boolean } = {}) {
+  if (opts.linked) symlinkSync(".config/ssh", join(t, ".ssh"));
+  if (opts.reboot) {
+    mkdirSync(join(t, ".local", "state", "dots"), { recursive: true });
+    writeFileSync(join(t, ".local", "state", "dots", "reboot-required"), "");
+  }
   const pre = [
     "set -euo pipefail",
     `PROFILE=${opts.profile ?? "desktop"}`,
@@ -37,7 +43,7 @@ function finish(opts: { status?: number; profile?: string; rc?: number; gh?: boo
   });
   let calls: string[] = [];
   try { calls = readFileSync(log, "utf8").trim().split("\n").filter(Boolean); } catch {}
-  return { code: p.exitCode, calls };
+  return { code: p.exitCode, calls, err: p.stderr.toString() };
 }
 
 describe("install history-after", () => {
@@ -53,10 +59,33 @@ describe("install history-after", () => {
     expect(r.calls).toEqual([`${t}|run dots setup --profile desktop --no-remind history secrets|2`]);
   });
 
-  it("does nothing after a failed or stopped bootstrap", () => {
+  it("does nothing after a failure before the dotfiles phase (no ~/.ssh link)", () => {
     const r = finish({ status: 1 });
     expect(r.code).toBe(1);
     expect(r.calls).toEqual([]);
+    expect(r.err).toContain("mise run dots setup history secrets");
+  });
+
+  it("restores after a failed bootstrap once ~/.ssh links to ~/.config/ssh, keeping its status", () => {
+    const r = finish({ status: 1, linked: true });
+    expect(r.code).toBe(1);
+    expect(r.calls).toEqual([`${t}|run dots setup --profile desktop --no-remind history secrets|`]);
+    expect(r.err).toContain("bash ~/.local/share/dots/install");
+    expect(r.err).not.toContain("mise run dots setup history secrets");
+  });
+
+  it("keeps the bootstrap's status when the restore also fails", () => {
+    expect(finish({ status: 1, linked: true, rc: 3 }).code).toBe(1);
+  });
+
+  it("does nothing and prints nothing when a step stopped for a reboot", () => {
+    const r = finish({ status: 1, linked: true, reboot: true });
+    expect(r.calls).toEqual([]);
+    expect(r.err).toBe("");
+  });
+
+  it("prints nothing after a clean run", () => {
+    expect(finish().err).toBe("");
   });
 
   it("does nothing in the container profile", () => {

@@ -125,7 +125,7 @@ does, when it skips, and whether it can ask for input.
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
 | `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.ssh`, `~/.gnupg` (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on macOS, moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated | — | no |
-| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run | `mise dot status` lists the history URL in `sync` mode | no |
+| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run, also after a failed one once `~/.ssh` is linked | `mise dot status` lists the history URL in `sync` mode | no |
 | `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |
 | `lig` | `bootstrap:lig:zsh` | post-dotfiles | all with Lig | `mise run zsh:lig` | — | no |
@@ -242,6 +242,9 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `__MISE_HISTORY_OPERATION`, so `mise dot pull` has no recovery operation of its own ("incoming application requires
   an active recovery operation"), and without it waits on the run's history lock. The step defers there, and
   `install` runs `mise run dots setup history secrets` once the run returns (`distros/desktop-test.sh` proves it).
+  It also does after a failed run once the dotfiles phase linked `~/.ssh`, so one failed optional step does not cost
+  the SSH and GPG keys (it did on Omarchy, 2026-12-26, when the Neovim step failed); it skips a reboot stop, keeps
+  the first failure's exit status, and prints what to rerun.
 - **What keeps the history in sync.** `[bootstrap.services.mise-history]` (`builtin = "history-watch"`, in
   `config/mise/config.toml`) runs `mise dot watch` as a LaunchAgent (macOS) or systemd user unit (Linux): it saves
   tracked files as they change and, in `sync` mode, pushes after a save and fetches on an interval. Containers skip

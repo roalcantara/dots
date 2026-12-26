@@ -55,18 +55,18 @@ the spec under that heading (commit with the task).
 
 Files: `install` (block `history-after`), `test/integration/bootstrap/install-history-after.spec.ts`.
 
-- [ ] Spec first: replace "does nothing after a failed or stopped bootstrap" with
+- [x] Spec first: replace "does nothing after a failed or stopped bootstrap" with
       - "restores after a failed bootstrap once ~/.ssh links to ~/.config/ssh", exit code stays bootstrap's;
       - "does nothing after a failure before the dotfiles phase (no ~/.ssh link)";
       - "prints the commands that finish the run after a failure" (`mise bootstrap --only task`, and
         `mise run dots setup history secrets` when the restore did not run).
-- [ ] Run it: the new cases fail.
-- [ ] Change the block: condition `[ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.ssh")" = .config/ssh ]`
+- [x] Run it: the new cases fail.
+- [x] Change the block: condition `[ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.ssh")" = .config/ssh ]`
       (match how mise writes the relative link; check with `readlink ~/.ssh` on this machine), keep the first non-zero
       status, print the hints on failure.
-- [ ] `bun test test/integration/bootstrap/install-history-after.spec.ts` passes.
-- [ ] Update `docs/BOOTSTRAP.md` (the `history` row and the install section) to match.
-- [ ] `fix(install): Restore secrets after a partial run`.
+- [x] `bun test test/integration/bootstrap/install-history-after.spec.ts` passes.
+- [x] Update `docs/BOOTSTRAP.md` (the `history` row and the install section) to match.
+- [x] `fix(install): Restore secrets after a partial run`.
 
 ## Task 3: `bootstrap:ssh:agent` on Linux
 
