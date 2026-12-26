@@ -3,7 +3,12 @@
 # Design: commit 5363d1a (docs/superpowers/specs/2026-09-17-zsh-zim-restructure-design.md, in git history only).
 set -euo pipefail
 
-ZSH_BIN="${ZSH_BIN:-/opt/homebrew/bin/zsh}"
+# The zsh on PATH (Homebrew's on macOS, the system's on Linux) unless ZSH_BIN names another.
+ZSH_BIN="${ZSH_BIN:-$(command -v zsh || true)}"
+if [[ -z $ZSH_BIN || ! -x $ZSH_BIN ]]; then
+  echo "zsh-verify: no zsh found; install it or set ZSH_BIN" >&2
+  exit 1
+fi
 OUT="${ZSH_VERIFY_DIR:-${TMPDIR:-/tmp}/zsh-verify}"
 # DOTS_ZDOTDIR compares another config (a worktree's config/zsh); DOTS_ZIM_HOME gives it its own zim home, under $HOME
 # (zim::foreign skips one outside it), so a run never rebuilds the live one.
