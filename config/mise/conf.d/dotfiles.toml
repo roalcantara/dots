@@ -71,8 +71,8 @@ exclude = ["*", ".*"]
 "~/.claude/settings.json" = { source = "~/.local/share/dots/config/claude/settings.json", relative = true }
 # Claude Code user agents: config/claude/agents, generated from config/agents/agents (agents.toml).
 "~/.claude/agents" = { source = "~/.local/share/dots/config/claude/agents", relative = true }
-# ~/.config/ssh and ~/.config/gnupg are real folders: synced encrypted by mise dot history (config.toml). Everything else in ~/.config links into config/; secret files there are SOPS-encrypted (.sops.yaml).
-"~/.ssh" = { source = "~/.config/ssh", relative = true }
+# ~/.config/gnupg is a real folder, synced encrypted by mise dot history (config.toml), and so is ~/.ssh, tracked in place
+# there (no link: [bootstrap.ssh] refuses one). Everything else in ~/.config links into config/; secret files there are SOPS-encrypted (.sops.yaml).
 "~/.gnupg" = { source = "~/.config/gnupg", relative = true }
 # Links each executable file of config/bin; this Mac's links are absolute, so relative is explicitly false
 # (overriding dotfiles.relative_symlinks = true in config.toml).

@@ -121,7 +121,7 @@ flatpak "dev.zed.Zed" if OS.linux?   # a Linux app (Flathub)
 
 ### Secrets
 
-`~/.config/ssh` and `~/.config/gnupg` are tracked, encrypted, in the private `dots-history` repo. Other secrets
+`~/.ssh` (in place) and `~/.config/gnupg` are tracked, encrypted, in the private `dots-history` repo. Other secrets
 live in this repo, SOPS-encrypted on commit (`.sops.yaml`, `.gitattributes`): `config/ssh/keys`,
 `config/gopass/age`, `config/wakatime/.wakatime.cfg`; commit them like any file. The rest come from gopass
 through fnox (`config/fnox/config.toml`). After changing ssh or gnupg, `mise dot save` records a checkpoint and
@@ -235,7 +235,7 @@ mise bootstrap                                # apply, with the profile recorded
 mise bootstrap -E container                   # apply with this profile instead
 mise bootstrap --only <part> | --skip <part>  # some parts only (packages, dotfiles, tools, …)
 
-# ── mise dot: the encrypted history of ~/.config/ssh and ~/.config/gnupg ──────────────────────────
+# ── mise dot: the encrypted history of ~/.ssh and ~/.config/gnupg ────────────────────────────────
 mise dot status                               # tracked files, unsaved changes, last push
 mise dot diff                                 # what `mise dot apply` would change
 mise dot apply                                # link, copy and render the [dotfiles] entries

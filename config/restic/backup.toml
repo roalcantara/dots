@@ -17,7 +17,7 @@ paths = [
   "~/Private",
   "~/Pictures",
   "~/Work",
-  # XDG config and app data (dots links are stored as links; ~/.config/ssh and gnupg are real folders)
+  # XDG config and app data (dots links are stored as links; ~/.config/gnupg is a real folder)
   "~/.config",
   "~/.local/state/zsh",
   "~/.local/share/gopass",
@@ -29,7 +29,8 @@ paths = [
   "~/.gitconfig",
   "~/.bash_history",
   "~/.zsh_history",
-  # Credentials and keys (restic encrypts the repository)
+  # Credentials and keys (restic encrypts the repository). ~/.ssh is a real folder, tracked in place by mise dot.
+  "~/.ssh",
   "~/.aws",
   "~/.claude.json",
   "~/.codex/auth.json",

@@ -43,7 +43,7 @@ another copy exists (dots, a git remote, a cloud account). It leaves out what a 
 | Backed up                                                                                                                                                                     | Why                                                                                                |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `~/Documents`, `~/Desktop`, `~/Private`, `~/Pictures`, `~/Work`                                                                                                               | Personal files; repos without a remote, uncommitted and unpushed work                              |
-| `~/.config`, small `~/.local/{share,state}` folders (zsh history, gopass store, posting, television, gh)                                                                      | XDG config; dots links are stored as links, `~/.config/ssh` and `~/.config/gnupg` are real folders |
+| `~/.config`, small `~/.local/{share,state}` folders (zsh history, gopass store, posting, television, gh)                                                                      | XDG config; dots links are stored as links, `~/.config/gnupg` is a real folder (`~/.ssh` is backed up on its own) |
 | `~/.gitconfig`, shell histories                                                                                                                                               | Real files, not dots links: installers write to them. `~/.zshrc` and `~/.zprofile` are dots links, so what installers append lands in `config/zsh` (review it with git) |
 | Credentials: `~/.aws`, `~/.claude.json`, `~/.codex/auth.json`, Gemini, Docker, gsutil, LocalStack, Streamlit, Serverless, Android keys, `~/Library/Keychains`, AWS VPN Client | Just in case; restic encrypts the repository                                                       |
 | Agents: `~/.claude`, `~/.omp`, `~/.agents`, and the settings of Codex, Gemini, Cursor, Copilot, Kiro and other agent tools                                                    | Memory, sessions, settings, hooks, MCP servers                                                     |
@@ -646,7 +646,7 @@ mise run dots backup audit --stdout                # same report, printed instea
 # Restore (paths are relative to the old home; repeat --include for several)
 mise run dots backup restore --include Documents --dry-run                      # what would be restored, and where
 mise run dots backup restore --include Documents --target /tmp/check            # restore into a scratch folder to inspect
-mise run dots backup restore --include Work --include .config/ssh               # restore into ~ (overwrites same-name files)
+mise run dots backup restore --include Work --include .ssh                      # restore into ~ (overwrites same-name files)
 mise run dots backup restore --snapshot 61d6acf7 --include .aws                 # from a given snapshot (default: latest)
 mise run dots backup restore --from-home /Users/old --include Work              # snapshot without a home: tag (older runs)
 
@@ -673,7 +673,7 @@ works when the user is the same.
 restic snapshots                                    # every snapshot: ID, date, host, tags, paths
 restic snapshots --tag pre-reinstall                # only snapshots with a tag
 restic ls latest | less                             # every file in the newest snapshot
-restic ls latest ~/.config/ssh                      # only one folder
+restic ls latest ~/.ssh                             # only one folder
 restic ls --long latest ~/Documents                 # with permissions, size and date
 restic stats latest                                 # file count and total size of one snapshot
 restic stats --mode raw-data                        # space the repository really uses on the drive (deduplicated, compressed)
@@ -683,7 +683,7 @@ restic find '*.toml' 'keybindings.json'             # which snapshots hold match
 restic find --snapshot latest '*.pem'               # search one snapshot only
 restic diff de6ddca2 latest                         # what changed between two snapshots (+ added, - removed, M modified)
 restic dump latest ~/.zshrc                         # print one file without restoring it
-restic dump latest ~/.config/ssh > ssh.tar          # a folder comes out as a tar archive
+restic dump latest ~/.ssh > ssh.tar                 # a folder comes out as a tar archive
 
 # Restore (prefer mise run dots backup restore, which maps the old home to the new one)
 restic restore latest --target /tmp/r --include ~/Documents       # recreates /tmp/r/Users/<user>/Documents

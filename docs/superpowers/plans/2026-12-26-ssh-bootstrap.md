@@ -91,15 +91,17 @@ Files: `config/mise/config.toml`, `config/mise/conf.d/dotfiles.toml`, `config/mi
 `.mise/tasks/bootstrap/dotfiles/move-aside.sh`, `test/integration/bootstrap/move-aside-home.spec.ts`, docs that name
 `~/.config/ssh` (`grep -rn "config/ssh" README.md docs config/mise`).
 
-- [ ] Spec first: move-aside renames a real `~/.config/ssh` to `~/.ssh` when `~/.ssh` links to it; leaves a real
+- [x] Spec first: move-aside renames a real `~/.config/ssh` to `~/.ssh` when `~/.ssh` links to it; leaves a real
       `~/.ssh` alone; still moves `.bashrc`, `.profile`, `.zshenv`, `.gnupg` aside; second run changes nothing.
-- [ ] Config: track `~/.ssh` (encrypt, same excludes), drop the `~/.config/ssh` track entry and the `~/.ssh` link,
+- [x] Config: track `~/.ssh` (encrypt, same excludes), drop the `~/.config/ssh` track entry and the `~/.ssh` link,
       directory entry `~/.ssh` `0700`.
-- [ ] Migrate here: stop the history watcher, `mise run bootstrap:dotfiles:move-aside`, `mise dot save`, start it.
+- [x] Migrate here: stop the history watcher, `mise run bootstrap:dotfiles:move-aside`, `mise dot save`, start it.
       Check: `~/.ssh` is a real `0700` folder, `mise dot paths` lists `~/.ssh`, `mise dot status` has no conflict,
       signing and `ssh -T git@github.com` work.
-- [ ] Docs: README "Secrets", `docs/BOOTSTRAP.md` (move-aside row), comments.
-- [ ] `feat(ssh): Track ~/.ssh in place`.
+- [x] Docs: README "Secrets", `docs/BOOTSTRAP.md` (move-aside row), `docs/REINSTALL.md`, comments.
+- [x] Found on the way: the restic allowlist covered the keys only through `~/.config`; `~/.ssh` added. `install`'s
+      partial-run check moved from the `~/.ssh` link to the `~/.gnupg` link (still made by the dotfiles phase).
+- [x] `feat(ssh): Track ~/.ssh in place`.
 
 ## Task 4: Doctor check for the signing key
 

@@ -130,11 +130,9 @@ environment = { PATH = "/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:/usr/lo
 
 # Secrets that are not in this repo, synced encrypted to the private origin.
 [dotfiles]
-"~/.config/ssh" = { mode = "track", encrypt = true, exclude = [
-  "S.*",
-  "s.*",
-  "agent",
-] }
+# ~/.ssh in place, not a link: [bootstrap.ssh] needs a real ~/.ssh and a regular ~/.ssh/config.
+# bootstrap:dotfiles:move-aside migrates the old ~/.ssh -> ~/.config/ssh layout. "agent": bootstrap:ssh:agent's link.
+"~/.ssh" = { mode = "track", encrypt = true, exclude = ["S.*", "s.*", "agent"] }
 "~/.config/gnupg" = { mode = "track", encrypt = true, exclude = [
   "S.*",
   ".#lk*",

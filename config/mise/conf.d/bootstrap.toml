@@ -41,8 +41,8 @@ mode = "0700"
 [bootstrap.directories."~/Work"]
 os = "macos"
 
-# Real folders the ~/.ssh and ~/.gnupg links point to; install --secrets fills them.
-[bootstrap.directories."~/.config/ssh"]
+# Real folders the history fills: ~/.ssh (tracked in place) and the one the ~/.gnupg link points to.
+[bootstrap.directories."~/.ssh"]
 mode = "0700"
 
 [bootstrap.directories."~/.config/gnupg"]

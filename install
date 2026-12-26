@@ -130,14 +130,14 @@ env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
 
 # history-after: begin
 # mise cannot pull the history inside its own bootstrap (bootstrap:history:restore defers): restore it, then the parts
-# needing its keys; also after a failure once dotfiles linked ~/.ssh, never after a reboot stop. First failure wins.
+# needing its keys; also after a failure once dotfiles linked ~/.gnupg, never after a reboot stop. First failure wins.
 stopped="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
 if [ "$PROFILE" != container ] && [ ! -e "$stopped" ] &&
-  { [ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.ssh")" = .config/ssh ]; }; then
+  { [ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.gnupg")" = .config/gnupg ]; }; then
   (cd "$HOME" && env ${gh_git_env[@]+"${gh_git_env[@]}"} mise run dots setup --profile "$PROFILE" --no-remind \
     history secrets < "$tty_in") || bootstrap_status="${bootstrap_status:-$?}"
 elif [ -n "${bootstrap_status:-}" ] && [ "$PROFILE" != container ] && [ ! -e "$stopped" ]; then
-  echo "install: keys not restored; once ~/.ssh exists: mise run dots setup history secrets" >&2
+  echo "install: keys not restored; once ~/.gnupg is linked: mise run dots setup history secrets" >&2
 fi
 [ -z "${bootstrap_status:-}" ] || [ -e "$stopped" ] || echo "install: setup failed (exit $bootstrap_status); fix it, then: bash ~/.local/share/dots/install" >&2
 # history-after: end

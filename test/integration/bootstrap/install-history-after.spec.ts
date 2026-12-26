@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // install restores the dotfile history after `mise bootstrap` returns (mise cannot pull it inside its own run), then
 // reruns the parts that need its keys: after a clean bootstrap, and after a failed one once the dotfiles phase linked
-// ~/.ssh; never before that phase, never when a step stopped for a reboot, never in containers.
+// ~/.gnupg; never before that phase, never when a step stopped for a reboot, never in containers.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,7 +25,7 @@ beforeEach(() => {
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
 function finish(opts: { status?: number; profile?: string; rc?: number; gh?: boolean; linked?: boolean; reboot?: boolean } = {}) {
-  if (opts.linked) symlinkSync(".config/ssh", join(t, ".ssh"));
+  if (opts.linked) symlinkSync(".config/gnupg", join(t, ".gnupg"));
   if (opts.reboot) {
     mkdirSync(join(t, ".local", "state", "dots"), { recursive: true });
     writeFileSync(join(t, ".local", "state", "dots", "reboot-required"), "");
@@ -59,14 +59,14 @@ describe("install history-after", () => {
     expect(r.calls).toEqual([`${t}|run dots setup --profile desktop --no-remind history secrets|2`]);
   });
 
-  it("does nothing after a failure before the dotfiles phase (no ~/.ssh link)", () => {
+  it("does nothing after a failure before the dotfiles phase (no ~/.gnupg link)", () => {
     const r = finish({ status: 1 });
     expect(r.code).toBe(1);
     expect(r.calls).toEqual([]);
     expect(r.err).toContain("mise run dots setup history secrets");
   });
 
-  it("restores after a failed bootstrap once ~/.ssh links to ~/.config/ssh, keeping its status", () => {
+  it("restores after a failed bootstrap once ~/.gnupg links to ~/.config/gnupg, keeping its status", () => {
     const r = finish({ status: 1, linked: true });
     expect(r.code).toBe(1);
     expect(r.calls).toEqual([`${t}|run dots setup --profile desktop --no-remind history secrets|`]);
