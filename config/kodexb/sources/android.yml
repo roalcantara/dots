@@ -1,0 +1,257 @@
+bookmarks:
+  https://developer.android.com/tools/adb:
+    desc: adb reference — connecting, files, apps, am, pm, screenshots and recording
+    hint: Append .md to the URL for the Markdown version
+    tags: [cli, doc, android]
+    links:
+      - All command-line tools: https://developer.android.com/tools
+  https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md:
+    desc: adb man page — every option and environment variable
+    hint: Offline equivalent — adb help
+    tags: [cli, doc, android]
+  https://developer.android.com/tools/logcat:
+    desc: logcat reference — filters, output formats and log buffers
+    tags: [cli, doc, logs, android]
+  https://developer.android.com/tools/dumpsys:
+    desc: dumpsys reference — memory, frames, battery and network diagnostics
+    tags: [cli, doc, perf, android]
+  https://developer.android.com/tools/releases/platform-tools:
+    desc: Platform Tools release notes and downloads, adb included
+    tags: [cli, doc, android]
+  https://developer.android.com/studio/run/device:
+    desc: Connect a hardware device over USB or Wi-Fi, with troubleshooting
+    tags: [doc, debug, android]
+  https://developer.android.com/tools/agents/android-cli:
+    desc: Android CLI — install, run and capture the screen without Android Studio
+    tags: [cli, doc, android]
+commands:
+  adb kill-server && adb start-server:
+    desc: Restart the adb server when it hangs or loses the device
+    tags: [cli, debug, android]
+  adb push <FILE> /sdcard/Download/:
+    desc: Copy a file or folder from the computer to the phone
+    hint: Takes several files at once; add -d after adb to force the USB device
+    tags: [cli, files, android]
+  adb pull /sdcard/Download/<FILE> ~/Desktop/:
+    desc: Copy a file or folder from the phone to the computer
+    hint: Add -a to keep the file dates
+    tags: [cli, files, android]
+  adb pull "$(adb shell 'ls -t /sdcard/DCIM/Camera/* | head -1')" ~/Desktop/:
+    desc: Copy the latest photo or video from the phone
+    tags: [cli, files, img, android]
+  adb shell 'ls -lht /sdcard/Download/ | head -20':
+    desc: List the newest downloads on the phone, with sizes
+    tags: [cli, files, android]
+  adb pull -a /sdcard/DCIM/Camera/ ~/Desktop/Photos/:
+    desc: Copy the camera folder from the phone, keeping file dates
+    tags: [cli, files, img, android]
+  adb push --sync <LOCAL_DIR> /sdcard/Documents/:
+    desc: Copy a folder to the phone, skipping files that have not changed
+    hint: Compares timestamps; never deletes files from the phone
+    tags: [cli, files, android]
+  adb shell "find /sdcard -iname '*<TEXT>*' 2>/dev/null":
+    desc: Find files on the phone by name, ignoring case
+    tags: [cli, search, files, android]
+  adb shell "find /sdcard -type f -mtime -1 2>/dev/null":
+    desc: List files changed on the phone in the last 24 hours
+    tags: [cli, search, files, android]
+  adb shell "find /sdcard -type f -size +100M -exec ls -lh {} + 2>/dev/null":
+    desc: List files over 100 MB on the phone with their sizes
+    tags: [cli, search, disk, android]
+  adb shell 'du -sh /sdcard/* 2>/dev/null' | sort -rh:
+    desc: Show what fills the phone's storage, largest folder first
+    tags: [cli, disk, android]
+  adb install -r -g <APK>:
+    desc: Update an app in place, keeping its data and granting its permissions
+    hint: Add -t for a test APK, -d to allow a version downgrade
+    tags: [cli, pkg, android]
+  adb install-multiple <APK_DIR>/*.apk:
+    desc: Install one app that ships as several split APKs
+    tags: [cli, pkg, android]
+  "adb shell pm list packages -3 | cut -d: -f2 | sort":
+    desc: List the package names of the apps you installed
+    hint: -s lists system apps, -d disabled ones
+    tags: [cli, pkg, android]
+  "adb shell pm path <PACKAGE> | cut -d: -f2 | xargs -I{} adb pull {} .":
+    desc: Save an installed app's APK files to the current folder
+    tags: [cli, pkg, android]
+  adb shell pm clear <PACKAGE>:
+    desc: Reset an app to a fresh install
+    hint: Deletes all the app's data, logins included
+    tags: [cli, pkg, android]
+  adb shell pm disable-user --user 0 <PACKAGE>:
+    desc: Turn off a preinstalled app without root
+    hint: Undo with adb shell pm enable <PACKAGE>
+    tags: [cli, pkg, android]
+  adb shell pm grant <PACKAGE> android.permission.<PERMISSION>:
+    desc: Grant a permission to an app without the dialog
+    hint: The app's manifest must declare it; pm revoke takes it back
+    tags: [cli, perms, android]
+  adb shell am force-stop <PACKAGE>:
+    desc: Stop an app and everything it runs
+    hint: am kill only ends processes that are safe to kill
+    tags: [cli, proc, android]
+  adb shell am start -W -S -n <PACKAGE>/<ACTIVITY>:
+    desc: Cold-start an app and time the launch
+    tags: [cli, perf, android]
+  adb shell "am start -a android.intent.action.VIEW -d '<URL>'":
+    desc: Open a URL or deep link on the phone
+    hint: The inner quotes keep & and ? away from the phone's shell
+    tags: [cli, url, android]
+  adb shell pm get-app-links <PACKAGE>:
+    desc: Check whether an app's links are verified, domain by domain
+    hint: Ask for a new check with pm verify-app-links --re-verify <PACKAGE>
+    tags: [cli, url, android]
+  adb exec-out screencap -p > screen.png:
+    desc: Save a screenshot of the phone straight to the computer
+    hint: exec-out keeps the bytes raw, shell can corrupt them
+    tags: [cli, img, android]
+  adb shell screenrecord --time-limit 30 /sdcard/demo.mp4 && adb pull /sdcard/demo.mp4:
+    desc: Record 30 seconds of the phone's screen and fetch the video
+    hint: No audio; 180 seconds at most
+    tags: [cli, video, android]
+  adb reverse tcp:3000 tcp:3000:
+    desc: Let the phone open the computer's dev server at localhost:3000
+    hint: Undo with adb reverse --remove-all
+    tags: [cli, ports, android]
+  adb forward tcp:6100 tcp:7100:
+    desc: Reach port 7100 on the phone through localhost:6100
+    hint: Undo with adb forward --remove-all
+    tags: [cli, ports, android]
+  adb logcat '<TAG>:D' '*:S':
+    desc: Follow the logs of one tag and silence the rest
+    hint: Levels — V, D, I, W, E, F, S; '*:W' alone shows warnings and up from every tag
+    tags: [cli, logs, android]
+  adb logcat -v color --pid=$(adb shell pidof -s <PACKAGE>):
+    desc: Follow the logs of one running app, in color
+    hint: Run it again after the app restarts, since the PID changes
+    tags: [cli, logs, android]
+  adb logcat -b crash -d:
+    desc: Print the recent app crashes and exit
+    tags: [cli, logs, debug, android]
+  adb shell dumpsys meminfo <PACKAGE>:
+    desc: Show how much memory an app uses, by type
+    tags: [cli, memory, perf, android]
+  adb shell dumpsys gfxinfo <PACKAGE> framestats:
+    desc: Show an app's recent frame timings to find jank
+    tags: [cli, perf, android]
+  adb shell dumpsys batterystats --charged <PACKAGE>:
+    desc: Show an app's battery use since the last charge
+    tags: [cli, perf, android]
+  adb shell am kill <PACKAGE>:
+    desc: Kill an app's background processes that are safe to kill
+    hint: Use am force-stop to stop the app completely
+    tags: [cli, proc, android]
+  yes | sdkmanager --licenses && yes | sdkmanager --licenses:
+    desc: Accept all - and not previously accepted - licenses
+    tags: [android]
+cheats:
+  'adb file transfer over USB: push to the phone, pull from it':
+    desc: Set up USB debugging, then copy files and folders both ways
+    hint: /sdcard is the phone's shared storage (same as /storage/emulated/0)
+    tags: [cli, files, android]
+    content:
+      bash: |
+        # Once: enable Developer options > USB debugging on the phone, plug in the cable,
+        # unlock the phone and accept the RSA key dialog
+        adb devices -l                                   # must say "device"
+
+        # Computer -> phone (-d = the USB device, needed only if others are attached)
+        adb -d push ~/Desktop/file.pdf /sdcard/Download/
+        adb -d push ~/Desktop/my_folder /sdcard/Documents/
+        adb -d push --sync ~/Desktop/my_folder /sdcard/Documents/   # only changed files
+
+        # Phone -> computer (-a keeps the file dates)
+        adb -d pull /sdcard/Download/file.pdf ~/Desktop/
+        adb -d pull -a /sdcard/DCIM/Camera/ ~/Desktop/Photos/
+
+        # Spaces: quote once for push and pull, twice for shell
+        adb -d pull "/sdcard/Download/My File.pdf" ~/Desktop/
+        adb -d shell "ls -la '/sdcard/My Folder'"
+
+        # Tidy up on the phone (rm is permanent)
+        adb -d shell mkdir -p /sdcard/Documents/NewFolder
+        adb -d shell mv /sdcard/Download/old.pdf /sdcard/Documents/new.pdf
+        adb -d shell rm /sdcard/Download/unwanted.pdf
+    links:
+      - Copy files: https://developer.android.com/tools/adb#copyfiles
+  'adb over Wi-Fi: pair once, then connect without a cable':
+    desc: Pair a phone by code on Android 11+, or switch a USB one to TCP/IP on older versions
+    hint: Phone and computer must be on the same network
+    tags: [cli, wifi, android]
+    content:
+      bash: |
+        # Android 11+: Developer options > Wireless debugging > Pair using pairing code
+        adb pair <IP>:<PAIRING_PORT>   # asks for the code shown on the phone
+        adb devices -l                 # a paired phone connects by itself
+
+        # Not listed? Use the port on the main Wireless debugging screen (not the pairing port)
+        adb connect <IP>:<PORT>
+
+        # Android 10 and older: start with the USB cable plugged in
+        adb tcpip 5555
+        # unplug, then
+        adb connect <IP>:5555
+    links:
+      - Connect over Wi-Fi: https://developer.android.com/tools/adb#wireless
+  'adb Wi-Fi fails: check server, mDNS, then trace':
+    desc: Find out why a paired phone does not show up over Wi-Fi
+    tags: [cli, wifi, debug, android]
+    content:
+      bash: |
+        # 1. Server: expect version 37.0.0+, mdns_enabled true, mdns_backend LIBADBMDNS
+        adb server-status
+        # mdns_enabled false -> export ADB_MDNS=1
+        # another backend    -> export ADB_MDNS_OPENSCREEN=0
+        adb kill-server && adb start-server   # after changing either
+
+        # 2. Network: with Wireless debugging on, a tls service with the phone's IP must appear
+        adb mdns track-services --proto-text  # Ctrl+C to stop; empty = the network blocks mDNS
+
+        # 3. Trace: restart with tracing, reproduce, then read the log
+        adb kill-server && ADB_TRACE=all adb start-server
+        adb server-status | grep log_absolute_path
+    links:
+      - Resolve wireless issues: https://developer.android.com/tools/adb#wireless-android11-troubleshoot
+  'adb with several devices: pick one with -s or ANDROID_SERIAL':
+    desc: 'Fix "more than one device/emulator" by naming the target'
+    tags: [cli, android]
+    content:
+      bash: |
+        adb devices -l                      # serials, state and model
+
+        adb -s <SERIAL> shell               # one command
+        export ANDROID_SERIAL=<SERIAL>      # the whole session; -s overrides it
+        adb -d shell                        # the only USB device
+        adb -e shell                        # the only emulator (TCP/IP device)
+  'adb shell quoting: quote twice, once per shell':
+    desc: The computer's shell and the phone's shell each strip one level of quotes
+    hint: Works like ssh
+    tags: [cli, shell, android]
+    content:
+      bash: |
+        # Fails: the phone receives ls /sdcard/My Folder
+        adb shell ls "/sdcard/My Folder"
+        # Works: the outer quotes are for the computer, the inner ones for the phone
+        adb shell "ls '/sdcard/My Folder'"
+
+        # Pipes and globs run where they are unquoted
+        adb shell "ls /sdcard/* | wc -l"    # on the phone
+        adb shell "ls /sdcard" | wc -l      # on the computer
+
+        # push and pull take plain paths: quote once
+        adb pull "/sdcard/My Folder" .
+  'adb intents: start screens and send broadcasts with am':
+    desc: The intent options used most with am start and am broadcast
+    tags: [cli, android]
+    content:
+      bash: |
+        # -a action   -d data URI   -t MIME type   -c category   -n package/activity
+        # Extras: --es string   --ez boolean   --ei int   --el long   --ef float   --eu URI
+        adb shell "am start -a android.intent.action.VIEW -d 'https://example.com'"
+        adb shell am start -n com.example.app/.MainActivity --es user ana --ez debug true
+        adb shell am broadcast -a com.example.app.REFRESH --ei count 3
+
+        # am start: -S stops the app first, -W waits and prints timings, -D waits for a debugger
+    links:
+      - Intent arguments: https://developer.android.com/tools/adb#IntentSpec

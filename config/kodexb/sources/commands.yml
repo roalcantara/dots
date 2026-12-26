@@ -1519,13 +1519,6 @@ commands:
   sudo systemsetup -listtimezones:
     desc: List Timezones
     tags: [unix, time]
-  adb shell am kill <PACKAGE>:
-    desc: Kill a running App by PACKAGE
-    tags: [android]
-
-  yes | sdkmanager --licenses && yes | sdkmanager --licenses:
-    desc: Accept all - and not previously accepted - licenses
-    tags: [android]
 
   env | where name== <ENV_VAR>:
     desc: Get a single <ENV_VAR>'s value
