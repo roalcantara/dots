@@ -105,30 +105,12 @@ vim.opt.diffopt:append('linematch:60')       -- Better diff highlighting (smart 
 vim.opt.undodir = paths.stdpaths.ensured.undodir() -- Set undo directory and ensure it exists
 
 -- CLIPBOARD SETTINGS
--- Sync clipboard between OS and Neovim.
---  Schedule the setting after `UiEnter` because it can increase startup-time.
---  Remove this option if you want your OS clipboard to remain independent.
---  See `:help 'clipboard'`
+-- Sync clipboard between OS and Neovim (provider auto-detected:
+-- pbcopy, wl-copy, xclip, xsel, OSC 52 — see `:help clipboard-tool`).
+-- Scheduled because it can increase startup time.
+-- Remove this option if you want your OS clipboard to remain independent.
 vim.schedule(function()
-  if vim.env.SSH_TTY then
-    vim.opt.clipboard = ''
-  elseif vim.fn.executable('xclip') == 1 then -- Try to use xclip first
-    vim.opt.clipboard = {
-      name = 'xclip',
-      copy = { ['+'] = 'xclip -selection clipboard', ['*'] = 'xclip -selection primary' },
-      paste = { ['+'] = 'xclip -selection clipboard -o', ['*'] = 'xclip -selection primary -o' },
-      cache_enabled = 0,
-    }
-  elseif vim.fn.executable('xsel') == 1 then -- Try to use xsel as fallback
-    vim.opt.clipboard = {
-      name = 'xsel',
-      copy = { ['+'] = 'xsel --clipboard --input', ['*'] = 'xsel --primary --input' },
-      paste = { ['+'] = 'xsel --clipboard --output', ['*'] = 'xsel --primary --output' },
-      cache_enabled = 0,
-    }
-  else -- Use system clipboard
-    vim.opt.clipboard:append('unnamedplus')
-  end
+  vim.opt.clipboard = vim.env.SSH_TTY and '' or 'unnamedplus'
 end)
 
 -- GLOBAL LANGUAGE PROVIDERS | https://neovim.io/doc/user/provider.html
