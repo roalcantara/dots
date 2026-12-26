@@ -119,13 +119,13 @@ checks list).
 
 Files: `config/mise/conf.d/bootstrap.toml`, live `~/.ssh/config`.
 
-- [ ] `[bootstrap.ssh.config.github]` and `[bootstrap.ssh.config.bitbucket]` (`hostname`, `identity_file`,
+- [x] `[bootstrap.ssh.config.github]` and `[bootstrap.ssh.config.bitbucket]` (`hostname`, `identity_file`,
       `identities_only = true`), copied from the live file.
-- [ ] Live `~/.ssh/config`: `IgnoreUnknown UseKeychain` first (present already), delete the two entries with a script
+- [x] Live `~/.ssh/config`: `IgnoreUnknown UseKeychain` first (present already), delete the two entries with a script
       that prints nothing else.
-- [ ] `mise bootstrap ssh apply --dry-run` shows only the region; apply; `ssh -G github` resolves `github.com` and the
+- [x] `mise bootstrap ssh apply --dry-run` shows only the region; apply; `ssh -G github` resolves `github.com` and the
       GitHub key; `ssh -T git@github.com` authenticates; `mise dot save`.
-- [ ] `feat(ssh): Declare public Host entries in mise`.
+- [x] `feat(ssh): Declare public Host entries in mise`.
 
 ## Task 6: Gates
 

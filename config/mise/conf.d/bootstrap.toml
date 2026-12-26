@@ -48,6 +48,18 @@ mode = "0700"
 [bootstrap.directories."~/.config/gnupg"]
 mode = "0700"
 
+# Public Host entries, kept by mise in a marked region of ~/.ssh/config (a regular file in the tracked ~/.ssh). The same
+# on every OS, so the synced file never differs per machine. Host * and private hosts stay in your own part of the file.
+[bootstrap.ssh.config.github]
+hostname = "github.com"
+identity_file = "~/.ssh/id_ed25519_github"
+identities_only = true
+
+[bootstrap.ssh.config.bitbucket]
+hostname = "bitbucket.org"
+identity_file = "~/.ssh/id_ed25519_bitbucket_work"
+identities_only = true
+
 # Linux: the systemd user manager gives every login, terminal, GUI app and git hook the agent bootstrap:ssh:agent
 # starts (git signs through SSH_AUTH_SOCK only; it never reads ~/.ssh/config). macOS uses launchd's agent and Keychain.
 [bootstrap.directories."~/.config/environment.d"]
