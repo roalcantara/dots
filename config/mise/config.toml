@@ -119,6 +119,9 @@ identity_files = ["~/.config/age/keys.txt"]
 [settings.github]
 credential_command = "gh auth token"
 
+[settings.ruby]
+compile = false
+
 [history.encryption]
 recipients = ["age17q0hc40w3zukdw47zagn5f0rj72ggcu5ygxxpekpua6x3trp6q0syn9lt4"]
 
@@ -139,3 +142,6 @@ environment = { PATH = "/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:/usr/lo
   "random_seed",
   "*~",
 ] }
+
+[tools]
+ruby = "latest"
