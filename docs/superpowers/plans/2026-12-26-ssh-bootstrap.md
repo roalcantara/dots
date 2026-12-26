@@ -129,7 +129,10 @@ Files: `config/mise/conf.d/bootstrap.toml`, live `~/.ssh/config`.
 
 ## Task 6: Gates
 
-- [ ] `mise run test:specs`, `hk check --all`, `mise doctor project` green.
-- [ ] Bootstrap changed: `mise run build --local --distro debian --tag ssh` and
+- [x] `mise run test:specs`, `hk check --all`, `mise doctor project`. Results (2026-12-26, Omarchy): doctor 5 passed;
+      `hk check --all` green except taplo on the owner's uncommitted `config/mise/config.toml` edit; `test:specs`
+      stops at a BDD scenario that fails on Omarchy (`/usr/bin/usage` 7.3.0 ahead of Homebrew's), so the Bun specs ran
+      directly: 62 failures on HEAD, all also failing on 558184fd (90 there), none new.
+- [ ] (Blocked: no access to the Docker socket here; the owner has the same problem.) Bootstrap changed: `mise run build --local --distro debian --tag ssh` and
       `mise run test --image dots:debian-ssh` pass (and `--distro arch`).
 - [ ] Tell the owner the result, and the `rds-tunnel` `IdentityFile ec2-user` note from the spec.
