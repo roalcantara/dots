@@ -33,22 +33,6 @@ if [ -d "$DOTS_DIR/config/gh" ] && [ -d "$gh_cfg" ] && [ ! -L "$gh_cfg" ]; then
   echo "bootstrap: moved ~/.config/gh to ~/.local/state/dots/pre-install-gh-$stamp; dots links it to the repo" >&2
 fi
 
-# ~/.ssh is tracked in place by the history (config.toml): mise's [bootstrap.ssh] refuses a symlinked ~/.ssh. Migrate
-# the old layout, ~/.ssh linking to a real ~/.config/ssh, with one rename: the new config no longer tracks
-# ~/.config/ssh, so the history records no deletion, and ~/.ssh appears whole.
-old_ssh_layout()
-                {
-  local target
-  [ -L "$HOME/.ssh" ] && [ -d "$HOME/.config/ssh" ] && [ ! -L "$HOME/.config/ssh" ] || return 1
-  target="$(readlink "$HOME/.ssh")"
-  [ "$target" = .config/ssh ] || [ "$target" = "$HOME/.config/ssh" ]
-}
-if old_ssh_layout; then
-  rm "$HOME/.ssh"
-  mv "$HOME/.config/ssh" "$HOME/.ssh"
-  chmod 700 "$HOME/.ssh"
-  echo "bootstrap: moved ~/.config/ssh to ~/.ssh (tracked in place now)" >&2
-fi
 # A connected history means a real ~/.ssh is the tracked folder; before that (a fresh machine) it is foreign.
 history_connected()
                     {

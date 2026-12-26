@@ -108,10 +108,10 @@ group = "root"
 mode = "0644"
 
 # Pre-packages: apt noninteractive (Linux/apt), Omarchy refresh (when installed and a package is missing), then the
-# age key before long package installs.
+# age key before long package installs, then the old ~/.ssh link migrated before the system files phase needs a real one.
 [bootstrap.hooks.pre-packages]
-description = "Configure apt, refresh Omarchy if needed, and ensure the age key is in place"
-run = "{{ vars.dots_setup }} --no-remind apt omarchy age"
+description = "Configure apt, refresh Omarchy if needed, ensure the age key, and migrate an old ~/.ssh link"
+run = "{{ vars.dots_setup }} --no-remind apt omarchy age ssh-layout"
 
 # Homebrew and every user package, then yabai's scripting addition.
 [bootstrap.hooks.post-packages]

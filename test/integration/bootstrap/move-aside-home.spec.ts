@@ -2,8 +2,7 @@
 // Check 1 fallback: mise --force-dotfiles deletes conflicting real files/folders without backing them up, so
 // bootstrap:dotfiles:move-aside moves real ~/.bashrc, ~/.profile, ~/.zshenv, ~/.ssh, and ~/.gnupg aside into
 // ~/.local/state/dots/pre-install-<timestamp>/ (removing empty dirs, leaving symlinks untouched). ~/.ssh is tracked in
-// place by the history: once the history is connected a real ~/.ssh stays, and the old layout (~/.ssh linking to a
-// real ~/.config/ssh) is migrated by renaming the folder.
+// place by the history: once the history is connected a real ~/.ssh stays (bootstrap:ssh:layout migrates the old link).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import {
   existsSync,
@@ -96,34 +95,5 @@ describe("bootstrap:dotfiles:move-aside home dotfiles", () => {
     expect(r.code, r.err).toBe(0);
     expect(readFileSync(join(home, ".ssh", "id_test"), "utf8")).toBe("keep-key\n");
     expect(existsSync(join(home, ".local", "state", "dots"))).toBe(false);
-  });
-
-  it("migrates ~/.ssh linking to a real ~/.config/ssh into a real ~/.ssh", () => {
-    mkdirSync(join(home, ".config", "ssh", "keys"), { recursive: true, mode: 0o700 });
-    writeFileSync(join(home, ".config", "ssh", "keys", "id_test.key"), "keep-key\n");
-    symlinkSync("keys/id_test.key", join(home, ".config", "ssh", "id_test"));
-    symlinkSync(".config/ssh", join(home, ".ssh"));
-
-    for (const uname of ["Linux", "Darwin"] as const) {
-      const r = run(uname, { STUB_REPO: "https://example.com/history.git" });
-      expect(r.code, r.err).toBe(0);
-    }
-    expect(lstatSync(join(home, ".ssh")).isDirectory()).toBe(true);
-    expect(lstatSync(join(home, ".ssh")).mode & 0o777).toBe(0o700);
-    expect(readFileSync(join(home, ".ssh", "id_test"), "utf8")).toBe("keep-key\n");
-    expect(existsSync(join(home, ".config", "ssh"))).toBe(false);
-    expect(existsSync(join(home, ".local", "state", "dots"))).toBe(false);
-  });
-
-  it("leaves a ~/.ssh link to anywhere else alone", () => {
-    mkdirSync(join(home, ".config", "ssh"), { recursive: true });
-    const target = join(t, "elsewhere");
-    mkdirSync(target, { recursive: true });
-    symlinkSync(target, join(home, ".ssh"));
-
-    const r = run("Linux", { STUB_REPO: "https://example.com/history.git" });
-    expect(r.code, r.err).toBe(0);
-    expect(lstatSync(join(home, ".ssh")).isSymbolicLink()).toBe(true);
-    expect(existsSync(join(home, ".config", "ssh"))).toBe(true);
   });
 });

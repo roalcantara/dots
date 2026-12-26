@@ -14,6 +14,7 @@ const PARTS = [
   "apt",
   "omarchy",
   "age",
+  "ssh-layout",
   "brew",
   "yabai",
   "app-files",
@@ -34,7 +35,7 @@ const PARTS = [
 ];
 
 const HOOK_PARTS: Record<string, string> = {
-  "pre-packages": "apt omarchy age",
+  "pre-packages": "apt omarchy age ssh-layout",
   "post-packages": "brew yabai",
   "pre-dotfiles": "app-files history",
   "post-dotfiles": "vscode bat lig",

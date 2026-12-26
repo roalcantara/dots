@@ -35,7 +35,7 @@ global `bootstrap` task call `mise run dots setup` with the parts of their phase
 flowchart TD
   install[install] --> bootstrap["mise bootstrap --from"]
   bootstrap --> pre["system files<br/>(pre-packages)"]
-  pre --> prePkg["pre-packages hook<br/>dots setup apt omarchy age"]
+  pre --> prePkg["pre-packages hook<br/>dots setup apt omarchy age ssh-layout"]
   prePkg --> pkgs[system packages]
   pkgs --> pp["post-packages hook<br/>dots setup brew yabai"]
   pp --> files[system files]
@@ -119,6 +119,7 @@ does, when it skips, and whether it can ask for input.
 | `apt` | `bootstrap:apt:noninteractive` | pre-packages | Linux with apt | Writes `/etc/apt/apt.conf.d/90dots-noninteractive` so unattended dpkg never prompts on changed config files | `skip_if`: `apt-get` missing | no |
 | `omarchy` | `bootstrap:omarchy:update` | pre-packages | Omarchy (Linux) | Runs `omarchy update -y` only when a system package is missing, and stops with a reboot-and-continue message if a reboot is needed | `skip_if`: `omarchy` missing; skips update when no package is missing | no |
 | `age` | `bootstrap:age:key` | pre-packages | desktop | Prompts once on `/dev/tty` (or reads `DOTS_AGE_KEY`) when `config/age/keys.txt` is missing, writes it `0600`, and links `~/.config/age` | `config/age/keys.txt` non-empty | yes (once, when missing) |
+| `ssh-layout` | `bootstrap:ssh:layout` | pre-packages | all | Renames a real `~/.config/ssh` into `~/.ssh` when `~/.ssh` links to it (the old layout): the system files phase refuses a symlinked `~/.ssh` and runs before the pre-dotfiles hook | `~/.ssh` is not a link to `~/.config/ssh` | no |
 | `brew` | `bootstrap:brew:install` | post-packages | all, when brew is missing | Installs Homebrew | `skip_if`: any brew on PATH or in a prefix | yes (sudo) |
 | `brew` | `bootstrap:brew:config-link` | post-packages | all | Links `~/.config/homebrew` into the repo for brew's trust store | `skip_if`: the path exists | no |
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |

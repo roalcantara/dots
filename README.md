@@ -256,8 +256,8 @@ mise tasks ls                                 # every task below, with its descr
 
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots setup [--dry-run]               # every setup part, in order
-mise run dots setup <part>…                   # apt omarchy age brew yabai history app-files vscode bat lig
-                                              # macos swiftbar trust git shell bin secrets tiling ai nvim
+mise run dots setup <part>…                   # apt omarchy age ssh-layout brew yabai app-files history vscode
+                                              # bat lig macos swiftbar trust git shell bin secrets tiling ai nvim
 mise run bootstrap                            # the final parts (trust through nvim), then the Brewfile reminder
 
 # ── mise run dots: back up ────────────────────────────────────────────────────────────────────────

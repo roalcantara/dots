@@ -10,6 +10,7 @@ dots_setup_parts = """
 apt|Configure apt for noninteractive dpkg installs when apt-get is present|bootstrap:apt:noninteractive
 omarchy|Refresh Omarchy before installing packages and stop if a reboot is required|bootstrap:omarchy:update
 age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:key
+ssh-layout|Migrate the old ~/.ssh -> ~/.config/ssh link into a real ~/.ssh before the system files|bootstrap:ssh:layout
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
 app-files|Prepare ~/.agents/commands, adopt pre-clone gh login, and move conflicting dotfiles/configs aside before linking|bootstrap:dotfiles:move-aside

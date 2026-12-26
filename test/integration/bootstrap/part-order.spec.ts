@@ -8,6 +8,7 @@ const PART_ORDER = [
   "apt",
   "omarchy",
   "age",
+  "ssh-layout",
   "brew",
   "yabai",
   // app-files before history: history rejects the incoming setup while a dotfile source (~/.agents/commands) is missing.
@@ -34,6 +35,7 @@ const EXPECTED_STEPS = [
   "bootstrap:apt:noninteractive",
   "bootstrap:omarchy:update",
   "bootstrap:age:key",
+  "bootstrap:ssh:layout",
   "bootstrap:brew:install",
   "bootstrap:brew:config-link",
   "bootstrap:brew:bundle",
