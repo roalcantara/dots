@@ -29,6 +29,11 @@ git -C "$work/src" init -q -b main
 git -C "$work/src" add -A -f # -f: the host's global gitignore must not drop tracked files
 git -C "$work/src" -c user.name=dots -c user.email=dots@local commit -qm local
 git clone -q --mirror "$history" "$work/history.git"
+# Seed main from origin as mise last fetched it, never from this machine's unpublished local commits.
+ref="${DOTS_HISTORY_REF:-refs/remotes/origin/setup}"
+if git -C "$work/history.git" rev-parse -q --verify "$ref" > /dev/null; then
+  git -C "$work/history.git" update-ref refs/heads/main "$ref"
+fi
 (umask 077 && {
                 gh auth token 2> /dev/null || true
 }                                                     > "$work/github_token")
