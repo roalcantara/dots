@@ -56,6 +56,7 @@ const EXPECTED_STEPS = [
   "bootstrap:gopass:keyring",
   "bootstrap:gopass:pass-link",
   "bootstrap:ssh:keychain",
+  "bootstrap:ssh:agent",
   "bootstrap:tiling:checks",
   "bootstrap:borders:build",
   "bootstrap:omlx:models",

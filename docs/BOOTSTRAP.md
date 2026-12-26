@@ -141,6 +141,7 @@ does, when it skips, and whether it can ask for input.
 | `secrets` | `bootstrap:gopass:keyring` | `bootstrap` task | desktop | Warns when the keyring still uses a passphrase or an identity file is missing | — | no |
 | `secrets` | `bootstrap:gopass:pass-link` | `bootstrap` task | desktop | Links `~/.local/bin/pass` to gopass, never replacing a real `pass` | — (idempotent) | no |
 | `secrets` | `bootstrap:ssh:keychain` | `bootstrap` task | desktop, macOS | Loads the GitHub signing key from Keychain, or stores it there | — | yes (SSH passphrase, once) |
+| `secrets` | `bootstrap:ssh:agent` | `bootstrap` task | desktop, Linux | Starts one SSH agent from its systemd user socket (GNOME Keyring's `gcr-ssh-agent` when installed, else OpenSSH's), stops the other, links `~/.ssh/agent` to it (every login gets `SSH_AUTH_SOCK=~/.ssh/agent` from `~/.config/environment.d/50-dots-ssh-agent.conf`, a Linux system file in `bootstrap.toml`), and loads the GitHub signing key when the agent lacks it | the socket enabled and active, the link in place, the key's fingerprint in `ssh-add -l` | yes (SSH passphrase, once; gcr asks in a dialog) |
 | `tiling` | `bootstrap:tiling:checks` | `bootstrap` task | desktop, macOS | Clones the kb Raycast extension, links its commands as `~/.agents/commands/kb`, and prints SIP/yabai hints | — (idempotent) | no |
 | `tiling` | `bootstrap:borders:build` | `bootstrap` task | desktop, macOS | Builds JankyBorders at the pinned commit and restarts its service | `skip_if`: `.rev` matches the pin | no |
 | `ai` | `bootstrap:omlx:models` | `bootstrap` task | desktop, macOS with oMLX | Downloads only the missing models | per-model `config.json` | no |
@@ -314,6 +315,8 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `mise bootstrap --only files,macos-defaults,macos-launchd-agents,task` from a terminal.
 - **The SSH key never reaches the agent.** Check `ssh-add -l`; the passphrase is stored once with
   `ssh-add --apple-use-keychain ~/.ssh/id_ed25519_github`. The `dev.mise.ssh-add` LaunchAgent loads it at login.
+  On Linux, check `SSH_AUTH_SOCK=~/.ssh/agent ssh-add -l` and rerun `mise run bootstrap:ssh:agent`; with
+  `gcr-ssh-agent`, tick "unlock whenever I'm logged in" in its passphrase dialog so it asks only once.
 - **SIP is fully on.** yabai's scripting addition needs it partly off: in Recovery,
   `csrutil enable --without fs --without debug --without nvram`, reboot, run `mise bootstrap` again, reboot. See
   [`docs/TILING.md`](TILING.md).

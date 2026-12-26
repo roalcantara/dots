@@ -71,58 +71,57 @@ Files: `install` (block `history-after`), `test/integration/bootstrap/install-hi
 ## Task 3: `bootstrap:ssh:agent` on Linux
 
 Files: `.mise/tasks/bootstrap/ssh/agent.sh` (new), `config/mise/conf.d/tasks.toml` (`secrets` part),
-`config/mise/conf.d/bootstrap.toml`, `test/integration/bootstrap/ssh-agent.spec.ts` (new), `docs/BOOTSTRAP.md`.
+`config/mise/conf.d/dotfiles.toml` (environment.d entry), `test/integration/bootstrap/ssh-agent.spec.ts` (new),
+`docs/BOOTSTRAP.md`.
 
-- [ ] Spec first, with stub `systemctl`, `ssh-add`, `ssh-keygen` on `PATH` and a fake unit dir
-      (`DOTS_SYSTEMD_USER_DIR`) and runtime dir (`XDG_RUNTIME_DIR`):
-      - exits 0 without calls on macOS (`DOTS_UNAME=Darwin`) and under the container profile;
-      - picks `gcr-ssh-agent.socket` when its unit file exists, else `ssh-agent.socket`; enables it, stops the other;
-      - links `~/.ssh/agent` to `$XDG_RUNTIME_DIR/gcr/ssh` or `$XDG_RUNTIME_DIR/ssh-agent.socket`, replacing only a
-        link, never a real file;
-      - skips `ssh-add` when the key's fingerprint is already listed; without a terminal prints the `ssh-add` command;
-      - a second run makes no changes.
-- [ ] Run it: fails (no step).
-- [ ] Swap the link (spec decision): in `~/.config/ssh`, replace the `config` link by the file it points to and make
-      `keys/config` a link to `../config`; `ssh -G github.com` still exits 0; `mise dot save`.
-- [ ] Write the step, header like `ssh/keychain.sh` (`#MISE hide=true`, `extends="bootstrap_step"`, `raw=true`,
-      `#DOTS artifact=-`), sourcing `_lib.sh`, `has_profile desktop || exit 0`, `bootstrap_init`, `is_macos && exit 0`.
-- [ ] Add `bootstrap:ssh:agent` after `bootstrap:ssh:keychain` in the `secrets` line of `vars.dots_setup_parts`, help
-      text "… SSH Keychain (macOS) or agent (Linux)".
-- [ ] `config/mise/conf.d/bootstrap.toml`: `[bootstrap.ssh.config."*"]` `identity_agent = "~/.ssh/agent"`,
-      `os = ["linux"]`, with a comment pointing at the step.
-- [ ] Spec, `bootstrap-structure.spec.ts`, `part-order.spec.ts`, `dots-setup.spec.ts` pass.
-- [ ] On this machine: `mise run bootstrap:ssh:agent`, then `ssh -T git@github.com` and a signed `git commit --dry-run`
-      equivalent (`echo t | ssh-keygen -Y sign …`) work.
-- [ ] `docs/BOOTSTRAP.md`: add the step's row next to `bootstrap:ssh:keychain`.
-- [ ] `feat(ssh): Start an SSH agent on Linux`.
+- [x] Swap the link (first decision; superseded by Task 3b, harmless: same content).
+- [x] Spec first, with stub `systemctl`, `ssh-add`, `ssh-keygen` (11 cases); it failed without the step.
+- [x] Write the step; shellcheck and shfmt clean; spec passes.
+- [x] Add `bootstrap:ssh:agent` after `bootstrap:ssh:keychain` in the `secrets` part; baseline order and docs specs.
+- [x] Real run here: `gcr-ssh-agent.socket` enabled, `~/.ssh/agent` links to `/run/user/1000/gcr/ssh`.
+- [x] Drop the `IdentityAgent` entry (second decision); write `~/.config/environment.d/50-dots-ssh-agent.conf` as a
+      Linux `[bootstrap.files]` entry plus its directory (`[dotfiles]` has no `os`; mise does not create the parent);
+      systemd's generator yields `SSH_AUTH_SOCK=/home/roalcantara/.ssh/agent`.
+- [x] `docs/BOOTSTRAP.md` row and troubleshooting say `SSH_AUTH_SOCK`, not `IdentityAgent`.
+- [x] `feat(ssh): Start an SSH agent on Linux`.
+
+## Task 3b: Track `~/.ssh` in place
+
+Files: `config/mise/config.toml`, `config/mise/conf.d/dotfiles.toml`, `config/mise/conf.d/bootstrap.toml`,
+`.mise/tasks/bootstrap/dotfiles/move-aside.sh`, `test/integration/bootstrap/move-aside-home.spec.ts`, docs that name
+`~/.config/ssh` (`grep -rn "config/ssh" README.md docs config/mise`).
+
+- [ ] Spec first: move-aside renames a real `~/.config/ssh` to `~/.ssh` when `~/.ssh` links to it; leaves a real
+      `~/.ssh` alone; still moves `.bashrc`, `.profile`, `.zshenv`, `.gnupg` aside; second run changes nothing.
+- [ ] Config: track `~/.ssh` (encrypt, same excludes), drop the `~/.config/ssh` track entry and the `~/.ssh` link,
+      directory entry `~/.ssh` `0700`.
+- [ ] Migrate here: stop the history watcher, `mise run bootstrap:dotfiles:move-aside`, `mise dot save`, start it.
+      Check: `~/.ssh` is a real `0700` folder, `mise dot paths` lists `~/.ssh`, `mise dot status` has no conflict,
+      signing and `ssh -T git@github.com` work.
+- [ ] Docs: README "Secrets", `docs/BOOTSTRAP.md` (move-aside row), comments.
+- [ ] `feat(ssh): Track ~/.ssh in place`.
 
 ## Task 4: Doctor check for the signing key
 
 Files: `.mise/tasks/doctor/ssh-signing.sh` (new), `config/mise/conf.d/tasks.toml` (`[doctor.checks.ssh-signing]`),
 `test/integration/bootstrap/doctor-checks.spec.ts`, `docs/DOCKER.md` (doctor checks list).
 
-- [ ] Spec first (pattern: `doctor-checks.spec.ts`): "does not apply" under the container profile; fails naming
-      `mise run dots setup history secrets` when the signing key file is missing; fails naming `ssh-add` when the agent
-      lacks it; fails when `ssh -G github.com` fails; passes otherwise.
-- [ ] Run it: fails.
-- [ ] Write the task and the check.
-- [ ] Spec passes; `mise doctor project` passes on this machine after Task 3.
+- [ ] Spec first: "does not apply" under the container profile; fails naming `mise run dots setup history secrets`
+      when the signing key file is missing; fails naming `ssh-add` when the agent lacks it; fails when
+      `ssh -G github.com` fails; passes otherwise.
+- [ ] Write the task and the check; spec passes; `mise doctor project` passes here.
 - [ ] `feat(doctor): Check the SSH signing key`.
 
 ## Task 5: Public Host entries in TOML
 
-Files: `config/mise/conf.d/bootstrap.toml`, `config/ssh/keys/config` (encrypted), live `~/.config/ssh/config`.
+Files: `config/mise/conf.d/bootstrap.toml`, live `~/.ssh/config`.
 
-- [ ] Add `[bootstrap.ssh.config.github]` and `[bootstrap.ssh.config.bitbucket]` (`hostname`, `identity_file`,
-      `identities_only = true`), copied from the encrypted file's two entries.
-- [ ] In `config/ssh/keys/config`: insert `IgnoreUnknown UseKeychain` before `Host *`, delete the `github` and
-      `bitbucket` entries. Edit with a script that touches only those lines; do not print the file.
-- [ ] Same edit in `~/.config/ssh/config` (history copy) when it exists.
-- [ ] `ssh -G -F config/ssh/keys/config github.com` exits 0; `mise bootstrap ssh apply --dry-run` shows only the
-      region; apply; `ssh -G github` resolves `github.com` and the GitHub key; `ssh -T git@github.com` authenticates.
-- [ ] `g show :config/ssh/keys/config | head -3` is still SOPS-encrypted after staging (`mise doctor project`'s
-      `sops-encrypted` check passes).
-- [ ] `mise dot save` records the history copy.
+- [ ] `[bootstrap.ssh.config.github]` and `[bootstrap.ssh.config.bitbucket]` (`hostname`, `identity_file`,
+      `identities_only = true`), copied from the live file.
+- [ ] Live `~/.ssh/config`: `IgnoreUnknown UseKeychain` first (present already), delete the two entries with a script
+      that prints nothing else.
+- [ ] `mise bootstrap ssh apply --dry-run` shows only the region; apply; `ssh -G github` resolves `github.com` and the
+      GitHub key; `ssh -T git@github.com` authenticates; `mise dot save`.
 - [ ] `feat(ssh): Declare public Host entries in mise`.
 
 ## Task 6: Gates

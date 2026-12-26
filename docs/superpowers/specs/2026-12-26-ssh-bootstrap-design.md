@@ -114,6 +114,36 @@ desktop profile, outside containers, it fails when:
 link to it, recorded by the history (same content, so macOS gets the layout on its next pull). mise then manages its
 region in that file on both systems. The swap happens in Task 3, before the first `mise bootstrap ssh apply`.
 
+### Second decision: track `~/.ssh` in place (owner, 2026-12-26)
+
+Task 3's real run showed two more things, which replace the link swap above and the `IdentityAgent` entry of part 2:
+
+- `mise bootstrap ssh apply` refuses while `~/.ssh` itself is a symlink (`refusing to replace non-directory path
+  ~/.ssh`; the dry run only warns). Left in, the entry would fail every `mise bootstrap` at its `ssh` part.
+- Git signing never reads the SSH config: `ssh-keygen -Y sign` finds the agent only through `SSH_AUTH_SOCK`.
+
+mise documents no `~/.ssh` layout (mise.jdx.dev and GitHub were unreachable; the binary's help was read). What it does
+document: `[bootstrap.ssh.config]` needs a real `~/.ssh` and a regular `~/.ssh/config`, and history tracks a path "in
+place: the file stays where it is, nothing is copied or linked". So:
+
+1. **Layout.** `[dotfiles]."~/.ssh" = { mode = "track", encrypt = true, exclude = [...] }` replaces both the
+   `"~/.ssh" -> ~/.config/ssh` link (`conf.d/dotfiles.toml`) and the `~/.config/ssh` track entry
+   (`config/mise/config.toml`). `[bootstrap.directories."~/.ssh"]` (`0700`) replaces `"~/.config/ssh"`. `~/.gnupg` is
+   unchanged.
+2. **Migration**, in `bootstrap:dotfiles:move-aside` (pre-dotfiles): when `~/.ssh` is a link to `.config/ssh` and
+   `~/.config/ssh` is a real folder, remove the link and rename the folder to `~/.ssh` (one `mv`, same file system,
+   so `~/.ssh` appears whole). A real `~/.ssh` is no longer moved aside: it is the tracked folder now. Safe because
+   the new config no longer tracks `~/.config/ssh` when the step runs, so the history records no deletion (untracking
+   "does not change the file or its checkpoints"); old versions stay under the old path. The Mac migrates the same way
+   on its next bootstrap; files changed on both machines meanwhile come back as history conflicts to decide.
+3. **Agent.** `bootstrap:ssh:agent` stays. A Linux-only `[dotfiles]` entry with inline `content` writes
+   `~/.config/environment.d/50-dots-ssh-agent.conf` (`SSH_AUTH_SOCK=${HOME}/.ssh/agent`), so the systemd user manager
+   gives every login, terminal, GUI app and git hook the agent. No `IdentityAgent` entry: `~/.ssh/config` is synced
+   between macOS and Linux, and a region that differs per OS would make the machines overwrite each other.
+4. **Part 4** stands, in the live `~/.ssh/config` only: `github` and `bitbucket` move to `[bootstrap.ssh.config]`
+   (the same on every OS), `IgnoreUnknown UseKeychain` goes first. The repo's `config/ssh/keys/config` is a stale,
+   unlinked copy (it has drifted from the history); it is left as it is and flagged to the owner.
+
 ## Left to the builder
 
 - Wording of messages, test seams, and how the step finds the socket path.
