@@ -106,13 +106,14 @@ Files: `config/mise/config.toml`, `config/mise/conf.d/dotfiles.toml`, `config/mi
 ## Task 4: Doctor check for the signing key
 
 Files: `.mise/tasks/doctor/ssh-signing.sh` (new), `config/mise/conf.d/tasks.toml` (`[doctor.checks.ssh-signing]`),
-`test/integration/bootstrap/doctor-checks.spec.ts`, `docs/DOCKER.md` (doctor checks list).
+`test/integration/bootstrap/doctor-checks.spec.ts`, `docs/BOOTSTRAP.md` (troubleshooting; `docs/DOCKER.md` has no
+checks list).
 
-- [ ] Spec first: "does not apply" under the container profile; fails naming `mise run dots setup history secrets`
+- [x] Spec first: "does not apply" under the container profile; fails naming `mise run dots setup history secrets`
       when the signing key file is missing; fails naming `ssh-add` when the agent lacks it; fails when
       `ssh -G github.com` fails; passes otherwise.
-- [ ] Write the task and the check; spec passes; `mise doctor project` passes here.
-- [ ] `feat(doctor): Check the SSH signing key`.
+- [x] Write the task and the check; spec passes; `mise doctor project` passes here.
+- [x] `feat(doctor): Check the SSH signing key`.
 
 ## Task 5: Public Host entries in TOML
 

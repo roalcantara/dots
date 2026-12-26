@@ -317,6 +317,8 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `ssh-add --apple-use-keychain ~/.ssh/id_ed25519_github`. The `dev.mise.ssh-add` LaunchAgent loads it at login.
   On Linux, check `SSH_AUTH_SOCK=~/.ssh/agent ssh-add -l` and rerun `mise run bootstrap:ssh:agent`; with
   `gcr-ssh-agent`, tick "unlock whenever I'm logged in" in its passphrase dialog so it asks only once.
+  `mise doctor project` (`ssh-signing`) reports a missing signing key, a key the agent lacks, and an `~/.ssh/config`
+  that ssh cannot parse.
 - **SIP is fully on.** yabai's scripting addition needs it partly off: in Recovery,
   `csrutil enable --without fs --without debug --without nvram`, reboot, run `mise bootstrap` again, reboot. See
   [`docs/TILING.md`](TILING.md).

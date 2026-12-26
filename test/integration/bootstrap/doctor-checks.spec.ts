@@ -131,4 +131,54 @@ exit 0`,
     expect(fail.code).not.toBe(0);
     expect(fail.err).toContain("secrets/test.key");
   });
+
+  describe("ssh-signing", () => {
+    const FP = "SHA256:signingfp";
+    function signing(opts: { key?: boolean; loaded?: boolean; parses?: boolean } = {}) {
+      setProfile(["desktop"]);
+      const bin = join(t, "bin");
+      writeStub(bin, "ssh", `[ "\${1:-}" = -G ] && exit ${opts.parses === false ? 255 : 0}\nexit 0`);
+      writeStub(bin, "ssh-keygen", `echo "256 ${FP} test (ED25519)"`);
+      writeStub(bin, "ssh-add", opts.loaded === false ? "exit 1" : `echo "256 ${FP} test (ED25519)"`);
+      mkdirSync(join(t, ".ssh"), { recursive: true });
+      if (opts.key !== false) writeFileSync(join(t, ".ssh", "id_test.pub"), "ssh-ed25519 AAAA test\n");
+      writeFileSync(join(t, "gitconfig"), "[gpg]\n  format = ssh\n[user]\n  signingkey = ~/.ssh/id_test.pub\n");
+      return runCheck("doctor:ssh-signing", {
+        PATH: `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+        GIT_CONFIG_GLOBAL: join(t, "gitconfig"),
+        GIT_CONFIG_NOSYSTEM: "1",
+        DOTS_UNAME: "Linux",
+      });
+    }
+
+    it("does not apply under the container profile", () => {
+      setProfile(["container"]);
+      const r = runCheck("doctor:ssh-signing");
+      expect(r.code, r.err).toBe(0);
+      expect(r.out).toContain("does not apply");
+    });
+
+    it("passes when the key is on disk, in the agent, and the config parses", () => {
+      const r = signing();
+      expect(r.code, r.err).toBe(0);
+    });
+
+    it("fails naming the history restore when the signing key is missing", () => {
+      const r = signing({ key: false });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("mise run dots setup history secrets");
+    });
+
+    it("fails naming the agent step when the agent lacks the key", () => {
+      const r = signing({ loaded: false });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("bootstrap:ssh:agent");
+    });
+
+    it("fails when ssh cannot parse its config", () => {
+      const r = signing({ parses: false });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("ssh -G");
+    });
+  });
 });
