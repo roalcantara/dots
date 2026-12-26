@@ -160,6 +160,13 @@ env::paths() {
 env::editor() {
   # Neovim when installed, else vim, else vi. Every variable keeps a value the parent already exported.
   if _has_command nvim; then
+    # Omarchy's session exports EDITOR="omarchy-launch-editor --inline", which opens its own default editor (plain
+    # unless set) and puts a `--` before every argument. The shell wants Neovim, so drop the wrapper and any
+    # variable a parent shell derived from it.
+    local var
+    for var in EDITOR VISUAL SUDO_EDITOR GIT_EDITOR LAUNCH_EDITOR; do
+      [[ ${(P)var} == omarchy-launch-editor* ]] && unset $var
+    done
     export EDITOR=${EDITOR:-"$(command -v nvim)"}
     export VIM_PATH=${VIM_PATH:-$XDG_CONFIG_HOME/nvim}      # Neovim's config folder
     export MYVIMRC=${MYVIMRC:-$VIM_PATH/init.lua}           # Its init file, as :echo $MYVIMRC shows it
@@ -172,7 +179,13 @@ env::editor() {
   fi
   export VISUAL=${VISUAL:-$EDITOR}                            # Full-screen editor that programs prefer over EDITOR
   export SUDO_EDITOR=${SUDO_EDITOR:-$EDITOR}                  # Editor `sudoedit` opens
-  export GIT_EDITOR=${GIT_EDITOR:-"$EDITOR -c 'startinsert'"} # git's commit-message editor, already in insert mode
+  # git's commit-message editor: a vim starts in insert mode; any other editor or wrapper gets $EDITOR as it is.
+  if [[ -z $GIT_EDITOR ]]; then
+    case ${${EDITOR%% *}:t} in
+      nvim | vim | vi) export GIT_EDITOR="$EDITOR -c 'startinsert'" ;;
+      *) export GIT_EDITOR=$EDITOR ;;
+    esac
+  fi
   export LAUNCH_EDITOR=${LAUNCH_EDITOR:-$EDITOR}              # Editor that dev servers open on an error (launch-editor)
   # Line editor in vi mode (viins), which opt/keybindings binds to. zsh would infer it from a "vi" in EDITOR, but only
   # when zle loads, and /etc/zshrc's bindkey calls load it before this function runs: say it, don't infer it.
