@@ -41,16 +41,19 @@ zim::mise_cache() {
   # per-shell temp file and renaming it makes every update all-or-nothing.
   # It also keeps zim-mise's "Regenerated completions" notice off the
   # console, which would otherwise trip p10k's instant-prompt warning.
-  # Steady-state cost: two stat comparisons and one line read, no fork.
+  # Steady-state cost: two stat comparisons and one small file read, no fork.
   [[ -z "$MSYSTEM" ]] || return 0  # zim-mise patches the script itself there
   zim::foreign && return 0
   local mise=${commands[mise]} dir=$ZIM_HOME/modules/zim-mise
   [[ -n $mise && -d $dir ]] || return 0
 
-  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first=
+  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first= script=
   # zim-mise writes the file itself when zimfw installs it, frozen line included: rewrite one that starts with it.
-  [[ -r $act ]] && read -r first < $act
-  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ]]; then
+  [[ -r $act ]] && { read -r first < $act; script=$(<$act); }
+  # The script calls mise by path. install swaps Homebrew's mise for a downloaded one that keeps its release date,
+  # older than the cache, so the mtime alone kept hooks calling the deleted one: rewrite a cache naming another mise.
+  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ||
+    ( $script != *"$mise"* && $script != *"${mise:A}"* ) ]]; then
     # `mise activate zsh` begins with the PATH it ran with, frozen: `export __MISE_ORIG_PATH='…'` (no mise state
     # inherited, as here) or `export PATH='…'`. Dropped: cached, it would give every later shell this one's PATH (a thin
     # one, a temp HOME's, a container build's) instead of the PATH .zprofile built or the shell inherited. The script's
