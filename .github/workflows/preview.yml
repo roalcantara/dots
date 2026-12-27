@@ -54,12 +54,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Lint Debian Dockerfile
-        uses: hadolint/hadolint-action@v2.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: distros/debian/Dockerfile
           config: ./.hadolint.yaml
       - name: Lint Arch Dockerfile
-        uses: hadolint/hadolint-action@v2.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: distros/arch/Dockerfile
           config: ./.hadolint.yaml
