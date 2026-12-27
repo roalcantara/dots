@@ -16,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bas
 ```
 
 **If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run `bash ~/.local/share/dots/install`
-(or the one-liner again). On Omarchy, if a system update needs a reboot, the run stops and tells you to reboot, then:
+(or the one-liner again). On Omarchy, if a system update needs a reboot, the run stops and asks to reboot now (or tells you to), then:
 `continue with: bash ~/.local/share/dots/install`. No cleanup is needed: a rerun keeps your age key, GitHub login,
 and moved-aside files (`~/.local/state/dots/pre-install-*`).
 

@@ -157,7 +157,15 @@ done
 reboot_marker="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
 if [ -e "$reboot_marker" ]; then
   rm -f "$reboot_marker"
-  printf '\ninstall: reboot needed: run omarchy-system reboot, then: bash ~/.local/share/dots/install\n' >&2
+  next='bash ~/.local/share/dots/install'
+  # Ask as `omarchy update` does (gum ships with Omarchy); reboot only on a yes, never without a terminal.
+  reboot_tty="${DOTS_TTY:-/dev/tty}"
+  if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$reboot_tty") 2> /dev/null &&
+    gum confirm "Omarchy updated the system and needs a reboot. Reboot now?" < "$reboot_tty" > "$reboot_tty" 2>&1; then
+    printf '\ninstall: after the reboot, continue with: %s\n' "$next" >&2
+    exec omarchy-system reboot
+  fi
+  printf '\ninstall: reboot needed: run omarchy-system reboot, then: %s\n' "$next" >&2
   exit 0
 fi
 # reboot-stop: end
