@@ -107,13 +107,16 @@ exclude = ["*", ".*"]
 "~/.agents/AGENTS.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }
 "~/.claude/CLAUDE.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }
 
-# VS Code reads its user settings, keybindings and snippets from Application Support on macOS, so link them to
-# the repo; the pre-dotfiles hook below clears the way. Linux machines (the Docker images) have no VS Code.
+# VS Code's user settings, keybindings and snippets, the same on every desktop: Application Support on macOS, and on
+# Linux the config folder of the Flathub app the Brewfile installs. Not ~/.config/Code/User: Omarchy rewrites the colour
+# theme there on each theme change, through the link into this repo. The pre-dotfiles hook clears the way; both paths
+# are also in .mise/tasks/bootstrap/_lib.sh (vscode_user_dir). The Docker images have no VS Code.
 [dotfiles.vscode-settings]
 source = "~/.local/share/dots/config/vscode/settings.json"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/settings.json" },
+  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/settings.json" },
 ]
 
 [dotfiles.vscode-keybindings]
@@ -121,6 +124,7 @@ source = "~/.local/share/dots/config/vscode/keybindings.json"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/keybindings.json" },
+  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/keybindings.json" },
 ]
 
 # The repository, not the ~/.config/snippets link: mise refuses a source that is itself a dotfile not linked yet (it
@@ -130,16 +134,21 @@ source = "~/.local/share/dots/config/snippets"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/snippets" },
+  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/snippets" },
 ]
 
 # Claude Code reads user skills only from ~/.claude/skills; link it to the skills CLI's global folder.
-# macOS only: the images carry no skills (the folder is created below, before the dotfiles step).
+# Desktops only: the images carry no skills (the folder is created below, before the dotfiles step).
 [dotfiles.claude-skills]
 source = "~/.agents/skills"
 relative = true
-variants = [{ os = "macos", target = "~/.claude/skills" }]
+variants = [
+  { os = "macos", target = "~/.claude/skills" },
+  { os = "linux", profile = "desktop", target = "~/.claude/skills" },
+]
 
 # The source of [dotfiles.claude-skills]: mise refuses a link whose source is missing, and `skills:restore`
-# fills ~/.agents/skills only after the dotfiles step, so the files step creates it first.
+# fills ~/.agents/skills only after the dotfiles step, so the files step creates it first (a directory has no profile
+# key, so the images get it empty).
 [bootstrap.directories."~/.agents/skills"]
-os = "macos"
+os = "unix"

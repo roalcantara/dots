@@ -84,14 +84,16 @@ if ! is_macos; then
       echo "bootstrap: moved ~/.config/$app to $aside/$app; dots links it to the repo" >&2
     fi
   done
-  exit 0
+  has_profile desktop || exit 0 # the images have no VS Code
 fi
 
 bootstrap_init
 
-user="${DOTS_VSCODE_USER:-$HOME/Library/Application Support/Code/User}"
+user="${DOTS_VSCODE_USER:-$(vscode_user_dir)}"
 mkdir -p "$user"
-for p in "$user/settings.json" "$user/keybindings.json" "$user/snippets" "$HOME/.config/karabiner"; do
+real=("$user/settings.json" "$user/keybindings.json" "$user/snippets")
+if is_macos; then real+=("$HOME/.config/karabiner"); fi
+for p in "${real[@]}"; do
   if [ -e "$p" ] && [ ! -L "$p" ]; then
     mv "$p" "$p.pre-dots-$stamp"
     echo "bootstrap: moved $p to $p.pre-dots-$stamp; dots links it to the repo" >&2
