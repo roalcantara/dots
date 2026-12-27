@@ -55,9 +55,10 @@ USER $USERNAME
 RUN --mount=type=secret,id=github_token,uid=1000 \
     export GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
     curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPO}/${BRANCH}/install" -o /tmp/dots-install \
+    && curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPO}/${BRANCH}/distros/bootstrap.sh" -o /tmp/dots-bootstrap.sh \
     && DOTS_INSTALL=/tmp/dots-install DOTS_REPO="https://github.com/${GITHUB_REPO}.git" DOTS_BRANCH="$BRANCH" \
-       bash <(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPO}/${BRANCH}/distros/bootstrap.sh") \
-    && rm -f /tmp/dots-install
+       bash /tmp/dots-bootstrap.sh \
+    && rm -f /tmp/dots-install /tmp/dots-bootstrap.sh
 WORKDIR /home/$USERNAME
 SHELL ["/usr/bin/zsh", "-c"]
 ENTRYPOINT ["/usr/bin/zsh", "-il"]

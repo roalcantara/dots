@@ -84,4 +84,12 @@ describe("distros/bootstrap.sh", () => {
       expect(remoteStage).toContain("distros/bootstrap.sh");
     }
   });
+
+  // CI's hadolint (hadolint-action v2.1.0: hadolint 2.9.3) reads a stage's RUN as /bin/sh unless that stage sets SHELL:
+  // it does not follow `FROM base`. Process substitution there is SC3001, a warning that fails the lint job.
+  it("both Dockerfiles' RUN lines use no bash-only process substitution", () => {
+    for (const df of [DEBIAN_DOCKERFILE, ARCH_DOCKERFILE]) {
+      expect(readFileSync(df, "utf8")).not.toMatch(/<\(/);
+    }
+  });
 });
