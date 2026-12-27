@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs `install` end to end with the desktop profile in a throwaway Arch container (linux/amd64), against a local
 # copy of the dotfile history, so history restore and dotfile linking on a fresh home are proven before a VM run.
-# Plants files an app would make at linked paths (Omarchy's ~/.config/opencode) to prove they are backed up, and an
-# ~/.ssh/authorized_keys to prove it stays.
+# Plants files an app would make at linked paths (Omarchy's ~/.config/opencode) to prove they are backed up, an
+# ~/.ssh/authorized_keys to prove it stays, and an ~/.ssh/config, which makes mise save a history of its own first.
 # Not covered: Omarchy (omarchy update, reboot), the login shell and user services (no systemd: DOTS_SKIP).
 # Secrets: the age key and a GitHub token (rate limits) are mounted read-only into a --rm container; the history
 # copy and token file are deleted on exit, and nothing reaches the real history (the container's origin is the copy).
@@ -54,6 +54,8 @@ cd "$HOME"
 mkdir -p ~/.config/opencode ~/.agents && echo "{}" > ~/.config/opencode/opencode.json && echo app > ~/.agents/AGENTS.md
 # A host reached over SSH: its authorized_keys must survive, or the owner is locked out.
 install -d -m 700 ~/.ssh && echo "ssh-ed25519 AAAA desktop-test" > ~/.ssh/authorized_keys
+# A tracked file before the first run: mise saves a local history, which must move aside for the restore to connect.
+echo "Host desktop-test" > ~/.ssh/config
 DOTS_PROFILE=desktop DOTS_SKIP=user,services DOTS_REPO=file:///tmp/dots-src DOTS_HISTORY=file:///tmp/history.git \
   bash /tmp/dots-src/install < /dev/null
 status=$?
@@ -65,6 +67,8 @@ echo "== desktop-test: links"; for p in ~/.ssh ~/.config/git ~/.config/nvim ~/.z
 done
 for p in ~/.config/opencode ~/.agents/AGENTS.md; do [ -L "$p" ] || echo "NOT LINKED $p"; done
 if grep -qs "desktop-test$" ~/.ssh/authorized_keys; then echo "ok authorized_keys kept"; else echo "MISSING authorized_keys"; fi
+if grep -qs "^Host desktop-test$" ~/.local/state/dots/pre-install-*/.ssh/config; then echo "ok ssh config moved aside"; else echo "MISSING ssh config backup"; fi
+if ls -d ~/.local/state/dots/pre-install-*/mise-history > /dev/null 2>&1; then echo "ok local history moved aside"; else echo "local history not moved"; fi
 echo "== desktop-test: mise backups"; find ~/.local/state/mise/dotfiles-backups -name opencode.json -o -name AGENTS.md 2> /dev/null
 echo "== desktop-test: done $status"'
 

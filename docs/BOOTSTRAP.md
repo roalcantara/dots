@@ -129,7 +129,7 @@ does, when it skips, and whether it can ask for input.
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
 | `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.gnupg`, and `~/.ssh` (all but `authorized_keys`, so SSH logins keep working) until the history is connected (after that, or when `mise dot status` cannot say, `~/.ssh` is the tracked folder; a `~/.ssh` link to a real `~/.config/ssh`, the old layout, is renamed into place) (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on macOS, moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated | — | no |
-| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run, also after a failed one once `~/.gnupg` is linked | `mise dot status` lists the history URL in `sync` mode | no |
+| `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`; a history this machine saved before it was ever connected moves to `~/.local/state/dots/pre-install-<timestamp>/mise-history`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run, also after a failed one once `~/.gnupg` is linked | `mise dot status` lists the history URL in `sync` mode | no |
 | `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |
 | `lig` | `bootstrap:lig:zsh` | post-dotfiles | all with Lig | `mise run zsh:lig` | — | no |
@@ -262,6 +262,12 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   It also does after a failed run once the dotfiles phase linked `~/.gnupg`, so one failed optional step does not cost
   the SSH and GPG keys (it did on Omarchy, 2026-12-26, when the Neovim step failed); it skips a reboot stop, keeps
   the first failure's exit status, and prints what to rerun.
+- **Why a machine's own history moves aside.** Files in `~/.ssh` before the first run make mise save checkpoints on this
+  machine, and it refuses to connect one history to another ("histories are unrelated"), on every rerun. On a machine
+  that was never connected, `bootstrap:history:restore` then stops the watcher, moves mise's history folder to
+  `~/.local/state/dots/pre-install-<timestamp>/mise-history`, connects, and starts the watcher again. It deletes
+  nothing, and keeps the folder when another history is connected or connecting fails for another reason. mise's own
+  `mise bootstrap --adopt --replace-history` would make the history repository the global config instead.
 - **What keeps the history in sync.** `[bootstrap.services.mise-history]` (`builtin = "history-watch"`, in
   `config/mise/config.toml`) runs `mise dot watch` as a LaunchAgent (macOS) or systemd user unit (Linux): it saves
   tracked files as they change and, in `sync` mode, pushes after a save and fetches on an interval. Containers skip

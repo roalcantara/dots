@@ -2,7 +2,7 @@
 // bootstrap:history:restore connects the private dotfile history in fetch-only mode, pulls it, and only then
 // enables sync — never publishing from a fresh machine and doing nothing when already connected or in a container.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runStep } from "./step";
@@ -45,6 +45,10 @@ beforeEach(() => {
       '  echo "stub: attached to the parent bootstrap operation" >&2',
       "  exit 1",
       "fi",
+      'if [ "$1 $2 $3" = "dot origin set" ] && [ -e "$HOME/.local/state/mise/history/own" ]; then',
+      '  echo "mise ERROR ${STUB_SET_ERROR:-local and origin histories are unrelated. Neither history was replaced.}" >&2',
+      "  exit 1",
+      "fi",
       'if [ "$1" = "dot" ] && [ "$2" = "pull" ] && [ "${STUB_FAIL_PULL:-0}" = "1" ]; then',
       '  echo "stub: pull failed" >&2',
       "  exit 1",
@@ -54,6 +58,11 @@ beforeEach(() => {
     ].join("\n"),
   );
   chmodSync(join(bin, "mise"), 0o755);
+  // The watcher's service manager: never the host's.
+  for (const name of ["launchctl", "systemctl"]) {
+    writeFileSync(join(bin, name), `#!/bin/sh\nprintf '%s\\n' "${name} $*" >> "${log}"\n`);
+    chmodSync(join(bin, name), 0o755);
+  }
 });
 
 afterEach(() => rmSync(t, { recursive: true, force: true }));
@@ -149,5 +158,63 @@ describe("bootstrap:history:restore", () => {
     const r = run({ usage_profile: "container" });
     expect(r.code, r.err).toBe(0);
     expect(loggedCalls()).toEqual([]);
+  });
+
+  // Files in ~/.ssh before the first run make mise save checkpoints of its own, and it never joins two histories.
+  describe("when this machine saved a history of its own", () => {
+    const history = () => join(home, ".local", "state", "mise", "history");
+    const state = () => join(home, ".local", "state", "dots");
+    const aside = () => (existsSync(state()) ? readdirSync(state()).filter((n) => n.startsWith("pre-install-")) : []);
+
+    beforeEach(() => {
+      mkdirSync(history(), { recursive: true });
+      writeFileSync(join(history(), "own"), "checkpoints");
+    });
+
+    for (const [uname, stop, start] of [
+      ["Linux", "systemctl --user stop dev.mise.mise-history.service", "systemctl --user start dev.mise.mise-history.service"],
+      ["Darwin", "launchctl bootout gui/", "launchctl bootstrap gui/"],
+    ] as const) {
+      it(`moves it aside with the watcher stopped, then connects (${uname})`, () => {
+        mkdirSync(join(home, "Library", "LaunchAgents"), { recursive: true });
+        writeFileSync(join(home, "Library", "LaunchAgents", "dev.mise.mise-history.plist"), "");
+        const r = run({ STUB_REPO: "none", DOTS_UNAME: uname });
+        expect(r.code, r.err).toBe(0);
+        expect(aside()).toHaveLength(1);
+        expect(readFileSync(join(state(), aside()[0]!, "mise-history", "own"), "utf8")).toBe("checkpoints");
+        expect(r.err).toContain("mise-history");
+        const calls = loggedCalls();
+        const at = (prefix: string) => calls.findIndex((c) => c.startsWith(prefix));
+        expect(at(stop)).toBeGreaterThan(0);
+        expect(calls.slice(at(stop) + 1).filter((c) => c.startsWith("dot "))).toEqual([
+          `dot origin set ${DEFAULT_URL} --sync fetch-only`,
+          "dot pull",
+          `dot origin set ${DEFAULT_URL} --sync sync`,
+        ]);
+        expect(at(start)).toBeGreaterThan(at("dot pull"));
+      });
+    }
+
+    it("keeps it when another history is connected", () => {
+      const r = run({ STUB_REPO: "https://example.com/other-history.git" });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("unrelated");
+      expect(aside()).toEqual([]);
+      expect(existsSync(join(history(), "own"))).toBe(true);
+    });
+
+    it("keeps it when connecting fails for another reason", () => {
+      const r = run({ STUB_REPO: "none", STUB_SET_ERROR: "could not reach the repository" });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("could not reach");
+      expect(aside()).toEqual([]);
+      expect(existsSync(join(history(), "own"))).toBe(true);
+    });
+
+    it("starts the watcher again when the pull fails", () => {
+      const r = run({ STUB_REPO: "none", STUB_FAIL_PULL: "1", DOTS_UNAME: "Linux" });
+      expect(r.code).not.toBe(0);
+      expect(loggedCalls().at(-1)).toBe("systemctl --user start dev.mise.mise-history.service");
+    });
   });
 });
