@@ -41,7 +41,7 @@ describe("install done", () => {
   it("comes after the reboot stop, right before the exit", () => {
     expect(SNIPPET).not.toBe("");
     expect(INSTALL.indexOf("# done: begin")).toBeGreaterThan(INSTALL.indexOf("# reboot-stop: end"));
-    expect(INSTALL.trimEnd().endsWith('# done: end\nexit "${bootstrap_status:-0}"')).toBe(true);
+    expect(INSTALL.trimEnd().endsWith('# done: end\n  exit "${bootstrap_status:-0}"\n}\n\nmain "$@"')).toBe(true);
   });
 
   it("says done and where the log is after a good run", () => {

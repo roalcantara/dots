@@ -7,205 +7,210 @@
 #      DOTS_SKIP (bootstrap parts to skip on a host, e.g. user,services in a desktop test container).
 set -euo pipefail
 
-DOTS="$HOME/.local/share/dots"
-if [ -z "${DOTS_REPO:-}" ] && [ -d "$DOTS/.git" ]; then
-  REPO="$(git -C "$DOTS" remote get-url origin 2> /dev/null || echo 'https://github.com/roalcantara/dots.git')"
-else
-  REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
-fi
-HISTORY="${DOTS_HISTORY:-https://github.com/roalcantara/dots-history.git}"
-PROFILE="${DOTS_PROFILE:-desktop}"
-export PATH="$HOME/.local/bin:$PATH"
-# Log the whole run for debugging; prompts use /dev/tty and stay out of it.
-LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dots/logs"
-mkdir -p "$LOG_DIR"
-export DOTS_LOG="$LOG_DIR/bootstrap-$(date +%Y%m%d-%H%M%S).log"
-: > "$DOTS_LOG"
-ln -sfn "$(basename "$DOTS_LOG")" "$LOG_DIR/latest.log"
-exec > >(tee -a "$DOTS_LOG") 2>&1
-export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
-echo "install: log: $DOTS_LOG"
-# Only this run may ask for a reboot: a hand-run `mise bootstrap` leaves the marker behind (see reboot-stop below).
-rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
-
-# mise-own: begin
-# Always use ~/.local/bin/mise, the standalone build, as a real file: never a system mise (distro packages lag behind
-# our config schema) nor a link to Homebrew's, whose Cellar path a service would keep (docs/adr/0006). Pinned to
-# config/mise/config.toml's min_version (mise.run never falls back). Older installs left a link here: replace it.
-export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
-own_mise="$HOME/.local/bin/mise"
-if [ -L "$own_mise" ]; then rm -f "$own_mise"; fi
-# An older mise refuses a config with a newer min_version, so replace it too; keep a newer one. mise.run checks the
-# download before it removes the old binary.
-have="$({ "$own_mise" --version 2> /dev/null || true; } | awk 'NR == 1 { print $1 }')"
-if [ ! -x "$own_mise" ] || { [ -n "$have" ] && [ "$have" != "${MISE_VERSION#v}" ] &&
-  [ "$(printf '%s\n' "$have" "${MISE_VERSION#v}" | sort -V | head -n 1)" = "$have" ]; }; then
-  curl -fsSL https://mise.run | sh
-fi
-# mise-own: end
-
-# sudo-unlock: begin
-# mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
-# Unlock sudo once on the terminal here and keep the ticket fresh until install exits.
-sudo_tty="${DOTS_TTY:-/dev/tty}"
-sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
-if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
-  if (: < "$sudo_tty") 2> /dev/null; then
-    # shellcheck disable=SC2024 # redirect feeds sudo's password prompt, not a command sudo runs
-    if ! sudo -v < "$sudo_tty"; then
-      echo "install: sudo unlock failed; cannot continue without administrator access" >&2
-      exit 2
-    fi
-    sudo_parent_pid="$$"
-    (
-      trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
-      while kill -0 "$sudo_parent_pid" 2> /dev/null; do
-        sleep "$sudo_refresh" &
-        sleep_pid=$!
-        wait "$sleep_pid" 2> /dev/null || exit 0
-        sudo -n -v 2> /dev/null || exit 0
-      done
-    ) < /dev/null > /dev/null 2>&1 &
-    sudo_keepalive_pid=$!
-    trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
+# In a function, called on the last line: under `curl | bash`, a download cut short then runs nothing.
+main() {
+  DOTS="$HOME/.local/share/dots"
+  if [ -z "${DOTS_REPO:-}" ] && [ -d "$DOTS/.git" ]; then
+    REPO="$(git -C "$DOTS" remote get-url origin 2> /dev/null || echo 'https://github.com/roalcantara/dots.git')"
   else
-    echo "install: warning: no terminal available to unlock sudo; steps requiring root may fail" >&2
+    REPO="${DOTS_REPO:-https://github.com/roalcantara/dots.git}"
   fi
-fi
-# sudo-unlock: end
+  HISTORY="${DOTS_HISTORY:-https://github.com/roalcantara/dots-history.git}"
+  PROFILE="${DOTS_PROFILE:-desktop}"
+  export PATH="$HOME/.local/bin:$PATH"
+  # Log the whole run for debugging; prompts use /dev/tty and stay out of it.
+  LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dots/logs"
+  mkdir -p "$LOG_DIR"
+  export DOTS_LOG="$LOG_DIR/bootstrap-$(date +%Y%m%d-%H%M%S).log"
+  : > "$DOTS_LOG"
+  ln -sfn "$(basename "$DOTS_LOG")" "$LOG_DIR/latest.log"
+  exec > >(tee -a "$DOTS_LOG") 2>&1
+  export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
+  echo "install: log: $DOTS_LOG"
+  # Only this run may ask for a reboot: a hand-run `mise bootstrap` leaves the marker behind (see reboot-stop below).
+  rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
 
-# omarchy-checkout: begin
-# On Omarchy install leaves out --update (the Omarchy step owns package refreshes), and --update is also what moves
-# the checkout. Do that part here, as --update would: on a rerun, check out DOTS_BRANCH (else stay on the current
-# branch) and fast-forward it. A dirty, detached or diverged checkout is kept as it is.
-if command -v omarchy > /dev/null 2>&1 && [ -d "$DOTS/.git" ]; then
-  branch="${DOTS_BRANCH:-$(git -C "$DOTS" branch --show-current)}"
-  if [ -z "$branch" ]; then
-    echo "install: kept the checkout as it is (detached HEAD; set DOTS_BRANCH to pick a branch)" >&2
-  elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
-    echo "install: kept the checkout as it is (working tree has local changes)" >&2
-  elif ! git -C "$DOTS" fetch --quiet origin "$branch"; then
-    echo "install: kept the checkout as it is (fetch of origin/$branch failed)" >&2
-  elif ! { git -C "$DOTS" checkout --quiet "$branch" && git -C "$DOTS" merge --ff-only --quiet "origin/$branch"; } 2> /dev/null; then
-    echo "install: kept the checkout at $(git -C "$DOTS" rev-parse --short HEAD) (cannot move to origin/$branch)" >&2
+  # mise-own: begin
+  # Always use ~/.local/bin/mise, the standalone build, as a real file: never a system mise (distro packages lag behind
+  # our config schema) nor a link to Homebrew's, whose Cellar path a service would keep (docs/adr/0006). Pinned to
+  # config/mise/config.toml's min_version (mise.run never falls back). Older installs left a link here: replace it.
+  export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
+  own_mise="$HOME/.local/bin/mise"
+  if [ -L "$own_mise" ]; then rm -f "$own_mise"; fi
+  # An older mise refuses a config with a newer min_version, so replace it too; keep a newer one. mise.run checks the
+  # download before it removes the old binary.
+  have="$({ "$own_mise" --version 2> /dev/null || true; } | awk 'NR == 1 { print $1 }')"
+  if [ ! -x "$own_mise" ] || { [ -n "$have" ] && [ "$have" != "${MISE_VERSION#v}" ] &&
+    [ "$(printf '%s\n' "$have" "${MISE_VERSION#v}" | sort -V | head -n 1)" = "$have" ]; }; then
+    curl -fsSL https://mise.run | sh
   fi
-fi
-# omarchy-checkout: end
+  # mise-own: end
 
-# handover: begin
-if [ "$PROFILE" != container ]; then
-  case "$HISTORY" in
-    https://github.com/*)
-      mise exec gh@latest -- gh auth status > /dev/null 2>&1 ||
-        mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web || {
-          echo "install: GitHub login failed; nothing was set up yet: run install again to retry" >&2
-          exit 1
-        }
-      ;;
-  esac
-fi
-
-# gh-git-helper: begin
-# git reaches GitHub over HTTPS through the gh login (needed for history restore before ~/.config/git/config is linked).
-# Never let gh configure git itself: it writes this temporary gh's absolute path into ~/.gitconfig, which outranks dots.
-gh_git_env=()
-if [ "${PROFILE:-desktop}" != container ]; then
-  case "$HISTORY" in
-    https://github.com/*)
-      gh_git_env=(GIT_CONFIG_COUNT=2
-        GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0=
-        GIT_CONFIG_KEY_1=credential.https://github.com.helper "GIT_CONFIG_VALUE_1=!mise exec gh@latest -- gh auth git-credential")
-      ;;
-  esac
-fi
-# gh-git-helper: end
-
-# --force-dotfiles: a file an app made before the dotfiles step (Omarchy's ~/.config/opencode) must not stop the run;
-# mise >= 2026.12.16 moves it to ~/.local/state/mise/dotfiles-backups/ first (2026.12.1 deleted it).
-BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes --force-dotfiles)
-# Skip --update on Omarchy: the omarchy pre-packages step refreshes via `omarchy update -y` (direct pacman -Syu is blocked).
-if ! command -v omarchy > /dev/null 2>&1; then
-  BOOTSTRAP_ARGS+=(--update)
-fi
-# Containers only: skip the login shell and user services.
-if [ "$PROFILE" = container ]; then
-  BOOTSTRAP_ARGS+=(--skip user,services)
-elif [ -n "${DOTS_SKIP:-}" ]; then
-  BOOTSTRAP_ARGS+=(--skip "$DOTS_SKIP")
-fi
-
-# Under `curl | bash` stdin is the script: give mise the terminal so prompts (age key, chsh) can be answered.
-tty_in=/dev/null
-if (: < /dev/tty) 2> /dev/null; then tty_in=/dev/tty; fi
-
-env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
-  --from "$REPO${DOTS_BRANCH:+?ref=$DOTS_BRANCH}" --from-dir "$DOTS" --config-dir config/mise \
-  "${BOOTSTRAP_ARGS[@]}" < "$tty_in" || bootstrap_status=$?
-# handover: end
-
-# history-after: begin
-# mise cannot pull the history inside its own bootstrap (bootstrap:history:restore defers): restore it, then the parts
-# needing its keys; also after a failure once dotfiles linked ~/.gnupg, never after a reboot stop. First failure wins.
-stopped="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
-if [ "$PROFILE" != container ] && [ ! -e "$stopped" ] &&
-  { [ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.gnupg")" = .config/gnupg ]; }; then
-  (cd "$HOME" && env ${gh_git_env[@]+"${gh_git_env[@]}"} mise run dots setup --profile "$PROFILE" --no-remind \
-    history secrets < "$tty_in") || bootstrap_status="${bootstrap_status:-$?}"
-elif [ -n "${bootstrap_status:-}" ] && [ "$PROFILE" != container ] && [ ! -e "$stopped" ]; then
-  echo "install: keys not restored; once ~/.gnupg is linked: mise run dots setup history secrets" >&2
-fi
-[ -z "${bootstrap_status:-}" ] || [ -e "$stopped" ] || echo "install: setup failed (exit $bootstrap_status); fix it, then: bash ~/.local/share/dots/install" >&2
-# history-after: end
-
-# mise-cleanup: begin
-# Older Brewfiles installed mise. Homebrew's comes first on zsh's PATH, and a service it applies keeps its Cellar path,
-# which `brew upgrade` deletes (docs/adr/0006): uninstall it and rebuild its shims with ours. Remove the systemd
-# drop-in older configs declared to point the history watcher at the ~/.local/bin/mise link, and restart the watcher.
-for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
-  [ -x "$brew" ] && "$brew" list --formula mise > /dev/null 2>&1 || continue
-  "$brew" uninstall --formula mise || echo "install: Homebrew's mise stays first on PATH; run: brew uninstall mise" >&2
-  "$HOME/.local/bin/mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
-  # hk hooks call the mise that installed them by path: reinstall the dots ones; other repos need their own run.
-  "$HOME/.local/bin/mise" -C "$DOTS" run setup:hooks > /dev/null ||
-    echo "install: the dots git hooks still call Homebrew's mise; run: mise run setup:hooks" >&2
-  echo "install: in other repos with hk hooks, run: hk install --mise --legacy --force-local" >&2
-done
-dropin="$HOME/.config/systemd/user/dev.mise.mise-history.service.d"
-if [ -e "$dropin/50-dots-mise-path.conf" ]; then
-  rm -f "$dropin/50-dots-mise-path.conf" && { rmdir "$dropin" 2> /dev/null || true; }
-  systemctl --user daemon-reload 2> /dev/null && systemctl --user try-restart dev.mise.mise-history.service || true
-fi
-# mise-cleanup: end
-# reboot-stop: begin
-# A step (bootstrap:omarchy:update) stopped on purpose for a reboot: end with what to do next, not mise's errors.
-reboot_marker="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
-if [ -e "$reboot_marker" ]; then
-  rm -f "$reboot_marker"
-  next='bash ~/.local/share/dots/install'
-  # Ask as `omarchy update` does (gum ships with Omarchy); reboot only on a yes, never without a terminal.
-  reboot_tty="${DOTS_TTY:-/dev/tty}"
-  if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$reboot_tty") 2> /dev/null &&
-    gum confirm "Omarchy updated the system and needs a reboot. Reboot now?" < "$reboot_tty" > "$reboot_tty" 2>&1; then
-    printf '\ninstall: after the reboot, continue with: %s\n' "$next" >&2
-    exec omarchy-system reboot
-  fi
-  printf '\ninstall: reboot needed: run omarchy-system reboot, then: %s\n' "$next" >&2
-  exit 0
-fi
-# reboot-stop: end
-# done: begin
-# End a good run with its result, not the last step's output. zsh starts as the login shell at the next login: on
-# Omarchy, ask to log out as the reboot stop asks to reboot (only on a yes, never without a terminal).
-if [ -z "${bootstrap_status:-}" ]; then
-  printf '\ninstall: done; log: %s\n' "$DOTS_LOG"
-  if [ "$PROFILE" != container ] && [ "${SHELL##*/}" != zsh ]; then
-    done_tty="${DOTS_TTY:-/dev/tty}"
-    if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$done_tty") 2> /dev/null &&
-      gum confirm "zsh starts at your next login. Log out now?" < "$done_tty" > "$done_tty" 2>&1; then
-      exec omarchy-system logout
+  # sudo-unlock: begin
+  # mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
+  # Unlock sudo once on the terminal here and keep the ticket fresh until install exits.
+  sudo_tty="${DOTS_TTY:-/dev/tty}"
+  sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
+  if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
+    if (: < "$sudo_tty") 2> /dev/null; then
+      # shellcheck disable=SC2024 # redirect feeds sudo's password prompt, not a command sudo runs
+      if ! sudo -v < "$sudo_tty"; then
+        echo "install: sudo unlock failed; cannot continue without administrator access" >&2
+        exit 2
+      fi
+      sudo_parent_pid="$$"
+      (
+        trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
+        while kill -0 "$sudo_parent_pid" 2> /dev/null; do
+          sleep "$sudo_refresh" &
+          sleep_pid=$!
+          wait "$sleep_pid" 2> /dev/null || exit 0
+          sudo -n -v 2> /dev/null || exit 0
+        done
+      ) < /dev/null > /dev/null 2>&1 &
+      sudo_keepalive_pid=$!
+      trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
+    else
+      echo "install: warning: no terminal available to unlock sudo; steps requiring root may fail" >&2
     fi
-    echo "install: log out and back in to start zsh"
   fi
-fi
-# done: end
-exit "${bootstrap_status:-0}"
+  # sudo-unlock: end
+
+  # omarchy-checkout: begin
+  # On Omarchy install leaves out --update (the Omarchy step owns package refreshes), and --update is also what moves
+  # the checkout. Do that part here, as --update would: on a rerun, check out DOTS_BRANCH (else stay on the current
+  # branch) and fast-forward it. A dirty, detached or diverged checkout is kept as it is.
+  if command -v omarchy > /dev/null 2>&1 && [ -d "$DOTS/.git" ]; then
+    branch="${DOTS_BRANCH:-$(git -C "$DOTS" branch --show-current)}"
+    if [ -z "$branch" ]; then
+      echo "install: kept the checkout as it is (detached HEAD; set DOTS_BRANCH to pick a branch)" >&2
+    elif [ -n "$(git -C "$DOTS" status --porcelain)" ]; then
+      echo "install: kept the checkout as it is (working tree has local changes)" >&2
+    elif ! git -C "$DOTS" fetch --quiet origin "$branch"; then
+      echo "install: kept the checkout as it is (fetch of origin/$branch failed)" >&2
+    elif ! { git -C "$DOTS" checkout --quiet "$branch" && git -C "$DOTS" merge --ff-only --quiet "origin/$branch"; } 2> /dev/null; then
+      echo "install: kept the checkout at $(git -C "$DOTS" rev-parse --short HEAD) (cannot move to origin/$branch)" >&2
+    fi
+  fi
+  # omarchy-checkout: end
+
+  # handover: begin
+  if [ "$PROFILE" != container ]; then
+    case "$HISTORY" in
+      https://github.com/*)
+        mise exec gh@latest -- gh auth status > /dev/null 2>&1 ||
+          mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web || {
+            echo "install: GitHub login failed; nothing was set up yet: run install again to retry" >&2
+            exit 1
+          }
+        ;;
+    esac
+  fi
+
+  # gh-git-helper: begin
+  # git reaches GitHub over HTTPS through the gh login (needed for history restore before ~/.config/git/config is linked).
+  # Never let gh configure git itself: it writes this temporary gh's absolute path into ~/.gitconfig, which outranks dots.
+  gh_git_env=()
+  if [ "${PROFILE:-desktop}" != container ]; then
+    case "$HISTORY" in
+      https://github.com/*)
+        gh_git_env=(GIT_CONFIG_COUNT=2
+          GIT_CONFIG_KEY_0=credential.https://github.com.helper GIT_CONFIG_VALUE_0=
+          GIT_CONFIG_KEY_1=credential.https://github.com.helper "GIT_CONFIG_VALUE_1=!mise exec gh@latest -- gh auth git-credential")
+        ;;
+    esac
+  fi
+  # gh-git-helper: end
+
+  # --force-dotfiles: a file an app made before the dotfiles step (Omarchy's ~/.config/opencode) must not stop the run;
+  # mise >= 2026.12.16 moves it to ~/.local/state/mise/dotfiles-backups/ first (2026.12.1 deleted it).
+  BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes --force-dotfiles)
+  # Skip --update on Omarchy: the omarchy pre-packages step refreshes via `omarchy update -y` (direct pacman -Syu is blocked).
+  if ! command -v omarchy > /dev/null 2>&1; then
+    BOOTSTRAP_ARGS+=(--update)
+  fi
+  # Containers only: skip the login shell and user services.
+  if [ "$PROFILE" = container ]; then
+    BOOTSTRAP_ARGS+=(--skip user,services)
+  elif [ -n "${DOTS_SKIP:-}" ]; then
+    BOOTSTRAP_ARGS+=(--skip "$DOTS_SKIP")
+  fi
+
+  # Under `curl | bash` stdin is the script: give mise the terminal so prompts (age key, chsh) can be answered.
+  tty_in=/dev/null
+  if (: < /dev/tty) 2> /dev/null; then tty_in=/dev/tty; fi
+
+  env ${gh_git_env[@]+"${gh_git_env[@]}"} mise bootstrap \
+    --from "$REPO${DOTS_BRANCH:+?ref=$DOTS_BRANCH}" --from-dir "$DOTS" --config-dir config/mise \
+    "${BOOTSTRAP_ARGS[@]}" < "$tty_in" || bootstrap_status=$?
+  # handover: end
+
+  # history-after: begin
+  # mise cannot pull the history inside its own bootstrap (bootstrap:history:restore defers): restore it, then the parts
+  # needing its keys; also after a failure once dotfiles linked ~/.gnupg, never after a reboot stop. First failure wins.
+  stopped="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
+  if [ "$PROFILE" != container ] && [ ! -e "$stopped" ] &&
+    { [ -z "${bootstrap_status:-}" ] || [ "$(readlink "$HOME/.gnupg")" = .config/gnupg ]; }; then
+    (cd "$HOME" && env ${gh_git_env[@]+"${gh_git_env[@]}"} mise run dots setup --profile "$PROFILE" --no-remind \
+      history secrets < "$tty_in") || bootstrap_status="${bootstrap_status:-$?}"
+  elif [ -n "${bootstrap_status:-}" ] && [ "$PROFILE" != container ] && [ ! -e "$stopped" ]; then
+    echo "install: keys not restored; once ~/.gnupg is linked: mise run dots setup history secrets" >&2
+  fi
+  [ -z "${bootstrap_status:-}" ] || [ -e "$stopped" ] || echo "install: setup failed (exit $bootstrap_status); fix it, then: bash ~/.local/share/dots/install" >&2
+  # history-after: end
+
+  # mise-cleanup: begin
+  # Older Brewfiles installed mise. Homebrew's comes first on zsh's PATH, and a service it applies keeps its Cellar path,
+  # which `brew upgrade` deletes (docs/adr/0006): uninstall it and rebuild its shims with ours. Remove the systemd
+  # drop-in older configs declared to point the history watcher at the ~/.local/bin/mise link, and restart the watcher.
+  for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    [ -x "$brew" ] && "$brew" list --formula mise > /dev/null 2>&1 || continue
+    "$brew" uninstall --formula mise || echo "install: Homebrew's mise stays first on PATH; run: brew uninstall mise" >&2
+    "$HOME/.local/bin/mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
+    # hk hooks call the mise that installed them by path: reinstall the dots ones; other repos need their own run.
+    "$HOME/.local/bin/mise" -C "$DOTS" run setup:hooks > /dev/null ||
+      echo "install: the dots git hooks still call Homebrew's mise; run: mise run setup:hooks" >&2
+    echo "install: in other repos with hk hooks, run: hk install --mise --legacy --force-local" >&2
+  done
+  dropin="$HOME/.config/systemd/user/dev.mise.mise-history.service.d"
+  if [ -e "$dropin/50-dots-mise-path.conf" ]; then
+    rm -f "$dropin/50-dots-mise-path.conf" && { rmdir "$dropin" 2> /dev/null || true; }
+    systemctl --user daemon-reload 2> /dev/null && systemctl --user try-restart dev.mise.mise-history.service || true
+  fi
+  # mise-cleanup: end
+  # reboot-stop: begin
+  # A step (bootstrap:omarchy:update) stopped on purpose for a reboot: end with what to do next, not mise's errors.
+  reboot_marker="${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
+  if [ -e "$reboot_marker" ]; then
+    rm -f "$reboot_marker"
+    next='bash ~/.local/share/dots/install'
+    # Ask as `omarchy update` does (gum ships with Omarchy); reboot only on a yes, never without a terminal.
+    reboot_tty="${DOTS_TTY:-/dev/tty}"
+    if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$reboot_tty") 2> /dev/null &&
+      gum confirm "Omarchy updated the system and needs a reboot. Reboot now?" < "$reboot_tty" > "$reboot_tty" 2>&1; then
+      printf '\ninstall: after the reboot, continue with: %s\n' "$next" >&2
+      exec omarchy-system reboot
+    fi
+    printf '\ninstall: reboot needed: run omarchy-system reboot, then: %s\n' "$next" >&2
+    exit 0
+  fi
+  # reboot-stop: end
+  # done: begin
+  # End a good run with its result, not the last step's output. zsh starts as the login shell at the next login: on
+  # Omarchy, ask to log out as the reboot stop asks to reboot (only on a yes, never without a terminal).
+  if [ -z "${bootstrap_status:-}" ]; then
+    printf '\ninstall: done; log: %s\n' "$DOTS_LOG"
+    if [ "$PROFILE" != container ] && [ "${SHELL##*/}" != zsh ]; then
+      done_tty="${DOTS_TTY:-/dev/tty}"
+      if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$done_tty") 2> /dev/null &&
+        gum confirm "zsh starts at your next login. Log out now?" < "$done_tty" > "$done_tty" 2>&1; then
+        exec omarchy-system logout
+      fi
+      echo "install: log out and back in to start zsh"
+    fi
+  fi
+  # done: end
+  exit "${bootstrap_status:-0}"
+}
+
+main "$@"

@@ -105,4 +105,14 @@ describe("install, the whole script", () => {
     expect(r.out).toContain("install: GitHub login failed");
     expect(r.calls.some((c) => c.startsWith("bootstrap "))).toBe(false);
   });
+
+  it("does nothing when the download is cut short", () => {
+    const lines = INSTALL.slice(0, INSTALL.lastIndexOf('main "$@"')).split("\n");
+    const cuts = lines.map((_, i) => lines.slice(0, i).join("\n")).filter((_, i) => i % 6 === 0);
+    cuts.push(INSTALL.slice(0, INSTALL.indexOf('--from-dir "$DOTS"')).trimEnd().replace(/\\$/, ""));
+    for (const cut of cuts) {
+      const r = run({}, cut);
+      expect(r.calls, `cut after: ${cut.slice(-60)}`).toEqual([]);
+    }
+  }, 30_000);
 });
