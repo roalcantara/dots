@@ -33,10 +33,27 @@ if [ -d "$DOTS_DIR/config/gh" ] && [ -d "$gh_cfg" ] && [ ! -L "$gh_cfg" ]; then
   echo "bootstrap: moved ~/.config/gh to ~/.local/state/dots/pre-install-gh-$stamp; dots links it to the repo" >&2
 fi
 
-# A connected history means a real ~/.ssh is the tracked folder; before that (a fresh machine) it is foreign.
-history_connected()
-                    {
-  grep -qv '^none$' < <(mise dot status 2> /dev/null | awk '/^Repository/ { getline; print $1; exit }')
+# A real ~/.ssh is the tracked folder once the history is connected; only "none" (a fresh machine) makes it foreign.
+# When mise cannot say, keep it: a tracked ~/.ssh moved by mistake would not come back by itself.
+ssh_is_foreign()
+                 {
+  local repo
+  repo="$(mise dot status 2> /dev/null | awk '/^Repository/ { getline; print $1; exit }')" || repo=""
+  if [ -z "$repo" ]; then
+    echo "bootstrap: kept ~/.ssh: mise dot status does not say whether the history is connected" >&2
+  fi
+  [ "$repo" = none ]
+}
+
+# Move ~/.ssh's content aside, except authorized_keys: without it, a host reached over SSH locks its owner out.
+move_ssh_aside()
+                 {
+  local ssh="$HOME/.ssh"
+  [ -n "$(find "$ssh" -mindepth 1 -maxdepth 1 ! -name authorized_keys -print)" ] || return 0
+  mkdir -p "$aside/.ssh"
+  chmod 0700 "$aside/.ssh"
+  find "$ssh" -mindepth 1 -maxdepth 1 ! -name authorized_keys -exec mv {} "$aside/.ssh/" \;
+  echo "bootstrap: moved ~/.ssh to $aside/.ssh, except authorized_keys; the history restores yours" >&2
 }
 
 # Home dotfiles and key dirs: a fresh home has /etc/skel files and may already have ~/.ssh or ~/.gnupg.
@@ -44,9 +61,13 @@ history_connected()
 for name in .bashrc .profile .zshenv .ssh .gnupg; do
   path="$HOME/$name"
   if [ -L "$path" ] || [ ! -e "$path" ]; then continue; fi
-  if [ "$name" = .ssh ] && history_connected; then continue; fi
+  if [ "$name" = .ssh ] && ! ssh_is_foreign; then continue; fi
   if [ -d "$path" ] && [ -z "$(ls -A "$path")" ]; then
     rmdir "$path"
+    continue
+  fi
+  if [ "$name" = .ssh ] && [ -e "$path/authorized_keys" ]; then
+    move_ssh_aside
     continue
   fi
   mkdir -p "$aside"
