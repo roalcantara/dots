@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { offOmarchyPath } from "../support/system-path";
 import { runStep } from "./step";
 
 const STEP = "omarchy/update.sh";
@@ -80,7 +81,7 @@ afterEach(() => rmSync(t, { recursive: true, force: true }));
 
 function run(extra: Record<string, string> = {}) {
   return runStep(STEP, {
-    PATH: `${bin}:/usr/bin:/bin`,
+    PATH: `${bin}:${offOmarchyPath()}`,
     HOME: home,
     DOTS_DIR: t,
     DOTS_KERNEL_MODULES: modules,

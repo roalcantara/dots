@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { offOmarchyPath } from "../support/system-path";
 
 const REPO = join(import.meta.dir, "../../..");
 const INSTALL = readFileSync(join(REPO, "install"), "utf8");
@@ -44,7 +45,7 @@ function runHandover(extraEnv: Record<string, string> = {}) {
   ].join("\n");
   const p = Bun.spawnSync(["bash", "-c", `${preamble}${HANDOVER}`], {
     env: {
-      PATH: `${bin}:/usr/bin:/bin`,
+      PATH: `${bin}:${offOmarchyPath()}`,
       HOME: home,
       ...extraEnv,
     },

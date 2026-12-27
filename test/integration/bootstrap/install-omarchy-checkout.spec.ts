@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { offOmarchyPath } from "../support/system-path";
 
 const REPO = join(import.meta.dir, "../../..");
 const INSTALL = readFileSync(join(REPO, "install"), "utf8");
@@ -60,7 +61,7 @@ afterEach(() => rmSync(t, { recursive: true, force: true }));
 
 function run(opts: { branch?: string; omarchy?: boolean } = {}) {
   expect(SNIPPET).not.toBe("");
-  const path = "/usr/bin:/bin:/opt/homebrew/bin";
+  const path = `${offOmarchyPath()}:/opt/homebrew/bin`;
   const p = Bun.spawnSync(["bash", "-c", `set -euo pipefail\n${SNIPPET}`], {
     env: {
       PATH: opts.omarchy === false ? path : `${bin}:${path}`,
