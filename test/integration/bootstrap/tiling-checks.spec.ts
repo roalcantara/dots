@@ -21,7 +21,7 @@ beforeEach(() => {
   };
   // bootstrap_init's brew shellenv would otherwise put the Mac's real /opt/homebrew/bin first.
   stub("brew", "exit 0");
-  stub("git", `echo "git $*" >> "${t}/calls"; [ "$1" = clone ] && mkdir -p "$3"; exit "\${STUB_GIT_EXIT:-0}"`);
+  stub("git", `echo "git $*" >> "${t}/calls"; for last; do :; done; case "$*" in *clone*) mkdir -p "$last" ;; esac; exit "\${STUB_GIT_EXIT:-0}"`);
   stub("csrutil", 'echo "System Integrity Protection status: ${STUB_SIP:-unknown (Custom Configuration).}"');
   stub("yabai", 'exit "${STUB_YABAI_EXIT:-0}"');
 });
@@ -58,7 +58,10 @@ describe("bootstrap tiling-checks step", () => {
   });
 
   it("clones kb-raycast to ~/Work/kb when it is missing, and leaves an existing checkout alone", () => {
-    expect(snippet().calls).toBe(`git clone git@github.com:roalcantara/kb-raycast.git ${join(t, "Work/kb")}\n`);
+    // HTTPS through the gh login: on a fresh machine the SSH keys arrive only after mise bootstrap ends.
+    const { calls } = snippet();
+    expect(calls).toContain(`clone https://github.com/roalcantara/kb-raycast.git ${join(t, "Work/kb")}\n`);
+    expect(calls).toContain("gh auth git-credential");
     rmSync(join(t, "calls"));
     expect(snippet().calls).toBe("");
   });
