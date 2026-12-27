@@ -35,6 +35,8 @@ When("{actor} runs `xc-fabric ls --raw`", async (actor: Actor) => {
     RunCommand.with(["zsh", xcFabric, "ls", "--raw"], {
       PATH: `${stubsDir}:${binRoot}:/usr/bin:/bin`,
       FABRIC_PATTERNS_DIR: fixtureFabricPatterns,
+      // zsh runs the script without its `usage` shebang, so pass the --raw flag as usage would parse it.
+      usage_raw: "true",
     }),
   );
 });

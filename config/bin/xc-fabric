@@ -243,10 +243,13 @@ _ui_spinner() {
     "$@"
   fi
 }
-# Table output
+# Table output. gum reads rows as CSV: --lazy-quotes keeps a description with a `"` from failing the whole table
+# ("invalid data provided"); --print draws it statically when stdout is not a terminal (gum's table is a picker).
 _ui_table() {
   if (( _CAPS[gum] )); then
-    gum table --separator $'\t' --columns "PATTERN,DESCRIPTION" --widths "30,60"
+    local -a print=()
+    [[ -t 1 ]] || print=(--print)
+    gum table --separator $'\t' --columns "PATTERN,DESCRIPTION" --widths "30,60" --lazy-quotes "${print[@]}"
   else
     cat
   fi
