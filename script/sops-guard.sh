@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SOPS GUARD (hk pre-commit, check, fix)
+#   Rejects a staged filter=sops file (.gitattributes) whose staged blob is not SOPS-encrypted. Staging through
+#   `git -c filter.sops.clean=cat` skips the clean filter and would commit the plaintext secret.
+# USAGE
+#   script/sops-guard.sh [path]...   # no paths: every staged path
+set -euo pipefail
+
+paths=("$@")
+if [ "${#paths[@]}" -eq 0 ]; then
+  while IFS= read -r -d '' path; do paths+=("$path"); done < <(git diff --cached --name-only -z --diff-filter=d)
+fi
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+failed=0
+for path in ${paths[@]+"${paths[@]}"}; do
+  case "$(git check-attr filter -- "$path")" in *": filter: sops") ;; *) continue ;; esac
+  git cat-file -e ":$path" 2> /dev/null || continue # deleted: nothing staged to check
+  git show ":$path" > "$tmp"
+  status="$(sops filestatus --input-type json "$tmp" 2> /dev/null || true)"
+  if [[ $status != *'"encrypted":true'* ]]; then
+    echo "sops-guard: $path is staged unencrypted; stage it with plain git (the sops filter) and the age key" >&2
+    failed=1
+  fi
+done
+exit "$failed"

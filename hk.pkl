@@ -80,6 +80,10 @@ local stagingLinters = new Mapping<String, Step> {
     check = "check-jsonschema --check-metaschema config/agents/agents/agent.schema.json && check-jsonschema --schemafile config/agents/agents/agent.schema.json config/agents/agents/*.yaml"
     exclude = exclude_vendors
   }
+  // No glob: .gitattributes decides which files are filter=sops, so the script filters the staged files itself.
+  ["sops-guard"] {
+    check = "script/sops-guard.sh {{files}}"
+  }
   // Only `mise lsp` reports deprecated-key; this keeps the editor's Problems panel at zero.
   ["mise-diagnostics"] {
     glob  = List("mise.toml", "config/mise/**/*.toml", "config/bin/mise.toml")
