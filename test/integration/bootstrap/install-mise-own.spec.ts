@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // install always uses its own mise in ~/.local/bin, never a system one on PATH.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { accessSync, constants, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -63,6 +63,15 @@ describe("install mise-own", () => {
     writeFileSync(ownMise, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     expect(run().code).toBe(0);
     expect(existsSync(curlLog)).toBe(false);
+  });
+
+  it("replaces a link to a mise that is gone (Homebrew's, removed) with a download", () => {
+    mkdirSync(join(t, ".local", "bin"), { recursive: true });
+    symlinkSync(join(t, "gone", "mise"), ownMise);
+    expect(run().code).toBe(0);
+    expect(lstatSync(ownMise).isSymbolicLink()).toBe(false);
+    expect(() => accessSync(ownMise, constants.X_OK)).not.toThrow();
+    expect(existsSync(curlLog)).toBe(true);
   });
 
   it("defaults MISE_VERSION to the pinned version and lets MISE_VERSION override it", () => {

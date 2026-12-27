@@ -27,8 +27,8 @@ and moved-aside files (`~/.local/state/dots/pre-install-*`).
 3. unlocks `sudo` once on the terminal and refreshes the ticket until `install` exits;
 4. signs `gh` in to GitHub (desktop only, browser device flow) and passes a run-scoped credential helper via the environment;
 5. runs `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
-   `--force-dotfiles` (with `--update` everywhere except Omarchy, and `--skip user,services` for `container`), then deletes
-   `~/.local/bin/mise` once Homebrew's works.
+   `--force-dotfiles` (with `--update` everywhere except Omarchy, and `--skip user,services` for `container`), then points
+   `~/.local/bin/mise` at Homebrew's `mise` once that one works.
 
 Everything else runs inside `mise bootstrap` (so a plain `mise bootstrap` on a clone behaves the same): cloning or
 updating `~/.local/share/dots` and linking `~/.config/mise`, refreshing Omarchy (`omarchy update -y`) when a package is

@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
-// install deletes the mise it downloaded to ~/.local/bin once Homebrew's works, and rebuilds the shims that linked to it.
+// install points ~/.local/bin/mise at Homebrew's mise once that one works, and rebuilds the shims that linked to the
+// copy it downloaded. The path is never deleted: older shells and the history watcher's unit run it.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -41,14 +42,20 @@ describe("install mise-cleanup", () => {
     expect(INSTALL.indexOf("# mise-cleanup: begin")).toBeGreaterThan(lastBootstrap);
   });
 
-  it("deletes the copy and rebuilds the shims with Homebrew's mise", () => {
+  it("replaces the copy with a link to Homebrew's mise and rebuilds the shims", () => {
     brewMise("exit 0");
     const r = cleanup();
-    expect(r.code).toBe(0);
-    // A shell opened before the run activated mise by this copy's path: say how to stop its errors.
-    expect(r.err).toContain("open a new terminal");
-    expect(existsSync(copy)).toBe(false);
+    expect(r).toEqual({ code: 0, err: "" });
+    expect(lstatSync(copy).isSymbolicLink()).toBe(true);
+    expect(readlinkSync(copy)).toBe(join(t, "brew/bin/mise"));
     expect(readFileSync(log, "utf8")).toContain("reshim --force");
+  });
+
+  it("creates the link when an earlier install deleted the copy", () => {
+    brewMise("exit 0");
+    rmSync(copy);
+    expect(cleanup()).toEqual({ code: 0, err: "" });
+    expect(readlinkSync(copy)).toBe(join(t, "brew/bin/mise"));
   });
 
   it("keeps the copy when Homebrew has no mise", () => {
@@ -62,9 +69,10 @@ describe("install mise-cleanup", () => {
     expect(existsSync(copy)).toBe(true);
   });
 
-  it("does nothing on a re-run, when the copy is gone", () => {
+  it("does nothing on a re-run, when the link is in place", () => {
     brewMise("exit 0");
     rmSync(copy);
+    symlinkSync(join(t, "brew/bin/mise"), copy);
     expect(cleanup()).toEqual({ code: 0, err: "" });
     expect(existsSync(log)).toBe(false);
   });

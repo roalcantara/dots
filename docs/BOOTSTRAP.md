@@ -12,8 +12,8 @@ the pieces fit, and how to run or debug a single step.
 `config/mise/config.toml`, never relying on a system `mise`), unlocks `sudo` once on the terminal and refreshes the
 ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
 `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
-(adding `--force-dotfiles`, `--update` except on Omarchy, and `--skip user,services` for `container`). Last, it deletes
-`~/.local/bin/mise` once Homebrew's works.
+(adding `--force-dotfiles`, `--update` except on Omarchy, and `--skip user,services` for `container`). Last, it points
+`~/.local/bin/mise` at Homebrew's `mise` once that one works.
 
 mise clones/updates the repo, links `~/.config/mise` to `config/mise/`, and runs every phase below. Each
 `config/mise/conf.d/` file has one job:
@@ -227,8 +227,10 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   `min_version = "2026.12.16"` in `config/mise/config.toml` makes an older
   mise stop with an error instead of silently ignoring fields.
 - **Why a system `mise` is never used.** Distro packages (such as Arch/Omarchy's `/usr/bin/mise`) can lag behind
-  `min_version`. `install` always installs and runs `~/.local/bin/mise` (first on `PATH`), then removes it once
-  Homebrew's `mise` works.
+  `min_version`. `install` always installs and runs `~/.local/bin/mise` (first on `PATH`), then replaces it with a link to
+  Homebrew's `mise` once that one works, so `brew upgrade` updates it. The path is never deleted: a shell opened
+  before the run activated mise by it (deleting it broke that shell's prompt, and git's SOPS filters there found no
+  `age`), and the history watcher runs it.
 - **Why `install` still tees and unlocks `sudo`.** `MISE_LOG_FILE` misses task output, so `install` keeps
   `exec > >(tee -a "$DOTS_LOG") 2>&1` to log the whole run. Because mise only lets `sudo` prompt when stderr is a
   terminal, `install` runs `sudo -v </dev/tty` once before `mise bootstrap` and refreshes the ticket in the background
@@ -251,7 +253,11 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **What keeps the history in sync.** `[bootstrap.services.mise-history]` (`builtin = "history-watch"`, in
   `config/mise/config.toml`) runs `mise dot watch` as a LaunchAgent (macOS) or systemd user unit (Linux): it saves
   tracked files as they change and, in `sync` mode, pushes after a save and fetches on an interval. Containers skip
-  it (`--skip user,services`). Check it with `mise bootstrap services status`.
+  it (`--skip user,services`). Check it with `mise bootstrap services status`. mise writes its own resolved path into
+  the unit (`install`'s downloaded copy, or Homebrew's `Cellar/mise/<version>`, which `brew upgrade` removes), so on
+  Linux the drop-in `~/.config/systemd/user/dev.mise.mise-history.service.d/50-dots-mise-path.conf` (a system file in
+  `bootstrap.toml`) runs `~/.local/bin/mise` instead; `mise bootstrap status` compares only the unit. macOS has no
+  such drop-in yet.
 - **Why `install` omits `--update` on Omarchy.** Omarchy installs a pacman hook that blocks direct `pacman -Syu`.
   `install` omits `--update` whenever `omarchy` is on `PATH`, and `bootstrap:omarchy:update` runs `omarchy update -y`
   only when `mise bootstrap packages status --missing` reports a missing package — stopping with a reboot-and-continue

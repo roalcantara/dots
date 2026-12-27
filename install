@@ -27,10 +27,10 @@ export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
 echo "install: log: $DOTS_LOG"
 
 # mise-own: begin
-# Always use ~/.local/bin/mise, never a system mise on PATH (e.g. distro packages that lag behind our config schema).
-# Pinned to config/mise/config.toml's min_version so mise.run never falls back to an older release.
+# Always use ~/.local/bin/mise, never a system mise on PATH (distro packages lag behind our config schema). Pinned
+# to config/mise/config.toml's min_version (mise.run never falls back); a link to a removed Homebrew mise is replaced.
 export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
-[ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
+[ -x "$HOME/.local/bin/mise" ] || { rm -f "$HOME/.local/bin/mise" && curl -fsSL https://mise.run | sh; }
 # mise-own: end
 
 # sudo-unlock: begin
@@ -144,13 +144,13 @@ fi
 # history-after: end
 
 # mise-cleanup: begin
-# The Brewfile installs mise too: keep that one, which `brew upgrade` updates, and delete the copy that started this
-# run, even after a failed bootstrap (else it stays first on PATH). The shims link to the mise that made them.
+# The Brewfile installs mise too: link ~/.local/bin/mise to that one (`brew upgrade` updates it), even after a failed
+# bootstrap. Never delete the path: older shells and the history watcher (conf.d/bootstrap.toml's drop-in) run it.
 for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
-  if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
-    rm -f "$HOME/.local/bin/mise"
-    echo "install: open a new terminal: shells opened before this run still call the deleted ~/.local/bin/mise" >&2
+  if [ "$(readlink "$HOME/.local/bin/mise")" != "$brew_mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
+    ln -sfn "$brew_mise" "$HOME/.local/bin/mise"
     "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
+    break
   fi
 done
 # mise-cleanup: end
