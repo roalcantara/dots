@@ -46,7 +46,8 @@ Alternatives that lost:
 
 ## Consequences
 
-- mise updates come from `mise self-update` (or `mise bootstrap --self-update`), not `brew upgrade`. Bootstrap's
+- mise updates itself once a day (`self_update.auto`, `config/mise/config.toml`; added 2026-12-27), or on demand with
+  `mise self-update` or `mise bootstrap --self-update`, never through `brew upgrade`. Bootstrap's
   `brew bundle` runs with `--no-upgrade`, so it never upgraded mise anyway.
 - `install` keeps an existing `~/.local/bin/mise` that is at `MISE_VERSION` or newer, and downloads `MISE_VERSION` over
   an older one (amended 2026-12-27: it kept any version, so each `min_version` bump stopped reruns on other machines).
