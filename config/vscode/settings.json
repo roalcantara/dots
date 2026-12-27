@@ -1619,7 +1619,7 @@
     "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json": true
   },
   "json.schemaDownload.enable": true,
-  "mise.binPath": "/opt/homebrew/bin/mise",
+  "mise.binPath": "/Users/roalcantara/.local/bin/mise",
   "[toml]": {
     "editor.defaultFormatter": "dprint.dprint",
     "editor.formatOnSave": true

@@ -36,7 +36,7 @@ zim::foreign() {
 zim::mise_cache() {
   # zim-mise regenerates these whenever the mise binary is newer than them,
   # by truncating and rewriting in place (`>|`). Shells that start together
-  # right after `brew upgrade mise` (Ghostty restoring its tabs) write over
+  # right after `mise self-update` (Ghostty restoring its tabs) write over
   # each other and leave a spliced, unparseable script behind. Writing to a
   # per-shell temp file and renaming it makes every update all-or-nothing.
   # It also keeps zim-mise's "Regenerated completions" notice off the

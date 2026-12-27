@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
-// install always uses its own mise in ~/.local/bin, never a system one on PATH.
+// install always uses its own mise in ~/.local/bin as a real file, never a system one on PATH nor a link to Homebrew's
+// (docs/adr/0006: a service keeps the resolved path of the mise that applied it).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { accessSync, constants, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -72,6 +73,16 @@ describe("install mise-own", () => {
     expect(lstatSync(ownMise).isSymbolicLink()).toBe(false);
     expect(() => accessSync(ownMise, constants.X_OK)).not.toThrow();
     expect(existsSync(curlLog)).toBe(true);
+  });
+
+  it("replaces a link to a working mise (Homebrew's, linked by older installs) with a download", () => {
+    mkdirSync(join(t, ".local", "bin"), { recursive: true });
+    writeFileSync(join(t, "brew-mise"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    symlinkSync(join(t, "brew-mise"), ownMise);
+    expect(run().code).toBe(0);
+    expect(lstatSync(ownMise).isSymbolicLink()).toBe(false);
+    expect(existsSync(curlLog)).toBe(true);
+    expect(existsSync(join(t, "brew-mise"))).toBe(true);
   });
 
   it("defaults MISE_VERSION to the pinned version and lets MISE_VERSION override it", () => {

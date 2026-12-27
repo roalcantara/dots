@@ -27,10 +27,13 @@ export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
 echo "install: log: $DOTS_LOG"
 
 # mise-own: begin
-# Always use ~/.local/bin/mise, never a system mise on PATH (distro packages lag behind our config schema). Pinned
-# to config/mise/config.toml's min_version (mise.run never falls back); a link to a removed Homebrew mise is replaced.
+# Always use ~/.local/bin/mise, the standalone build, as a real file: never a system mise (distro packages lag behind
+# our config schema) nor a link to Homebrew's, whose Cellar path a service would keep (docs/adr/0006). Pinned to
+# config/mise/config.toml's min_version (mise.run never falls back). Older installs left a link here: replace it.
 export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
-[ -x "$HOME/.local/bin/mise" ] || { rm -f "$HOME/.local/bin/mise" && curl -fsSL https://mise.run | sh; }
+if [ -L "$HOME/.local/bin/mise" ] || [ ! -x "$HOME/.local/bin/mise" ]; then
+  rm -f "$HOME/.local/bin/mise" && curl -fsSL https://mise.run | sh
+fi
 # mise-own: end
 
 # sudo-unlock: begin
@@ -144,15 +147,19 @@ fi
 # history-after: end
 
 # mise-cleanup: begin
-# The Brewfile installs mise too: link ~/.local/bin/mise to that one (`brew upgrade` updates it), even after a failed
-# bootstrap. Never delete the path: older shells and the history watcher (conf.d/bootstrap.toml's drop-in) run it.
-for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
-  if [ "$(readlink "$HOME/.local/bin/mise")" != "$brew_mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
-    ln -sfn "$brew_mise" "$HOME/.local/bin/mise"
-    "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
-    break
-  fi
+# Older Brewfiles installed mise. Homebrew's comes first on zsh's PATH, and a service it applies keeps its Cellar path,
+# which `brew upgrade` deletes (docs/adr/0006): uninstall it and rebuild its shims with ours. Remove the systemd
+# drop-in older configs declared to point the history watcher at the ~/.local/bin/mise link, and restart the watcher.
+for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  [ -x "$brew" ] && "$brew" list --formula mise > /dev/null 2>&1 || continue
+  "$brew" uninstall --formula mise || echo "install: Homebrew's mise stays first on PATH; run: brew uninstall mise" >&2
+  "$HOME/.local/bin/mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
 done
+dropin="$HOME/.config/systemd/user/dev.mise.mise-history.service.d"
+if [ -e "$dropin/50-dots-mise-path.conf" ]; then
+  rm -f "$dropin/50-dots-mise-path.conf" && { rmdir "$dropin" 2> /dev/null || true; }
+  systemctl --user daemon-reload 2> /dev/null && systemctl --user try-restart dev.mise.mise-history.service || true
+fi
 # mise-cleanup: end
 # reboot-stop: begin
 # A step (bootstrap:omarchy:update) stopped on purpose for a reboot: end with what to do next, not mise's errors.

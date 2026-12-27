@@ -20,7 +20,7 @@ brew "ripgrep"
 brew "fd"
 brew "jq"
 brew "neovim"
-brew "mise"
+# No mise: install keeps the standalone ~/.local/bin/mise (`mise self-update`), whose path services keep (docs/adr/0006)
 brew "git-delta"
 brew "deja"  # Predictive ghost-text autosuggestions for zsh (experiment; the container check needs it)
 
