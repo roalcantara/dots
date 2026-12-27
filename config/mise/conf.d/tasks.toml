@@ -63,6 +63,8 @@ cmd "setup" help="Install and configure parts of this machine; no parts means al
   flag "--dry-run"   help="Show the parts and steps that would run without executing them"
   flag "--no-remind" hide=#true help="Skip the Brewfile reminder at the end (used by bootstrap hooks)"
 }
+cmd "install" help="Run install again: after a failed run, the Omarchy reboot, or a change only install makes" {
+}
 cmd "backup" help="Back up and restore this machine with restic" {
   arg "<action>" help="Backup action; Tab lists each action with its help"
   // As for setup's parts: `complete` shows each action's help on Tab, `choices` would not. backup.ts rejects an unknown one.
@@ -149,6 +151,10 @@ case "${usage_cmd:-}" in
     if [ "${usage_no_remind:-false}" != "true" ]; then
       mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} bootstrap:brew:remind
     fi
+    ;;
+  install)
+    # install reads /dev/tty for its prompts (built for `curl | bash`), so it runs as a task too.
+    exec bash "{{ vars.dots }}/install"
     ;;
   backup)
     args=("${usage_action:?}") # backup.ts rejects an unknown action with its usage line (exit 2)

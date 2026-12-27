@@ -18,7 +18,9 @@ curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bas
 **If install stops:** read `~/.local/state/dots/logs/latest.log`, fix the cause, and run `bash ~/.local/share/dots/install`
 (or the one-liner again). On Omarchy, if a system update needs a reboot, the run stops and asks to reboot now (or tells you to), then:
 `continue with: bash ~/.local/share/dots/install`. No cleanup is needed: a rerun keeps your age key, GitHub login,
-and moved-aside files (`~/.local/state/dots/pre-install-*`).
+and moved-aside files (`~/.local/state/dots/pre-install-*`). Once mise works on the machine, `mise run dots install`
+runs the same script from any folder under your home, wherever the repo lives; a change only `install` makes (such as
+moving off Homebrew's mise) needs it too.
 
 [`install`](install) has five parts, then hands over to mise:
 
@@ -256,6 +258,7 @@ brew update && brew upgrade                   # upgrade every Homebrew package
 mise tasks ls                                 # every task below, with its description
 
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
+mise run dots install                         # run install again (after a failure, the reboot, an install-only change)
 mise run dots setup [--dry-run]               # every setup part, in order
 mise run dots setup <part>…                   # apt omarchy age ssh-layout brew yabai app-files history vscode
                                               # bat lig macos swiftbar trust git shell bin docker secrets tiling ai nvim

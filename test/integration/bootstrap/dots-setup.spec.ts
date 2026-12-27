@@ -179,3 +179,22 @@ describe.skipIf(!MISE)("mise run dots setup", () => {
     expect(r.out).toContain("--profile");
   });
 });
+
+// `install` is also the way to resume (a failed run, the Omarchy reboot, a mise move): one command from any folder.
+describe.skipIf(!MISE)("mise run dots install", () => {
+  const fakeInstall = (rc: number) =>
+    writeFileSync(join(t, "dots", "install"), `echo "install ran in $PWD" >> "${join(t, "ran")}"\nexit ${rc}\n`);
+
+  it("runs the install script of the repo vars.dots names, from any folder", () => {
+    fakeInstall(0);
+    const r = runDots(["install"]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.ran).toHaveLength(1);
+    expect(r.ran[0]).toStartWith("install ran in "); // from HOME, as mise runs global tasks
+  });
+
+  it("exits with install's status", () => {
+    fakeInstall(3);
+    expect(runDots(["install"]).code).toBe(3);
+  });
+});
