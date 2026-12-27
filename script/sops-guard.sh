@@ -11,15 +11,18 @@ if [ "${#paths[@]}" -eq 0 ]; then
   while IFS= read -r -d '' path; do paths+=("$path"); done < <(git diff --cached --name-only -z --diff-filter=d)
 fi
 
-tmp="$(mktemp)"
-trap 'rm -f "$tmp"' EXIT
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
 
 failed=0
 for path in ${paths[@]+"${paths[@]}"}; do
   case "$(git check-attr filter -- "$path")" in *": filter: sops") ;; *) continue ;; esac
   git cat-file -e ":$path" 2> /dev/null || continue # deleted: nothing staged to check
+  # Keep the file name: sops picks the format from the extension, as clean.sops.sh's --filename-override does
+  # (dotenv for *.env, yaml, json, else binary stored as JSON).
+  tmp="$tmpdir/${path##*/}"
   git show ":$path" > "$tmp"
-  status="$(sops filestatus --input-type json "$tmp" 2> /dev/null || true)"
+  status="$(sops filestatus "$tmp" 2> /dev/null || true)"
   if [[ $status != *'"encrypted":true'* ]]; then
     echo "sops-guard: $path is staged unencrypted; stage it with plain git (the sops filter) and the age key" >&2
     failed=1

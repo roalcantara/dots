@@ -32,10 +32,11 @@ proceed without it.
 
 - **Script** `script/sops-guard.sh` (next to the filter scripts): for each path given (or, with none, every staged
   path), keep those whose `git check-attr filter` is `sops`; write the staged blob (`git show :<path>`) to a temp file;
-  run `sops filestatus --input-type json <tmp>` and require `"encrypted":true`. Any other result (false, a parse error
+  run `sops filestatus` on a temp copy that keeps the file name (sops picks the format from the extension, as the clean
+  filter does) and require `"encrypted":true`. Any other result (false, a parse error
   such as plaintext) prints `sops-guard: <path> is staged unencrypted; stage it with plain git (the sops filter) and
-  the age key` and exits non-zero after checking every path. Deleted paths are skipped. Every committed SOPS file is
-  stored in SOPS's JSON form (checked 2026-12-26: all 8 report encrypted), so `--input-type json` fits them all.
+  the age key` and exits non-zero after checking every path. Deleted paths are skipped. A forced `--input-type json` would reject a correctly
+  encrypted `*.env` or `*.yaml` (final review, 2026-12-26).
 - **hk step** `["sops-guard"]` in `stagingLinters` (pre-commit, `check`, `fix`), no glob (attributes cannot be a glob),
   `check = "script/sops-guard.sh {{files}}"`, read-only (no fix).
 - **Spec** (Bun, `test/integration/hooks/`): in a scratch repo with a `filter=sops` attribute: an encrypted blob passes;

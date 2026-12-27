@@ -46,7 +46,7 @@ beforeEach(() => {
   // Raw staging, so the spec controls exactly what the index holds.
   git("config", "filter.sops.clean", "cat");
   git("config", "filter.sops.smudge", "cat");
-  writeFileSync(join(repo, ".gitattributes"), "secret/* filter=sops\n");
+  writeFileSync(join(repo, ".gitattributes"), "secret/* filter=sops\n*.env filter=sops\n*.yaml filter=sops\n");
 });
 afterEach(() => rmSync(join(repo, ".."), { recursive: true, force: true }));
 
@@ -55,6 +55,24 @@ describe("sops-guard", () => {
     stageEncrypted("secret/a.key");
     const r = guard("secret/a.key");
     expect(r.code, r.err).toBe(0);
+  });
+
+  it("passes an encrypted .env and .yaml, kept in their own formats", () => {
+    for (const [name, text] of [["app.env", "API_KEY=fake\n"], ["conf.yaml", "api_key: fake\n"]]) {
+      writeFileSync(join(repo, name), text);
+      const enc = sh(["sops", "--encrypt", "--age", recipient, name]);
+      expect(enc.code, enc.err).toBe(0);
+      stagePlain(name, enc.out);
+    }
+    const r = guard("app.env", "conf.yaml");
+    expect(r.code, r.err).toBe(0);
+  });
+
+  it("rejects a plaintext .env", () => {
+    stagePlain("app.env", "API_KEY=fake\n");
+    const r = guard("app.env");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(error("app.env"));
   });
 
   it("rejects plaintext staged under the sops filter", () => {
