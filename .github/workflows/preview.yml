@@ -120,8 +120,9 @@ jobs:
           rm -rf /tmp/dots-src
           cp -a "$GITHUB_WORKSPACE" /tmp/dots-src
           branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}"
-          git -C /tmp/dots-src checkout -B "$branch"
+          # git refuses a checkout another user owns (dubious ownership): hand it over first, then run git as its owner.
           chown -R vscode:vscode /tmp/dots-src
+          sudo -u vscode -H git -C /tmp/dots-src checkout -B "$branch"
           echo "DOTS_BRANCH=$branch" >> "$GITHUB_ENV"
       - name: Run strict container bootstrap
         env:
