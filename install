@@ -48,8 +48,7 @@ main() {
 
   # sudo-unlock: begin
   # mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
-  # Unlock sudo once on the terminal here and keep the ticket fresh until install exits, also one unlocked earlier or
-  # again by a step that dropped it. The ticket counts for this terminal only.
+  # Unlock sudo once on this terminal (a ticket counts for one only) and keep any ticket fresh until install exits.
   sudo_tty="${DOTS_TTY:-/dev/tty}"
   sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
   if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
@@ -199,10 +198,11 @@ main() {
   fi
   # reboot-stop: end
   # done: begin
-  # End a good run with its result, not the last step's output. zsh starts as the login shell at the next login: on
-  # Omarchy, ask to log out as the reboot stop asks to reboot (only on a yes, never without a terminal).
+  # End a good run with its result and what is next. zsh starts at the next login: on Omarchy, offer to log out.
   if [ -z "${bootstrap_status:-}" ]; then
     printf '\ninstall: done; log: %s\n' "$DOTS_LOG"
+    [ "$PROFILE" = container ] || [ -e "${XDG_STATE_HOME:-$HOME/.local/state}/dots/finished" ] ||
+      echo "install: next, for the development tools and agent skills: mise run dots finish"
     if [ "$PROFILE" != container ] && [ "${SHELL##*/}" != zsh ]; then
       done_tty="${DOTS_TTY:-/dev/tty}"
       if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$done_tty") 2> /dev/null &&

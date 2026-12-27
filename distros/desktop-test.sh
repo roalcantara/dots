@@ -65,10 +65,12 @@ echo "== desktop-test: history"; mise dot status 2>&1 | grep -v -i "secret" | he
 echo "== desktop-test: links"; for p in ~/.ssh ~/.config/git ~/.config/nvim ~/.zshrc ~/.config/opencode ~/.agents/AGENTS.md; do
   if [ -e "$p" ]; then echo "ok $p"; else echo "MISSING $p"; fi
 done
-for p in ~/.config/opencode ~/.agents/AGENTS.md; do [ -L "$p" ] || echo "NOT LINKED $p"; done
+for p in ~/.config/opencode ~/.agents/AGENTS.md ~/.claude/skills \
+  ~/.var/app/com.visualstudio.code/config/Code/User/{settings.json,keybindings.json,snippets}; do [ -L "$p" ] || echo "NOT LINKED $p"; done
 if grep -qs "desktop-test$" ~/.ssh/authorized_keys; then echo "ok authorized_keys kept"; else echo "MISSING authorized_keys"; fi
 if grep -qs "^Host desktop-test$" ~/.local/state/dots/pre-install-*/.ssh/config; then echo "ok ssh config moved aside"; else echo "MISSING ssh config backup"; fi
 if ls -d ~/.local/state/dots/pre-install-*/mise-history > /dev/null 2>&1; then echo "ok local history moved aside"; else echo "local history not moved"; fi
+echo "== desktop-test: finish"; mise run dots finish --dry-run > /dev/null 2>&1 && echo "ok dots finish --dry-run" || echo "FAILED dots finish --dry-run"
 echo "== desktop-test: mise backups"; find ~/.local/state/mise/dotfiles-backups -name opencode.json -o -name AGENTS.md 2> /dev/null
 echo "== desktop-test: done $status"'
 

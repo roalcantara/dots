@@ -106,8 +106,12 @@ Steps check `has_profile`, which validates `usage_profile` and matches whole nam
 | `container` | Git filters, the Brewfile's `container` tier, links, the login shell. No desktop steps, no hooks beyond the hand-overs. |
 | `desktop` | The above, plus the Brewfile's `desktop` tier, git hooks, gopass, SSH, tiling, models and Neovim. |
 
-The Brewfile's last tier (development tools, linters) is never installed by the bootstrap: a plain `brew bundle`
-(no `HOMEBREW_DOTS_PROFILE`) installs the whole file. Agent skills come from `mise run skills:restore`.
+The Brewfile's last tier (development tools, linters) and the agent skills are never installed by the bootstrap.
+`mise run dots finish` installs both: `bootstrap:brew:rest` (the whole Brewfile, no `HOMEBREW_DOTS_PROFILE`), the parts
+in `vars.dots_finish_parts` (steps that skip quietly while their tool is missing, or only warn), then
+`mise run skills:restore`. It goes on after a failure, names what failed and exits 1. Everything only adds what is
+missing, so it is safe to repeat. `install` and the reminder name it until it succeeds once
+(`~/.local/state/dots/finished`).
 
 ## Steps
 
@@ -128,9 +132,9 @@ does, when it skips, and whether it can ask for input.
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
-| `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.gnupg`, and `~/.ssh` (all but `authorized_keys`, so SSH logins keep working) until the history is connected (after that, or when `mise dot status` cannot say, `~/.ssh` is the tracked folder; a `~/.ssh` link to a real `~/.config/ssh`, the old layout, is renamed into place) (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on macOS, moves real VS Code settings/keybindings/snippets and `~/.config/karabiner` aside, dated | — | no |
+| `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.gnupg`, and `~/.ssh` (all but `authorized_keys`, so SSH logins keep working) until the history is connected (after that, or when `mise dot status` cannot say, `~/.ssh` is the tracked folder; a `~/.ssh` link to a real `~/.config/ssh`, the old layout, is renamed into place) (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on desktops, moves real VS Code settings/keybindings/snippets aside, dated (on Linux the Flathub app's, under `~/.var/app/com.visualstudio.code`), and on macOS `~/.config/karabiner` | — | no |
 | `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`; a history this machine saved before it was ever connected moves to `~/.local/state/dots/pre-install-<timestamp>/mise-history`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run, also after a failed one once `~/.gnupg` is linked | `mise dot status` lists the history URL in `sync` mode | no |
-| `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | macOS | Turns Settings Sync off for settings, keybindings and snippets | — | no |
+| `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | desktop | Turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |
 | `lig` | `bootstrap:lig:zsh` | post-dotfiles | all with Lig | `mise run zsh:lig` | — | no |
 | `macos` | `bootstrap:macos:activate` | post-defaults | macOS | Screenshots folder, `duti`, the Spotlight hotkey, restart Dock/Finder/SystemUIServer | — (runs every time, never fails) | no |

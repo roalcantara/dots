@@ -15,7 +15,7 @@ brew|Homebrew, its config link, and every Brewfile package for the profile|boots
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
 app-files|Prepare ~/.agents/commands, adopt pre-clone gh login, and move conflicting dotfiles/configs aside before linking|bootstrap:dotfiles:move-aside
 history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
-vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
+vscode|Turn off VS Code Settings Sync for the linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
 lig|Cache Lig's zsh integration|bootstrap:lig:zsh
 macos|Apply macOS settings that need the home path and restart Dock, Finder and menu bar|bootstrap:macos:activate
@@ -30,6 +30,10 @@ tiling|Tiling checks (SIP, Accessibility, kb-raycast) and JankyBorders build|boo
 ai|Download oMLX models|bootstrap:omlx:models
 nvim|Neovim providers and plugins|bootstrap:nvim:providers bootstrap:nvim:plugins
 """
+
+# The parts `dots finish` reruns after the whole Brewfile is in: steps that skip quietly while their tool is missing, or
+# only warn when they fail. Every one is safe to repeat.
+dots_finish_parts = "vscode bat lig shell bin docker secrets tiling ai nvim"
 
 # Shared --profile flag for every bootstrap step file task (#MISE extends="bootstrap_step"). A comma list (validated
 # by _lib.sh's validate_profile / has_profile), since var=#true + choices rejects DOTS_PROFILE=desktop,container.
@@ -62,6 +66,9 @@ cmd "setup" help="Install and configure parts of this machine; no parts means al
   flag "--profile <profile>" var=#true env="DOTS_PROFILE" help="Bootstrap profile(s) to apply (desktop, container; defaults to mise_env, else desktop)"
   flag "--dry-run"   help="Show the parts and steps that would run without executing them"
   flag "--no-remind" hide=#true help="Skip the Brewfile reminder at the end (used by bootstrap hooks)"
+}
+cmd "finish" help="Install what the first setup leaves out: the rest of the Brewfile and the agent skills; safe to repeat" {
+  flag "--dry-run" help="Show what would run without running it"
 }
 cmd "install" help="Run install again: after a failed run, the Omarchy reboot, or a change only install makes" {
 }
@@ -151,6 +158,27 @@ case "${usage_cmd:-}" in
     if [ "${usage_no_remind:-false}" != "true" ]; then
       mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} bootstrap:brew:remind
     fi
+    ;;
+  finish)
+    # Each step runs even when an earlier one failed: one broken package must not cost the skills. All of them only add
+    # what is missing, so running this again is also how to retry.
+    run_flags=()
+    [ "${usage_dry_run:-false}" = "true" ] && run_flags+=(--dry-run)
+    failed=""
+    mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} bootstrap:brew:rest || failed="$failed brew"
+    for part in {{ vars.dots_finish_parts }}; do
+      mise run dots setup --no-remind ${run_flags[@]+"${run_flags[@]}"} "$part" || failed="$failed $part"
+    done
+    mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} skills:restore || failed="$failed skills"
+    if [ -n "$failed" ]; then
+      printf '\ndots finish: failed:%s\n  fix it, then run again: mise run dots finish\n' "$failed" >&2
+      exit 1
+    fi
+    [ "${usage_dry_run:-false}" = "true" ] && exit 0
+    # Read by install and the reminder, which name this command until it has succeeded once.
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/dots"
+    mkdir -p "$state" && : > "$state/finished"
+    printf '\ndots finish: everything is installed\n'
     ;;
   install)
     # install reads /dev/tty for its prompts (built for `curl | bash`), so it runs as a task too.

@@ -32,7 +32,7 @@ function run(vars: Record<string, string>) {
   const set = Object.entries(vars).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join("\n");
   const p = Bun.spawnSync(["bash", "-c", `set -euo pipefail\nDOTS_LOG=/tmp/x.log\n${set}\n${SNIPPET}`], {
     // No Omarchy unless a test adds its stubs (omarchy-system is never in /usr/bin). /dev/null stands in for the terminal.
-    env: { PATH: `${stubs}:/usr/bin:/bin`, DOTS_TTY: "/dev/null" }, stdout: "pipe", stderr: "pipe",
+    env: { PATH: `${stubs}:/usr/bin:/bin`, HOME: t, DOTS_TTY: "/dev/null" }, stdout: "pipe", stderr: "pipe",
   });
   return { code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 }
@@ -46,8 +46,16 @@ describe("install done", () => {
 
   it("says done and where the log is after a good run", () => {
     omarchy("yes");
+    mkdirSync(join(t, ".local", "state", "dots"), { recursive: true });
+    writeFileSync(join(t, ".local", "state", "dots", "finished"), "");
     expect(run({ PROFILE: "desktop", SHELL: "/usr/bin/zsh" })).toEqual({ code: 0, out: "\ninstall: done; log: /tmp/x.log\n", err: "" });
     expect(called()).toBe(""); // already zsh: nothing to ask
+  });
+
+  it("names the command for what this setup left out, until it has finished once", () => {
+    const r = run({ PROFILE: "desktop", SHELL: "/usr/bin/zsh" });
+    expect(r.out).toContain("mise run dots finish");
+    expect(run({ PROFILE: "container", SHELL: "/usr/bin/zsh" }).out).not.toContain("dots finish");
   });
 
   it("says to log in again off Omarchy while the session's shell is not zsh yet", () => {

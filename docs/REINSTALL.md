@@ -26,7 +26,7 @@ This guide provides instructions for routine backups, clean reinstalls, and mach
 | **Config and dotfiles**         | `install` (this repo)                          | Symlinked from `~/.local/share/dots` into `$HOME` (`~/.config`, `~/.zshrc`, etc.).                                                                                      |
 | **Packages and tools**          | Homebrew Brewfile (`config/homebrew/Brewfile`) | CLI binaries, GUI casks, and language toolchains installed via `brew bundle`.                                                                                           |
 | **Secrets and keys**            | `dots-history` via age key                     | Encrypted repository holding SSH and GPG keys; gopass, gh and wakatime secrets are SOPS-encrypted in this repo (`config/<app>`).                                        |
-| **Agent skills**                | `skills:restore` (background)                  | Agent skills declared in `config/agents/skill-lock.json`, restored in parallel in the background.                                                                       |
+| **Agent skills**                | `mise run dots finish`                         | Agent skills declared in `config/agents/skill-lock.json`, restored in parallel.                                                                                         |
 | **Models and caches**           | Re-downloaded on demand                        | oMLX models, rustup toolchains, uv Pythons, and mise runtimes reinstalled cleanly.                                                                                      |
 | **Personal data and settings**  | restic backup repository                       | An allowlist (`backup.paths`): personal folders, `~/.config`, shell files, credentials, agent memory and settings, macOS preferences. Nothing else in `~` is backed up. |
 | **Age key and restic password** | Password manager **only**                      | Stored in 1Password / Bitwarden; the only two secrets dots cannot restore.                                                                                              |
@@ -550,8 +550,8 @@ A condensed checklist for provisioning a clean machine (macOS, Debian/Ubuntu, or
      to `mise bootstrap --from … -E desktop` (which restores `dots-history` and applies the config). On Omarchy, if an
      update requires a reboot, reboot and continue with `bash ~/.local/share/dots/install`. If it stops anywhere else,
      see [If install stops](../README.md#install) and rerun `bash ~/.local/share/dots/install`
-   - For the development tools (IDEs, language servers, Docker, coding agents): `brew bundle install --no-upgrade`
-     (no profile: the whole Brewfile). Agent skills: `mise run skills:restore`
+   - For the development tools (IDEs, language servers, Docker, coding agents) and the agent skills:
+     `mise run dots finish`
 3. **Restore data and verify:**
    - Mount backup drive and restore data directories:
      ```sh

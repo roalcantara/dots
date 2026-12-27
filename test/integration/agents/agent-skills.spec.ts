@@ -352,6 +352,37 @@ process.exit(source === "o/bad" ? 1 : 0);
     }
   });
 
+  // gh answers for o/bad: a tree without the skill, a missing repository, or an error.
+  function gh(dir: string, body: string) {
+    writeFileSync(join(dir, "bin", "gh"), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(dir, "bin", "gh"), 0o755);
+    const lock = JSON.parse(readFileSync(join(dir, "lock.json"), "utf8")) as Lock;
+    lock.skills.x1!.skillPath = "skills/x1/SKILL.md";
+    writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+  }
+  const tree = (path: string, truncated = false) =>
+    `echo '${JSON.stringify({ tree: [{ path, type: "blob", sha: "1" }], truncated })}'`;
+
+  for (const [what, body, code] of [
+    ["a skill its source no longer has is reported, not a failure", tree("skills/other/SKILL.md"), 0],
+    ["a skill whose repository is gone is reported, not a failure", "echo 'gh: Not Found (HTTP 404)' >&2; exit 1", 0],
+    ["a skill its source still has is a failure", tree("skills/x1/SKILL.md"), 1],
+    ["a source that cannot be read is a failure", "echo 'connection refused' >&2; exit 1", 1],
+    ["a truncated listing proves nothing", tree("skills/other/SKILL.md", true), 1],
+  ] as const) {
+    it(what, () => {
+      const dir = setup();
+      try {
+        gh(dir, body);
+        const r = Bun.spawnSync([process.execPath, script, "restore"], { env: env(dir), stdout: "pipe", stderr: "pipe" });
+        expect(r.exitCode, r.stderr.toString()).toBe(code);
+        expect(r.stderr.toString()).toContain(code === 0 ? "gone upstream: x1" : "not installed: x1");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
+
   it("--background records the result, the failure marker and notifies", () => {
     const dir = setup();
     try {

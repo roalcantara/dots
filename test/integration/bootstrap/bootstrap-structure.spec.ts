@@ -117,8 +117,9 @@ maybe("bootstrap task structure", () => {
         seenSteps.push(step);
       }
     }
-    // Every step file runs in exactly one part, except the Brewfile reminder, which dots setup runs last.
-    expect([...seenSteps, "bootstrap:brew:remind"].sort()).toEqual(steps().map(stepTaskName).sort());
+    // Every step file runs in exactly one part, except the reminder, which dots setup runs last, and the rest of the
+    // Brewfile, which only `dots finish` installs.
+    expect([...seenSteps, "bootstrap:brew:remind", "bootstrap:brew:rest"].sort()).toEqual(steps().map(stepTaskName).sort());
   });
 
   it("dots setup renders its Tab list and its run order from vars.dots_setup_parts", () => {

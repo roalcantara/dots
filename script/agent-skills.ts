@@ -213,6 +213,15 @@ function fetchTree(source: string): TreeEntry[] {
   return tree;
 }
 
+/** True when the skill's source answers and no longer has it (or the repository itself is gone): no retry can help. */
+function goneUpstream(entry: LockEntry | undefined): boolean {
+  if (!entry?.skillPath || !isGithubRepo(entry.source)) return false;
+  const r = run(["gh", "api", `repos/${entry.source}/git/trees/HEAD?recursive=1`]);
+  if (r.code !== 0) return r.err.includes("HTTP 404");
+  const body = JSON.parse(r.out) as { tree: TreeEntry[]; truncated?: boolean };
+  return !body.truncated && !body.tree.some((e) => e.path === entry.skillPath);
+}
+
 function audit(apply: boolean): void {
   const dir = skillsDir();
   const lock = readLock(lockPath());
@@ -401,11 +410,17 @@ async function restore(): Promise<{ code: number; result: string }> {
     }
     still = missingSkills(lock, skillsDir()).filter((name) => missing.includes(name));
   }
-  const failed = runs.filter((r) => r.code !== 0).map((r) => r.source);
-  const result = `${missing.length - still.length} of ${missing.length} installed, ${failed.length} source(s) failed`;
+  // Reported, but not a failure: the lock still names them, and only its owner can drop them.
+  const gone = still.filter((name) => goneUpstream(lock.skills[name]));
+  still = still.filter((name) => !gone.includes(name));
+  const failed = runs
+    .filter((r) => r.code !== 0 && !(r.names.some((n) => gone.includes(n)) && !r.names.some((n) => still.includes(n))))
+    .map((r) => r.source);
+  const result = `${missing.length - still.length - gone.length} of ${missing.length} installed, ${failed.length} source(s) failed`;
   console.log(`skills:restore: ${result}`);
   if (failed.length) console.error(`failed sources: ${failed.join(", ")} (logs: ${runDir})`);
-  if (still.length) console.error(`not installed (gone upstream or failed): ${still.join(", ")}`);
+  if (gone.length) console.error(`gone upstream: ${gone.join(", ")} (to drop one from the lock: skills remove <name> -g)`);
+  if (still.length) console.error(`not installed: ${still.join(", ")}`);
   return { code: failed.length || still.length ? 1 : 0, result: still.length ? `${result}: ${still.join(", ")}` : result };
 }
 

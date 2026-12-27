@@ -58,12 +58,15 @@ It creates no user and sets no timezone. A second run changes nothing.
 | `container` | Docker images  | The login shell; replaces the image's dotfiles                                                                               |
 
 `install` sets up **desktop**: the shell, secrets, browsers, terminal, fonts and everyday apps. The rest of the
-Brewfile (development tools, language servers, linters) comes from a plain `brew bundle`, from any folder:
+Brewfile (development tools, language servers, linters) and the agent skills come from one command, from any folder:
 
 ```sh
-brew bundle install --no-upgrade   # every Brewfile entry: no profile means the whole file
-mise run skills:restore            # the agent skills in config/agents/skill-lock.json
+mise run dots finish
 ```
+
+It runs the whole Brewfile (`brew bundle install --no-upgrade`), then the setup parts that wait for those tools, then
+`mise run skills:restore`. It installs only what is missing, so run it again after a failure or a Brewfile change.
+`install` names it at the end until it has succeeded once.
 
 | Profile     | Brewfile                                | Bootstrap task adds                               |
 | ----------- | --------------------------------------- | ------------------------------------------------- |
@@ -88,7 +91,7 @@ mise run skills:restore            # the agent skills in config/agents/skill-loc
 | [`config/mise/conf.d/bootstrap.toml`](config/mise/conf.d/bootstrap.toml) | Directories, system files, the login shell, and the five bootstrap hooks; the steps are in `.mise/tasks/bootstrap/` (see [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md)) |
 | [`config/mise/conf.d/dotfiles.toml`](config/mise/conf.d/dotfiles.toml)   | Links from `~/.config/*` into this repo (`[dotfile_groups.config]` plus plain entries outside it)                                                                |
 | [`config/mise/conf.d/macos.toml`](config/mise/conf.d/macos.toml)         | macOS preferences, Touch ID sudo, login items, and LaunchAgents (including yabai and borders)                                                                    |
-| [`config/mise/conf.d/tasks.toml`](config/mise/conf.d/tasks.toml)         | The `mise run dots` front door (`setup`, `backup`)                                                                                                               |
+| [`config/mise/conf.d/tasks.toml`](config/mise/conf.d/tasks.toml)         | The `mise run dots` front door (`setup`, `finish`, `backup`)                                                                                                               |
 | [`config/agents/`](config/agents)                                        | The agent skills lock, `review.csv`, and agent commands                                                                                                          |
 | [`script/bootstrap-log.sh`](script/bootstrap-log.sh)                     | Logging wrapper sourced by `install` and `mise bootstrap` tasks; writes to `~/.local/state/dots/logs/`                                                           |
 | [`test/`](test)                                                          | Verification suite: BDD features (`test/features/`) and Bun integration specs (`test/integration/`)                                                              |
@@ -140,7 +143,8 @@ The policy is [`config/restic/backup.toml`](config/restic/backup.toml); the full
 Skills come from [`config/agents/skill-lock.json`](config/agents/skill-lock.json), the `skills` CLI's own lock
 (both paths it reads link there), so `skills add <repo> -g` and `skills update` show up as a git diff: commit it.
 `mise run skills:restore` installs the missing ones in parallel (`-- --background` to detach, logging to
-`~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion).
+`~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion). `mise run dots finish` runs it
+too. A skill its source no longer has is named (`gone upstream`), not a failure.
 
 ## Configurations
 
@@ -259,6 +263,7 @@ mise tasks ls                                 # every task below, with its descr
 
 # ── mise run dots: setup ──────────────────────────────────────────────────────────────────────────
 mise run dots install                         # run install again (after a failure, the reboot, an install-only change)
+mise run dots finish [--dry-run]              # what the first setup leaves out: the whole Brewfile, agent skills
 mise run dots setup [--dry-run]               # every setup part, in order
 mise run dots setup <part>…                   # apt omarchy age ssh-layout brew yabai app-files history vscode
                                               # bat lig macos swiftbar trust git shell bin docker secrets tiling ai nvim
