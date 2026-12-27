@@ -1781,5 +1781,6 @@
   "gitlens.heatmap.locations": [
     "gutter",
     "overview"
-  ]
+  ],
+  "claudeCode.newLook": true
 }
