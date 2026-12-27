@@ -323,15 +323,15 @@ report this task as waiting.
 - Test: `test/integration/bootstrap/install-update.spec.ts` (create): `it("never refreshes Arch without a full
   upgrade")` — `pacman_full_upgrade` is `true` whenever `install` passes `--update`.
 
-- [ ] **Step 1: Failing spec; run; expect FAIL.**
-- [ ] **Step 2: Implement;** then `mise settings get system_packages.pacman_full_upgrade` prints `true` with no
+- [x] **Step 1: Failing spec; run; expect FAIL.**
+- [x] **Step 2: Implement;** then `mise settings get system_packages.pacman_full_upgrade` prints `true` with no
   warning on this Mac.
-- [ ] **Step 3: Run** `install-update`, `install-handover` → PASS.
-- [ ] **Step 4: Commit**: `feat(mise): Full upgrade on Arch, mise 2026.12.16`.
+- [x] **Step 3: Run** `install-update`, `install-handover` → PASS.
+- [x] **Step 4: Commit**: `feat(mise): Full upgrade on Arch, mise 2026.12.16`.
 
 **Done when:**
 
-- [ ] `mise settings ls` prints no warning; the pin in `install` equals `min_version`.
+- [x] `mise settings ls` prints no warning; the pin in `install` equals `min_version`.
 
 ### Task 10: Gates, then the owner's VM run
 
