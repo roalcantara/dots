@@ -17,7 +17,7 @@ describe.skipIf(!existsSync(join(ZDOT, ".zshrc")))("prompt and zim", () => {
   beforeAll(() => {
     repo = mkdtempSync(join(HOME, ".cache", "dots-prompt-repo-"));
     execFileSync("git", ["init", "-q", "-b", "dots-probe-branch"], { cwd: repo });
-    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"], { cwd: repo });
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "x"], { cwd: repo });
   });
 
   afterAll(() => rmSync(repo, { recursive: true, force: true }));

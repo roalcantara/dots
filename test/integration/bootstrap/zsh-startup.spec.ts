@@ -6,6 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, appendFileSync, realpathSync, rmSync } 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { HISTORY, zshEnv } from "./support/interactive-zsh";
+import { inPty } from "../support/pty";
 
 const HOME = process.env.HOME as string;
 const REPO = join(import.meta.dir, "../../..");
@@ -22,7 +23,7 @@ const run = (args: [string, string], env: Record<string, string> = {}, { rawHist
     [
       "env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", "LIG_DISABLE=1", ...zshEnv,
       ...Object.entries(env).map(([k, v]) => `${k}=${v}`),
-      "script", "-q", "/dev/null", Bun.which("zsh") ?? "zsh", flag, script,
+      ...inPty([Bun.which("zsh") ?? "zsh", flag, script]),
     ],
     { stdout: "pipe", stderr: "pipe" },
   );
