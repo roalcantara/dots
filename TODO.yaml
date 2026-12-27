@@ -176,6 +176,25 @@ tasks:
   comments:
   - LWuc
   priority: Medium
+- id: wxp0
+  status: Todo
+  description: 'Doctor: fail when a repo git hook calls a mise that no longer exists'
+  priority: Medium
+  tags:
+  - doctor
+  - git
+  - mise
+  comments:
+  - lffW
+- id: N4Jj
+  status: Todo
+  description: Triage the Dependabot alerts on main (32, 1 critical)
+  priority: High
+  tags:
+  - security
+  - upstream
+  comments:
+  - LBeo
 actors: []
 comments:
 - id: TjEs
@@ -223,4 +242,10 @@ comments:
 - id: LWuc
   text: The wrapper (clean=cat, smudge=cat) stages plaintext for filter=sops paths and writes ciphertext on checkout (verified in a scratch repo, 2026-12-23). Ask the owner why the wrapper was added (likely sandboxes without the age key) before removing it.
   task_id: B4Rz
+- id: lffW
+  text: 'hk install --mise writes the mise path it ran with into each hook. When install removed Homebrew''s mise (fix/install-omarchy), every commit failed with /opt/homebrew/bin/mise: No such file and mise doctor project stayed green. install now reinstalls the dots hooks (26add354); a check would read .git/hooks/* and fail when the path after exec is missing. Other repos (~/Work/kb) still need hk install --mise --legacy --force-local by hand.'
+  task_id: wxp0
+- id: LBeo
+  text: Reported by GitHub on 2026-12-27 while finishing fix/install-omarchy; not caused by that branch. Start with the critical one.
+  task_id: N4Jj
 project: dots

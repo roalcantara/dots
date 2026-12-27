@@ -35,12 +35,16 @@ zim::foreign() {
 #ORDER Before zim::load: zim-mise then finds both files fresh and skips its own write.
 zim::mise_cache() {
   # zim-mise regenerates these whenever the mise binary is newer than them,
-  # by truncating and rewriting in place (`>|`). Shells that start together
-  # right after `mise self-update` (Ghostty restoring its tabs) write over
-  # each other and leave a spliced, unparseable script behind. Writing to a
-  # per-shell temp file and renaming it makes every update all-or-nothing.
-  # It also keeps zim-mise's "Regenerated completions" notice off the
-  # console, which would otherwise trip p10k's instant-prompt warning.
+  # by truncating and rewriting in place (`>|`), then zcompiles the script.
+  # Shells that start together right after `mise self-update` (Ghostty
+  # restoring its tabs) write over each other and leave a spliced,
+  # unparseable script behind. Writing to a per-shell temp file and renaming
+  # it makes every update all-or-nothing; this function writes first, so
+  # zim-mise finds both files fresh. It also rewrites a script that froze a
+  # PATH or calls a mise other than this one (install's download keeps its
+  # older release date), and drops zim-mise's .zwc on every rewrite. It keeps
+  # zim-mise's "Regenerated completions" notice off the console, which would
+  # otherwise trip p10k's instant-prompt warning.
   # Steady-state cost: two stat comparisons and one small file read, no fork.
   [[ -z "$MSYSTEM" ]] || return 0  # zim-mise patches the script itself there
   zim::foreign && return 0
