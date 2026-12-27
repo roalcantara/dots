@@ -63,6 +63,20 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     expect(writeCache()).not.toContain("/frozen");
   });
 
+  // zim-mise 1.1 regenerates the script itself (raw, frozen PATH included) and zcompiles it. zsh sources the .zwc
+  // unless it is older, compared in whole seconds: a rewrite in the same second (two terminals starting together)
+  // left every later shell loading the compiled frozen PATH.
+  it("a rewrite drops zim-mise's compiled copy, so shells load the rewritten script", () => {
+    writeCache();
+    writeFileSync(ACT(), "export PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(Bun.spawnSync([ZSH, "-fc", `zcompile -UR ${ACT()}`]).exitCode).toBe(0);
+    const later = Date.now() / 1000 + 5;
+    utimesSync(`${ACT()}.zwc`, later, later);
+    writeCache();
+    const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
+    expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
+  });
+
   it("a shell that loads the cache keeps the PATH it built", () => {
     writeCache();
     const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });

@@ -59,10 +59,11 @@ zim::mise_cache() {
     # one, a temp HOME's, a container build's) instead of the PATH .zprofile built or the shell inherited. The script's
     # own fallback then sets __MISE_ORIG_PATH from each shell's PATH, and mise's hook adds its tools to it. mise's
     # inherited state is unset so the hooks it writes do not depend on this shell's parent.
-    # No zcompile: a stale .zwc is ignored once the script is newer than it.
+    # No zcompile, and drop zim-mise's: it compiles the frozen script it regenerates, and zsh compares the .zwc's
+    # mtime in whole seconds, so a rewrite in the same second (terminals starting together) kept loading it.
     # pipefail: a failing `mise activate` keeps the old cache instead of a half-written one.
     (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -Ev "^export (PATH|__MISE_ORIG_PATH)=") >|$act.$$ \
-      && command mv -f $act.$$ $act
+      && command mv -f $act.$$ $act && command rm -f $act.zwc
     command rm -f $act.$$
   fi
   if [[ ! -e $comp || $comp -ot $mise ]]; then
