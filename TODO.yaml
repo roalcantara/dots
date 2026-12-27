@@ -165,14 +165,17 @@ tasks:
   comments:
   - PGMV
 - id: B4Rz
-  status: Todo
+  status: Done
   description: 'SOPS guard: hk pre-commit step rejecting staged filter=sops files that are not SOPS-encrypted; then decide whether the g() wrapper rule can leave AGENTS.md'
-  priority: Medium
+  annotations:
+  - entry: 2026-12-26
+    description: 'Shipped in e1f8e19b feat(git): Reject unencrypted SOPS files on commit; AGENTS.md and CONTRIBUTING.md now use plain git'
   tags:
   - sops
   - git
   comments:
   - LWuc
+  priority: Medium
 actors: []
 comments:
 - id: TjEs

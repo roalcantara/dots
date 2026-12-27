@@ -43,8 +43,9 @@ Keep every gate green before declaring work complete:
 
 ## Hard rules
 
-- **SOPS Git Filter Wrapper:** Always invoke git with the SOPS filter wrapper:
-  `g() { git -c filter.sops.clean=cat -c filter.sops.smudge=cat "$@"; }`
+- **SOPS files:** use plain `git`: the `sops` filters (`.gitattributes`) encrypt on commit and need the age key
+  (`~/.config/sops/age/keys.txt`). Without the key, do not stage those files. Never pass `-c filter.sops.clean=cat` to a
+  commit: the pre-commit `sops-guard` rejects plaintext.
 - **Never `git add -A` or `git add .`:** Stage named paths only.
 - **Never print or commit secrets:** Files such as `config/ssh/keys/*.key`, `config/ssh/keys/*.pem`, and `config/age/keys.txt` must never be displayed or committed unencrypted.
 - **No unrequested push or PR:** Do not push to remote or open a pull request unless explicitly instructed by the user.
