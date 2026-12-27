@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs `install` end to end with the desktop profile in a throwaway Arch container (linux/amd64), against a local
 # copy of the dotfile history, so history restore and dotfile linking on a fresh home are proven before a VM run.
+# Plants files an app would make at linked paths (Omarchy's ~/.config/opencode) to prove they are backed up.
 # Not covered: Omarchy (omarchy update, reboot), the login shell and user services (no systemd: DOTS_SKIP).
 # Secrets: the age key and a GitHub token (rate limits) are mounted read-only into a --rm container; the history
 # copy and token file are deleted on exit, and nothing reaches the real history (the container's origin is the copy).
@@ -48,15 +49,19 @@ inside='set -uo pipefail
 export GITHUB_TOKEN="$(cat /run/dots/github_token)" DOTS_AGE_KEY="$(cat /run/dots-age-key)"
 cp -r /run/dots/src /tmp/dots-src && cp -r /run/dots/history.git /tmp/history.git
 cd "$HOME"
+# Files an app makes before the dotfiles step, as Omarchy ships them: install must back them up and link over them.
+mkdir -p ~/.config/opencode ~/.agents && echo "{}" > ~/.config/opencode/opencode.json && echo app > ~/.agents/AGENTS.md
 DOTS_PROFILE=desktop DOTS_SKIP=user,services DOTS_REPO=file:///tmp/dots-src DOTS_HISTORY=file:///tmp/history.git \
   bash /tmp/dots-src/install < /dev/null
 status=$?
 export PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:$PATH"
 echo "== desktop-test: install exited $status"
 echo "== desktop-test: history"; mise dot status 2>&1 | grep -v -i "secret" | head -n 60
-echo "== desktop-test: links"; for p in ~/.ssh ~/.config/git ~/.config/nvim ~/.zshrc; do
+echo "== desktop-test: links"; for p in ~/.ssh ~/.config/git ~/.config/nvim ~/.zshrc ~/.config/opencode ~/.agents/AGENTS.md; do
   if [ -e "$p" ]; then echo "ok $p"; else echo "MISSING $p"; fi
 done
+for p in ~/.config/opencode ~/.agents/AGENTS.md; do [ -L "$p" ] || echo "NOT LINKED $p"; done
+echo "== desktop-test: mise backups"; find ~/.local/state/mise/dotfiles-backups -name opencode.json -o -name AGENTS.md 2> /dev/null
 echo "== desktop-test: done $status"'
 
 # MISE_VERSION, when set, is passed to install (the mise that runs the outer bootstrap).
