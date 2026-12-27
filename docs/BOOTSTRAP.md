@@ -132,9 +132,9 @@ does, when it skips, and whether it can ask for input.
 | `brew` | `bootstrap:brew:bundle` | post-packages | all | Installs the Brewfile: the core group is fatal, the rest warns and records `brew-bundle.failed` | — (brew is idempotent) | no |
 | `yabai` | `bootstrap:yabai:yb-link` | post-packages | macOS | Links `~/.local/bin/yb` to the yb the Brewfile built (`$CARGO_HOME/bin/yb`), never replacing a real file | — (idempotent) | no |
 | `yabai` | `bootstrap:yabai:scripting-addition` | post-packages | macOS | `yb sa`: sudoers rule and boot argument | — | no |
-| `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.gnupg`, and `~/.ssh` (all but `authorized_keys`, so SSH logins keep working) until the history is connected (after that, or when `mise dot status` cannot say, `~/.ssh` is the tracked folder; a `~/.ssh` link to a real `~/.config/ssh`, the old layout, is renamed into place) (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on desktops, moves real VS Code settings/keybindings/snippets aside, dated (on Linux the Flathub app's, under `~/.var/app/com.visualstudio.code`), and on macOS `~/.config/karabiner` | — | no |
+| `app-files` | `bootstrap:dotfiles:move-aside` | pre-dotfiles | all | Makes `~/.agents/commands` a real folder; copies a pre-clone `~/.config/gh/hosts.yml` into `config/gh` (`0600`) and moves real `~/.config/gh` aside; moves real `~/.bashrc`, `~/.profile`, `~/.zshenv`, `~/.gnupg`, and `~/.ssh` (all but `authorized_keys`, so SSH logins keep working) until the history is connected (after that, or when `mise dot status` cannot say, `~/.ssh` is the tracked folder; a `~/.ssh` link to a real `~/.config/ssh`, the old layout, is renamed into place) (and on Linux `~/.config/{nvim,ghostty,git}`) to `~/.local/state/dots/pre-install-<timestamp>/`; on desktops, moves real VS Code settings/keybindings/snippets aside, dated, and on macOS `~/.config/karabiner`; on Omarchy, creates the `skip-vscode-theme-changes` toggle so Omarchy's theme switch never edits the linked `settings.json` | — | no |
 | `history` | `bootstrap:history:restore` | pre-dotfiles | desktop | After `app-files` (the history's setup needs `~/.agents/commands`): connects `dots-history` (`fetch-only`), runs `mise dot pull`, then enables `sync`; a history this machine saved before it was ever connected moves to `~/.local/state/dots/pre-install-<timestamp>/mise-history`. Inside `mise bootstrap` it only defers: `install` runs `dots setup history secrets` after the run, also after a failed one once `~/.gnupg` is linked | `mise dot status` lists the history URL in `sync` mode | no |
-| `vscode` | `bootstrap:vscode:settings-sync` | post-dotfiles | desktop | Turns Settings Sync off for settings, keybindings and snippets | — | no |
+| `vscode` | `bootstrap:vscode:install`, `bootstrap:vscode:settings-sync` | post-dotfiles | desktop | On Linux, installs the native VS Code (`visual-studio-code-bin` through `omarchy-pkg-add-curated`), writes `~/.vscode/argv.json` when missing, adds `--force-user-env` to `~/.config/code-flags.conf`, turns VS Code's hardware acceleration off in `argv.json` in a virtual machine, and replaces a Flathub VS Code (its extensions move over; its data stays); then turns Settings Sync off for settings, keybindings and snippets | — | no |
 | `bat` | `bootstrap:bat:cache` | post-dotfiles | all with bat | Builds bat's theme cache | — | no |
 | `lig` | `bootstrap:lig:zsh` | post-dotfiles | all with Lig | `mise run zsh:lig` | — | no |
 | `macos` | `bootstrap:macos:activate` | post-defaults | macOS | Screenshots folder, `duti`, the Spotlight hotkey, restart Dock/Finder/SystemUIServer | — (runs every time, never fails) | no |
@@ -335,6 +335,21 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   loads `[bootstrap.macos.launchd.agents.*]` but never removes a `dev.mise.*` agent no longer declared, so it keeps
   starting at login. `mise doctor project` (`launchd-leftovers`) names each one; `mise run launchd:prune --dry-run`
   lists them and `mise run launchd:prune` stops them and moves their plists to the Trash.
+
+- **VS Code on Linux is the native app, never the Flatpak.** The Flathub sandbox points `XDG_CONFIG_HOME` and
+  `XDG_DATA_HOME` at `~/.var/app/com.visualstudio.code`, so a commit from VS Code has no git identity ("Author identity
+  unknown"), the hk hook cannot find mise's tools, and the terminal falls back to `/bin/sh`. `bootstrap:vscode:install`
+  replaces it, and `mise doctor project` (`vscode-flatpak`) reports one left installed. Do not run
+  `omarchy-install-editor-vscode`: it overwrites `~/.config/Code/User/settings.json`, through the link, with its own.
+- **A commit from VS Code started from the launcher failed in the hk hook.** The launcher runs `code`, which VS Code
+  counts as a command-line launch (`VSCODE_CLI=1`), so it skips the login shell's environment: git and its hooks got
+  the bare session `PATH`, mise's shims first and no Homebrew ("No version is set for shim: hk").
+  `bootstrap:vscode:install` adds `--force-user-env` to `~/.config/code-flags.conf`, which Arch's `/usr/bin/code` passes
+  on every launch. Restart VS Code after a change.
+- **VS Code froze when its terminal opened in a VM.** On QEMU's virtio-gpu, GPU drawing hung the window as soon as the
+  terminal opened (zsh itself sat idle at its prompt). `bootstrap:vscode:install` adds
+  `"disable-hardware-acceleration": true` to `~/.vscode/argv.json` when `systemd-detect-virt --vm` says so; argv.json
+  is not linked, so real machines keep the GPU. Set the key to `false` there to opt out; restart VS Code after a change.
 
 ## Troubleshooting
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-// mise links VS Code's user settings.json, keybindings.json and snippets (Application Support on macOS, the Flathub
-// app's own config folder on Linux desktops) back to the repo, so the live copy cannot drift from config/vscode. A link never replaces a real file, so the
+// mise links VS Code's user settings.json, keybindings.json and snippets (Application Support on macOS,
+// ~/.config/Code/User on Linux desktops) back to the repo, so the live copy cannot drift from config/vscode. A link never replaces a real file, so the
 // pre-dotfiles step moves what VS Code or Settings Sync wrote aside first, keeping it as a dated backup.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -62,6 +62,22 @@ describe("VS Code links", () => {
     expect(step(MOVE, { DOTS_UNAME: "Linux", usage_profile: "desktop" }).code).toBe(0);
     expect(existsSync(join(user, "settings.json"))).toBe(false);
     expect(backups()).toHaveLength(1);
+  });
+
+  it("step: turns off Omarchy's VS Code theme writes on Linux, before the links exist", () => {
+    const bin = join(t, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "omarchy-theme-set-vscode"), "#!/bin/sh\n", { mode: 0o755 });
+    expect(step(MOVE, { DOTS_UNAME: "Linux", usage_profile: "desktop", PATH: `${bin}:/usr/bin:/bin` }).code).toBe(0);
+    expect(existsSync(join(t, ".local/state/omarchy/toggles/skip-vscode-theme-changes"))).toBe(true);
+  });
+
+  it("step: leaves Omarchy's toggles alone on macOS", () => {
+    const bin = join(t, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "omarchy-theme-set-vscode"), "#!/bin/sh\n", { mode: 0o755 });
+    expect(step(MOVE, { PATH: `${bin}:/usr/bin:/bin` }).code).toBe(0);
+    expect(existsSync(join(t, ".local/state/omarchy"))).toBe(false);
   });
 
   it("step: creates the User folder on a fresh machine", () => {

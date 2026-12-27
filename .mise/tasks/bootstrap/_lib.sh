@@ -48,13 +48,13 @@ is_macos()
 }
 
 # VS Code's user folder, where config/mise/conf.d/dotfiles.toml links its settings: Application Support on macOS, the
-# Flathub app's own config folder on Linux (the Brewfile installs that build).
+# native app's ~/.config/Code/User on Linux (bootstrap:vscode:install installs it).
 vscode_user_dir()
                   {
   if is_macos; then
     printf '%s\n' "$HOME/Library/Application Support/Code/User"
   else
-    printf '%s\n' "$HOME/.var/app/com.visualstudio.code/config/Code/User"
+    printf '%s\n' "$HOME/.config/Code/User"
   fi
 }
 

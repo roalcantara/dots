@@ -2,7 +2,7 @@
 #MISE hide=true
 #MISE extends="bootstrap_step"
 #MISE description="Turn off VS Code Settings Sync for settings, keybindings and snippets"
-#DOTS artifact=.var/app/com.visualstudio.code
+#DOTS artifact=.config/Code
 # Settings Sync would merge the cloud copy back into the linked files (the repo is their source), so turn it off for
 # settings, keybindings and snippets and leave it on for extensions, state and the rest. VS Code keeps these choices
 # in its state database, not settings.json; a running VS Code reads them at start.

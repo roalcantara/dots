@@ -799,6 +799,15 @@
       "icon": "terminal-cmd"
     }
   },
+  "terminal.integrated.profiles.linux": {
+    "zsh": {
+      "path": "zsh",
+      "args": [
+        "-il"
+      ],
+      "icon": "terminal-cmd"
+    }
+  },
   "terminal.integrated.defaultProfile.linux": "zsh",
   "terminal.integrated.defaultProfile.osx": "zsh",
   "chat.tools.terminal.terminalProfile.linux": {

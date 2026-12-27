@@ -124,10 +124,11 @@ run = "{{ vars.dots_setup }} --no-remind brew yabai"
 description = "Prepare ~/.agents/commands, move conflicting files aside, then restore private dotfile history"
 run = "{{ vars.dots_setup }} --no-remind app-files history"
 
-# Settings Sync would merge the cloud copy back into the linked files, so `vscode` turns it off for settings,
-# keybindings and snippets, then `bat` builds bat's theme cache and `lig` caches Lig's zsh integration.
+# `vscode` installs the native VS Code on Linux (moving off the Flathub app), then, since Settings Sync would merge the
+# cloud copy back into the linked files, turns it off for settings, keybindings and snippets; then `bat` builds bat's
+# theme cache and `lig` caches Lig's zsh integration.
 [bootstrap.hooks.post-dotfiles]
-description = "Turn off VS Code Settings Sync for settings, keybindings and snippets; set up bat's themes and Lig"
+description = "Install the native VS Code on Linux and turn off its Settings Sync for the linked files; set up bat's themes and Lig"
 run = "{{ vars.dots_setup }} --no-remind vscode bat lig"
 
 # mise cannot restart apps or write a preference whose value is an absolute path. `macos` points screenshots

@@ -44,6 +44,7 @@ const EXPECTED_STEPS = [
   "bootstrap:yabai:scripting-addition",
   "bootstrap:dotfiles:move-aside",
   "bootstrap:history:restore",
+  "bootstrap:vscode:install",
   "bootstrap:vscode:settings-sync",
   "bootstrap:bat:cache",
   "bootstrap:lig:zsh",

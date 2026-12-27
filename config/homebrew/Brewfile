@@ -123,7 +123,8 @@ cask "font-hack-nerd-font" if OS.mac?
 cask "font-jetbrains-mono-nerd-font" if OS.mac?
 # Desktop: Linux apps (system-wide; Flathub comes from /etc/flatpak/remotes.d, declared in bootstrap.toml)
 # flatpak "org.chromium.Chromium" unless OS.mac?  # Chromium browser
-flatpak "com.visualstudio.code" unless OS.mac?  # VS Code editor
+# VS Code on Linux is the native package (bootstrap:vscode:install), not the Flatpak: its sandbox hides git's
+# config, mise's tools and zsh from commits and the terminal.
 # flatpak "com.rtosta.zapzap" unless OS.mac?  # WhatsApp client
 # flatpak "com.bitwarden.desktop" unless OS.mac?  # Password manager
 # flatpak "com.discordapp.Discord" if Hardware::CPU.intel? and !OS.mac?  # Flathub builds it for x86_64 only

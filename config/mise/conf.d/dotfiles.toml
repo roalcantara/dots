@@ -108,15 +108,16 @@ exclude = ["*", ".*"]
 "~/.claude/CLAUDE.md" = { source = "~/.local/share/dots/config/agents/AGENTS.md", relative = true }
 
 # VS Code's user settings, keybindings and snippets, the same on every desktop: Application Support on macOS, and on
-# Linux the config folder of the Flathub app the Brewfile installs. Not ~/.config/Code/User: Omarchy rewrites the colour
-# theme there on each theme change, through the link into this repo. The pre-dotfiles hook clears the way; both paths
-# are also in .mise/tasks/bootstrap/_lib.sh (vscode_user_dir). The Docker images have no VS Code.
+# Linux the native app's ~/.config/Code/User (not the Flathub app: its sandbox hides git's config, mise's tools and zsh).
+# Omarchy rewrites the colour theme there on each theme change, through the link into this repo, unless its
+# skip-vscode-theme-changes toggle exists: the pre-dotfiles hook creates it and clears the way; both paths are also in
+# .mise/tasks/bootstrap/_lib.sh (vscode_user_dir). The Docker images have no VS Code.
 [dotfiles.vscode-settings]
 source = "~/.local/share/dots/config/vscode/settings.json"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/settings.json" },
-  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/settings.json" },
+  { os = "linux", profile = "desktop", target = "~/.config/Code/User/settings.json" },
 ]
 
 [dotfiles.vscode-keybindings]
@@ -124,7 +125,7 @@ source = "~/.local/share/dots/config/vscode/keybindings.json"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/keybindings.json" },
-  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/keybindings.json" },
+  { os = "linux", profile = "desktop", target = "~/.config/Code/User/keybindings.json" },
 ]
 
 # The repository, not the ~/.config/snippets link: mise refuses a source that is itself a dotfile not linked yet (it
@@ -134,7 +135,7 @@ source = "~/.local/share/dots/config/snippets"
 relative = true
 variants = [
   { os = "macos", target = "~/Library/Application Support/Code/User/snippets" },
-  { os = "linux", profile = "desktop", target = "~/.var/app/com.visualstudio.code/config/Code/User/snippets" },
+  { os = "linux", profile = "desktop", target = "~/.config/Code/User/snippets" },
 ]
 
 # Claude Code reads user skills only from ~/.claude/skills; link it to the skills CLI's global folder.

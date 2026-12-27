@@ -91,6 +91,12 @@ bootstrap_init
 
 user="${DOTS_VSCODE_USER:-$(vscode_user_dir)}"
 mkdir -p "$user"
+# Omarchy writes its colour theme into ~/.config/Code/User/settings.json on each theme change, which through the link
+# would edit the repo's copy. Its own toggle turns that off; set it before the link exists.
+if ! is_macos && command -v omarchy-theme-set-vscode > /dev/null; then
+  mkdir -p "$HOME/.local/state/omarchy/toggles"
+  : > "$HOME/.local/state/omarchy/toggles/skip-vscode-theme-changes"
+fi
 real=("$user/settings.json" "$user/keybindings.json" "$user/snippets")
 if is_macos; then real+=("$HOME/.config/karabiner"); fi
 for p in "${real[@]}"; do
