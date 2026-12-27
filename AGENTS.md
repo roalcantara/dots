@@ -55,7 +55,6 @@ Keep every gate green before declaring work complete:
 ## Useful skills
 
 - `systematic-debugging` — investigate failing tests, gate failures, regressions, or unexpected runtime errors.
-- `mise-tasks` — orchestrate tasks, task dependencies, or usage specifications (repo tasks live in `<folder>/tasks.toml`; see `docs/CONTRIBUTING.md` §4).
 - `mise-expert` — manage mise tool versions, plugins, or environment variables.
 - `bash-scripting` — write or debug bash scripts with defensive error handling and ShellCheck compliance.
 - `docker-expert` — optimize multi-stage Docker builds and container configs.

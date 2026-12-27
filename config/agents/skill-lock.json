@@ -401,15 +401,6 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-11-18T04:11:03.622Z"
     },
-    "biome-developer": {
-      "installedAt": "2026-05-01T00:47:04.330Z",
-      "skillFolderHash": "45faf02dbb8d8793efc20c71172e06b2a5d03e50",
-      "skillPath": ".claude/skills/biome-developer/SKILL.md",
-      "source": "biomejs/biome",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/biomejs/biome.git",
-      "updatedAt": "2026-05-24T20:58:08.984Z"
-    },
     "brainstorming": {
       "installedAt": "2026-05-01T02:15:19.094Z",
       "skillFolderHash": "f260c775073816860fef8a37c032ac77e2ff5821",
@@ -520,16 +511,6 @@
       "sourceUrl": "https://github.com/paramchoudhary/resumeskills.git",
       "updatedAt": "2026-11-03T23:17:57.628Z"
     },
-    "caveman": {
-      "installedAt": "2026-05-23T05:32:51.955Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "17972a1bdbf5909b9dbdc435ad348f0bf45f8664",
-      "skillPath": "skills/productivity/caveman/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-05-23T05:32:51.955Z"
-    },
     "changelog-generator": {
       "installedAt": "2026-11-03T23:18:22.544Z",
       "skillFolderHash": "72258d6496ccd708fb946591d944282d6de03f13",
@@ -613,15 +594,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-06-02T18:02:09.252Z"
-    },
-    "computer-use": {
-      "installedAt": "2026-08-28T02:05:17.202Z",
-      "skillFolderHash": "2072384f53670cb61d93f4f6264ad2d8f6b5239c",
-      "skillPath": "skills/computer-use/SKILL.md",
-      "source": "stablyai/orca",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/stablyai/orca.git",
-      "updatedAt": "2026-08-28T02:05:17.202Z"
     },
     "configuring-zsh": {
       "installedAt": "2026-05-02T07:10:59.210Z",
@@ -1013,42 +985,6 @@
       "sourceUrl": "https://github.com/composiohq/awesome-claude-skills.git",
       "updatedAt": "2026-11-03T23:18:22.548Z"
     },
-    "developing-genkit-dart": {
-      "installedAt": "2026-05-02T06:20:48.458Z",
-      "skillFolderHash": "19d3a74e1de90200cc076d9b8bc31ae5c2127e7b",
-      "skillPath": "skills/developing-genkit-dart/SKILL.md",
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/firebase/agent-skills.git",
-      "updatedAt": "2026-05-02T06:20:48.458Z"
-    },
-    "developing-genkit-go": {
-      "installedAt": "2026-05-02T06:20:48.465Z",
-      "skillFolderHash": "551cc4211a9782a7237da5e762ea8ca7c3bf5eec",
-      "skillPath": "skills/developing-genkit-go/SKILL.md",
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/firebase/agent-skills.git",
-      "updatedAt": "2026-05-02T06:20:48.465Z"
-    },
-    "developing-genkit-js": {
-      "installedAt": "2026-05-02T06:20:48.466Z",
-      "skillFolderHash": "aa7f0dbf8baaca23c50a76cb23d084344c8740f9",
-      "skillPath": "skills/developing-genkit-js/SKILL.md",
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/firebase/agent-skills.git",
-      "updatedAt": "2026-05-02T06:20:48.466Z"
-    },
-    "developing-genkit-python": {
-      "installedAt": "2026-05-02T06:20:48.467Z",
-      "skillFolderHash": "e1043041631a680b0f3f12b1c5718d71706e2c15",
-      "skillPath": "skills/developing-genkit-python/SKILL.md",
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/firebase/agent-skills.git",
-      "updatedAt": "2026-05-02T06:20:48.467Z"
-    },
     "diagnose": {
       "installedAt": "2026-05-23T05:32:51.936Z",
       "skillFolderHash": "cc40c8fc14293e3944280ade4a237e755a3735bb",
@@ -1167,15 +1103,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/kucherenko/jscpd.git",
       "updatedAt": "2026-05-24T20:58:57.342Z"
-    },
-    "electrobun": {
-      "installedAt": "2026-04-24T23:11:45.405Z",
-      "skillFolderHash": "30aa42de04fb0b7374aad94f50e5b0daab51256f",
-      "skillPath": "electrobun/SKILL.md",
-      "source": "gyorkluu/electrobun-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/gyorkluu/electrobun-skills.git",
-      "updatedAt": "2026-04-24T23:11:45.405Z"
     },
     "electrobun-best-practices": {
       "installedAt": "2026-04-24T23:09:08.515Z",
@@ -1320,15 +1247,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/dexploarer/plugin-electrobun-dev.git",
       "updatedAt": "2026-11-03T23:18:46.184Z"
-    },
-    "elysia": {
-      "installedAt": "2026-05-16T22:08:08.549Z",
-      "skillFolderHash": "6bf8fbd37512acbb3977527c4a1004bd71ca78d6",
-      "skillPath": "skills/community/elysia/SKILL.md",
-      "source": "pedronauck/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/pedronauck/skills.git",
-      "updatedAt": "2026-05-16T22:08:08.549Z"
     },
     "elysiajs": {
       "installedAt": "2026-05-16T22:07:45.602Z",
@@ -1609,15 +1527,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/google-gemini/gemini-skills.git",
       "updatedAt": "2026-05-24T20:57:48.062Z"
-    },
-    "gemini-interactions-api": {
-      "installedAt": "2026-04-25T12:33:49.005Z",
-      "skillFolderHash": "b5dfcb4bff9498974f5b7fede523961644469355",
-      "skillPath": "skills/gemini-interactions-api/SKILL.md",
-      "source": "google-gemini/gemini-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/google-gemini/gemini-skills.git",
-      "updatedAt": "2026-05-24T20:57:51.125Z"
     },
     "gemini-live-api-dev": {
       "installedAt": "2026-04-25T12:34:29.227Z",
@@ -2066,15 +1975,6 @@
       "sourceUrl": "https://github.com/TheBushidoCollective/han.git",
       "updatedAt": "2026-11-13T16:16:57.099Z"
     },
-    "mise-tasks": {
-      "installedAt": "2026-05-01T00:49:20.296Z",
-      "skillFolderHash": "193111610cd369732b75c49a11a9420b25827896",
-      "skillPath": "plugins/itp/skills/mise-tasks/SKILL.md",
-      "source": "terrylica/cc-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/terrylica/cc-skills.git",
-      "updatedAt": "2026-05-07T09:47:14.011Z"
-    },
     "mlx": {
       "installedAt": "2026-10-27T15:55:48.923Z",
       "pluginName": "llm-engineering-skills",
@@ -2311,15 +2211,6 @@
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-06-02T14:28:48.650Z"
     },
-    "prettier-compare": {
-      "installedAt": "2026-05-01T00:47:04.340Z",
-      "skillFolderHash": "8251ff0797c70077cbdea51d405a9e1110cbfbc3",
-      "skillPath": ".claude/skills/prettier-compare/SKILL.md",
-      "source": "biomejs/biome",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/biomejs/biome.git",
-      "updatedAt": "2026-05-24T20:58:34.441Z"
-    },
     "prompt-engineering": {
       "installedAt": "2026-11-03T23:18:10.667Z",
       "skillFolderHash": "b38edcd12944f82d8759ea2d7078336c0970927f",
@@ -2347,15 +2238,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-05-23T05:32:51.947Z"
-    },
-    "pull-request": {
-      "installedAt": "2026-05-01T00:47:04.340Z",
-      "skillFolderHash": "f55898586088b936f307405d5282466373572440",
-      "skillPath": ".claude/skills/pull-request/SKILL.md",
-      "source": "biomejs/biome",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/biomejs/biome.git",
-      "updatedAt": "2026-05-01T00:47:04.340Z"
     },
     "qa-test-planner": {
       "installedAt": "2026-11-03T23:18:13.583Z",
@@ -2819,15 +2701,6 @@
       "sourceUrl": "https://github.com/jasonkneen/kiro.git",
       "updatedAt": "2026-05-02T12:18:28.364Z"
     },
-    "spec-kit-skill": {
-      "installedAt": "2026-06-02T13:28:11.939Z",
-      "skillFolderHash": "f729be55688935bdb0a0ce046227553d11ed2c8b",
-      "skillPath": "skills/spec-kit-skill/SKILL.md",
-      "source": "feiskyer/claude-code-settings",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/feiskyer/claude-code-settings.git",
-      "updatedAt": "2026-06-02T13:28:11.939Z"
-    },
     "spring-boot-testing": {
       "installedAt": "2026-06-02T17:58:56.514Z",
       "skillFolderHash": "a398edb8e3b4e5c2bef402ed29f01571a7c3da96",
@@ -3029,26 +2902,6 @@
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-06-02T18:02:09.264Z"
     },
-    "to-issues": {
-      "installedAt": "2026-05-23T05:32:51.950Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "b38c5aa6ae5d6903e60d3f74a7aafd32d02f2c06",
-      "skillPath": "skills/engineering/to-issues/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-05-23T05:32:51.950Z"
-    },
-    "to-prd": {
-      "installedAt": "2026-05-23T05:32:51.951Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "d6eff3e99a325d2d9c2acbe31b4d76fa5340a154",
-      "skillPath": "skills/engineering/to-prd/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-05-23T05:32:51.951Z"
-    },
     "todo": {
       "installedAt": "2026-11-13T15:47:28.491Z",
       "skillFolderHash": "8dd5ab4f954b42292bedc5e5efd1013601fb0d3b",
@@ -3241,16 +3094,6 @@
       "sourceUrl": "https://github.com/anthropics/skills.git",
       "updatedAt": "2026-11-03T23:18:16.489Z"
     },
-    "write-a-skill": {
-      "installedAt": "2026-05-23T05:32:51.959Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "2f252b35aa238879afc5a230ac30343708dee0b3",
-      "skillPath": "skills/productivity/write-a-skill/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-05-23T05:32:51.959Z"
-    },
     "writing-clearly-and-concisely": {
       "installedAt": "2026-11-03T23:18:56.615Z",
       "skillFolderHash": "4bb2d919b567277219f7a18358bd05e0a1679a77",
@@ -3296,16 +3139,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/firebase/agent-skills.git",
       "updatedAt": "2026-05-02T06:20:48.471Z"
-    },
-    "zoom-out": {
-      "installedAt": "2026-05-23T05:32:51.954Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "6ecebabdea814d12888f56a611da7bf182b5fb26",
-      "skillPath": "skills/engineering/zoom-out/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-05-23T05:32:51.954Z"
     }
   },
   "version": 3
