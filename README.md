@@ -29,7 +29,7 @@ and moved-aside files (`~/.local/state/dots/pre-install-*`).
 5. runs `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
    `--force-dotfiles` (with `--update` everywhere except Omarchy, and `--skip user,services` for `container`), then
    uninstalls a Homebrew `mise` left by older Brewfiles (`~/.local/bin/mise` is the only one; update it with
-   `mise self-update`).
+   `mise self-update`) and reinstalls the git hooks, which call mise by path.
 
 Everything else runs inside `mise bootstrap` (so a plain `mise bootstrap` on a clone behaves the same): cloning or
 updating `~/.local/share/dots` and linking `~/.config/mise`, refreshing Omarchy (`omarchy update -y`) when a package is

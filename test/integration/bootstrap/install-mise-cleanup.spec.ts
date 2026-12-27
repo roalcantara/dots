@@ -41,7 +41,7 @@ const brew = (installed: boolean, uninstall = 0) =>
 function cleanup() {
   const script = SNIPPET.replaceAll("/opt/homebrew", join(t, "brew")).replaceAll("/home/linuxbrew", join(t, "none"));
   const p = Bun.spawnSync(["bash", "-c", `set -euo pipefail\n${script}`], {
-    env: { PATH: `${join(t, "stub")}:/usr/bin:/bin`, HOME: t }, stdout: "pipe", stderr: "pipe",
+    env: { PATH: `${join(t, "stub")}:/usr/bin:/bin`, HOME: t, DOTS: join(t, "dots") }, stdout: "pipe", stderr: "pipe",
   });
   return { code: p.exitCode, err: p.stderr.toString() };
 }
@@ -57,10 +57,38 @@ describe("install mise-cleanup", () => {
 
   it("uninstalls Homebrew's mise and rebuilds the shims with the standalone one", () => {
     brew(true);
-    expect(cleanup()).toEqual({ code: 0, err: "" });
+    expect(cleanup().code).toBe(0);
     expect(logged()).toContain("brew uninstall --formula mise");
     expect(logged()).toContain("own reshim --force");
     expect(lstatSync(own).isSymbolicLink()).toBe(false);
+  });
+
+  // `hk install --mise` writes the mise path it ran with into each hook: hooks made by Homebrew's mise call the deleted
+  // /opt/homebrew/bin/mise and every commit fails.
+  it("reinstalls the dots git hooks with the standalone mise and names the command for other repos", () => {
+    brew(true);
+    const r = cleanup();
+    expect(r.code).toBe(0);
+    expect(logged()).toContain(`own -C ${join(t, "dots")} run setup:hooks`);
+    expect(r.err).toContain("hk install --mise");
+  });
+
+  it("says how to reinstall the hooks when that fails, and carries on", () => {
+    brew(true);
+    writeFileSync(own, `#!/bin/sh
+echo "own $*" >> "${log}"
+[ "$3" = run ] && exit 1
+exit 0
+`, { mode: 0o755 });
+    const r = cleanup();
+    expect(r.code).toBe(0);
+    expect(r.err).toContain("mise run setup:hooks");
+  });
+
+  it("leaves the hooks alone when Homebrew had no mise", () => {
+    brew(false);
+    cleanup();
+    expect(logged()).not.toContain("setup:hooks");
   });
 
   it("does nothing when Homebrew has no mise, or there is no Homebrew", () => {

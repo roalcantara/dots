@@ -27,7 +27,9 @@ Linux only the drop-in hid it.
 
 The only mise is the standalone build that `install` downloads to `~/.local/bin/mise`. It is a regular file, and
 `mise self-update` replaces it in place. The Brewfile does not list mise. On hosts that still have Homebrew's mise,
-`install` uninstalls it after the bootstrap and rebuilds the shims with the standalone one. Every service mise writes
+`install` uninstalls it after the bootstrap, rebuilds the shims with the standalone one, and reinstalls the dots git
+hooks (hk writes the mise path into them). Two more places held the old path: zim-mise's cached `mise activate`
+script, rebuilt by `zim::mise_cache` once it names another mise, and other repos' hk hooks. Every service mise writes
 then names a path that no update removes, on every platform, with no per-platform override. The link and the drop-in
 from 41f943cb are gone. `install` replaces a `~/.local/bin/mise` link with a download, and removes the old drop-in from
 hosts that have it, then restarts the watcher.

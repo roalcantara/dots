@@ -13,7 +13,8 @@ the pieces fit, and how to run or debug a single step.
 ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
 `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
 (adding `--force-dotfiles`, `--update` except on Omarchy, and `--skip user,services` for `container`). Last, it
-uninstalls a Homebrew `mise` left by older Brewfiles, removes the old history-watcher drop-in, and ends a good run with
+uninstalls a Homebrew `mise` left by older Brewfiles (then reinstalls the dots git hooks, which call mise by path, and
+names `hk install --mise --legacy --force-local` for other repos), removes the old history-watcher drop-in, and ends a good run with
 `install: done` and the log's path. While the session's shell is not zsh yet, it says to log in again; on Omarchy, with a terminal, it first asks
 "Log out now?" with `gum`, as the reboot stop asks to reboot (yes runs `omarchy-system logout`).
 

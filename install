@@ -154,6 +154,10 @@ for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
   [ -x "$brew" ] && "$brew" list --formula mise > /dev/null 2>&1 || continue
   "$brew" uninstall --formula mise || echo "install: Homebrew's mise stays first on PATH; run: brew uninstall mise" >&2
   "$HOME/.local/bin/mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
+  # hk hooks call the mise that installed them by path: reinstall the dots ones; other repos need their own run.
+  "$HOME/.local/bin/mise" -C "$DOTS" run setup:hooks > /dev/null ||
+    echo "install: the dots git hooks still call Homebrew's mise; run: mise run setup:hooks" >&2
+  echo "install: in other repos with hk hooks, run: hk install --mise --legacy --force-local" >&2
 done
 dropin="$HOME/.config/systemd/user/dev.mise.mise-history.service.d"
 if [ -e "$dropin/50-dots-mise-path.conf" ]; then
