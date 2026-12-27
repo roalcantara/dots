@@ -97,4 +97,12 @@ describe("install, the whole script", () => {
     const failed = run({ STUB_BOOTSTRAP: "7" });
     expect(failed.code).toBe(7);
     expect(failed.out).not.toContain("reboot needed");
-  });});
+  });
+
+  it("says how to continue when the GitHub login fails", () => {
+    const r = run({ STUB_GH: "1" });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("install: GitHub login failed");
+    expect(r.calls.some((c) => c.startsWith("bootstrap "))).toBe(false);
+  });
+});

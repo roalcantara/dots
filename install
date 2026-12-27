@@ -97,7 +97,10 @@ if [ "$PROFILE" != container ]; then
   case "$HISTORY" in
     https://github.com/*)
       mise exec gh@latest -- gh auth status > /dev/null 2>&1 ||
-        mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+        mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web || {
+          echo "install: GitHub login failed; nothing was set up yet: run install again to retry" >&2
+          exit 1
+        }
       ;;
   esac
 fi
