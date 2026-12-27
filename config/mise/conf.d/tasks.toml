@@ -24,6 +24,7 @@ trust|Trust the checkout's config directory for later shells|bootstrap:mise:trus
 git|Git SOPS filters, ~/.gitconfig check, and hk git hooks|bootstrap:git:filters bootstrap:git:home-config bootstrap:git:hooks
 shell|Warm Zsh plugin and completion caches|bootstrap:zsh:warm-caches
 bin|Install the Bun modules config/bin's scripts need|bootstrap:bin:deps
+docker|Add the user to the docker group (Linux), so docker runs without sudo from the next login|bootstrap:docker:group
 secrets|gopass store, keyring check, pass link, and the SSH key in Keychain (macOS) or an agent (Linux)|bootstrap:gopass:store bootstrap:gopass:keyring bootstrap:gopass:pass-link bootstrap:ssh:keychain bootstrap:ssh:agent
 tiling|Tiling checks (SIP, Accessibility, kb-raycast) and JankyBorders build|bootstrap:tiling:checks bootstrap:borders:build
 ai|Download oMLX models|bootstrap:omlx:models
@@ -45,7 +46,7 @@ flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (deskt
 # the remaining tools, then the Brewfile reminder.
 [tasks.bootstrap]
 description = "Run the final dots setup parts (trust through nvim), then the Brewfile reminder"
-run = "{{ vars.dots_setup }} trust git shell bin secrets tiling ai nvim"
+run = "{{ vars.dots_setup }} trust git shell bin docker secrets tiling ai nvim"
 
 [tasks.dots]
 description = "Set up this machine and back it up"
