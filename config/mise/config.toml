@@ -142,6 +142,3 @@ environment = { PATH = "/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:/usr/lo
   "random_seed",
   "*~",
 ] }
-
-[tools]
-ruby = "latest"
