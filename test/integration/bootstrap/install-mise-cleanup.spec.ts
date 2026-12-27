@@ -43,7 +43,10 @@ describe("install mise-cleanup", () => {
 
   it("deletes the copy and rebuilds the shims with Homebrew's mise", () => {
     brewMise("exit 0");
-    expect(cleanup()).toEqual({ code: 0, err: "" });
+    const r = cleanup();
+    expect(r.code).toBe(0);
+    // A shell opened before the run activated mise by this copy's path: say how to stop its errors.
+    expect(r.err).toContain("open a new terminal");
     expect(existsSync(copy)).toBe(false);
     expect(readFileSync(log, "utf8")).toContain("reshim --force");
   });

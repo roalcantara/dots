@@ -2,8 +2,8 @@
 #MISE hide=true
 #MISE extends="bootstrap_step"
 #MISE description="Prepare ~/.agents/commands, keep pre-clone gh login, and move conflicting dotfiles/configs aside"
-# A link never replaces a real file or folder, and mise --force-dotfiles deletes conflicting targets without backups
-# (Check 1, 2026-12-24). Move conflicting real files/folders aside, never delete, so the links apply safely.
+# A link never replaces a real file or folder. install's --force-dotfiles backs up any other conflict in mise's
+# state directory (mise >= 2026.12.16); the known ones go aside here, under one dated folder of ours.
 . "${BASH_SOURCE%/*}/../_lib.sh"
 set -euo pipefail
 
@@ -40,7 +40,7 @@ history_connected()
 }
 
 # Home dotfiles and key dirs: a fresh home has /etc/skel files and may already have ~/.ssh or ~/.gnupg.
-# Move non-empty ones aside instead of using --force-dotfiles (which deletes them without backup).
+# Move non-empty ones aside (empty folders are just removed).
 for name in .bashrc .profile .zshenv .ssh .gnupg; do
   path="$HOME/$name"
   if [ -L "$path" ] || [ ! -e "$path" ]; then continue; fi

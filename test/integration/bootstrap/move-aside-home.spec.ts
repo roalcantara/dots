@@ -1,5 +1,4 @@
 #!/usr/bin/env bun
-// Check 1 fallback: mise --force-dotfiles deletes conflicting real files/folders without backing them up, so
 // bootstrap:dotfiles:move-aside moves real ~/.bashrc, ~/.profile, ~/.zshenv, ~/.ssh, and ~/.gnupg aside into
 // ~/.local/state/dots/pre-install-<timestamp>/ (removing empty dirs, leaving symlinks untouched). ~/.ssh is tracked in
 // place by the history: once the history is connected a real ~/.ssh stays (bootstrap:ssh:layout migrates the old link).

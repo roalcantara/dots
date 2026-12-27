@@ -2,7 +2,7 @@
 # https://mise.jdx.dev/configuration.html#global-config-config-mise-config-toml
 
 # Floor for bootstrap.repeat and config-root trust checks; an older mise stops here instead of ignoring fields.
-min_version = "2026.12.1"
+min_version = "2026.12.16"
 
 [settings]
 

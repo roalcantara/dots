@@ -29,7 +29,7 @@ echo "install: log: $DOTS_LOG"
 # mise-own: begin
 # Always use ~/.local/bin/mise, never a system mise on PATH (e.g. distro packages that lag behind our config schema).
 # Pinned to config/mise/config.toml's min_version so mise.run never falls back to an older release.
-export MISE_VERSION="${MISE_VERSION:-v2026.12.1}"
+export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
 [ -x "$HOME/.local/bin/mise" ] || curl -fsSL https://mise.run | sh
 # mise-own: end
 
@@ -106,15 +106,16 @@ if [ "${PROFILE:-desktop}" != container ]; then
 fi
 # gh-git-helper: end
 
-BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes)
+# --force-dotfiles: a file an app made before the dotfiles step (Omarchy's ~/.config/opencode) must not stop the run;
+# mise >= 2026.12.16 moves it to ~/.local/state/mise/dotfiles-backups/ first (2026.12.1 deleted it).
+BOOTSTRAP_ARGS=(-E "$PROFILE" --save-env --yes --force-dotfiles)
 # Skip --update on Omarchy: the omarchy pre-packages step refreshes via `omarchy update -y` (direct pacman -Syu is blocked).
 if ! command -v omarchy > /dev/null 2>&1; then
   BOOTSTRAP_ARGS+=(--update)
 fi
-# Containers only: replace base-image dotfiles; skip the login shell and user services. On hosts, --force-dotfiles deletes
-# conflicting real folders (Check 1, 2026-12-24); app-files moves them aside instead.
+# Containers only: skip the login shell and user services.
 if [ "$PROFILE" = container ]; then
-  BOOTSTRAP_ARGS+=(--force-dotfiles --skip user,services)
+  BOOTSTRAP_ARGS+=(--skip user,services)
 elif [ -n "${DOTS_SKIP:-}" ]; then
   BOOTSTRAP_ARGS+=(--skip "$DOTS_SKIP")
 fi
@@ -148,6 +149,7 @@ fi
 for brew_mise in /opt/homebrew/bin/mise /home/linuxbrew/.linuxbrew/bin/mise; do
   if [ -e "$HOME/.local/bin/mise" ] && "$brew_mise" --version > /dev/null 2>&1; then
     rm -f "$HOME/.local/bin/mise"
+    echo "install: open a new terminal: shells opened before this run still call the deleted ~/.local/bin/mise" >&2
     "$brew_mise" reshim --force || echo "install: the mise shims are stale; run: mise reshim --force" >&2
   fi
 done

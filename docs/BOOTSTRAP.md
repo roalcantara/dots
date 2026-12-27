@@ -12,7 +12,7 @@ the pieces fit, and how to run or debug a single step.
 `config/mise/config.toml`, never relying on a system `mise`), unlocks `sudo` once on the terminal and refreshes the
 ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
 `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
-(adding `--update` except on Omarchy, and `--force-dotfiles --skip user,services` for `container`). Last, it deletes
+(adding `--force-dotfiles`, `--update` except on Omarchy, and `--skip user,services` for `container`). Last, it deletes
 `~/.local/bin/mise` once Homebrew's works.
 
 mise clones/updates the repo, links `~/.config/mise` to `config/mise/`, and runs every phase below. Each
@@ -222,8 +222,9 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 
 ## Gotchas
 
-- **The config needs mise ≥ 2026.12.1.** `bootstrap.repeat`, `bootstrap.settings.macos.*`, and config-root trust
-  behavior do not exist in older releases; `min_version = "2026.12.1"` in `config/mise/config.toml` makes an older
+- **The config needs mise ≥ 2026.12.16.** `bootstrap.repeat`, `bootstrap.settings.macos.*`, and config-root trust
+  behavior do not exist before 2026.12.1, and `--force-dotfiles` deletes without a backup before 2026.12.16;
+  `min_version = "2026.12.16"` in `config/mise/config.toml` makes an older
   mise stop with an error instead of silently ignoring fields.
 - **Why a system `mise` is never used.** Distro packages (such as Arch/Omarchy's `/usr/bin/mise`) can lag behind
   `min_version`. `install` always installs and runs `~/.local/bin/mise` (first on `PATH`), then removes it once
@@ -258,11 +259,13 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   leaves `~/.local/state/dots/reboot-required`; `install` removes it and, on a terminal with `gum`, asks "Reboot now?"
   as `omarchy update` does (yes runs `omarchy-system reboot`); otherwise, or on no, it prints the reboot line last.
   Either way it exits 0, so mise's `ERROR task failed` lines above it are expected.
-- **Why hosts drop `--force-dotfiles`.** On mise 2026.12.15, `mise dot apply --force` and
-  `mise bootstrap --force-dotfiles` remove conflicting real files and folders (`rm` / `rm -rf`) without backing them
-  up. `install` therefore passes `--force-dotfiles` only for `container`, and `bootstrap:dotfiles:move-aside` moves
-  conflicting host files (`.bashrc`, `.profile`, `.zshenv`, `.ssh`, `.gnupg`, `~/.config/gh`, and Linux
-  `~/.config/{nvim,ghostty,git}`) into `~/.local/state/dots/pre-install-<timestamp>/` before linking.
+- **Why `install` passes `--force-dotfiles`.** Apps can create files at linked paths before the dotfiles step
+  (Omarchy's `~/.config/opencode` and `~/.agents/AGENTS.md`), and without it mise stops with `refusing to overwrite
+  existing files`. Since mise 2026.12.16 it moves each conflict to `~/.local/state/mise/dotfiles-backups/<stamp>/`
+  first (up to 2026.12.15 it deleted them, hence `min_version`). `bootstrap:dotfiles:move-aside` still moves the
+  known ones (`.bashrc`, `.profile`, `.zshenv`, `.ssh`, `.gnupg`, `~/.config/gh`, and Linux
+  `~/.config/{nvim,ghostty,git}`) into `~/.local/state/dots/pre-install-<timestamp>/`, and keeps the pre-clone `gh`
+  login. A plain `mise bootstrap` passes no `--force-dotfiles`, so it still stops on a conflict.
 - **`install` pins `MISE_VERSION` to `min_version`.** `MISE_VERSION` defaults to `v<min_version>` from
   `config/mise/config.toml` so `mise.run` never falls back to an older release inside its 24-hour minimum release age.
   Override for a one-off run with `MISE_VERSION=vYYYY.M.P bash install`.

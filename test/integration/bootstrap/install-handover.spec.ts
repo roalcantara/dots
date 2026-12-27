@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // install hands over once to `mise bootstrap --from ... --config-dir config/mise`, pinned to config.toml's
-// min_version, skipping GitHub login and user phase for containers, omitting --update on Omarchy, and dropping
-// --force-dotfiles on hosts (Check 1 fallback: mise deletes conflicting dotfiles without backups).
+// min_version, skipping GitHub login and user phase for containers, omitting --update on Omarchy, and passing
+// --force-dotfiles everywhere (since mise 2026.12.16 it backs conflicting dotfiles up in its state directory).
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -79,8 +79,8 @@ describe("install handover", () => {
     expect(args).toContain("desktop");
     expect(args).toContain("--save-env");
     expect(args).toContain("--yes");
-    // Check 1 fallback: --force-dotfiles is dropped on hosts so real ~/.ssh etc. are never deleted.
-    expect(args).not.toContain("--force-dotfiles");
+    // Files an app created before the dotfiles step (Omarchy's ~/.config/opencode) must not stop the run.
+    expect(args).toContain("--force-dotfiles");
   });
 
   it("adds --update except on Omarchy", () => {
@@ -127,12 +127,12 @@ describe("install handover", () => {
     expect(boot).toContain("--force-dotfiles");
   });
 
-  it("passes DOTS_SKIP as --skip on a host, without --force-dotfiles", () => {
+  it("passes DOTS_SKIP as --skip on a host, with --force-dotfiles", () => {
     const r = runHandover({ DOTS_PROFILE: "desktop", DOTS_SKIP: "user,services" });
     expect(r.code, r.err).toBe(0);
     const boot = r.calls.find((c) => c.startsWith("bootstrap ")) ?? "";
     expect(boot).toContain("--skip user,services");
-    expect(boot).not.toContain("--force-dotfiles");
+    expect(boot).toContain("--force-dotfiles");
   });
 
   it("skips nothing on a host without DOTS_SKIP", () => {
