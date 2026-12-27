@@ -103,6 +103,11 @@ skills.fetch = false
 dotfiles.root = "{{ xdg_data_home }}/dots"
 dotfiles.relative_symlinks = true
 
+# Arch: `install` passes --update, which would run `pacman -Sy` and then install, a partial upgrade Arch does not
+# support. Run `pacman -Syu` instead. Omarchy never gets --update (bootstrap:omarchy:update refreshes it).
+# https://mise.jdx.dev/bootstrap/packages/pacman.html#full-upgrade
+system_packages.pacman_full_upgrade = true
+
 # Configure a custom command in your global settings to obtain a GitHub token
 # https://mise.jdx.dev/dev-tools/github-tokens.html#credential-command
 # The SOPS age key is the single root secret: it decrypts this repo's SOPS files and the mise history.
