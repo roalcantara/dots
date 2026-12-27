@@ -2,7 +2,7 @@
 // Doctor checks under .mise/tasks/doctor/: each runs only under the container profile, prints "does not apply"
 // elsewhere, and derives its assertions from the Brewfile, step headers, or .gitattributes.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, symlinkSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { tasksToml } from "./parts";
@@ -179,6 +179,59 @@ exit 0`,
       const r = signing({ parses: false });
       expect(r.code).not.toBe(0);
       expect(r.err).toContain("ssh -G");
+    });
+  });
+  describe("mise-path", () => {
+    // A desktop host: the standalone mise in ~/.local/bin, no Homebrew mise, and the watcher's unit naming ours.
+    function misePath(opts: { link?: boolean; brewMise?: boolean; cellar?: boolean; macos?: boolean } = {}) {
+      setProfile(["desktop"]);
+      const own = join(t, ".local/bin/mise");
+      mkdirSync(join(t, ".local/bin"), { recursive: true });
+      if (opts.link) symlinkSync(writeStub(join(t, "brew/bin"), "mise-real", "exit 0"), own);
+      else writeStub(join(t, ".local/bin"), "mise", "exit 0");
+      if (opts.brewMise) writeStub(join(t, "brew/bin"), "mise", "exit 0");
+      const exe = opts.cellar ? `${t}/brew/Cellar/mise/2026.12.17/bin/mise` : own;
+      const watcher = opts.macos
+        ? join(t, "Library/LaunchAgents/dev.mise.mise-history.plist")
+        : join(t, ".config/systemd/user/dev.mise.mise-history.service");
+      mkdirSync(join(watcher, ".."), { recursive: true });
+      writeFileSync(watcher, opts.macos ? `<string>${exe}</string>\n` : `[Service]\nExecStart=${exe} dot watch\n`);
+      return runCheck("doctor:mise-path", {
+        DOTS_BREW_PREFIXES: join(t, "brew"),
+        DOTS_UNAME: opts.macos ? "Darwin" : "Linux",
+      });
+    }
+
+    it("does not apply under the container profile", () => {
+      setProfile(["container"]);
+      const r = runCheck("doctor:mise-path");
+      expect(r.code, r.err).toBe(0);
+      expect(r.out).toContain("does not apply");
+    });
+
+    it("passes with the standalone mise and a watcher that runs it, on Linux and macOS", () => {
+      expect(misePath().code).toBe(0);
+      expect(misePath({ macos: true }).code).toBe(0);
+    });
+
+    it("fails when ~/.local/bin/mise is a link", () => {
+      const r = misePath({ link: true });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("not the standalone mise");
+    });
+
+    it("fails naming brew uninstall when Homebrew has mise", () => {
+      const r = misePath({ brewMise: true });
+      expect(r.code).not.toBe(0);
+      expect(r.err).toContain("brew uninstall mise");
+    });
+
+    it("fails when the watcher's unit or LaunchAgent runs a Cellar path", () => {
+      for (const macos of [false, true]) {
+        const r = misePath({ cellar: true, macos });
+        expect(r.code).not.toBe(0);
+        expect(r.err).toContain("mise bootstrap services apply mise-history");
+      }
     });
   });
 });

@@ -211,6 +211,12 @@ description = "git's SSH signing key is on disk and in the agent, and ssh parses
 run = "mise run -C {{ vars.dots }} doctor:ssh-signing"
 hint = "restore the keys (mise run dots setup history secrets), then load them (docs/BOOTSTRAP.md#troubleshooting)"
 
+# The history watcher's unit or LaunchAgent keeps the path of the mise that applied it (docs/adr/0006, desktop only).
+[doctor.checks.mise-path]
+description = "mise is the standalone ~/.local/bin/mise, and the history watcher runs no Homebrew Cellar path"
+run = "mise run -C {{ vars.dots }} doctor:mise-path"
+hint = "brew uninstall mise, then rerun install (docs/BOOTSTRAP.md#gotchas)"
+
 # Bootstrap installs LaunchAgents but never removes one dropped from the config (an aborted branch's, say).
 [doctor.checks.launchd-leftovers]
 description = "No dev.mise LaunchAgent is installed that the config no longer declares"
