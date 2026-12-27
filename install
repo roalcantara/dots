@@ -25,6 +25,8 @@ ln -sfn "$(basename "$DOTS_LOG")" "$LOG_DIR/latest.log"
 exec > >(tee -a "$DOTS_LOG") 2>&1
 export DOTS_LOG_TEED=1 # bootstrap-log.sh: output is already in the log
 echo "install: log: $DOTS_LOG"
+# Only this run may ask for a reboot: a hand-run `mise bootstrap` leaves the marker behind (see reboot-stop below).
+rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/dots/reboot-required"
 
 # mise-own: begin
 # Always use ~/.local/bin/mise, the standalone build, as a real file: never a system mise (distro packages lag behind
