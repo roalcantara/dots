@@ -171,4 +171,19 @@ if [ -e "$reboot_marker" ]; then
   exit 0
 fi
 # reboot-stop: end
+# done: begin
+# End a good run with its result, not the last step's output. zsh starts as the login shell at the next login: on
+# Omarchy, ask to log out as the reboot stop asks to reboot (only on a yes, never without a terminal).
+if [ -z "${bootstrap_status:-}" ]; then
+  printf '\ninstall: done; log: %s\n' "$DOTS_LOG"
+  if [ "$PROFILE" != container ] && [ "${SHELL##*/}" != zsh ]; then
+    done_tty="${DOTS_TTY:-/dev/tty}"
+    if command -v gum > /dev/null && command -v omarchy-system > /dev/null && (: < "$done_tty") 2> /dev/null &&
+      gum confirm "zsh starts at your next login. Log out now?" < "$done_tty" > "$done_tty" 2>&1; then
+      exec omarchy-system logout
+    fi
+    echo "install: log out and back in to start zsh"
+  fi
+fi
+# done: end
 exit "${bootstrap_status:-0}"

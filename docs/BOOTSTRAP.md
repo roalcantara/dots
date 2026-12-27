@@ -13,7 +13,9 @@ the pieces fit, and how to run or debug a single step.
 ticket until exit, signs `gh` in to GitHub on `desktop` with a run-scoped credential helper, and runs
 `mise bootstrap --from … --from-dir ~/.local/share/dots --config-dir config/mise -E <profile> --save-env --yes`
 (adding `--force-dotfiles`, `--update` except on Omarchy, and `--skip user,services` for `container`). Last, it points
-`~/.local/bin/mise` at Homebrew's `mise` once that one works.
+`~/.local/bin/mise` at Homebrew's `mise` once that one works, and ends a good run with `install: done` and the log's
+path. While the session's shell is not zsh yet, it says to log in again; on Omarchy, with a terminal, it first asks
+"Log out now?" with `gum`, as the reboot stop asks to reboot (yes runs `omarchy-system logout`).
 
 mise clones/updates the repo, links `~/.config/mise` to `config/mise/`, and runs every phase below. Each
 `config/mise/conf.d/` file has one job:
