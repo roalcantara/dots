@@ -30,16 +30,21 @@ beforeEach(() => {
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
 // A Homebrew whose `list --formula mise` answers by `installed`, and whose uninstall exits with `uninstall`.
-const brew = (installed: boolean, uninstall = 0) =>
+const brew = (installed: boolean, uninstall = 0, bin = join(t, "brew/bin")) => {
+  mkdirSync(bin, { recursive: true });
   writeFileSync(
-    join(t, "brew/bin/brew"),
+    join(bin, "brew"),
     `#!/bin/sh\necho "brew $*" >> "${log}"\n[ "$1" = list ] && exit ${installed ? 0 : 1}\n[ "$1" = uninstall ] && exit ${uninstall}\nexit 0\n`,
     { mode: 0o755 },
   );
+};
 
 // Point the Homebrew prefixes at the temp folder: this machine may have a real one.
-function cleanup() {
-  const script = SNIPPET.replaceAll("/opt/homebrew", join(t, "brew")).replaceAll("/home/linuxbrew", join(t, "none"));
+// linux: the Linux prefix gets the temp Homebrew (t/lb/.linuxbrew), the macOS one a folder that does not exist.
+function cleanup(linux = false) {
+  const script = linux
+    ? SNIPPET.replaceAll("/opt/homebrew", join(t, "none")).replaceAll("/home/linuxbrew", join(t, "lb"))
+    : SNIPPET.replaceAll("/opt/homebrew", join(t, "brew")).replaceAll("/home/linuxbrew", join(t, "none"));
   const p = Bun.spawnSync(["bash", "-c", `set -euo pipefail\n${script}`], {
     env: { PATH: `${join(t, "stub")}:/usr/bin:/bin`, HOME: t, DOTS: join(t, "dots") }, stdout: "pipe", stderr: "pipe",
   });
@@ -69,6 +74,16 @@ describe("install mise-cleanup", () => {
     brew(true);
     const r = cleanup();
     expect(r.code).toBe(0);
+    expect(logged()).toContain(`own -C ${join(t, "dots")} run setup:hooks`);
+    expect(r.err).toContain("hk install --mise");
+  });
+
+  it("does the same for Linux's Homebrew (/home/linuxbrew/.linuxbrew)", () => {
+    brew(true, 0, join(t, "lb/.linuxbrew/bin"));
+    const r = cleanup(true);
+    expect(r.code).toBe(0);
+    expect(logged()).toContain("brew uninstall --formula mise");
+    expect(logged()).toContain("own reshim --force");
     expect(logged()).toContain(`own -C ${join(t, "dots")} run setup:hooks`);
     expect(r.err).toContain("hk install --mise");
   });
