@@ -50,7 +50,7 @@ It creates no user and sets no timezone. A second run changes nothing.
 | `DOTS_REPO`    | checkout's `origin`, else `…/roalcantara/dots.git` | Repository passed to `--from`                                                                               |
 | `DOTS_HISTORY` | `https://github.com/roalcantara/dots-history.git` | Encrypted history URL read by `bootstrap:history:restore`                                                    |
 | `DOTS_AGE_KEY` | —                                                 | The age key itself, for non-interactive runs; otherwise prompted once on `/dev/tty`                          |
-| `MISE_VERSION` | `v<min_version>` from `config/mise/config.toml`   | Pinned mise version downloaded into `~/.local/bin/mise`                                                      |
+| `MISE_VERSION` | `v<min_version>` from `config/mise/config.toml`   | Pinned mise version downloaded into `~/.local/bin/mise` when it is missing or older                          |
 
 | Profile     | For            | Skips                                                                                                                        |
 | ----------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |

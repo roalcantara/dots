@@ -66,6 +66,30 @@ describe("install mise-own", () => {
     expect(existsSync(curlLog)).toBe(false);
   });
 
+  it("replaces an older mise: config/mise's min_version would refuse it", () => {
+    mkdirSync(join(t, ".local", "bin"), { recursive: true });
+    writeFileSync(ownMise, "#!/bin/sh\necho '2026.12.10 linux-x64 (2026-12-16)'\n", { mode: 0o755 });
+    expect(run({ MISE_VERSION: "v2026.12.16" }).code).toBe(0);
+    expect(readFileSync(curlLog, "utf8").trim()).toBe("v2026.12.16");
+  });
+
+  it("keeps the same or a newer mise, comparing numbers and not text", () => {
+    mkdirSync(join(t, ".local", "bin"), { recursive: true });
+    for (const version of ["2026.12.9", "2026.12.16", "2027.1.0"]) {
+      writeFileSync(ownMise, `#!/bin/sh\necho '${version} linux-x64'\n`, { mode: 0o755 });
+      expect(run({ MISE_VERSION: "v2026.12.9" }).code).toBe(0);
+      expect(existsSync(curlLog), version).toBe(false);
+    }
+  });
+
+  it("keeps the older mise when the download fails", () => {
+    mkdirSync(join(t, ".local", "bin"), { recursive: true });
+    writeFileSync(ownMise, "#!/bin/sh\necho 2026.12.10\n", { mode: 0o755 });
+    writeFileSync(join(stubDir, "curl"), "#!/bin/sh\nexit 22\n", { mode: 0o755 });
+    expect(run({ MISE_VERSION: "v2026.12.16" }).code).not.toBe(0);
+    expect(existsSync(ownMise)).toBe(true);
+  });
+
   it("replaces a link to a mise that is gone (Homebrew's, removed) with a download", () => {
     mkdirSync(join(t, ".local", "bin"), { recursive: true });
     symlinkSync(join(t, "gone", "mise"), ownMise);

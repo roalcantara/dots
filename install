@@ -31,8 +31,14 @@ echo "install: log: $DOTS_LOG"
 # our config schema) nor a link to Homebrew's, whose Cellar path a service would keep (docs/adr/0006). Pinned to
 # config/mise/config.toml's min_version (mise.run never falls back). Older installs left a link here: replace it.
 export MISE_VERSION="${MISE_VERSION:-v2026.12.16}"
-if [ -L "$HOME/.local/bin/mise" ] || [ ! -x "$HOME/.local/bin/mise" ]; then
-  rm -f "$HOME/.local/bin/mise" && curl -fsSL https://mise.run | sh
+own_mise="$HOME/.local/bin/mise"
+if [ -L "$own_mise" ]; then rm -f "$own_mise"; fi
+# An older mise refuses a config with a newer min_version, so replace it too; keep a newer one. mise.run checks the
+# download before it removes the old binary.
+have="$({ "$own_mise" --version 2> /dev/null || true; } | awk 'NR == 1 { print $1 }')"
+if [ ! -x "$own_mise" ] || { [ -n "$have" ] && [ "$have" != "${MISE_VERSION#v}" ] &&
+  [ "$(printf '%s\n' "$have" "${MISE_VERSION#v}" | sort -V | head -n 1)" = "$have" ]; }; then
+  curl -fsSL https://mise.run | sh
 fi
 # mise-own: end
 

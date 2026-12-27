@@ -48,7 +48,8 @@ Alternatives that lost:
 
 - mise updates come from `mise self-update` (or `mise bootstrap --self-update`), not `brew upgrade`. Bootstrap's
   `brew bundle` runs with `--no-upgrade`, so it never upgraded mise anyway.
-- `install` reuses an existing `~/.local/bin/mise`: `MISE_VERSION` pins only the first download.
+- `install` keeps an existing `~/.local/bin/mise` that is at `MISE_VERSION` or newer, and downloads `MISE_VERSION` over
+  an older one (amended 2026-12-27: it kept any version, so each `min_version` bump stopped reruns on other machines).
 - If Homebrew's mise comes back (a manual `brew install mise`, or a formula that depends on it), it shadows
   `~/.local/bin/mise` in zsh, and the next shell-run `mise bootstrap` writes a `Cellar` path again.
   `mise doctor project` (`mise-path`) reports that case, along with a `~/.local/bin/mise` link and a watcher whose

@@ -279,6 +279,7 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   login. A plain `mise bootstrap` passes no `--force-dotfiles`, so it still stops on a conflict.
 - **`install` pins `MISE_VERSION` to `min_version`.** `MISE_VERSION` defaults to `v<min_version>` from
   `config/mise/config.toml` so `mise.run` never falls back to an older release inside its 24-hour minimum release age.
+  A rerun downloads it again only over an older `~/.local/bin/mise`, never over a newer one.
   Override for a one-off run with `MISE_VERSION=vYYYY.M.P bash install`.
 - **Settings cannot read `vars`, so `dotfiles.root` mirrors `vars.yaml`.** The checkout location lives in
   `config/mise/conf.d/vars.yaml` (`dots_dir`) for hooks and tasks, and in `config/mise/config.toml`
