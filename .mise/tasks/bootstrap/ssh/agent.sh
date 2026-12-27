@@ -54,6 +54,12 @@ if systemctl --user is-active -q "$other"; then
   systemctl --user disable --now "$other" || warn "systemctl --user disable --now $other"
 fi
 
+# Fresh machine: ~/.ssh comes with the history, restored after mise bootstrap (install runs this step again then).
+if [ ! -d "$HOME/.ssh" ]; then
+  note "$HOME/.ssh is not restored yet; the agent link and key follow with: mise run dots setup history"
+  exit 0
+fi
+
 link="$HOME/.ssh/agent"
 if [ -L "$link" ] || [ ! -e "$link" ]; then
   [ "$(readlink "$link" 2> /dev/null)" = "$socket" ] || ln -sfn "$socket" "$link"

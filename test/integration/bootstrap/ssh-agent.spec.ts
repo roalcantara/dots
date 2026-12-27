@@ -185,6 +185,17 @@ describe("bootstrap:ssh:agent", () => {
     expect(r.err).toContain("mise run dots setup history");
   });
 
+  it("starts the agent but leaves the link to the history run when ~/.ssh is not restored yet", () => {
+    // Fresh machine: move-aside moved ~/.ssh away and the history restore runs after mise bootstrap.
+    unit("gcr-ssh-agent.socket");
+    rmSync(join(home, ".ssh"), { recursive: true });
+    const r = run();
+    expect(r.code, r.err).toBe(0);
+    expect(calls()).toContain("systemctl --user enable --now gcr-ssh-agent.socket");
+    expect(existsSync(join(home, ".ssh"))).toBe(false);
+    expect(r.err).toContain("mise run dots setup history");
+  });
+
   it("changes nothing on a second run", () => {
     unit("gcr-ssh-agent.socket");
     writeFileSync(join(state, "loaded"), "");
