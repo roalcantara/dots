@@ -13,7 +13,8 @@ const scripts = readdirSync(BIN, { withFileTypes: true })
   .filter((name) => /^#USAGE /m.test(readFileSync(join(BIN, name), "utf8")));
 
 const generate = (name: string) =>
-  Bun.spawnSync(["usage", "generate", "completion", "zsh", name, "-f", join(BIN, name)], { stdout: "pipe" }).stdout.toString();
+  Bun.spawnSync(["usage", "generate", "completion", "zsh", name, "-f", `config/bin/${name}`], { cwd: repoRoot, stdout: "pipe" })
+    .stdout.toString();
 
 describe.skipIf(!Bun.which("usage"))("usage completions", () => {
   it("finds the usage scripts", () => expect(scripts).toContain("dots"));
