@@ -59,6 +59,8 @@ beforeEach(() => {
     [
       "#!/bin/sh",
       `printf 'omarchy %s\\n' "$*" >> "${log}"`,
+      `printf 'logged=%s\\n' "\${OMARCHY_UPDATE_LOGGED:-}" > "${join(t, "logged")}"`,
+      'echo "stub: omarchy output"',
       'if [ "${STUB_OMARCHY_FAIL:-0}" = "1" ]; then',
       '  echo "stub: omarchy update failed" >&2',
       "  exit 1",
@@ -85,6 +87,7 @@ function run(extra: Record<string, string> = {}) {
     HOME: home,
     DOTS_DIR: t,
     DOTS_KERNEL_MODULES: modules,
+    DOTS_OMARCHY_LOG: join(t, "omarchy-update.log"),
     usage_profile: "desktop",
     ...extra,
   });
@@ -99,6 +102,16 @@ function calls(): string[] {
 }
 
 describe("bootstrap:omarchy:update", () => {
+  // Unless told its output is logged already, omarchy update re-runs itself in script(1): a new terminal, where the
+  // sudo ticket install unlocked does not count, so it asks for the password again.
+  it("keeps omarchy update on install's terminal and writes the log it reads", () => {
+    const r = run();
+    expect(r.code, r.err).toBe(0);
+    expect(readFileSync(join(t, "logged"), "utf8")).toBe("logged=1\n");
+    expect(readFileSync(join(t, "omarchy-update.log"), "utf8")).toContain("stub: omarchy output");
+    expect(r.out).toContain("stub: omarchy output");
+  });
+
   it("skips when omarchy is not installed", () => {
     rmSync(join(bin, "omarchy"));
     const r = run();

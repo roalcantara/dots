@@ -240,7 +240,13 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
 - **Why `install` still tees and unlocks `sudo`.** `MISE_LOG_FILE` misses task output, so `install` keeps
   `exec > >(tee -a "$DOTS_LOG") 2>&1` to log the whole run. Because mise only lets `sudo` prompt when stderr is a
   terminal, `install` runs `sudo -v </dev/tty` once before `mise bootstrap` and refreshes the ticket in the background
-  until exit (without a terminal, it warns and continues).
+  until exit (without a terminal, it warns and continues). It refreshes a ticket that was already there too, and one a
+  later step had to ask for again.
+- **Why the Omarchy step sets `OMARCHY_UPDATE_LOGGED=1`.** `omarchy update` re-runs itself in `script` to keep a log.
+  That is a new terminal, and a `sudo` ticket counts for one terminal only, so it asked for the password again right
+  after `install` did. The variable (Omarchy's own channel switch sets it) keeps the update on this terminal, and the
+  step writes `/tmp/omarchy-update.log` itself, because the update checks it for initramfs errors. A reboot drops every
+  ticket, so the run after it asks once more.
 - **Why the age key is a bootstrap step.** mise has no write-if-missing primitive for a plain file:
   `[bootstrap.secrets]` would prompt on every plain `mise bootstrap`, and `merge = "missing"` requires a structured
   file, while age and SOPS read only the plain identity file (`config/age/keys.txt`). `bootstrap:age:key` asks once

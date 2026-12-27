@@ -27,10 +27,12 @@ beforeEach(() => {
 printf '%s\\n' "$*" >> "${sudoLog}"
 if [ "$1" = "-n" ] && [ "$2" = "true" ]; then
   [ "\${SUDO_NOPASS:-0}" = "1" ] && exit 0
+  [ -e "${t}/ticket" ] && exit 0
   exit 1
 fi
 if [ "$1" = "-v" ]; then
   [ "\${SUDO_FAIL:-0}" = "1" ] && exit 1
+  : > "${t}/ticket"
   exit 0
 fi
 exit 0
@@ -64,9 +66,23 @@ describe("install sudo-unlock", () => {
     expect(existsSync(sudoLog)).toBe(false);
   });
 
-  it("skips when sudo needs no password", () => {
+  it("asks nothing when sudo needs no password", () => {
     expect(run("", { SUDO_NOPASS: "1" }).code).toBe(0);
-    expect(readFileSync(sudoLog, "utf8").trim()).toBe("-n true");
+    expect(readFileSync(sudoLog, "utf8")).not.toContain("-v");
+  });
+
+  it("keeps a ticket that was already there fresh", () => {
+    writeFileSync(join(t, "ticket"), "");
+    expect(run("sleep 2.5").code).toBe(0);
+    const calls = readFileSync(sudoLog, "utf8").trim().split("\n");
+    expect(calls).not.toContain("-v");
+    expect(calls.length).toBeGreaterThanOrEqual(3); // the check, then refreshes
+  });
+
+  it("keeps refreshing after a step drops the ticket and asks for a new one", () => {
+    const lost = `rm "${t}/ticket"; sleep 1.5; : > "${t}/ticket"; : > "${sudoLog}"; sleep 2.5`;
+    expect(run(lost).code).toBe(0);
+    expect(readFileSync(sudoLog, "utf8")).toContain("-n true");
   });
 
   it("unlocks on the terminal and refreshes until install exits", async () => {
@@ -74,7 +90,7 @@ describe("install sudo-unlock", () => {
     expect(r.code).toBe(0);
     const afterExit = readFileSync(sudoLog, "utf8").trim().split("\n");
     expect(afterExit).toContain("-v");
-    expect(afterExit.filter((l) => l === "-n -v").length).toBeGreaterThanOrEqual(1);
+    expect(afterExit.filter((l) => l === "-n true").length).toBeGreaterThanOrEqual(2);
     const countAfterExit = afterExit.length;
     await Bun.sleep(2000);
     const later = readFileSync(sudoLog, "utf8").trim().split("\n");

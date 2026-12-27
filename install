@@ -48,7 +48,8 @@ main() {
 
   # sudo-unlock: begin
   # mise lets sudo prompt only when stderr is a terminal, and install tees stderr into its log.
-  # Unlock sudo once on the terminal here and keep the ticket fresh until install exits.
+  # Unlock sudo once on the terminal here and keep the ticket fresh until install exits, also one unlocked earlier or
+  # again by a step that dropped it. The ticket counts for this terminal only.
   sudo_tty="${DOTS_TTY:-/dev/tty}"
   sudo_refresh="${DOTS_SUDO_REFRESH:-60}"
   if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
@@ -58,21 +59,23 @@ main() {
         echo "install: sudo unlock failed; cannot continue without administrator access" >&2
         exit 2
       fi
-      sudo_parent_pid="$$"
-      (
-        trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
-        while kill -0 "$sudo_parent_pid" 2> /dev/null; do
-          sleep "$sudo_refresh" &
-          sleep_pid=$!
-          wait "$sleep_pid" 2> /dev/null || exit 0
-          sudo -n -v 2> /dev/null || exit 0
-        done
-      ) < /dev/null > /dev/null 2>&1 &
-      sudo_keepalive_pid=$!
-      trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
     else
       echo "install: warning: no terminal available to unlock sudo; steps requiring root may fail" >&2
     fi
+  fi
+  if [ "$(id -u)" -ne 0 ] && sudo -n true 2> /dev/null; then
+    sudo_parent_pid="$$"
+    (
+      trap '[ -n "${sleep_pid:-}" ] && kill "$sleep_pid" 2>/dev/null || true; exit 0' TERM INT
+      while kill -0 "$sudo_parent_pid" 2> /dev/null; do
+        sleep "$sudo_refresh" &
+        sleep_pid=$!
+        wait "$sleep_pid" 2> /dev/null || exit 0
+        sudo -n true 2> /dev/null || true
+      done
+    ) < /dev/null > /dev/null 2>&1 &
+    sudo_keepalive_pid=$!
+    trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
   fi
   # sudo-unlock: end
 
