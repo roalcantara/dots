@@ -257,7 +257,8 @@ a line there for a new part). Add a spec under `test/integration/bootstrap/` tha
   the unit (`install`'s downloaded copy, or Homebrew's `Cellar/mise/<version>`, which `brew upgrade` removes), so on
   Linux the drop-in `~/.config/systemd/user/dev.mise.mise-history.service.d/50-dots-mise-path.conf` (a system file in
   `bootstrap.toml`) runs `~/.local/bin/mise` instead; `mise bootstrap status` compares only the unit. macOS has no
-  such drop-in yet.
+  such drop-in yet. The SOPS scripts (`script/*.sops.sh`, `script/sops-guard.sh`) likewise append both Homebrew
+  prefixes to `PATH`, since git runs them from apps and shells without Homebrew on `PATH`.
 - **Why `install` omits `--update` on Omarchy.** Omarchy installs a pacman hook that blocks direct `pacman -Syu`.
   `install` omits `--update` whenever `omarchy` is on `PATH`, and `bootstrap:omarchy:update` runs `omarchy update -y`
   only when `mise bootstrap packages status --missing` reports a missing package — stopping with a reboot-and-continue

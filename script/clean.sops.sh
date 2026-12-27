@@ -16,6 +16,17 @@
 
 set -euo pipefail
 
+# brew-path: begin
+# Git runs this from whatever started it: a terminal opened before install, or a GUI app, has no Homebrew on PATH.
+# Append both Homebrew prefixes so Homebrew's age and sops are found, after anything PATH already chose.
+for brew_bin in /opt/homebrew/bin /home/linuxbrew/.linuxbrew/bin; do
+  if [ -d "$brew_bin" ]; then
+    case ":$PATH:" in *":$brew_bin:"*) ;; *) PATH="$PATH:$brew_bin" ;; esac
+  fi
+done
+export PATH
+# brew-path: end
+
 # Get script directory and change to repository root
 scriptDir="$( cd "$( dirname "${BASH_SOURCE[0]}")"  > /dev/null 2>&1 && pwd)"
 cd "${scriptDir}/.." || exit 1

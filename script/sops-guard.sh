@@ -6,6 +6,17 @@
 #   script/sops-guard.sh [path]...   # no paths: every staged path
 set -euo pipefail
 
+# brew-path: begin
+# Git runs this from whatever started it: a terminal opened before install, or a GUI app, has no Homebrew on PATH.
+# Append both Homebrew prefixes so Homebrew's age and sops are found, after anything PATH already chose.
+for brew_bin in /opt/homebrew/bin /home/linuxbrew/.linuxbrew/bin; do
+  if [ -d "$brew_bin" ]; then
+    case ":$PATH:" in *":$brew_bin:"*) ;; *) PATH="$PATH:$brew_bin" ;; esac
+  fi
+done
+export PATH
+# brew-path: end
+
 paths=("$@")
 if [ "${#paths[@]}" -eq 0 ]; then
   while IFS= read -r -d '' path; do paths+=("$path"); done < <(git diff --cached --name-only -z --diff-filter=d)
