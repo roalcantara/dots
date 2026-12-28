@@ -34,6 +34,9 @@ beforeEach(() => {
   bin = join(t, "bin");
   log = join(t, "calls.log");
   mkdirSync(bin);
+  // bootstrap_init looks for Homebrew at its fixed paths too and puts it first on PATH, so the owner's real `code`
+  // would answer before the stubs. This brew is found first, and its empty shellenv leaves PATH alone.
+  writeFileSync(join(bin, "brew"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
 });
 afterEach(() => rmSync(t, { recursive: true, force: true }));
 
