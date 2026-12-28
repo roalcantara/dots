@@ -1077,15 +1077,6 @@
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-06-02T14:34:38.452Z"
     },
-    "dry-principle": {
-      "installedAt": "2026-05-03T04:46:29.178Z",
-      "skillFolderHash": "acc8586e3538f78459510b380d38c63c2efe8cea",
-      "skillPath": ".claude/skills/dry-principle/SKILL.md",
-      "source": "oimiragieo/agent-studio",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/oimiragieo/agent-studio.git",
-      "updatedAt": "2026-05-03T04:46:29.178Z"
-    },
     "dry-refactoring": {
       "installedAt": "2026-05-24T20:58:57.342Z",
       "skillFolderHash": "badffcf472bbfce52385a1cf5266a4e224bc4483",
