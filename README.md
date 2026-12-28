@@ -145,6 +145,7 @@ Skills come from [`config/agents/skill-lock.json`](config/agents/skill-lock.json
 `mise run skills:restore` installs the missing ones in parallel (`-- --background` to detach, logging to
 `~/.local/state/dots/skills-restore.log` and sending an OS notification upon completion). `mise run dots finish` runs it
 too. A skill its source no longer has is named (`gone upstream`), not a failure.
+`mise run skills:audit` checks the whole lock for such skills, the installed ones included.
 
 ## Configurations
 
@@ -286,7 +287,7 @@ mise run setup:git:filters                    # SOPS git filters: decrypt config
 mise run setup:hooks                          # link the global hk config, install this repo's git hooks
 mise run setup:age                            # set up the age key from Bitwarden
 mise run skills:restore                       # install every locked agent skill that is missing
-mise run skills:audit                         # classify installed skills against the lock (review.csv)
+mise run skills:audit                         # check the lock: skills gone upstream, installed ones that differ
 mise run karabiner:build                      # the Karabiner fn layer, from config/karabiner/src/bindings.ts
 mise run tuis:build [--check]                 # the Raycast commands for config/tuis.toml
 mise run mise:diagnostics                     # deprecated or unknown keys in the mise config
