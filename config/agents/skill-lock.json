@@ -108,15 +108,6 @@
       "sourceUrl": "https://github.com/vercel/ai.git",
       "updatedAt": "2026-04-30T23:49:31.770Z"
     },
-    "ai-team-orchestration": {
-      "installedAt": "2026-06-02T17:58:56.504Z",
-      "skillFolderHash": "8f37bca915860b786e062e55ff1b3858c53039c7",
-      "skillPath": "skills/ai-team-orchestration/SKILL.md",
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/github/awesome-copilot.git",
-      "updatedAt": "2026-06-02T18:02:09.249Z"
-    },
     "algorithmic-art": {
       "installedAt": "2026-11-03T23:18:16.472Z",
       "pluginName": "example-skills",
@@ -1776,15 +1767,6 @@
       "sourceUrl": "https://github.com/paramchoudhary/resumeskills.git",
       "updatedAt": "2026-11-03T23:17:57.634Z"
     },
-    "jouet-init": {
-      "installedAt": "2026-11-13T16:36:42.393Z",
-      "skillFolderHash": "ffc2ea851d2c2fb42cca477a0f80f180d898c691",
-      "skillPath": ".agents/skills/jouet-init/SKILL.md",
-      "source": "jdx/hk",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/jdx/hk.git",
-      "updatedAt": "2026-11-13T16:36:42.393Z"
-    },
     "jscpd": {
       "installedAt": "2026-05-01T01:06:39.229Z",
       "skillFolderHash": "4490e65778daa0cb561e824244d87e3b98de5c79",
@@ -1811,15 +1793,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/neolabhq/context-engineering-kit.git",
       "updatedAt": "2026-11-03T23:18:10.665Z"
-    },
-    "knip": {
-      "installedAt": "2026-05-01T01:06:03.797Z",
-      "skillFolderHash": "3064a4500e57a233b8aab475ddff0f59f1b81fe5",
-      "skillPath": "skills/knip/SKILL.md",
-      "source": "brianlovin/claude-config",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/brianlovin/claude-config.git",
-      "updatedAt": "2026-05-01T01:06:03.797Z"
     },
     "lead-research-assistant": {
       "installedAt": "2026-11-03T23:18:22.550Z",
@@ -2901,15 +2874,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-06-02T18:02:09.264Z"
-    },
-    "todo": {
-      "installedAt": "2026-11-13T15:47:28.491Z",
-      "skillFolderHash": "8dd5ab4f954b42292bedc5e5efd1013601fb0d3b",
-      "skillPath": "skills/SKILL.md",
-      "source": "RayanBO/todo",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/RayanBO/todo.git",
-      "updatedAt": "2026-11-13T15:47:28.491Z"
     },
     "triage": {
       "installedAt": "2026-05-23T05:32:51.953Z",
