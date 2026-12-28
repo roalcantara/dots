@@ -204,6 +204,28 @@ describe("treeHash", () => {
   });
 });
 
+describe("treeHash, whatever git is told to ignore", () => {
+  it("counts files a .gitignore matches, and leaves out Python's caches", () => {
+    const dir = tempDir();
+    try {
+      writeFileSync(join(dir, "SKILL.md"), "x\n");
+      writeFileSync(join(dir, "notes.log"), "x\n");
+      const all = treeHash(dir);
+      mkdirSync(join(dir, "__pycache__"));
+      writeFileSync(join(dir, "__pycache__", "a.pyc"), "x\n");
+      expect(treeHash(dir)).toBe(all);
+      rmSync(join(dir, "notes.log"));
+      expect(treeHash(dir)).not.toBe(all);
+      writeFileSync(join(dir, ".gitignore"), "*.log\n");
+      const without = treeHash(dir);
+      writeFileSync(join(dir, "notes.log"), "x\n");
+      expect(treeHash(dir)).not.toBe(without);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("restore command", () => {
   const script = join(import.meta.dir, "../../../script/agent-skills.ts");
 
@@ -409,6 +431,33 @@ process.exit(source === "o/bad" ? 1 : 0);
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  for (const [what, good, code] of [
+    ["goes on when some skills are newer than the lock", true, 0],
+    ["stops when no hash matches the lock", false, 1],
+  ] as const) {
+    it(`audit ${what}`, () => {
+      const dir = setup();
+      try {
+        gh(dir, tree("skills/x1/SKILL.md"));
+        const lock = JSON.parse(readFileSync(join(dir, "lock.json"), "utf8")) as Lock;
+        for (const n of ["a1", "a2", "b1"]) {
+          mkdirSync(join(dir, "skills", n));
+          writeFileSync(join(dir, "skills", n, "SKILL.md"), `${n}\n`);
+          lock.skills[n]!.skillFolderHash = "0".repeat(40);
+        }
+        if (good) lock.skills.a1!.skillFolderHash = treeHash(join(dir, "skills", "a1"));
+        writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+        const r = Bun.spawnSync([process.execPath, script, "audit"], {
+          env: env(dir, { SKILLS_REVIEW: join(dir, "review.csv") }), stdout: "pipe", stderr: "pipe",
+        });
+        expect(r.exitCode, r.stderr.toString()).toBe(code);
+        expect(existsSync(join(dir, "review.csv"))).toBe(code === 0);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   it("--background records the result, the failure marker and notifies", () => {
     const dir = setup();

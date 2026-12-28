@@ -7,8 +7,6 @@ import { dirname, join, relative, resolve } from "node:path";
 
 /** The lock format this script understands; the skills CLI empties a lock with an older version on its next write. */
 export const LOCK_VERSION = 3;
-/** Below this share of locked skills matching their skillFolderHash, the hashing is wrong and the audit stops. */
-export const MIN_MATCH_RATIO = 0.9;
 
 export type LockEntry = {
   source: string;
@@ -42,15 +40,19 @@ function runLoud(cmd: string[], env: Record<string, string | undefined> = proces
   }
 }
 
-/** Git tree id of a folder's contents without .git and node_modules: what the lock's skillFolderHash records. */
+/** Never part of a skill: git's data, installed packages, and what running its scripts leaves behind. */
+const NOT_SKILL = new Set([".git", "node_modules", "__pycache__"]);
+
+/** Git tree id of a folder's contents without NOT_SKILL: what the lock's skillFolderHash records. */
 export function treeHash(dir: string): string {
   const tmp = mkdtempSync(join(tmpdir(), "skill-hash-"));
   try {
     cpSync(dir, tmp, {
       recursive: true,
-      filter: (src) => !relative(dir, src).split("/").some((part) => part === ".git" || part === "node_modules"),
+      filter: (src) => !relative(dir, src).split("/").some((part) => NOT_SKILL.has(part)),
     });
-    for (const args of [["init", "-q"], ["add", "-A"], ["write-tree"]]) {
+    // -f: the owner's global ignore list must not drop a skill's files.
+    for (const args of [["init", "-q"], ["add", "-A", "-f"], ["write-tree"]]) {
       const r = run(["git", ...args], tmp);
       if (r.code !== 0) throw new Error(`git ${args.join(" ")} failed in ${dir}: ${r.err}`);
       if (args[0] === "write-tree") return r.out.trim();
@@ -259,7 +261,8 @@ async function audit(apply: boolean): Promise<void> {
   if (gone.length) console.log(`gone upstream: ${gone.join(", ")} (${DROP_HINT})`);
   if (unread.length) console.warn(`not checked upstream: ${unread.join(", ")}`);
 
-  // 1. Self-check: the hashing must reproduce the lock's skillFolderHash for nearly every locked skill.
+  // 1. Self-check: one match proves the hashing. Many may differ: `skills add` installs what the source has today, so
+  // on a machine set up by skills:restore a skill is as new as that day, while the lock keeps its older hash.
   let checked = 0;
   let matched = 0;
   for (const name of names) {
@@ -281,8 +284,8 @@ async function audit(apply: boolean): Promise<void> {
       upstreamHash: entry.skillFolderHash ?? "",
     });
   }
-  console.log(`self-check: ${matched}/${checked} locked skills match their skillFolderHash`);
-  if (checked > 0 && matched / checked < MIN_MATCH_RATIO) {
+  console.log(`${matched}/${checked} installed skills are the version in the lock; the others were installed or edited later`);
+  if (checked > 0 && matched === 0) {
     console.error("self-check failed: the hashing does not reproduce the lock; stopping");
     process.exit(1);
   }
