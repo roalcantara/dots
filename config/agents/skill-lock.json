@@ -392,6 +392,16 @@
       "sourceUrl": "https://github.com/jakubkrehel/skills.git",
       "updatedAt": "2026-11-18T04:11:03.622Z"
     },
+    "blood": {
+      "commit": "807f38444ba8deef4e29935a552ee95e1afccbee",
+      "installedAt": "2026-12-29T01:32:22.065Z",
+      "skillFolderHash": "6064a773874b4095efa6578465f9179a23283cfc",
+      "skillPath": "skills/blood/SKILL.md",
+      "source": "anomalyco/blood",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anomalyco/blood.git",
+      "updatedAt": "2026-12-29T01:32:22.065Z"
+    },
     "brainstorming": {
       "installedAt": "2026-05-01T02:15:19.094Z",
       "skillFolderHash": "f260c775073816860fef8a37c032ac77e2ff5821",

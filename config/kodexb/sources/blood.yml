@@ -1,0 +1,1775 @@
+bookmarks:
+  https://blood-lang.org:
+    desc: Blood — memory-safe language with no garbage collector, in early pre-alpha
+    tags: [coding, blood]
+    links:
+      - GitHub: https://github.com/anomalyco/blood
+      - Benchmarks: https://github.com/anomalyco/blood-benchmarks
+      - Documentation: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md
+      - Releases: https://github.com/anomalyco/blood/releases
+      - Apps: https://github.com/anomalyco/blood/tree/dev/apps
+    notes:
+      - md: | #markdown
+          # Blood
+
+          Blood is a memory-safe language with no garbage collector, in early pre-alpha.
+      - sh: | #shell
+          # INSTALLATION
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          export PATH="$HOME/.blood/bin:$PATH"
+
+          # RUNNING A NEW BLOOD PROJECT
+          blood new hello && cd hello && blood test && blood run
+  https://github.com/anomalyco/blood:
+    desc: Blood repository — README, compiler, standard library and first-party packages
+    tags: [coding, doc, blood]
+    links:
+      - Website: https://blood-lang.org
+      - Benchmarks: https://github.com/anomalyco/blood-benchmarks
+      - Documentation: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md
+      - Releases: https://github.com/anomalyco/blood/releases
+      - Apps: https://github.com/anomalyco/blood/tree/dev/apps
+    notes:
+      - md: | #markdown
+          # Blood
+
+          Blood is a memory-safe language with no garbage collector, in early pre-alpha.
+      - sh: | #shell
+          # INSTALLATION
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          export PATH="$HOME/.blood/bin:$PATH"
+
+          # RUNNING A NEW BLOOD PROJECT
+          blood new hello && cd hello && blood test && blood run
+  https://github.com/anomalyco/blood/releases:
+    desc: Blood releases — prebuilt compilers, checksums, API diff and upgrade notes
+    tags: [coding, upd, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md:
+    desc: Blood guide — index of the topics, from language and ownership to testing and performance
+    hint: Offline equivalent — blood guide <TOPIC>
+    tags: [coding, doc, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/docs/guide/traps.md:
+    desc: Blood traps — compiler refusals and their fixes, runtime traps, hidden clones and what is missing
+    hint: Offline equivalent — blood guide traps
+    tags: [coding, doc, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md:
+    desc: Blood packages guide — manifest, capabilities, grants, publishing and compiler pins
+    hint: Offline equivalent — blood guide packages
+    tags: [coding, pkg, doc, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/pkg/README.md:
+    desc: List of Blood's own packages
+    hint: Offline equivalent — blood pkg search
+    tags: [coding, pkg, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md:
+    desc: Blood agent skill — syntax table, standard library signatures and CLI table
+    tags: [ai, skills, coding, blood]
+  https://github.com/anomalyco/blood/tree/HEAD/skills/blood/examples:
+    desc: Small Blood starter programs — hello, CLI, input and output, parsing and a language tour
+    tags: [coding, learn, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/docs/targets.md:
+    desc: Blood build targets — platforms, what each can output and what it needs
+    tags: [coding, doc, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md:
+    desc: Working on the Blood compiler — test debugging, build options and the cache
+    tags: [coding, debug, cache, doc, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/editors/README.md:
+    desc: Blood editor support — VS Code, Zed, Neovim and Sublime Text
+    tags: [ide, lsp, blood]
+  https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md:
+    desc: Blood security policy — what the language does and doesn't protect
+    tags: [coding, sec, blood]
+
+  # Command-line tools and workspace utilities written in Blood.
+  https://github.com/anomalyco/blood/tree/dev/apps:
+    desc: Blood apps — command-line tools written in Blood, many of them stand-ins for rg, fd, jq, du and others
+    hint: Packaged versions can be older than the README on the dev branch
+    tags: [cli, tools, blood]
+    links:
+      - Homebrew tap: https://github.com/anomalyco/homebrew-tap
+    notes:
+      - md: | #markdown
+          # Blood apps
+
+          | App | Stands in for | Packaged |
+          |---|---|---|
+          | `bgrep` | `rg` | yes |
+          | `bfd` | `fd` | yes |
+          | `bjq` | `jq` | yes |
+          | `bdu` | `du`, `ncdu` | yes |
+          | `bawk` (folder `bawk2`) | `awk` | yes |
+          | `bsort` | `sort` | yes |
+          | `bdiff` | `diff`, `patch` | yes |
+          | `bcsv` | | yes |
+          | `btoml` | | yes |
+          | `bpm` | | yes |
+          | `blood-tools` | | yes |
+          | `bbat` | `bat` | no |
+          | `bsed` | `sed` | no |
+          | `bwc` | `wc` | no |
+          | `bhash` | `sha256sum` | no |
+          | `blood-sd` | `sd` | no |
+          | `blood-loc` | `tokei`, `scc` | no |
+          | `bfzf` | `fzf --filter` | no |
+          | `bbench` | | no |
+          | `bmd` | | no |
+          | `bsqlite` | | no |
+          | `bterm` | | no |
+          | `bproto` | | no |
+          | `bdev` | | no |
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/<APP>  # Homebrew, packaged apps
+          yay -S <APP>-bin                  # Arch Linux, packaged apps
+
+          # The others: build from a checkout
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build <APP>.main -o <APP>
+          ```
+
+          `blood-loc`, `blood-sd` and `bsqlite` build from `blood_loc.main`, `blood_sd.main` and `bsqlitecli.main`.
+
+          On the AUR, `blood-bin` and `bterm-bin` are unrelated projects.
+  https://github.com/anomalyco/blood/tree/dev/apps/bgrep:
+    desc: bgrep — search files for lines that match a pattern, with ripgrep's flags and output
+    hint: It takes rg's flags, not grep's
+    tags: [cli, find, rg, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bgrep/CHANGELOG.md
+      - Original (ripgrep): https://github.com/BurntSushi/ripgrep
+    notes:
+      - md: | #markdown
+          # bgrep
+
+          > It walks directories, skips files your .gitignore excludes, and
+          > uses ripgrep's (rg) flags and output, including --json, so it can
+          > stand in for rg on the command line and in tools that call it.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bgrep  # Homebrew
+          yay -S bgrep-bin                  # Arch Linux
+          ```
+
+          ## It takes rg's flags, not grep's
+
+          Some letters mean something else in GNU grep, and calling bgrep through a `grep` symlink or alias
+          doesn't change how it reads them:
+
+          | grep | In bgrep | Write instead |
+          |---|---|---|
+          | `grep -E PAT f` | `-E` is `--encoding`, so it fails | `bgrep PAT f` |
+          | `grep -rlE PAT DIR` | `-r` is `--replace` and takes `lE` as its text | `bgrep -l PAT DIR` |
+          | `grep -G PAT f` | `-G` skips files that match a glob | `bgrep PAT f` |
+
+          ## Usage
+
+          ```sh
+          bgrep TODO                     # search the current directory
+          bgrep 'fn [a-z_]+\(' src       # patterns are regular expressions
+          bgrep -F 'main()' src          # search for a literal string
+          bgrep -i -w error logs/        # ignore case, match whole words
+          bgrep -l TODO                  # list the files that match
+
+          # Choose which files to search
+          bgrep -t rust -T lock unsafe           # only Rust files, never lock files
+          bgrep -g '*.md' -g '!docs/**' install  # include and exclude by glob
+          bgrep --hidden TODO                    # include hidden files
+          bgrep -uu TODO                         # skip ignore rules and include hidden files
+          bgrep -z TODO logs                     # search inside compressed files too
+          bgrep --files -t py                    # list the files that would be searched
+          bgrep --type-list                      # show every file type name
+
+          # Show more or less around each match
+          bgrep -C 2 -m 3 pattern src/      # 2 lines of context, at most 3 matching lines per file
+          bgrep -o 'h\w+' src/main.rs       # print only the matching text
+          bgrep -c TODO                     # count matching lines per file
+          bgrep --vimgrep foo src           # path:line:column:text, one row per match
+          bgrep --json foo src/main.rs      # one JSON object per line, in ripgrep's format
+
+          # Rewrite matches in the output. -r changes what is printed. It never edits files.
+          bgrep -r '[$1]' 'f(oo)' src/      # "let foo" prints as "let [oo]"
+
+          # Match across lines (-U), or use lookaround and backreferences (-P)
+          bgrep -U 'struct \w+ \{\n\s+id' src
+          bgrep -P '(?<=helper_)\w+' src
+
+          # Keep an index to speed up repeated searches (Linux and macOS)
+          bgrep --cache TODO src
+          ```
+
+          ## Default flags
+
+          Point `BGREP_CONFIG_PATH` at a file with one argument per line. If it is unset, bgrep reads
+          `RIPGREP_CONFIG_PATH`. Flags typed on the command line win.
+
+          ```text
+          # ~/.config/bgrep
+          --smart-case
+          --glob=!.git/**
+          ```
+
+          ## Gotchas
+
+          - Exit codes: 0 match, 1 no match, 2 error (even if something matched).
+          - Not implemented, exit 2: `--pre`, `--pre-glob`, `--generate`, `--debug`, `--trace`, `--max-bytes`, `--no-binary`.
+          - `bgrep PAT </dev/null` searches the current directory, not stdin.
+  https://github.com/anomalyco/blood/tree/dev/apps/bfd:
+    desc: bfd — find files by name, type, size or age, with fd's command line
+    tags: [cli, find, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bfd/CHANGELOG.md
+      - Original (fd): https://github.com/sharkdp/fd
+    notes:
+      - md: | #markdown
+          # bfd
+
+          > A file finder that takes fd's flags. It skips hidden and ignored files by default.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bfd  # Homebrew
+          yay -S bfd-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bfd                       # every path under the current directory
+          bfd 'fn main' compiler    # pattern, then where to look
+          bfd -e rs -t f            # files with a .rs extension
+          bfd -g '*.test.ts'        # match a glob
+          bfd -p 'std/sys/' -d 3    # match the whole path, three levels down
+          bfd -H -I -t f            # include hidden and ignored files
+          bfd -S +1m -t f           # files of at least 1 MB
+          bfd --changed-within 2h   # changed in the last two hours
+          bfd --tracked             # files in the git index
+
+          # Run a command on the results
+          bfd -e rs -x rustfmt {}   # once per file
+          bfd -e rs -X rustfmt {}   # once for all files
+          ```
+
+          ## Gotchas
+
+          - The search ignores case unless the pattern has an uppercase letter.
+          - A pattern that contains `/` needs `-p`; without it, bfd exits 1.
+          - No match still exits 0. Use `-q` to get 1.
+          - Colour marks the matched text; fd colours the path with `LS_COLORS`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bjq:
+    desc: bjq — run jq filters over JSON files or standard input
+    hint: Targets jq 1.8.2, with the same built-in filters
+    tags: [cli, json, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bjq/CHANGELOG.md
+      - Original (jq): https://github.com/jqlang/jq
+    notes:
+      - md: | #markdown
+          # bjq
+
+          > It takes jq's filters and flags, and prints each result as JSON.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bjq  # Homebrew
+          yay -S bjq-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bjq -r '.user.name' access.ndjson                              # strings without quotes
+          bjq -c 'select(.status >= 400) | {id, path, ms}' logs/*.ndjson # one result per line
+          bjq -c 'with_entries(.key |= ascii_downcase)' settings.json    # lowercase the keys
+          bjq 'any(.items[]; .price < 10)' cart.json                     # stops at the first match
+          bjq -nr 'builtins[]'                                           # list every built-in filter
+          ```
+
+          ## Gotchas
+
+          - Exit codes: 2 command line or file error, 3 filter doesn't compile, 5 invalid JSON.
+          - With `-e`: 0 truthy, 1 false or null, 4 no output.
+          - Error messages differ from jq's, so don't match on their text.
+          - In scripts shared with jq, write `--indent 2`, not `--indent=2`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bdu:
+    desc: bdu — see what takes up disk space, in an interactive view or a script
+    hint: -h means human-readable sizes, as in du, not help
+    tags: [cli, tui, disk, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bdu/CHANGELOG.md
+      - Similar (ncdu): https://dev.yorhel.nl/ncdu
+    notes:
+      - md: | #markdown
+          # bdu
+
+          > An interactive disk usage viewer like ncdu that also prints du's line format and JSON.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bdu  # Homebrew
+          yay -S bdu-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bdu                          # interactive view of the current directory
+          bdu -r ~                     # the same, with delete turned off
+          bdu -sh ~/Downloads          # one total, like du -sh
+          bdu --flat --top 10 ~/Work   # largest files and directories
+          bdu --by-ext ~/Work          # totals by file extension
+          bdu --tree -d 2 .            # tree, two levels deep
+          bdu --json . > usage.json    # for scripts
+
+          # Leave things out
+          bdu -x /                     # stay on one file system
+          bdu -E node_modules .        # skip by glob
+          bdu --exclude-caches .       # skip directories marked with CACHEDIR.TAG
+
+          # Exchange scans with ncdu
+          bdu -o scan.json .
+          bdu -f scan.json
+          ```
+
+          ## Keys
+
+          | Key | Does |
+          |---|---|
+          | `j` `k`, `Enter`, `h` | move, open, go up |
+          | `s` `A` `n` `C` | sort by disk size, apparent size, name, item count |
+          | `/` | filter |
+          | `d`, then `y` | delete the selected entry |
+          | `r` | rescan |
+          | `q` | quit |
+
+          ## Gotchas
+
+          - `-a` shows apparent sizes. It doesn't list every file, as `du -a` does.
+          - A hard-linked file is counted once. Use `-l` to count every name.
+  https://github.com/anomalyco/blood/tree/dev/apps/bawk2:
+    desc: bawk — run POSIX awk programs
+    hint: The folder is bawk2, but the package and command are bawk
+    tags: [cli, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bawk2/CHANGELOG.md
+      - Original (POSIX awk): https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html
+    notes:
+      - md: | #markdown
+          # bawk
+
+          > A POSIX awk interpreter. Separators can be regular expressions.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bawk  # Homebrew
+          yay -S bawk-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bawk '{ print $1, $NF }' access.log              # first and last field
+          bawk -F, '{ sum += $3 } END { print sum }' a.csv # add up a column
+          bawk -v min=100 '$2 > min' scores.txt            # pass a value in
+          bawk -f report.awk data.txt                      # program from a file
+          bawk -safe -f untrusted.awk data.txt             # no redirection, pipes or system()
+          ```
+
+          ## Gotchas
+
+          - Splitting on `,` doesn't understand quoted CSV fields. Use `bcsv` for those.
+          - Characters are UTF-8 only in a UTF-8 locale. In the C locale each byte is one character.
+  https://github.com/anomalyco/blood/tree/dev/apps/bsort:
+    desc: bsort — sort lines by field, number or version, also for files larger than memory
+    hint: Always sorts in byte order, as LC_ALL=C sort does
+    tags: [cli, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bsort/CHANGELOG.md
+      - Original (GNU sort): https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html
+    notes:
+      - md: | #markdown
+          # bsort
+
+          > Takes GNU sort's flags. It can also check order and merge files that are already sorted.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bsort  # Homebrew
+          yay -S bsort-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bsort names.txt                  # byte order
+          bsort -n -k2,2 scores.txt        # by the number in field 2
+          bsort -t, -k3,3r data.csv        # comma fields, third one descending
+          bsort -V versions.txt            # 1.9 before 1.10
+          bsort -h sizes.txt               # 2K before 1G
+          bsort -u -f words.txt            # ignore case, drop duplicates
+          bsort -o names.txt names.txt     # sort a file onto itself
+          bsort -m a.txt b.txt             # merge files that are already sorted
+          bsort -c sorted.txt              # exit 0 if sorted, 1 if not
+          bsort -S 64M -T /var/tmp big.log # memory to use, and where to put temporary files
+          ```
+
+          ## Gotchas
+
+          - Uppercase sorts before lowercase, and accented letters come last. Use `-f` to ignore ASCII case.
+          - A key with its own flag, such as `-k3,3r`, ignores the global ones.
+          - Not supported: `--debug`, `--compress-program`, `--random-source`, `--files0-from`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bdiff:
+    desc: bdiff — compare files or folders, and write or apply unified patches
+    hint: Exits 1 when the files differ, as diff does
+    tags: [cli, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bdiff/CHANGELOG.md
+      - Original (GNU diffutils): https://www.gnu.org/software/diffutils/manual/html_node/index.html
+    notes:
+      - md: | #markdown
+          # bdiff
+
+          > Takes diff's flags, and can also apply a patch.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bdiff  # Homebrew
+          yay -S bdiff-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bdiff -u old.txt new.txt             # unified diff
+          bdiff -y -W 160 old.txt new.txt      # side by side, 160 columns
+          bdiff -r -N -u old/ new/             # folders, treating missing files as empty
+          bdiff -q old.txt new.txt             # only say whether they differ
+          bdiff -w -B old.txt new.txt          # ignore whitespace and blank lines
+          bdiff --stat old.txt new.txt         # count added and removed lines
+
+          # Make a patch, check that it fits, then apply it to a new file
+          bdiff -u old.txt new.txt > change.patch
+          bdiff --apply --check change.patch old.txt
+          bdiff --apply -o patched.txt change.patch old.txt
+          ```
+
+          ## Gotchas
+
+          - Exit codes: 0 same, 1 different (or the patch doesn't fit), 2 error.
+          - `--apply` takes the patch first, then the file.
+  https://github.com/anomalyco/blood/tree/dev/apps/bcsv:
+    desc: bcsv — count, filter, select and convert CSV and TSV files
+    tags: [cli, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bcsv/CHANGELOG.md
+    notes:
+      - md: | #markdown
+          # bcsv
+
+          > Works on RFC 4180 CSV, so quoted fields are read correctly.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bcsv  # Homebrew
+          yay -S bcsv-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bcsv headers data.csv                   # numbered column names
+          bcsv count data.csv                     # rows and columns
+          bcsv select id,amount data.csv          # columns by name or 1-based number
+          bcsv filter status == active data.csv   # also != contains > < >= <=
+          bcsv stats amount data.csv              # count, sum, min, max, mean, deviation
+          bcsv to-json data.csv                   # or to-tsv
+
+          # Jump into a large file: build data.csv.idx once, then slice
+          bcsv index data.csv
+          bcsv slice --start 1000000 --len 50 data.csv
+          ```
+
+          ## Gotchas
+
+          - Quote `>` and `<` in the shell: `bcsv filter amount '>' 100 data.csv`.
+          - An index is ignored once the file changes. Build it again to get the speed back.
+  https://github.com/anomalyco/blood/tree/dev/apps/btoml:
+    desc: btoml — read, edit and format TOML files, keeping the comments
+    tags: [cli, config, format, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/btoml/CHANGELOG.md
+    notes:
+      - md: | #markdown
+          # btoml
+
+          > Edits change only the lines they touch. Comments and layout stay as they are.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/btoml  # Homebrew
+          yay -S btoml-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          # Check and read
+          btoml --check Cargo.toml pyproject.toml
+          btoml --get package.name Cargo.toml
+          btoml --get 'bin[-1].name' Cargo.toml       # last item of an array
+
+          # Edit; -i writes the file, without it the result is printed
+          btoml --set-str package.version=0.2.0 -i Cargo.toml
+          btoml --set 'package.version="0.2.0"' --del package.publish -i Cargo.toml
+          btoml del package.publish --if-exists -i Cargo.toml
+
+          # Format
+          btoml fmt --check Cargo.toml                # exit 1 if it needs formatting
+          btoml fmt -i --indent 2 --sort-keys Cargo.toml
+          ```
+
+          ## Gotchas
+
+          - `--set` takes a TOML value, so text needs quotes inside the argument. `--set-str` doesn't.
+          - A key that contains a dot needs quotes: `'deps."example.org"'`.
+          - Exit codes: 1 missing key or unformatted file, 2 invalid TOML or other error.
+          - It reads TOML 1.1. Add `--toml 1.0` for the stricter version.
+  https://github.com/anomalyco/blood/tree/dev/apps/bpm:
+    desc: bpm — list, filter and signal processes in the terminal
+    hint: Has its own flags; it doesn't copy ps or top
+    tags: [cli, tui, proc, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bpm/CHANGELOG.md
+    notes:
+      - md: | #markdown
+          # bpm
+
+          > Every process in one list you can sort, filter, move through and signal.
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/bpm  # Homebrew
+          yay -S bpm-bin                  # Arch Linux
+          ```
+
+          ## Usage
+
+          ```sh
+          bpm                             # interactive
+          bpm --once --sort mem           # print one snapshot, by memory
+          bpm --once --filter node        # only matching processes
+          bpm --json --tree | jq          # one JSON snapshot
+          ```
+
+          ## Keys
+
+          | Key | Does |
+          |---|---|
+          | `s`, `r` | next sort column, reverse |
+          | `t` | tree |
+          | `/` | filter by name, command, user or pid |
+          | `Enter` | details: full command, folder, open files, listening sockets |
+          | `x` | choose a signal, then `Enter` to send it |
+          | `K` | show kernel threads |
+          | `q` | quit |
+
+          ## Gotchas
+
+          - CPU is a share of one core, so a process busy on two cores shows 200.
+          - On macOS, other users' processes show no CPU, memory or arguments unless bpm runs as root.
+  https://github.com/anomalyco/blood/tree/dev/apps/blood-tools:
+    desc: blood-tools — make rg, fd, du, jq and awk run their Blood versions
+    hint: Set BLOOD_SHIM_OFF=1 to use the original tools for one command
+    tags: [cli, tools, agents, blood]
+    links:
+      - README: https://github.com/anomalyco/blood/blob/dev/apps/blood-tools/README.md
+    notes:
+      - md: | #markdown
+          # blood-tools
+
+          > Writes small wrapper scripts (shims) named after the original tools. Scripts and coding agents
+          > use them too, because they look commands up on PATH and never see shell aliases.
+
+          | Command | Runs | Installed by default |
+          |---|---|---|
+          | `rg` | `bgrep` | yes |
+          | `fd` | `bfd` | yes |
+          | `du` | `bdu` | with `--all` or by name |
+          | `jq` | `bjq` | with `--all` or by name |
+          | `awk` | `bawk` | with `--all` or by name |
+
+          ## Installation
+
+          ```sh
+          brew install anomalyco/tap/blood-tools  # Homebrew, installs the five tools too
+          yay -S blood-tools-bin                  # Arch Linux, install the tools' -bin packages as well
+          ```
+
+          ## Usage
+
+          ```sh
+          # Everywhere, coding agents included
+          blood-tools shim                              # rg and fd
+          blood-tools shim --all                        # all five
+          export PATH="$HOME/.blood/shims:$PATH"        # add this to the shell profile
+          blood-tools status                            # what is active, and how often it fell back
+
+          # Only in interactive shells, as aliases
+          eval "$(blood-tools init zsh)"
+
+          # Undo
+          blood-tools unshim                            # or name the tools to remove
+          ```
+
+          ## Gotchas
+
+          - If the Blood tool is missing, the shim runs the original one.
+          - If it rejects a flag, the shim retries with the original only when nothing was read or printed.
+            With piped input it can't retry.
+          - Fallbacks are logged in `~/.local/state/blood/shim-fallback.log`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bbat:
+    desc: bbat — show files with syntax highlighting, line numbers and git changes, with bat's flags
+    hint: Not packaged yet, so build it from source
+    tags: [cli, files, colors, git, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bbat/CHANGELOG.md
+      - Original (bat): https://github.com/sharkdp/bat
+    notes:
+      - md: | #markdown
+          # bbat
+
+          > A cat with highlighting that follows the command line of bat 0.26.1.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bbat.main -o bbat
+          ```
+
+          ## Usage
+
+          ```sh
+          bbat main.go                    # highlight one file
+          bbat -n -r 40:80 big.log        # lines 40 to 80, numbered
+          bbat -d --diff-context 3 app.py # only what git sees as changed, plus 3 lines around it
+          bbat -A notes.txt               # show tabs, line ends and other hidden characters
+          bbat -pp main.go                # plain output, no pager
+          git diff | bbat -l diff         # name the language of piped text
+          bbat --list-languages
+          ```
+
+          ## Gotchas
+
+          - It highlights 24 languages, far fewer than bat.
+          - It reads bat's `BAT_THEME`, `BAT_STYLE`, `BAT_TABS` and `BAT_PAGER` variables.
+          - `-d` compares with the staged version, not the last commit.
+  https://github.com/anomalyco/blood/tree/dev/apps/bsed:
+    desc: bsed — edit text streams and files with GNU sed's commands
+    hint: Not packaged yet, so build it from source
+    tags: [cli, sed, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bsed/CHANGELOG.md
+      - Original (GNU sed): https://www.gnu.org/software/sed/manual/sed.html
+    notes:
+      - md: | #markdown
+          # bsed
+
+          > Follows GNU sed 4.9. In-place edits replace the file only after the run succeeds.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bsed.main -o bsed
+          ```
+
+          ## Usage
+
+          ```sh
+          bsed 's/foo/bar/' file.txt                          # first match on each line
+          bsed 's/foo/bar/g' file.txt                         # every match
+          bsed -n '/ERROR/,$p' app.log                        # from the first ERROR to the end
+          bsed -n '10,20p' file.txt                           # lines 10 to 20
+          bsed '/^#/d' config.ini                             # drop comment lines
+          bsed -e 's/a/b/' -e 's/c/d/' file.txt               # several edits
+          bsed -i.bak -E 's/([a-z]+)@/\1 at /g' notes.txt     # edit in place, keep a .bak copy
+          ```
+
+          ## Gotchas
+
+          - `-i` takes its suffix attached, as in GNU sed. The macOS form `-i ''` doesn't work.
+          - It matches bytes, so `.` matches one byte of an accented letter.
+          - Not supported: `--debug`, `--follow-symlinks`, `--sandbox`, `-b`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bwc:
+    desc: bwc — count lines, words, characters and bytes, as wc does
+    hint: Not packaged yet, so build it from source
+    tags: [cli, files, wc, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bwc/CHANGELOG.md
+      - Original (GNU wc): https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html
+    notes:
+      - md: | #markdown
+          # bwc
+
+          > Takes GNU wc's main flags and reads large files in parallel.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bwc.main -o bwc
+          ```
+
+          ## Usage
+
+          ```sh
+          bwc file.txt          # lines, words and bytes
+          bwc -l *.log          # lines per file, then a total
+          bwc -m file.txt       # characters
+          bwc -L file.txt       # width of the longest line
+          git ls-files | bwc -l # count piped lines
+          ```
+
+          ## Gotchas
+
+          - `-m` counts characters only in a UTF-8 locale. In the C locale it counts bytes.
+          - Not supported: `--files0-from`, `--total`, `--debug`.
+  https://github.com/anomalyco/blood/tree/dev/apps/bhash:
+    desc: bhash — print and check BLAKE3 or SHA-256 checksums
+    hint: The default is BLAKE3; add --sha256 to match sha256sum
+    tags: [cli, files, sha, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bhash/CHANGELOG.md
+      - Original (sha256sum): https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html
+    notes:
+      - md: | #markdown
+          # bhash
+
+          > Prints checksums in the format of sha256sum. Its hashing code is unaudited, so don't rely on it for
+          > security.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bhash.main -o bhash
+          ```
+
+          ## Usage
+
+          ```sh
+          bhash file.iso                         # BLAKE3
+          bhash --sha256 file.iso                # SHA-256
+          bhash --sha256 *.tar.gz > SHA256SUMS   # write a list
+          bhash --sha256 -c SHA256SUMS           # check the files in a list
+          bhash --sha256 -c -q SHA256SUMS        # print only the failures
+          ```
+  https://github.com/anomalyco/blood/tree/dev/apps/blood-sd:
+    desc: blood-sd — find and replace text in files, with sd's simple syntax
+    hint: It edits the files it is given; add -p to preview first
+    tags: [cli, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/blood-sd/CHANGELOG.md
+      - Original (sd): https://github.com/chmln/sd
+    notes:
+      - md: | #markdown
+          # blood-sd
+
+          > Takes what to find, what to put there, then the files.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build blood_sd.main -o blood-sd
+          ```
+
+          ## Usage
+
+          ```sh
+          blood-sd -p 'foo' 'bar' src/app.py             # show the change as a diff, edit nothing
+          blood-sd 'foo' 'bar' src/app.py                # edit the file
+          blood-sd -F 'a.b()' 'c.d()' src/app.py         # literal text, no regular expression
+          blood-sd '(\w+)@(\w+)' '$2 at $1' users.txt    # reuse captured groups
+          blood-sd -f i 'error' 'warning' app.log        # ignore case
+          echo 'a b' | blood-sd ' ' '\n'                 # piped text goes to stdout
+          ```
+
+          ## Gotchas
+
+          - Write `${1}` when text follows the group number, and `$$` for a dollar sign.
+          - Use single quotes, or the shell expands `$1` first.
+  https://github.com/anomalyco/blood/tree/dev/apps/blood-loc:
+    desc: blood-loc — count lines of code, comments and blanks by language
+    hint: Not packaged yet, so build it from source
+    tags: [cli, coding, files, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/blood-loc/CHANGELOG.md
+      - Similar (tokei): https://github.com/XAMPPRocky/tokei
+      - Similar (scc): https://github.com/boyter/scc
+    notes:
+      - md: | #markdown
+          # blood-loc
+
+          > A code counter in the style of tokei and scc. It skips hidden and ignored files.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build blood_loc.main -o blood-loc
+          ```
+
+          ## Usage
+
+          ```sh
+          blood-loc                       # the current directory
+          blood-loc -t rust,python src    # only these languages
+          blood-loc -e 'vendor' .         # skip by glob
+          blood-loc --files --sort lines  # list each file, longest first
+          blood-loc --json > loc.json     # for scripts
+          ```
+  https://github.com/anomalyco/blood/tree/dev/apps/bfzf:
+    desc: bfzf — filter lines with a fuzzy query and print the best matches first
+    hint: It has no interactive picker; it works like fzf --filter
+    tags: [cli, find, fzf, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bfzf/CHANGELOG.md
+      - Similar (fzf): https://github.com/junegunn/fzf
+    notes:
+      - md: | #markdown
+          # bfzf
+
+          > Reads lines, keeps those that match every word of the query, and prints them best first.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bfzf.main -o bfzf
+          ```
+
+          ## Usage
+
+          ```sh
+          git ls-files | bfzf 'mainrs' --limit 10  # ten best matches
+          git ls-files | bfzf --exact 'main.rs'    # substring instead of fuzzy
+          git ls-files | bfzf --score 'mainrs'     # show each score
+          bfzf --no-sort 'todo' notes.txt          # keep the input order
+          ```
+
+          Exit codes: 0 match, 1 no match, 2 error.
+  https://github.com/anomalyco/blood/tree/dev/apps/bbench:
+    desc: bbench — time commands against each other and catch slowdowns
+    hint: With two or more commands, it fails if their output differs; add --no-verify to allow that
+    tags: [cli, perf, bench, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bbench/CHANGELOG.md
+      - Similar (hyperfine): https://github.com/sharkdp/hyperfine
+    notes:
+      - md: | #markdown
+          # bbench
+
+          > Alternates the commands so that background noise affects them equally, and checks that they print
+          > the same output.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bbench.main -o bbench
+          ```
+
+          ## Usage
+
+          ```sh
+          # Compare two commands
+          bbench -n bgrep 'bgrep -c fn src' -n ripgrep 'rg -c fn src'
+
+          # The same lines in another order count as equal; save the results
+          bbench --verify-sort --markdown bench.md --json bench.json \
+            -n bfd 'bfd .rs src' -n fd 'fd .rs src'
+
+          # Commands that need a shell, 3 warmups and 15 runs
+          bbench --shell sh --no-verify -w 3 -r 15 \
+            -n gzip 'gzip -1 -c payload.tar' -n zstd 'zstd -1 -c payload.tar'
+
+          # Save a baseline, then fail on a significant slowdown above 5%
+          bbench --json base.json -n app './app input.txt'
+          bbench --compare base.json --fail-on-regression 5 -n app './app input.txt'
+          ```
+
+          ## Gotchas
+
+          - Commands run without a shell, so pipes and globs need `--shell sh`.
+          - `NOISY` in the output means the timings vary too much to trust.
+          - `--hw` and `--pin` work only on Linux.
+  https://github.com/anomalyco/blood/tree/dev/apps/bmd:
+    desc: bmd — show Markdown in the terminal or convert it to HTML
+    hint: Not packaged yet, so build it from source
+    tags: [cli, md, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bmd/CHANGELOG.md
+    notes:
+      - md: | #markdown
+          # bmd
+
+          > Renders a file or standard input for the terminal by default.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bmd.main -o bmd
+          ```
+
+          ## Usage
+
+          ```sh
+          bmd README.md                     # read it in the terminal
+          bmd --width 100 README.md         # wrap at 100 columns instead of 80
+          bmd --gfm README.md > README.html # GitHub Flavored Markdown to HTML
+          bmd --gfm --ansi README.md        # the same dialect, in the terminal
+          ```
+
+          Leave out `--unsafe-html` for Markdown you don't trust: it lets raw HTML through.
+  https://github.com/anomalyco/blood/tree/dev/apps/bsqlite:
+    desc: bsqlite — run SQL scripts against SQLite files
+    hint: Not packaged yet, so build it from source
+    tags: [cli, db, sql, sqlite, blood]
+    links:
+      - Library: https://github.com/anomalyco/blood/tree/dev/pkg/bsqlite
+      - Original (SQLite): https://sqlite.org/cli.html
+    notes:
+      - md: | #markdown
+          # bsqlite
+
+          > Uses Blood's own SQLite implementation, not the SQLite library. Work on a copy of any database that
+          > matters.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bsqlitecli.main -o bsqlite
+          ```
+
+          ## Usage
+
+          ```sh
+          bsqlite app.db "SELECT 1;"                       # run one statement
+          bsqlite --header app.db "SELECT * FROM users;"   # with column names
+          bsqlite --plan app.db "SELECT * FROM users;"     # query plan on stderr
+          bsqlite :memory: < query.sql                     # script, in-memory database
+          ```
+  https://github.com/anomalyco/blood/tree/dev/apps/bterm:
+    desc: bterm — terminal app with tabs, splits, themes and a command palette
+    hint: Not packaged yet, so build it from source
+    tags: [term, blood]
+    links:
+      - README: https://github.com/anomalyco/blood/blob/dev/apps/bterm/README.md
+      - Terminal library: https://github.com/anomalyco/blood/tree/dev/pkg/ui/terminal
+    notes:
+      - md: | #markdown
+          # bterm
+
+          > A native terminal drawn on the GPU, with 42 themes, Kitty graphics and an optional drop-down window.
+          > It can import a Ghostty config.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bterm.main -o bterm
+          ```
+
+          On macOS it needs Xcode Command Line Tools 16.3 or newer. On the AUR, `bterm-bin` is an unrelated
+          terminal.
+
+          ## Usage
+
+          ```sh
+          bterm                              # default shell
+          bterm --dir ~/code --dark          # start in a folder, dark theme
+          bterm --cmd "ls -la"               # run a command instead of the shell
+          bterm --demo                       # show what it can draw
+          bterm --demo --screenshot demo.png # save that as an image and exit
+          ```
+
+          ## Configuration
+
+          - The file is `~/.config/bterm/config.toml`. Changes apply while bterm runs.
+          - Shell integration for Zsh, Bash and Fish is on. Set `shell_integration = false` to turn it off.
+  https://github.com/anomalyco/blood/tree/dev/apps/bproto:
+    desc: bproto — generate Blood code from Protobuf schemas, with optional gRPC services
+    hint: Useful only in Blood projects
+    tags: [cli, coding, api, blood]
+    links:
+      - README: https://github.com/anomalyco/blood/blob/dev/apps/bproto/README.md
+      - gRPC package: https://github.com/anomalyco/blood/tree/dev/pkg/grpc
+    notes:
+      - md: | #markdown
+          # bproto
+
+          > Writes one .pb.blood file per proto3 schema, and a manifest that lets it check them later.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bproto.main -o bproto
+          ```
+
+          ## Usage
+
+          ```sh
+          # Generate; --grpc also writes .grpc.blood files, which need the grpc package
+          bproto generate --out gen --proto-path proto --grpc users.proto orders.proto
+
+          # In CI: exit 1 if the generated files are out of date
+          bproto check --out gen --proto-path proto --grpc users.proto orders.proto
+
+          # Catch breaking schema changes against a saved lock file
+          bproto lock --init --lock proto.lock --proto-path proto users.proto orders.proto
+          bproto check --against proto.lock --proto-path proto users.proto orders.proto
+          ```
+
+          ## Gotchas
+
+          - List every schema of an output folder in one command.
+          - After removing a schema, add `--prune` to delete its generated files.
+  https://github.com/anomalyco/blood/tree/dev/apps/bdev:
+    desc: bdev — build, check and release tasks for the Blood repository itself
+    hint: Useful only when working on Blood
+    tags: [cli, coding, dev, blood]
+    links:
+      - Changelog: https://github.com/anomalyco/blood/blob/dev/apps/bdev/CHANGELOG.md
+    notes:
+      - md: | #markdown
+          # bdev
+
+          > Replaces the repository's shell and PowerShell scripts.
+
+          ## Installation
+
+          ```sh
+          git clone https://github.com/anomalyco/blood && cd blood
+          blood build bdev.main -o bdev
+          ```
+
+          ## Usage
+
+          | Command | Does |
+          |---|---|
+          | `bdev bootstrap` | build the compiler with itself until the result stops changing |
+          | `bdev verify` | run check, lint and tests |
+          | `bdev kaizen` | check repository hygiene |
+          | `bdev ci --help` | list the CI helpers |
+          | `bdev ab` | benchmark two blood binaries against each other |
+          | `bdev release-check` | inspect release files |
+
+commands:
+  blood run <SCRIPT>.blood -- <ARGS>:
+    desc: Run a single-file Blood script without a project
+    hint: The script can use only the standard library
+    tags: [cli, coding, blood]
+    links:
+      - Packages: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md
+  blood map --sig 'std.*<KEYWORD>*':
+    desc: Find standard library functions by keyword, with their signatures
+    hint: Run it inside a project; for packages, use blood pkg search <KEYWORD>
+    tags: [cli, coding, blood]
+    links:
+      - Skill: https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md
+  blood show --callers <SYMBOL>:
+    desc: See who uses a Blood definition
+    tags: [cli, coding, blood]
+    links:
+      - Workflow: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#look-things-up
+  blood show --expanded <TYPE>:
+    desc: See the code a Blood type's derives generate
+    tags: [cli, coding, debug, blood]
+    links:
+      - Workflow: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#look-things-up
+  blood test --list <SYMBOL>:
+    desc: List the tests that reach a Blood definition, without running them
+    tags: [cli, test, blood]
+    links:
+      - Workflow: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#the-loop
+  blood test --fuzz 30s -k '<TEST>':
+    desc: Search for an input that breaks a property test, for 30 seconds
+    hint: A failure prints a bt1_ token; repeat it with blood test --replay <TOKEN>
+    tags: [cli, test, blood]
+    links:
+      - Testing: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/testing.md
+  blood test --trace '<TEST>' --seed <N>:
+    desc: Trace the last 256 events of one seeded Blood test
+    hint: Leave out --seed when the test takes no seed
+    tags: [cli, test, debug, blood]
+    links:
+      - Debug a test: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#debug-a-test
+  blood lint --dead --entry <NAME>:
+    desc: List Blood definitions that nothing reaches from an entry point
+    tags: [cli, lint, blood]
+    links:
+      - Workflow: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#look-things-up
+  blood pkg add <NAME> --dry-run:
+    desc: Preview adding one of Blood's own packages and the access it needs
+    hint: Add any printed Grant to the manifest first, then run it again with the printed flags
+    tags: [cli, pkg, blood]
+    links:
+      - Packages: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md#blood-pkg
+  blood pkg add github:<OWNER>/<REPO>@<TAG>:
+    desc: Add a Blood package from a GitHub tag or full commit SHA
+    hint: Use --path when the package is in a subfolder
+    tags: [cli, pkg, github, blood]
+    links:
+      - Packages: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md#blood-pkg
+  blood build <ENTRY> --target linux-x64 -o <OUT>:
+    desc: Cross-compile a Blood program for Linux x86-64
+    hint: If Clang has no Linux sysroot, point BLOOD_CC to a wrapper that sets one
+    tags: [cli, coding, linux, blood]
+    links:
+      - Targets: https://github.com/anomalyco/blood/blob/HEAD/docs/targets.md
+  blood profile <ENTRY> --alloc:
+    desc: See what a Blood program allocates
+    hint: Use --heap-live for what is still allocated at exit
+    tags: [cli, perf, blood]
+    links:
+      - Performance: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/perf.md
+  blood cache prune --max-gb <N> --dry-run:
+    desc: Preview trimming the Blood cache to a size in GB
+    hint: Drop --dry-run to delete; --max-gb 0 clears everything that can be pruned
+    tags: [cli, cache, disk, blood]
+    links:
+      - The cache: https://github.com/anomalyco/blood/blob/HEAD/docs/compiler-workflow.md#the-cache
+  BLOOD_TOOLCHAIN=<X.Y.Z> blood test:
+    desc: Run the tests with another Blood compiler version, ignoring the project's pin
+    hint: Install that version first with blood toolchain install <X.Y.Z>
+    tags: [cli, test, blood]
+    links:
+      - Compiler version: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md#compiler-version
+
+cheats:
+  'blood install: installer, PATH and Clang':
+    desc: Install Blood on macOS or Linux and check that it works
+    hint: Windows is experimental and uses install.ps1 instead
+    tags: [cli, setup, blood]
+    content:
+      sh: | #shell
+        # Needs one of:
+        #   macOS 15+ on Apple Silicon, with Xcode Command Line Tools (xcode-select --install)
+        #   Linux x86-64 (Haswell / Zen or newer) or arm64, with glibc 2.27+ and Clang 16+
+
+        # 1. Download, read, then run the installer (it installs into ~/.blood)
+        curl -fsSL https://blood-lang.org/install.sh -o install.sh
+        less install.sh
+        sh install.sh
+
+        # 2. Add this line to the shell profile too
+        export PATH="$HOME/.blood/bin:$PATH"
+
+        # 3. Check the toolchain with a new project
+        blood --version
+        blood new hello && cd hello && blood check && blood test && blood build && blood run
+
+        # Older CPU: build with BLOOD_CPU=generic
+        # WebAssembly builds also need wasm-ld (macOS: brew install llvm lld)
+
+        # Or give a coding agent this prompt:
+        #   Set up Blood from https://github.com/anomalyco/blood and read its skill.
+    links:
+      - Get started: https://github.com/anomalyco/blood#get-started
+  'blood first steps: new, test, run':
+    desc: Create a Blood project, with a small program and its test
+    hint: There are no imports; write full paths such as std.sys.Stdio
+    tags: [coding, learn, blood]
+    content:
+      md: | #markdown
+        ```bash
+        blood new hello && cd hello
+        blood test
+        blood run
+        ```
+
+        A complete program:
+
+        ```rust
+        namespace hello
+
+        pub fn greet(name: str) -> str {
+            "hello, $name"
+        }
+
+        pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+            std.sys.Stdio.write_out("${greet("world")}\n")?
+        }
+
+        test "greets" {
+            assert greet("blood") == "hello, blood"
+        }
+        ```
+
+        `blood new --lib` starts a library and `blood new --workspace` a workspace.
+    links:
+      - Examples: https://github.com/anomalyco/blood/tree/HEAD/skills/blood/examples
+  'blood daily loop: edit, test, check, lint':
+    desc: What to run after a Blood edit and before calling the work finished
+    hint: blood test checks only the code it reaches and may skip main, so finish with blood check
+    tags: [cli, test, lint, blood]
+    content:
+      sh: | #shell
+        # Before writing a helper, look for an existing one
+        blood pkg search <KEYWORD>
+        blood map --sig 'std.*<KEYWORD>*'
+
+        # After each edit
+        blood test                      # everything; unchanged results are reused
+        blood test -k '<TEXT>'          # only tests whose name contains the text
+        blood test --failed             # only the last failures
+
+        # Before finishing
+        blood check
+        blood lint
+        blood lint --fix --dry-run      # preview the automatic fixes
+        blood lint --fix                # write them
+        blood build                     # when the project is a program
+
+        # No matching test exits 2, not 0
+    links:
+      - Skill: https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md
+  'blood syntax: what to write and what to avoid':
+    desc: Blood forms that differ from Rust and similar languages
+    tags: [coding, blood]
+    content:
+      md: | #markdown
+        | Write | Not |
+        |---|---|
+        | `let i: u64 = 0`, then `i += 1` | `let mut` |
+        | `std.u64.MAX`, `a.b.c` | `u64::MAX` |
+        | `x.to_u64()` | `x as u64` |
+        | `"hi $name, ${user.age}"` | `"$user.age"` (prints `user`, then `.age`) |
+        | `s.push(t)` | `s + t` |
+        | `s.len()`, `v.len()` | `s.len` |
+        | `.Some(x)`, `.None`, `.Ok(x)`, `.Err(e)` | `Some(x)`, `Ok(x)` |
+        | `if x is .Some(v) { }` | `if let Some(v) = x` |
+        | `let .Some(v) = x else { return }` | a two-arm `match` |
+        | `xs.filter { x => x.ok }` | `xs.filter(\|x\| x.ok)` |
+        | `f(mut x)`, `f(move x)` | `f(x)` when the parameter is `mut` or `move` |
+        | `fn f(x: T) -> U needs { S } fails { E }` | `needs` or `fails` before `-> U` |
+        | `// comment`, `/// docs` | `/* comment */` |
+        | one statement per line | a trailing `;` |
+
+        ```rust
+        for i in 0..n { }     // 1..=n includes n
+        for x in xs { }       // borrow
+        for x in mut xs { }   // edit in place
+        for x in move xs { }  // consume
+
+        // A loop with state returns the value given to break
+        loop (i: u64 = 0, acc: u64 = 0) {
+            if i > n { break acc }
+            continue(i + 1, acc + i)
+        }
+        ```
+    links:
+      - Language: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/language.md
+  'blood ownership: borrow by default, mark mut and move':
+    desc: Pass, keep and copy values in Blood without lifetimes
+    hint: Borrow first, move second, clone last
+    tags: [coding, blood]
+    content:
+      md: | #markdown
+        | Parameter | Call | Meaning |
+        |---|---|---|
+        | `x: T` | `f(x)` | read-only borrow |
+        | `mut x: T` | `f(mut x)` | exclusive borrow, may write |
+        | `move x: T` | `f(move x)` | takes ownership; `x` is gone until reassigned |
+
+        A method's receiver needs no `mut` mark: `v.push(1)`.
+
+        **Read without copying**
+
+        - `v[i]` and `s[a..b]` are views. A view blocks writes to its source until its last use.
+        - `v.get_view(i)` and `m.get_view(k)` borrow; `v.get(i)` and `m.get(k)` clone.
+
+        **Keep a value**
+
+        - `s[a..b].clone()` for an owned `str`
+        - `.to_owned()` for a `view T`, `.to_vec()` for a `[T]`
+        - `.clone()` for a second owner
+
+        **Take an item out of a `Vec`**
+
+        - `move v[i]` is refused. Use `std.Vec.take(mut v, i)` or `std.Vec.replace(mut v, i, move x)`.
+
+        **Release a `linear` value exactly once**
+
+        - Files, tasks and `Shared<T>` are linear. Use `defer` right after opening.
+    links:
+      - Ownership: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/ownership.md
+  'blood errors: fails declares, ? propagates, ?? defaults, catch handles':
+    desc: Declare, raise and handle typed failures
+    hint: Name the variants you catch; end with _ => ? to pass the rest on
+    tags: [coding, blood]
+    content:
+      md: | #markdown
+        ```rust
+        @derive(Copy, Show) struct TooBig { n: u64 }
+
+        // The return type comes before fails
+        fn checked(n: u64) -> u64 fails { TooBig } {
+            if n > 100 { fail TooBig { n } } else { n }
+        }
+
+        fn use(x: u64) -> u64 {
+            let a = try { checked(x)? } catch { TooBig { .. } => 100 }
+            a + (checked(x) ?? 100)
+        }
+
+        // main returns its exit status; an uncaught failure exits 1
+        pub fn main() -> u8 needs { std.sys.Stdio } {
+            try { let _ = checked(200)?; 0 } catch { e => { std.sys.Stdio.eprintln("app: $e"); 1 } }
+        }
+        ```
+    links:
+      - Effects and errors: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/effects.md
+  'blood services: needs asks, provide supplies':
+    desc: Replace files, the clock or output with in-memory versions in Blood tests
+    hint: Helpers declare needs; only main and tests should provide host services
+    tags: [coding, test, mocks, blood]
+    content:
+      md: | #markdown
+        ```rust
+        fn page_size() -> u64 needs { std.sys.Fs } {
+            let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+            std.num.parse_u64(text.trim()) ?? 25
+        }
+
+        test "read the page size from a file" {
+            provide { std.sys.MemFs } {
+                std.sys.write_text("page_size.txt", "50\n")?
+                assert page_size() == 50
+            }
+        }
+        ```
+
+        | Service | Test version |
+        |---|---|
+        | `std.sys.Fs` | `std.sys.MemFs` |
+        | `std.sys.Clock` | `std.sys.Clock.Test`, `std.sys.Clock.Fixed` |
+        | `std.sys.Env` | `std.sys.Env.Test` |
+        | `std.sys.Stdio` | `std.sys.Stdio.Capture` |
+        | `std.tasks.Tasks` | `std.tasks.Tasks.Deterministic` |
+
+        In `main`, `provide { std.sys.Host } { .. }` supplies the real ones.
+        A `service_wiring` error means a function uses a service missing from its `needs`.
+    links:
+      - Effects: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/effects.md
+      - Testing: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/testing.md
+  'blood property tests: seed, fuzz, shrink, replay':
+    desc: Find an input that breaks Blood code, then reproduce it
+    hint: This example fails on purpose, because page_count rounds down
+    tags: [coding, test, blood]
+    content:
+      md: | #markdown
+        ```rust
+        fn page_count(rows: u64) -> u64 { rows / 25 }
+
+        // The seed and the tape make this a property test
+        test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
+            let rows = random.pick(1000)
+            assert page_count(rows) * 25 >= rows
+        }
+        ```
+
+        ```bash
+        blood test -k 'all rows fit'              # seeds 0 to 7
+        blood test -k 'all rows fit' --seeds 0:64 # a range: START:COUNT
+        blood test -k 'all rows fit' --fuzz 30s   # search for 30 seconds
+        blood test --replay <TOKEN>               # repeat the failure; takes no other filter
+        ```
+
+        A failure is shrunk to a small input and prints a `bt1_` token.
+        If a replay passes, the test depends on timing or on something outside it.
+    links:
+      - Testing: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/testing.md
+  'blood concurrency: race, all and with_timeout':
+    desc: Run Blood tasks together, and cancel the rest when one wins, fails or takes too long
+    hint: Provide std.tasks.PoolTasks in main for OS threads
+    tags: [coding, parallel, blood]
+    content:
+      md: | #markdown
+        | Form | Result |
+        |---|---|
+        | `all { a(), b() }` | every result; one failure cancels the others |
+        | `race { a(), b() }` | the first result; the others are cancelled |
+        | `race_ok { a(), b() }` | the first success, else the first error |
+        | `with_timeout(d) { .. }` | the result, or fails with `std.tasks.Timeout` |
+        | `scope { fork { .. } }` | waits for every fork before it returns |
+        | `std.tasks.par_map(items, f)` | a parallel map that keeps the order |
+
+        ```rust
+        test "the faster replica responds first" {
+            provide { std.tasks.Tasks.Deterministic } {
+                let source = race {
+                    { std.tasks.sleep(std.time.millis(40))?; "primary" },
+                    { std.tasks.sleep(std.time.millis(10))?; "replica" },
+                }
+                assert source == "replica"
+            }
+        }
+        ```
+
+        Test timing with `blood test --engine vm`, where sleeps use virtual time. In a native test,
+        `Deterministic` runs forks in turn, so the first arm of a `race` can win over a shorter sleep.
+    links:
+      - Concurrency: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/concurrency.md
+  'blood packages: deps, caps and grants':
+    desc: Add Blood packages and limit what each one can access
+    hint: caps limits a direct dependency; a Grant gives access to a dependency of a dependency
+    tags: [coding, pkg, sec, blood]
+    content:
+      md: | #markdown
+        ```bash
+        blood pkg search <KEYWORD>       # offline list of Blood's own packages
+        blood pkg add <NAME> --dry-run   # prints the flags and Grants it needs
+        blood pkg add verify --test      # test-only dependency
+        blood pkg why <NAME>
+        blood pkg lock                   # after editing the manifest by hand
+        ```
+
+        ```rust
+        // package.blood
+        Package {
+            name: "app"
+            entry: "app.main" // blood run starts this
+            deps: [
+                Dep { name: "regex", source: .Blood }
+                Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+            ]
+            test_deps: [Dep { name: "verify", source: .Blood }]
+            grants: [
+                Grant { via: ["http", "schedule"], caps: [.Clock] }
+                Grant { via: ["http", "tls"], caps: [.Fs] }
+                Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+            ]
+        }
+        ```
+
+        - Without `caps`, a downloaded package gets no access, but a workspace member gets all of it.
+        - In a workspace, `grants` go in `workspace.blood`.
+        - `allow_ffi: true` runs native code with all of the program's privileges. It is not a sandbox.
+    links:
+      - Packages: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md
+  'blood cli app: @derive(cli.Command)':
+    desc: Parse arguments, report usage and return exit codes in a Blood program
+    hint: std.os.args() leaves out the program name, so the first argument is at index 0
+    tags: [cli, coding, blood]
+    content:
+      md: | #markdown
+        ```rust
+        namespace app
+
+        /// `greet [-n N] NAME...`: greet each name `n` times (default once).
+        @derive(cli.Command)
+        pub struct Greet {
+            @cli.Command(short: "n", help: "How many times to greet", default: "1")
+            count: u64,
+            @cli.Command(positional: true, help: "Who to greet")
+            names: Vec<str>,
+        }
+
+        pub fn greet(g: Greet) needs { std.sys.Stdio } fails { std.sys.IoError } {
+            for name in g.names {
+                for _ in 0..g.count {
+                    std.sys.Stdio.write_out("hello, $name\n")?
+                }
+            }
+        }
+
+        pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+            try {
+                let g = cli.parse<Greet>(std.os.args())?
+                greet(g)?
+                0
+            } catch {
+                std.sys.IoError { .. } => 1,
+                u => cli.report(u),
+            }
+        }
+
+        test "parses count and names" {
+            let parsed = cli.parse<Greet>(["-n", "2", "ana", "bob"])?
+            assert parsed.count == 2
+            assert parsed.names.len() == 2
+        }
+        ```
+    links:
+      - Source: https://github.com/anomalyco/blood/blob/HEAD/skills/blood/examples/cli/main.blood
+  'blood http api: one service gives a router and a client':
+    desc: Define a JSON API in Blood and test it without opening a socket
+    hint: Needs the http package; blood pkg add http --dry-run prints the access to grant
+    tags: [coding, http, api, json, blood]
+    content:
+      md: | #markdown
+        ```rust
+        @derive(std.Json, Eq, Show)
+        struct User { id: i64, name: str }
+
+        @derive(http.Api)
+        service Users {
+            @http.get(path: "/users/{id}")
+            fn get(id: i64) -> User
+        }
+
+        layer Users.Live: Users {
+            fn get(id: i64) -> User { User { id, name: "Ada" } }
+        }
+
+        test "get a user" {
+            provide { Users.Live, Users.Http.App, http.Call.Loopback } {
+                assert Users.Http.Client { base: "http://local" }.get(42)?.name == "Ada"
+            }
+        }
+        ```
+    links:
+      - HTTP and JSON: https://github.com/anomalyco/blood#http-and-json
+  'blood upgrade: compiler, pin, packages, rewrite, then checks':
+    desc: Move a project to a newer Blood release on macOS or Linux
+    hint: Nothing is backward compatible before 1.0, so read UPGRADE.md first
+    tags: [cli, upd, blood]
+    content:
+      sh: | #shell
+        # 1. Compiler: exit 0 = nothing to install, 1 = update available, 2 = error
+        blood update --check
+        blood update
+
+        # 2. Read the migration notes
+        less ~/.blood/toolchains/v<NEW>/share/migrations/UPGRADE.md
+
+        # 3. Pin the project, then move Blood's own packages to the same release
+        blood toolchain use <NEW>
+        blood pkg update
+
+        # 4. Preview the rewrite; --from is needed because the pin already moved
+        blood rewrite --to <NEW> --from <OLD>
+        # --apply needs a clean git tree, so commit the pin and package.lock first
+        blood rewrite --to <NEW> --from <OLD> --apply
+
+        # 5. Verify
+        blood check && blood lint && blood test
+    links:
+      - Upgrading: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/upgrading.md
+  'blood performance: profile, save a baseline, compare':
+    desc: Find slow Blood code and catch regressions
+    hint: Compare on the same machine, one change at a time
+    tags: [cli, perf, bench, blood]
+    content:
+      md: | #markdown
+        ```bash
+        # Where does the time go, and who calls it?
+        blood profile <ENTRY> --lines
+        blood profile <ENTRY> --callers <FUNCTION>
+
+        # What allocates, and what is still allocated at exit?
+        blood profile <ENTRY> --alloc
+        blood profile <ENTRY> --heap-live
+
+        # Did it get worse? Exits 2 if instructions, allocations or copies rise
+        blood profile <ENTRY> --save before
+        blood profile <ENTRY> --compare before
+
+        # Benchmarks: every public bench_* function
+        blood bench -k <TEXT> --save before
+        blood bench -k <TEXT> --compare before
+        ```
+
+        ```rust
+        pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
+            let acc: u64 = 0u64
+            while b.step() {
+                acc = acc.wrapping_add(1u64)
+            }
+            acc
+        }
+        ```
+
+        - Add `--no-checksum` to `blood profile` if the program's output changes between runs.
+        - A matching benchmark that declares `needs` stops the whole run with exit 1.
+    links:
+      - Performance: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/perf.md
+  'blood gotchas, compiler: common refusals and fixes':
+    desc: Decode the Blood compiler errors met most often
+    hint: Fix the first error first; callee_facts errors follow from an earlier one
+    tags: [coding, debug, blood]
+    content:
+      md: | #markdown
+        | Refusal | Fix |
+        |---|---|
+        | `untyped_literal` | Give the type: `let x: u64 = 5` or `5u64` |
+        | `unbound_name`, `dot_call` | Check the spelling; write `.Some(x)` and `.None` |
+        | `syntax_error` | No `/* */`; `region`, `recur` and `test` are keywords (`r#region`); put parentheses around a closure or `{ .. }` value in an `if`, `while`, `for` or `match` header |
+        | `loop_arity_mismatch` | Pass every state value to `continue(..)` |
+        | `moved_read_param` | Declare the parameter `move`, or clone it |
+        | `use_after_move` | Reassign the value before using it again, or clone it first |
+        | `live_view` | Finish using the view before writing to its source |
+        | `view_escapes` | Return an owned value: `.clone()`, `.to_owned()` or `.to_vec()` |
+        | `move_from_index` | `std.Vec.take(mut v, i)` or `std.Vec.replace(mut v, i, move x)` |
+        | `linear_not_consumed` | Release the value once on every path, for example with `defer` |
+        | `unhandled_failure` | Catch the failure, or add it to `fails` |
+        | `service_wiring` | Add the service to `needs`, or `provide` it in `main` or the test |
+        | `no_project` | Run inside a folder tree with `package.blood` or `workspace.blood` |
+    links:
+      - Traps: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/traps.md
+      - Ownership rules: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/ownership.md
+  'blood gotchas, runtime: traps, wrapping and hidden clones':
+    desc: Avoid crashes, silent wraps and slow copies in Blood programs
+    hint: A built program exits 101 on a trap and 1 on an uncaught failure
+    tags: [coding, debug, perf, blood]
+    content:
+      md: | #markdown
+        **Traps**
+
+        - `+`, `-` and `*` trap on overflow, also in release builds. `@overflow(wrap)` on a function wraps instead.
+        - `v[i]` traps out of bounds. Use `v.get_view(i)`, which returns an `Option`.
+        - `s[a..b]` traps when it cuts a character in two. For outside text, collect `std.bytes.Bytes`, then `.to_str()?`.
+        - Deep recursion has no guaranteed tail calls. Use `loop` with `continue(..)`.
+        - `defer` does not run on a trap.
+
+        **Silent**
+
+        - Integer conversions wrap: `(-4).to_u64()` is a huge number. Clamp first with `std.num.clamp`.
+        - Float to integer saturates, and NaN becomes 0.
+
+        **Hidden clones**
+
+        | Clones | Use instead |
+        |---|---|
+        | `v.get(i)`, `m.get(k)` | `get_view` |
+        | `Vec.slice(v, a, b)` | `v.view_of()[a..b]` |
+        | `v.find(p)` | `find_index(p)` |
+        | `v.filter(k)` | `retain(k)` |
+        | `m.keys()`, `m.values()` | `keys_view()`, `values_view()` |
+        | `Vec.append_cloned` | `append_move` |
+
+        `Vec.remove(0)` in a loop shifts every item. Use `std.VecDeque`.
+    links:
+      - Traps: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/traps.md
+  'blood gotchas, safety: pre-alpha limits':
+    desc: What not to rely on in Blood yet
+    hint: Do not use its cryptography or TLS in production
+    tags: [coding, sec, blood]
+    content:
+      md: | #markdown
+        - **Stability:** nothing is backward compatible before 1.0. Pin the compiler with `blood toolchain use <X.Y.Z>`.
+        - **Cryptography and TLS:** unaudited. In production, end TLS in front of Blood with Caddy, nginx, HAProxy or Cloudflare.
+        - **Memory safety:** the ownership checker still accepts some unsafe programs.
+        - **Untrusted map keys:** `Map`, `Set` and `std.OrderedMap` have a predictable hash. Use `std.SecureMap`.
+        - **Contracts:** `requires` and `ensures` are checked at run time. They are not proofs.
+        - **Native code:** `allow_ffi: true` gives a package all of the program's privileges.
+        - **Secrets:** never use real ones in a `--dev` build.
+        - **Cloned repositories:** delete a `.blood/` folder that came with a repository you don't trust.
+        - **Windows:** experimental throughout 0.x.
+    links:
+      - Security: https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md
+  'blood vscode: highlighting and breakpoints':
+    desc: Build the Blood extension for VS Code and debug a program with CodeLLDB
+    hint: The extension does not start blood lsp yet, so it shows no errors or hover text
+    tags: [ide, vscode, debug, blood]
+    content:
+      md: | #markdown
+        ```bash
+        # Highlighting; use cursor, windsurf or codium in place of code if needed
+        git clone https://github.com/anomalyco/blood && cd blood/editors/textmate
+        bunx @vscode/vsce package --no-dependencies
+        code --install-extension blood-0.1.0.vsix
+
+        # Debugger
+        code --install-extension vadimcn.vscode-lldb
+        ```
+
+        `.vscode/tasks.json`, next to `package.blood`:
+
+        ```json
+        {
+          "version": "2.0.0",
+          "tasks": [
+            {
+              "label": "blood build",
+              "type": "process",
+              "command": "blood",
+              "args": ["build", "--dev", "--symbols"],
+              "problemMatcher": []
+            }
+          ]
+        }
+        ```
+
+        `.vscode/launch.json`, with `hello` replaced by the file that `blood build` writes:
+
+        ```json
+        {
+          "version": "0.2.0",
+          "configurations": [
+            {
+              "name": "Debug",
+              "type": "lldb",
+              "request": "launch",
+              "program": "${workspaceFolder}/hello",
+              "args": [],
+              "preLaunchTask": "blood build"
+            }
+          ]
+        }
+        ```
+
+        Set a breakpoint, then press F5. The debugger can't show `str`, tuples or enums yet;
+        print them with `dbg("$x")` in a `--dev` build.
+    links:
+      - Setup: https://github.com/anomalyco/blood/blob/HEAD/editors/textmate/README.md
+  'blood neovim: start blood lsp':
+    desc: Get Blood errors, hover and go to definition in Neovim 0.11 or newer
+    hint: Completion, rename, references and formatting are not supported yet
+    tags: [ide, vim, lsp, blood]
+    content:
+      lua: | #lua
+        -- ~/.config/nvim/init.lua
+        -- Put the anomalyco/blood entry in the lazy.nvim plugin list; it adds the filetype and indentation:
+        --   {
+        --     "anomalyco/blood",
+        --     lazy = false,
+        --     config = function(plugin)
+        --       vim.opt.rtp:append(plugin.dir .. "/editors/nvim")
+        --       vim.cmd("runtime! ftdetect/blood.lua")
+        --     end,
+        --   }
+
+        vim.lsp.config("blood", {
+          cmd = { "blood", "lsp" },
+          filetypes = { "blood" },
+          root_dir = function(bufnr, on_dir)
+            local name = vim.api.nvim_buf_get_name(bufnr)
+            local root = vim.fs.root(name, "workspace.blood")
+              or vim.fs.root(name, "package.blood")
+              or vim.fs.root(name, ".git")
+            if root then
+              on_dir(root)
+            end
+          end,
+        })
+        vim.lsp.enable("blood")
+    links:
+      - Neovim: https://github.com/anomalyco/blood/blob/HEAD/editors/nvim/README.md
