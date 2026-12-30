@@ -129,9 +129,10 @@ flatpak "dev.zed.Zed" if OS.linux?   # a Linux app (Flathub)
 
 `~/.ssh` (in place) and `~/.config/gnupg` are tracked, encrypted, in the private `dots-history` repo. Other secrets
 live in this repo, SOPS-encrypted on commit (`.sops.yaml`, `.gitattributes`): `config/ssh/keys`,
-`config/gopass/age`, `config/wakatime/.wakatime.cfg`; commit them like any file. The rest come from gopass
-through fnox (`config/fnox/config.toml`). After changing ssh or gnupg, `mise dot save` records a checkpoint and
-`mise dot sync` pushes it; on another machine, `mise dot sync && mise dot pull` brings it in.
+`config/gopass/age`, `config/wakatime/.wakatime.cfg`; commit them like any file. The rest stay in gopass; fnox reads
+the ones a config lists (`config/fnox/config.toml` for every shell, `fnox.toml` for this repo). After changing ssh or
+gnupg, `mise dot save` records a checkpoint and `mise dot sync` pushes it; on another machine, `mise dot sync && mise
+dot pull` brings it in.
 
 ### Back up
 

@@ -31,7 +31,7 @@ fi
 source $zrc/env.zsh          # shell identity, options, history, fpath, cdpath, manpath, EDITOR, VISUAL, GIT_EDITOR, vim aliases, GUM_LOG_* styling (PATH: .zprofile)
 source $zrc/theme.zsh        # shell theme (config/dots/theme): LS_COLORS, BAT_THEME, FZF_THEME_OPTS, …
 source $zrc/term.zsh         # terminal detection and shell integration
-source $zrc/sys.zsh          # API keys from gopass through fnox, private XDG_RUNTIME_DIR
+source $zrc/sys.zsh          # secrets through fnox, private XDG_RUNTIME_DIR
 source $zrc/zim.zsh          # zim (plugins, completion), powerlevel10k configuration, zprof teardown, drop the one-shot setup functions
 
 unset zrc

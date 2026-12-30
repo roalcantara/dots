@@ -4,10 +4,10 @@
 # bottom.
 #DECLARES sys::secrets  sys::fix_xdg_runtime_dir  sys::bench
 
-#ABOUT Load the API keys from gopass through fnox (~/.config/fnox), quietly: the hook reports nothing.
+#ABOUT Load the secrets fnox lists (~/.config/fnox, none for now, and a project's fnox.toml), quietly.
 #ORDER Runs the hook once now: `fnox activate` only registers it for the next prompt, and shells that never draw
-#      one (`zsh -ilc env` from an editor, `zsh -ic nvim` from a launcher) would get no keys. Never prompts: a locked
-#      store leaves the keys unset rather than blocking every new shell.
+#      one (`zsh -ilc env` from an editor, `zsh -ic nvim` from a launcher) would get none. Never prompts: a locked
+#      store leaves them unset rather than blocking every new shell.
 sys::secrets() {
   _has_command fnox || return 0
   export FNOX_SHELL_OUTPUT=${FNOX_SHELL_OUTPUT:-none} FNOX_NON_INTERACTIVE=${FNOX_NON_INTERACTIVE:-1}
@@ -96,7 +96,7 @@ sys::bench() {
   fi
 }
 
-sys::secrets                 # API keys from gopass through fnox
+sys::secrets                 # secrets listed in fnox configs
 sys::fix_xdg_runtime_dir     # private XDG_RUNTIME_DIR
 
 # A failed background skills restore (bootstrap task) is reported once, then forgotten. Only a shell whose
