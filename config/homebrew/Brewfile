@@ -110,6 +110,7 @@ cask "karabiner-elements" if OS.mac?  # Keyboard customiser: the fn layer (confi
 cask "transmission" if OS.mac? # Open-source BitTorrent client
 cask "search-browser" if OS.mac? # WebKit-based web browser
 cask "hitpoint-hi/tap/keyclash", trusted: true if OS.mac?  # Markdown previewer with bundled Quick Look extension
+cask "roalcantara/tap/mark-text", trusted: true if OS.mac?  # Markdown editor (own tap: the official cask is disabled)
 # Off: 1.44.761's installer script fails on a fresh Mac ("editor-restore-unconfirmed / Registration failed").
 # brew install --cask xykong/tap/flux-markdown by hand once a release fixes it.
 # cask "xykong/tap/flux-markdown", trusted: true if OS.mac?  # Markdown previews in Finder QuickLook with diagrams and math

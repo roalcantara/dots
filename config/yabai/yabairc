@@ -45,6 +45,7 @@ yabai -m rule --add app="^Calculator$" manage=off
 yabai -m rule --add app="^Archive Utility$" manage=off
 yabai -m rule --add app="^Raycast$" manage=off
 yabai -m rule --add app="^Karabiner-Elements$" manage=off
+yabai -m rule --add app="^MarkText$" manage=off grid=12:12:2:1:8:10
 yabai -m rule --add subrole="^AXDialog$" manage=off
 yabai -m rule --apply
 
