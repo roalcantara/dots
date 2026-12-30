@@ -42,8 +42,8 @@ describe("install's gh credential helper", () => {
     expect(helpers("git@example.com:o/h.git")).toEqual([]);
   });
 
-  it("applies it to the mise bootstrap --adopt run", () => {
-    expect(INSTALL).toMatch(/env "\$\{gh_git_env\[@\]\}" mise bootstrap --adopt/);
+  it("applies it to the mise bootstrap --from run", () => {
+    expect(INSTALL).toMatch(/env \$\{gh_git_env\[@\]\+"\$\{gh_git_env\[@\]\}"\} mise bootstrap \\\n\s+--from /);
   });
 });
 

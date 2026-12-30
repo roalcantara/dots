@@ -53,10 +53,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@v2.1.0
+      - name: Lint Debian Dockerfile
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: distros/debian/Dockerfile
+          config: ./.hadolint.yaml
+      - name: Lint Arch Dockerfile
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: distros/arch/Dockerfile
           config: ./.hadolint.yaml
 
   changes:
@@ -85,25 +90,49 @@ jobs:
           fi
 
   bootstrap:
+    name: Bootstrap (${{ matrix.distro }})
     runs-on: ubuntu-24.04
     needs: [changes, lint, brewfile]
     if: needs.changes.outputs.bootstrap == 'true'
-    container: mcr.microsoft.com/devcontainers/base:debian
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: mcr.microsoft.com/devcontainers/base:debian
+          - distro: arch
+            image: archlinux:latest
+    container: ${{ matrix.image }}
     timeout-minutes: 30
     steps:
+      - name: Prepare Arch container
+        if: matrix.distro == 'arch'
+        run: |
+          sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed sudo git curl tzdata mise
+          useradd -m -u 1000 -s /bin/bash vscode
+          echo 'vscode ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/vscode
+          chmod 0440 /etc/sudoers.d/vscode
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Copy checkout for vscode
         run: |
-          # As root: create each folder owned by vscode, or mise cannot make ~/.local/bin later.
-          install -d -o vscode -g vscode /home/vscode/.local /home/vscode/.local/share
-          cp -a "$GITHUB_WORKSPACE" /home/vscode/.local/share/dots
-          chown -R vscode:vscode /home/vscode/.local/share/dots
+          rm -rf /tmp/dots-src
+          cp -a "$GITHUB_WORKSPACE" /tmp/dots-src
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}"
+          # git refuses a checkout another user owns (dubious ownership): hand it over first, then run git as its owner.
+          chown -R vscode:vscode /tmp/dots-src
+          sudo -u vscode -H git -C /tmp/dots-src checkout -B "$branch"
+          echo "DOTS_BRANCH=$branch" >> "$GITHUB_ENV"
       - name: Run strict container bootstrap
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-          sudo -u vscode -H env GITHUB_TOKEN="$GITHUB_TOKEN" bash /home/vscode/.local/share/dots/distros/bootstrap.sh
+          sudo -u vscode -H env \
+            GITHUB_TOKEN="$GITHUB_TOKEN" \
+            DOTS_REPO="file:///tmp/dots-src" \
+            DOTS_BRANCH="$DOTS_BRANCH" \
+            bash /tmp/dots-src/distros/bootstrap.sh
       - name: Run mise doctor project
         run: |
           sudo -u vscode -H /usr/bin/zsh -lic 'cd ~ && mise doctor project'

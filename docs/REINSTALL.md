@@ -1,19 +1,19 @@
 ---
 title: Reinstall and backup guide
-description: Back up, wipe, reinstall and restore a Mac with dots; the backup drive layout and the backup manifest
+description: Back up, wipe, reinstall and restore a machine with dots; the backup drive layout and the backup manifest
 ---
 <!-- markdownlint-disable-file -->
 
 # Reinstall and backup guide
 
-> Last reviewed: 2026-11-06
+> Last reviewed: 2026-12-24
 
 ## 1. Purpose
 
-This guide provides instructions for routine backups, clean macOS reinstalls, and machine migrations using dots and restic.
+This guide provides instructions for routine backups, clean reinstalls, and machine migrations using dots and restic.
 
-- **What it covers:** Clean macOS reinstalls, routine encrypted backups to external storage, verifying backups, and restoring data into a freshly provisioned system.
-- **What it does not cover:** Linux installations (see repo root `README.md` for Linux installation instructions) or Time Machine configuration (Time Machine is an optional extra, not managed by dots).
+- **What it covers:** Clean macOS reinstalls, routine encrypted backups to external storage, verifying backups, and restoring data into a freshly provisioned system. `install` and `mise bootstrap` also support Linux (Debian/Ubuntu and Arch/Omarchy); macOS-specific steps (FileVault, Xcode CLT, Full Disk Access, Time Machine) are noted where they apply.
+- **What it does not cover:** Time Machine configuration (Time Machine is an optional extra, not managed by dots).
 
 > *dots restores config, packages and secrets; restic restores your data.*
 
@@ -26,7 +26,7 @@ This guide provides instructions for routine backups, clean macOS reinstalls, an
 | **Config and dotfiles**         | `install` (this repo)                          | Symlinked from `~/.local/share/dots` into `$HOME` (`~/.config`, `~/.zshrc`, etc.).                                                                                      |
 | **Packages and tools**          | Homebrew Brewfile (`config/homebrew/Brewfile`) | CLI binaries, GUI casks, and language toolchains installed via `brew bundle`.                                                                                           |
 | **Secrets and keys**            | `dots-history` via age key                     | Encrypted repository holding SSH and GPG keys; gopass, gh and wakatime secrets are SOPS-encrypted in this repo (`config/<app>`).                                        |
-| **Agent skills**                | `skills:restore` (background)                  | Agent skills declared in `config/agents/skill-lock.json`, restored in parallel in the background.                                                                       |
+| **Agent skills**                | `mise run dots finish`                         | Agent skills declared in `config/agents/skill-lock.json`, restored in parallel.                                                                                         |
 | **Models and caches**           | Re-downloaded on demand                        | oMLX models, rustup toolchains, uv Pythons, and mise runtimes reinstalled cleanly.                                                                                      |
 | **Personal data and settings**  | restic backup repository                       | An allowlist (`backup.paths`): personal folders, `~/.config`, shell files, credentials, agent memory and settings, macOS preferences. Nothing else in `~` is backed up. |
 | **Age key and restic password** | Password manager **only**                      | Stored in 1Password / Bitwarden; the only two secrets dots cannot restore.                                                                                              |
@@ -43,7 +43,7 @@ another copy exists (dots, a git remote, a cloud account). It leaves out what a 
 | Backed up                                                                                                                                                                     | Why                                                                                                |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `~/Documents`, `~/Desktop`, `~/Private`, `~/Pictures`, `~/Work`                                                                                                               | Personal files; repos without a remote, uncommitted and unpushed work                              |
-| `~/.config`, small `~/.local/{share,state}` folders (zsh history, gopass store, posting, television, gh)                                                                      | XDG config; dots links are stored as links, `~/.config/ssh` and `~/.config/gnupg` are real folders |
+| `~/.config`, small `~/.local/{share,state}` folders (zsh history, gopass store, posting, television, gh)                                                                      | XDG config; dots links are stored as links, `~/.config/gnupg` is a real folder (`~/.ssh` is backed up on its own) |
 | `~/.gitconfig`, shell histories                                                                                                                                               | Real files, not dots links: installers write to them. `~/.zshrc` and `~/.zprofile` are dots links, so what installers append lands in `config/zsh` (review it with git) |
 | Credentials: `~/.aws`, `~/.claude.json`, `~/.codex/auth.json`, Gemini, Docker, gsutil, LocalStack, Streamlit, Serverless, Android keys, `~/Library/Keychains`, AWS VPN Client | Just in case; restic encrypts the repository                                                       |
 | Agents: `~/.claude`, `~/.omp`, `~/.agents`, and the settings of Codex, Gemini, Cursor, Copilot, Kiro and other agent tools                                                    | Memory, sessions, settings, hooks, MCP servers                                                     |
@@ -465,11 +465,14 @@ longer used.
   ```
 - [ ] Bootstrap dots using the one-liner:
   ```sh
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install)"
+  curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
   ```
-  Besides the age key and the GitHub login, two prompts may appear once each: your macOS password for `sudo`, and
-  the GitHub SSH key's passphrase for Keychain. Without a terminal both are skipped; the `--only` recipe that
-  finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes).
+  `install` unlocks `sudo` once on the terminal, signs `gh` in to GitHub, and hands over to `mise bootstrap --from`
+  (which asks once for the age key when missing, restores `dots-history`, and on macOS prompts once for the GitHub SSH
+  key's passphrase for Keychain). On Omarchy, if `omarchy update -y` requires a reboot, the run stops and tells you to
+  reboot, then continue with `bash ~/.local/share/dots/install`. Without a terminal, interactive steps are skipped; the
+  `--only` recipe that finishes them is in [BOOTSTRAP.md](BOOTSTRAP.md#recipes). If `install` stops partway through,
+  follow [If install stops](../README.md#install) in the README and rerun `bash ~/.local/share/dots/install`.
 - [ ] Trust any third-party taps flagged by the audit:
   ```sh
   brew trust can1357/tap
@@ -530,23 +533,25 @@ DOTS_BACKUP_HOST=<old host> mise run dots backup restore --include Work --includ
 
 ## Bootstrap runbook
 
-A condensed checklist for provisioning a clean machine from scratch:
+A condensed checklist for provisioning a clean machine (macOS, Debian/Ubuntu, or Arch/Omarchy) from scratch:
 
-1. **Before wiping the old Mac:**
+1. **Before wiping the old machine:**
    - Push secrets history: `mise dot sync`
    - Run the reinstall audit: `mise run dots backup audit`
    - Run a full restic backup: `mise run dots backup backup`
    - Confirm age root secret (`config/age/keys.txt`, recipient `config/age/recipient.txt`) is in your password manager
-2. **On the new Mac:**
-   - Complete macOS Setup Assistant; sign in to Apple Account and App Store
-   - Install command-line tools: `xcode-select --install`
+2. **On the new machine:**
+   - macOS only: complete macOS Setup Assistant, sign in to Apple Account and App Store, and install command-line tools (`xcode-select --install`)
    - Run the bootstrap script:
      ```sh
      curl -fsSL https://raw.githubusercontent.com/roalcantara/dots/main/install | bash
      ```
-   - Paste the age key when prompted; `install` adopts `dots-history` and runs `mise bootstrap -E desktop`
-   - For the development tools (IDEs, language servers, Docker, coding agents): `brew bundle install --no-upgrade`
-     (no profile: the whole Brewfile). Agent skills: `mise run skills:restore`
+   - Paste the age key when prompted by the bootstrap run; `install` unlocks `sudo` once, signs `gh` in, and hands over
+     to `mise bootstrap --from … -E desktop` (which restores `dots-history` and applies the config). On Omarchy, if an
+     update requires a reboot, reboot and continue with `bash ~/.local/share/dots/install`. If it stops anywhere else,
+     see [If install stops](../README.md#install) and rerun `bash ~/.local/share/dots/install`
+   - For the development tools (IDEs, language servers, Docker, coding agents) and the agent skills:
+     `mise run dots finish`
 3. **Restore data and verify:**
    - Mount backup drive and restore data directories:
      ```sh
@@ -641,7 +646,7 @@ mise run dots backup audit --stdout                # same report, printed instea
 # Restore (paths are relative to the old home; repeat --include for several)
 mise run dots backup restore --include Documents --dry-run                      # what would be restored, and where
 mise run dots backup restore --include Documents --target /tmp/check            # restore into a scratch folder to inspect
-mise run dots backup restore --include Work --include .config/ssh               # restore into ~ (overwrites same-name files)
+mise run dots backup restore --include Work --include .ssh                      # restore into ~ (overwrites same-name files)
 mise run dots backup restore --snapshot 61d6acf7 --include .aws                 # from a given snapshot (default: latest)
 mise run dots backup restore --from-home /Users/old --include Work              # snapshot without a home: tag (older runs)
 
@@ -668,7 +673,7 @@ works when the user is the same.
 restic snapshots                                    # every snapshot: ID, date, host, tags, paths
 restic snapshots --tag pre-reinstall                # only snapshots with a tag
 restic ls latest | less                             # every file in the newest snapshot
-restic ls latest ~/.config/ssh                      # only one folder
+restic ls latest ~/.ssh                             # only one folder
 restic ls --long latest ~/Documents                 # with permissions, size and date
 restic stats latest                                 # file count and total size of one snapshot
 restic stats --mode raw-data                        # space the repository really uses on the drive (deduplicated, compressed)
@@ -678,7 +683,7 @@ restic find '*.toml' 'keybindings.json'             # which snapshots hold match
 restic find --snapshot latest '*.pem'               # search one snapshot only
 restic diff de6ddca2 latest                         # what changed between two snapshots (+ added, - removed, M modified)
 restic dump latest ~/.zshrc                         # print one file without restoring it
-restic dump latest ~/.config/ssh > ssh.tar          # a folder comes out as a tar archive
+restic dump latest ~/.ssh > ssh.tar                 # a folder comes out as a tar archive
 
 # Restore (prefer mise run dots backup restore, which maps the old home to the new one)
 restic restore latest --target /tmp/r --include ~/Documents       # recreates /tmp/r/Users/<user>/Documents

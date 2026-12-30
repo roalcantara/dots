@@ -24,6 +24,7 @@ beforeEach(() => {
 if [ -n "$__MISE_ORIG_PATH" ]; then printf "export PATH='%s'\\n" "$PATH"; else printf "export __MISE_ORIG_PATH='%s'\\n" "$PATH"; fi
 echo 'if [ -z "\${__MISE_ORIG_PATH:-}" ]; then export __MISE_ORIG_PATH="$PATH"; fi'
 echo 'export MISE_SHELL=zsh'
+printf '_mise_hook() { eval "$(command %s hook-env -s zsh)"; }\\n' "$0"
 `);
   chmodSync(join(t, "bin", "mise"), 0o755);
 });
@@ -62,6 +63,20 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     expect(writeCache()).not.toContain("/frozen");
   });
 
+  // zim-mise 1.1 regenerates the script itself (raw, frozen PATH included) and zcompiles it. zsh sources the .zwc
+  // unless it is older, compared in whole seconds: a rewrite in the same second (two terminals starting together)
+  // left every later shell loading the compiled frozen PATH.
+  it("a rewrite drops zim-mise's compiled copy, so shells load the rewritten script", () => {
+    writeCache();
+    writeFileSync(ACT(), "export PATH='/frozen'\nexport MISE_SHELL=zsh\n");
+    expect(Bun.spawnSync([ZSH, "-fc", `zcompile -UR ${ACT()}`]).exitCode).toBe(0);
+    const later = Date.now() / 1000 + 5;
+    utimesSync(`${ACT()}.zwc`, later, later);
+    writeCache();
+    const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
+    expect(p.stdout.toString().trim()).toBe("/own/bin:/usr/bin:/bin");
+  });
+
   it("a shell that loads the cache keeps the PATH it built", () => {
     writeCache();
     const p = Bun.spawnSync([ZSH, "-fc", `source ${ACT()}; print -r -- $PATH`], { env: { PATH: "/own/bin:/usr/bin:/bin" }, stdout: "pipe" });
@@ -84,10 +99,10 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
     expect(writeCache()).toContain("export MISE_SHELL=zsh");
   });
 
-  const stale = (miseAge: number) => {
+  const stale = (miseAge: number, cache = `# old ${join(t, "bin", "mise")}\n`) => {
     const now = Date.now() / 1000;
     writeCache();
-    writeFileSync(ACT(), "# old\n");
+    writeFileSync(ACT(), cache);
     utimesSync(ACT(), now - 200, now - 200);
     utimesSync(join(t, "bin", "mise"), now - miseAge, now - miseAge);
     return writeCache();
@@ -98,7 +113,15 @@ describe.skipIf(!Bun.which("zsh"))("zim::mise_cache", () => {
   });
 
   it("keeps the cache when mise is older than it", () => {
-    expect(stale(300)).toBe("# old\n");
+    expect(stale(300)).toBe(`# old ${join(t, "bin", "mise")}\n`);
+  });
+
+  // install swaps Homebrew's mise for a downloaded one that keeps its release date, older than the cache: the mtime
+  // check kept a cache calling the deleted /opt/homebrew/bin/mise in every terminal.
+  it("rewrites a cache that calls another mise, even when this mise is older than it", () => {
+    const act = stale(300, "_mise_hook() { command /opt/homebrew/bin/mise hook-env; }\n");
+    expect(act).not.toContain("/opt/homebrew/bin/mise");
+    expect(act).toContain(join(t, "bin", "mise"));
   });
 
   it("leaves the shell's own PATH unchanged", () => {

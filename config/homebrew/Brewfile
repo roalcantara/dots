@@ -20,7 +20,7 @@ brew "ripgrep"
 brew "fd"
 brew "jq"
 brew "neovim"
-brew "mise"
+# No mise: install keeps the standalone ~/.local/bin/mise (`mise self-update`), whose path services keep (docs/adr/0006)
 brew "git-delta"
 brew "deja"  # Predictive ghost-text autosuggestions for zsh (experiment; the container check needs it)
 
@@ -109,6 +109,8 @@ cask "codexbar" if OS.mac?  # Menu bar and widget: Claude, Codex, Copilot and An
 cask "karabiner-elements" if OS.mac?  # Keyboard customiser: the fn layer (config/karabiner)
 cask "transmission" if OS.mac? # Open-source BitTorrent client
 cask "search-browser" if OS.mac? # WebKit-based web browser
+cask "hitpoint-hi/tap/keyclash", trusted: true if OS.mac?  # Markdown previewer with bundled Quick Look extension
+cask "roalcantara/tap/mark-text", trusted: true if OS.mac?  # Markdown editor (own tap: the official cask is disabled)
 # Off: 1.44.761's installer script fails on a fresh Mac ("editor-restore-unconfirmed / Registration failed").
 # brew install --cask xykong/tap/flux-markdown by hand once a release fixes it.
 # cask "xykong/tap/flux-markdown", trusted: true if OS.mac?  # Markdown previews in Finder QuickLook with diagrams and math
@@ -119,14 +121,15 @@ cask "font-cascadia-code-pl"
 cask "font-caskaydia-mono-nerd-font"
 cask "font-fira-code"
 cask "font-fira-code-nerd-font"
-cask "font-hack-nerd-font"
-cask "font-jetbrains-mono-nerd-font"
+cask "font-hack-nerd-font" if OS.mac?
+cask "font-jetbrains-mono-nerd-font" if OS.mac?
 # Desktop: Linux apps (system-wide; Flathub comes from /etc/flatpak/remotes.d, declared in bootstrap.toml)
-flatpak "org.chromium.Chromium" unless OS.mac?  # Chromium browser
-flatpak "com.visualstudio.code" unless OS.mac?  # VS Code editor
-flatpak "com.rtosta.zapzap" unless OS.mac?  # WhatsApp client
-flatpak "com.bitwarden.desktop" unless OS.mac?  # Password manager
-flatpak "com.discordapp.Discord" if Hardware::CPU.intel? and !OS.mac?  # Flathub builds it for x86_64 only
+# flatpak "org.chromium.Chromium" unless OS.mac?  # Chromium browser
+# VS Code on Linux is the native package (bootstrap:vscode:install), not the Flatpak: its sandbox hides git's
+# config, mise's tools and zsh from commits and the terminal.
+# flatpak "com.rtosta.zapzap" unless OS.mac?  # WhatsApp client
+# flatpak "com.bitwarden.desktop" unless OS.mac?  # Password manager
+# flatpak "com.discordapp.Discord" if Hardware::CPU.intel? and !OS.mac?  # Flathub builds it for x86_64 only
 return if profile == "desktop"
 
 # Everything below: not installed by the bootstrap, only by a plain `brew bundle`.
@@ -190,12 +193,12 @@ brew "pandoc" # Swiss-army knife of markup format conversion
 # Entries with args and mas entries install one by one in file order, after the rest: Xcode before oMLX.
 brew "mas" if OS.mac?  # Mac App Store CLI (Xcode below)
 mas "Xcode", id: 497799835 if OS.mac?
-tap "jundot/omlx", "https://github.com/jundot/omlx" if OS.mac?
+tap "jundot/omlx", "https://github.com/jundot/omlx", trusted: true if OS.mac?
 brew "jundot/omlx/omlx", args: ["with-custom-kernel"], trusted: true, restart_service: :changed if OS.mac?  # MLX model server on localhost:8000, as a `brew services` service
 # DEVTOOLS: Rust tools
 cargo "xc", source: "https://github.com/roalcantara/xcheck?tag=v0.1.0"  # xc: dual-format project TODO.md/TODO.yaml CLI (built from git, needs rust above)
 cargo "toma", source: "https://github.com/roalcantara/toma?tag=v0.2.0"  # toma: plain English to a shell command, on ⌃X⌃X (built from git, needs rust above)
-cargo "yb", source: "https://github.com/roalcantara/yb?tag=v1.0.0"  # yb: the fn layer's yabai actions (built from git, needs rust above)
+cargo "yb", source: "https://github.com/roalcantara/yb?tag=v1.1.0"  # yb: the fn layer's yabai actions (built from git, needs rust above)
 # DEVTOOLS: Python tools
 uv "code-review-graph"
 uv "graphifyy"
@@ -210,3 +213,4 @@ npm "quick-commitlint"
 npm "react-doctor"
 go "github.com/jackchuka/mdschema/cmd/mdschema"  # Markdown structure linter (hk `docs`/`ears-sdd`); before macOS' /usr/bin/mdschema on PATH
 cask "zzet/tap/gortex", trusted: true  # Code graph daemon (kb graph tooling)
+cask "android-platform-tools" if OS.mac? # Android SDK component

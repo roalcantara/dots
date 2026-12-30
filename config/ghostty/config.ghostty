@@ -4,18 +4,18 @@
 # https://ghostty.org/docs/config
 
 ######## FONTS
-font-family = Cascadia Code NF
-font-feature = "'ss01', 'ss02', 'ss03', 'ss19', 'ss20', 'calt'"
+# font-family = Cascadia Code NF
+# font-feature = "'ss01', 'ss02', 'ss03', 'ss19', 'ss20', 'calt'"
 # font-family = "Fira Code Retina"
 # font-feature = "'cv01', 'cv02', 'cv06', 'cv09', 'cv13', 'cv14', 'cv17', 'cv22', 'cv25', 'cv26', 'cv28', 'cv29', 'cv30', 'cv31', 'cv32', 'ss01', 'ss02', 'ss03', 'ss04', 'ss05', 'ss06', 'ss07', 'ss09', 'ss10', 'zero', 'onum'"
-# font-family = JetBrainsMonoNL NFM
-# font-feature = "+calt, +liga, +dlig, +rclt, +ss20, +zero, +ccmp"
-font-size = 15
+font-family = JetBrainsMonoNL NFM
+font-feature = "+calt, +liga, +dlig, +rclt, +ss20, +zero, +ccmp"
+font-size = 13
 font-style = Regular
 font-style-bold = Semibold
 font-style-italic = Italic
 font-style-bold-italic = Semibold Italic
-font-thicken = true
+font-thicken = false
 font-thicken-strength = 0
 adjust-cell-height = 10
 # adjust-font-baseline = 5
@@ -28,13 +28,13 @@ alpha-blending = native
 ######## WINDOW
 window-padding-x = 15
 window-padding-y = 15
-window-theme = auto
-window-decoration = auto
+# window-theme = auto
+# window-decoration = auto
 window-colorspace = display-p3
 window-padding-balance = false
 window-padding-color = extend-always
 window-title-font-family = "JetBrainsMonoNL NFM Thin"
-window-subtitle = false
+# window-subtitle = false
 
 ######## MAIN
 link-url = true
@@ -59,8 +59,9 @@ desktop-notifications = true
 ######## MACOS
 macos-auto-secure-input = true
 macos-secure-input-indication = true
-macos-titlebar-style = tabs
+macos-titlebar-style = hidden
 macos-non-native-fullscreen = true
+macos-window-buttons = hidden
 macos-window-shadow = true
 macos-option-as-alt = true
 macos-shortcuts = allow

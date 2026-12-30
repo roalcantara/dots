@@ -12,6 +12,7 @@ import { render } from "../../../config/bin/src/sptrack/render";
 import { colorEnabled } from "../../../config/bin/src/sptrack/theme";
 import { clean, fit, width, wrap } from "../../../config/bin/src/sptrack/text";
 import { read, scriptPath } from "./support/paths";
+import { inPty } from "../support/pty";
 
 describe("parse", () => {
   it("reads task headings at levels 2-4 with ids like 12, 3a, A1", () => {
@@ -830,7 +831,7 @@ describe("cli", () => {
     const link = join(temp("sptrack-link-"), "sptrack");
     symlinkSync(scriptPath("sptrack"), link);
     const { root } = repoWith({ ledger: "rex-leftovers" });
-    const proc = Bun.spawn(["script", "-q", "/dev/null", link, "--repo", root], {
+    const proc = Bun.spawn(inPty([link, "--repo", root]), {
       stdin: "ignore",
       stdout: "pipe",
       stderr: "pipe",

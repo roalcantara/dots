@@ -35,7 +35,8 @@ fi
 for script in "${scripts[@]}"; do
   name="$(basename "$script")"
   grep -q '^#USAGE' "$script" || { echo "zsh:completions:usage: $name has no #USAGE spec" >&2; exit 1; }
-  usage generate completion zsh "$name" -f "$script" > "$root/config/zsh/opt/completions/_$name"
+  # A repo-relative path: usage writes it into the file's header, which must not name this machine's checkout.
+  (cd "$root" && usage generate completion zsh "$name" -f "config/bin/$name") > "$root/config/zsh/opt/completions/_$name"
   echo "zsh:completions:usage: wrote config/zsh/opt/completions/_$name"
 done
 '''

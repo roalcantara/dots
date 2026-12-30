@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoRoot } from "../bin/support/paths";
 import { zshEnv } from "./support/interactive-zsh";
+import { inPty } from "../support/pty";
 
 const HOME = process.env.HOME as string;
 const THEME_DIR = join(repoRoot, "config/dots/theme");
@@ -45,12 +46,7 @@ const runShell = (shell: "zsh" | "bash", script: string, extra: Record<string, s
       "TERM=xterm-256color",
       ...zshEnv,
       ...Object.entries(extra).map(([name, value]) => `${name}=${value}`),
-      "script",
-      "-q",
-      "/dev/null",
-      Bun.which(shell) ?? shell,
-      "-ic",
-      `HISTFILE=/dev/null; ${script}`,
+      ...inPty([Bun.which(shell) ?? shell, "-ic", `HISTFILE=/dev/null; ${script}`]),
     ],
     { stdout: "pipe", stderr: "pipe" },
   );
@@ -171,7 +167,8 @@ describe("the fixed shell theme", () => {
 });
 
 describe("the rm safety net", () => {
-  const withGomi = () => ({ PATH: `${fakeBin}:${process.env.PATH}` });
+  // The system PATH, not the inherited one: a wrapper ahead of /bin/rm there (an agent's rm guard) is not the shell's doing.
+  const withGomi = () => ({ PATH: `${fakeBin}:/usr/bin:/bin` });
 
   it("rm is gomi in an interactive shell", () => {
     const out = zsh("whence -w rm; alias rm", withGomi());

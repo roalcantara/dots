@@ -39,12 +39,13 @@ Keep every gate green before declaring work complete:
 - `hk check --all` — runs repository linters (shellcheck, shfmt, taplo, tombi, hadolint, markdownlint, yamllint, zsh-syntax).
 - `mise doctor project` — runs project doctor checks (pins, mise diagnostics, git config, and container checks when in a container).
 - `mise run zsh:verify` — runs syntax checks and benchmark verification for Zsh configuration changes.
-- `mise run build --local --distro debian --tag <tag>` and `mise run test --image dots:debian-<tag>` — required for Dockerfile or bootstrap changes.
+- `mise run build --local --distro debian --tag <tag>` / `--distro arch` and `mise run test --image dots:<distro>-<tag>` — required for Dockerfile or bootstrap changes.
 
 ## Hard rules
 
-- **SOPS Git Filter Wrapper:** Always invoke git with the SOPS filter wrapper:
-  `g() { git -c filter.sops.clean=cat -c filter.sops.smudge=cat "$@"; }`
+- **SOPS files:** use plain `git`: the `sops` filters (`.gitattributes`) encrypt on commit and need the age key
+  (`~/.config/sops/age/keys.txt`). Without the key, do not stage those files. Never pass `-c filter.sops.clean=cat` to a
+  commit: the pre-commit `sops-guard` rejects plaintext.
 - **Never `git add -A` or `git add .`:** Stage named paths only.
 - **Never print or commit secrets:** Files such as `config/ssh/keys/*.key`, `config/ssh/keys/*.pem`, and `config/age/keys.txt` must never be displayed or committed unencrypted.
 - **No unrequested push or PR:** Do not push to remote or open a pull request unless explicitly instructed by the user.
@@ -54,7 +55,6 @@ Keep every gate green before declaring work complete:
 ## Useful skills
 
 - `systematic-debugging` — investigate failing tests, gate failures, regressions, or unexpected runtime errors.
-- `mise-tasks` — orchestrate tasks, task dependencies, or usage specifications (repo tasks live in `<folder>/tasks.toml`; see `docs/CONTRIBUTING.md` §4).
 - `mise-expert` — manage mise tool versions, plugins, or environment variables.
 - `bash-scripting` — write or debug bash scripts with defensive error handling and ShellCheck compliance.
 - `docker-expert` — optimize multi-stage Docker builds and container configs.

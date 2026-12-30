@@ -7,22 +7,33 @@
 # Drives the Tab list, the name check and the run order below. mise vars hold only strings (no tables), and a help
 # text must not contain `|`.
 dots_setup_parts = """
+apt|Configure apt for noninteractive dpkg installs when apt-get is present|bootstrap:apt:noninteractive
+omarchy|Refresh Omarchy before installing packages and stop if a reboot is required|bootstrap:omarchy:update
+age|Ensure the age secret key is present and link ~/.config/age|bootstrap:age:key
+ssh-layout|Migrate the old ~/.ssh -> ~/.config/ssh link into a real ~/.ssh before the system files|bootstrap:ssh:layout
 brew|Homebrew, its config link, and every Brewfile package for the profile|bootstrap:brew:install bootstrap:brew:config-link bootstrap:brew:bundle
 yabai|The ~/.local/bin/yb link and yabai's scripting addition (sudoers rule, boot argument)|bootstrap:yabai:yb-link bootstrap:yabai:scripting-addition
-app-files|Prepare ~/.agents/commands and move app-written copies (VS Code, Karabiner) aside before linking|bootstrap:dotfiles:move-aside
-vscode|Turn off VS Code Settings Sync for linked settings, keybindings and snippets|bootstrap:vscode:settings-sync
+app-files|Prepare ~/.agents/commands, adopt pre-clone gh login, and move conflicting dotfiles/configs aside before linking|bootstrap:dotfiles:move-aside
+history|Restore the private dotfile history (fetch-only, pull, then sync)|bootstrap:history:restore
+vscode|Install the native VS Code (Linux) and turn off Settings Sync for the linked settings, keybindings and snippets|bootstrap:vscode:install bootstrap:vscode:settings-sync
 bat|Rebuild bat's theme cache|bootstrap:bat:cache
 lig|Cache Lig's zsh integration|bootstrap:lig:zsh
 macos|Apply macOS settings that need the home path and restart Dock, Finder and menu bar|bootstrap:macos:activate
 swiftbar|Point SwiftBar at its plugins folder|bootstrap:macos:swiftbar
+trust|Trust the checkout's config directory for later shells|bootstrap:mise:trust
 git|Git SOPS filters, ~/.gitconfig check, and hk git hooks|bootstrap:git:filters bootstrap:git:home-config bootstrap:git:hooks
 shell|Warm Zsh plugin and completion caches|bootstrap:zsh:warm-caches
 bin|Install the Bun modules config/bin's scripts need|bootstrap:bin:deps
-secrets|gopass store, keyring check, pass link, and SSH Keychain|bootstrap:gopass:store bootstrap:gopass:keyring bootstrap:gopass:pass-link bootstrap:ssh:keychain
+docker|Add the user to the docker group (Linux), so docker runs without sudo from the next login|bootstrap:docker:group
+secrets|gopass store, keyring check, pass link, and the SSH key in Keychain (macOS) or an agent (Linux)|bootstrap:gopass:store bootstrap:gopass:keyring bootstrap:gopass:pass-link bootstrap:ssh:keychain bootstrap:ssh:agent
 tiling|Tiling checks (SIP, Accessibility, kb-raycast) and JankyBorders build|bootstrap:tiling:checks bootstrap:borders:build
 ai|Download oMLX models|bootstrap:omlx:models
 nvim|Neovim providers and plugins|bootstrap:nvim:providers bootstrap:nvim:plugins
 """
+
+# The parts `dots finish` reruns after the whole Brewfile is in: steps that skip quietly while their tool is missing, or
+# only warn when they fail. Every one is safe to repeat.
+dots_finish_parts = "vscode bat lig shell bin docker secrets tiling ai nvim"
 
 # Shared --profile flag for every bootstrap step file task (#MISE extends="bootstrap_step"). A comma list (validated
 # by _lib.sh's validate_profile / has_profile), since var=#true + choices rejects DOTS_PROFILE=desktop,container.
@@ -30,7 +41,7 @@ nvim|Neovim providers and plugins|bootstrap:nvim:providers bootstrap:nvim:plugin
 # to profile names (a trailing comma is skipped), then to desktop, as `dots setup` does. No default= here: usage would never apply it to an empty
 # DOTS_PROFILE.
 [task_templates.bootstrap_step]
-env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}' }
+env = { DOTS_ENV_PROFILES = '{% set_global p = "" %}{% if mise_env is defined %}{% for e in mise_env %}{% if e == "desktop" or e == "container" %}{% set_global p = p ~ e ~ "," %}{% endif %}{% endfor %}{% endif %}{{ p }}', DOTS_HISTORY_DEFAULT = '{% if vars.dots_history is defined %}{{ vars.dots_history }}{% endif %}' }
 usage = '''
 flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (desktop, container; defaults to mise_env, else desktop)"
 '''
@@ -38,8 +49,8 @@ flag "--profile <list>" env="DOTS_PROFILE" help="Comma-separated profiles (deskt
 # Runs last on every `mise bootstrap` (after the phase hooks in bootstrap.toml): git's filters and hooks first, then
 # the remaining tools, then the Brewfile reminder.
 [tasks.bootstrap]
-description = "Run the final dots setup parts (git through nvim), then the Brewfile reminder"
-run = "{{ vars.dots_setup }} git shell bin secrets tiling ai nvim"
+description = "Run the final dots setup parts (trust through nvim), then the Brewfile reminder"
+run = "{{ vars.dots_setup }} trust git shell bin docker secrets tiling ai nvim"
 
 [tasks.dots]
 description = "Set up this machine and back it up"
@@ -55,6 +66,11 @@ cmd "setup" help="Install and configure parts of this machine; no parts means al
   flag "--profile <profile>" var=#true env="DOTS_PROFILE" help="Bootstrap profile(s) to apply (desktop, container; defaults to mise_env, else desktop)"
   flag "--dry-run"   help="Show the parts and steps that would run without executing them"
   flag "--no-remind" hide=#true help="Skip the Brewfile reminder at the end (used by bootstrap hooks)"
+}
+cmd "finish" help="Install what the first setup leaves out: the rest of the Brewfile and the agent skills; safe to repeat" {
+  flag "--dry-run" help="Show what would run without running it"
+}
+cmd "install" help="Run install again: after a failed run, the Omarchy reboot, or a change only install makes" {
 }
 cmd "backup" help="Back up and restore this machine with restic" {
   arg "<action>" help="Backup action; Tab lists each action with its help"
@@ -143,6 +159,31 @@ case "${usage_cmd:-}" in
       mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} bootstrap:brew:remind
     fi
     ;;
+  finish)
+    # Each step runs even when an earlier one failed: one broken package must not cost the skills. All of them only add
+    # what is missing, so running this again is also how to retry.
+    run_flags=()
+    [ "${usage_dry_run:-false}" = "true" ] && run_flags+=(--dry-run)
+    failed=""
+    mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} bootstrap:brew:rest || failed="$failed brew"
+    for part in {{ vars.dots_finish_parts }}; do
+      mise run dots setup --no-remind ${run_flags[@]+"${run_flags[@]}"} "$part" || failed="$failed $part"
+    done
+    mise run -C "{{ vars.dots }}" ${run_flags[@]+"${run_flags[@]}"} skills:restore || failed="$failed skills"
+    if [ -n "$failed" ]; then
+      printf '\ndots finish: failed:%s\n  fix it, then run again: mise run dots finish\n' "$failed" >&2
+      exit 1
+    fi
+    [ "${usage_dry_run:-false}" = "true" ] && exit 0
+    # Read by install and the reminder, which name this command until it has succeeded once.
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/dots"
+    mkdir -p "$state" && : > "$state/finished"
+    printf '\ndots finish: everything is installed\n'
+    ;;
+  install)
+    # install reads /dev/tty for its prompts (built for `curl | bash`), so it runs as a task too.
+    exec bash "{{ vars.dots }}/install"
+    ;;
   backup)
     args=("${usage_action:?}") # backup.ts rejects an unknown action with its usage line (exit 2)
     if [ -n "${usage_include:-}" ]; then
@@ -198,12 +239,30 @@ description = "SOPS-filtered files in the checkout remain encrypted"
 run = "mise run -C {{ vars.dots }} doctor:sops-encrypted"
 hint = "re-export the checkout with filter.sops.smudge=cat so secrets are never decrypted in a container"
 
+# Commits are signed: the key must be on disk and in the agent, and ssh must parse ~/.ssh/config (desktop only).
+[doctor.checks.ssh-signing]
+description = "git's SSH signing key is on disk and in the agent, and ssh parses its config"
+run = "mise run -C {{ vars.dots }} doctor:ssh-signing"
+hint = "restore the keys (mise run dots setup history secrets), then load them (docs/BOOTSTRAP.md#troubleshooting)"
+
+# The history watcher's unit or LaunchAgent keeps the path of the mise that applied it (docs/adr/0006, desktop only).
+[doctor.checks.mise-path]
+description = "mise is the standalone ~/.local/bin/mise, and the history watcher runs no Homebrew Cellar path"
+run = "mise run -C {{ vars.dots }} doctor:mise-path"
+hint = "brew uninstall mise, then rerun install (docs/BOOTSTRAP.md#gotchas)"
+
 # Bootstrap installs LaunchAgents but never removes one dropped from the config (an aborted branch's, say).
 [doctor.checks.launchd-leftovers]
 description = "No dev.mise LaunchAgent is installed that the config no longer declares"
 run = "mise run -C {{ vars.dots }} doctor:launchd-leftovers"
 hint = "mise run launchd:prune (docs/BOOTSTRAP.md#gotchas)"
 os = "macos"
+
+[doctor.checks.vscode-flatpak]
+description = "VS Code on Linux is the native app, not the Flathub one (its sandbox breaks commits and the terminal)"
+run = "mise run -C {{ vars.dots }} doctor:vscode-flatpak"
+hint = "mise run dots setup vscode (docs/BOOTSTRAP.md)"
+os = "linux"
 
 [doctor.checks.bin-deps]
 description = "config/bin's Bun modules load"

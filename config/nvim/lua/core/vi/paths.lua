@@ -13,7 +13,7 @@ local M = {
   expand = vim.fn.expand,
   basename = vim.fs.basename,
   dirname = vim.fs.dirname,
-  homebrew_prefix = vim.env.HOMEBREW_PREFIX or '/opt/homebrew',
+  homebrew_prefix = vim.env.HOMEBREW_PREFIX or (sys_os.is_macos and '/opt/homebrew' or '/home/linuxbrew/.linuxbrew'),
 }
 
 --- Returns |standard-path| locations of various default files and directories.

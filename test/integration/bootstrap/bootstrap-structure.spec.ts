@@ -11,17 +11,24 @@ const REPO = join(import.meta.dir, "../../..");
 const STEPS = join(REPO, ".mise/tasks/bootstrap");
 
 const PARTS = [
+  "apt",
+  "omarchy",
+  "age",
+  "ssh-layout",
   "brew",
   "yabai",
   "app-files",
+  "history",
   "vscode",
   "bat",
   "lig",
   "macos",
   "swiftbar",
+  "trust",
   "git",
   "shell",
   "bin",
+  "docker",
   "secrets",
   "tiling",
   "ai",
@@ -29,13 +36,14 @@ const PARTS = [
 ];
 
 const HOOK_PARTS: Record<string, string> = {
+  "pre-packages": "apt omarchy age ssh-layout",
   "post-packages": "brew yabai",
-  "pre-dotfiles": "app-files",
+  "pre-dotfiles": "app-files history",
   "post-dotfiles": "vscode bat lig",
   "post-defaults": "macos swiftbar",
 };
 
-const FINAL_PARTS = "git shell bin secrets tiling ai nvim";
+const FINAL_PARTS = "trust git shell bin docker secrets tiling ai nvim";
 
 function executable(rel: string): boolean {
   return (statSync(join(STEPS, rel)).mode & 0o111) !== 0;
@@ -109,8 +117,9 @@ maybe("bootstrap task structure", () => {
         seenSteps.push(step);
       }
     }
-    // Every step file runs in exactly one part, except the Brewfile reminder, which dots setup runs last.
-    expect([...seenSteps, "bootstrap:brew:remind"].sort()).toEqual(steps().map(stepTaskName).sort());
+    // Every step file runs in exactly one part, except the reminder, which dots setup runs last, and the rest of the
+    // Brewfile, which only `dots finish` installs.
+    expect([...seenSteps, "bootstrap:brew:remind", "bootstrap:brew:rest"].sort()).toEqual(steps().map(stepTaskName).sort());
   });
 
   it("dots setup renders its Tab list and its run order from vars.dots_setup_parts", () => {

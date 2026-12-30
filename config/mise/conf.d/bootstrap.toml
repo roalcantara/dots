@@ -36,36 +36,51 @@ mode = "0700"
 [bootstrap.directories."~/Pictures"]
 mode = "0700"
 [bootstrap.directories."~/Projects"]
+# macOS only: on Linux ~/Work may be a VM's shared-folder link (Try Omarchy: ~/Work -> /mnt/mac), which mise refuses
+# to replace, and must not.
 [bootstrap.directories."~/Work"]
+os = "macos"
 
-# Real folders the ~/.ssh and ~/.gnupg links point to; install --secrets fills them.
-[bootstrap.directories."~/.config/ssh"]
+# Real folders the history fills: ~/.ssh (tracked in place) and the one the ~/.gnupg link points to.
+[bootstrap.directories."~/.ssh"]
 mode = "0700"
 
 [bootstrap.directories."~/.config/gnupg"]
 mode = "0700"
 
+# Public Host entries, kept by mise in a marked region of ~/.ssh/config (a regular file in the tracked ~/.ssh). The same
+# on every OS, so the synced file never differs per machine. Host * and private hosts stay in your own part of the file.
+[bootstrap.ssh.config.github]
+hostname = "github.com"
+identity_file = "~/.ssh/id_ed25519_github"
+identities_only = true
+
+[bootstrap.ssh.config.bitbucket]
+hostname = "bitbucket.org"
+identity_file = "~/.ssh/id_ed25519_bitbucket_work"
+identities_only = true
+
+# Linux: the systemd user manager gives every login, terminal, GUI app and git hook the agent bootstrap:ssh:agent
+# starts (git signs through SSH_AUTH_SOCK only; it never reads ~/.ssh/config). macOS uses launchd's agent and Keychain.
+[bootstrap.directories."~/.config/environment.d"]
+os = "linux"
+
+[bootstrap.files."~/.config/environment.d/50-dots-ssh-agent.conf"]
+os = "linux"
+content = """
+# Written by mise bootstrap (config/mise/conf.d/bootstrap.toml): the agent bootstrap:ssh:agent links at ~/.ssh/agent.
+SSH_AUTH_SOCK=${HOME}/.ssh/agent
+"""
+
 [bootstrap.user]
 # macOS: Homebrew's zsh (the Brewfile installs it before this step). A bare "zsh" resolves PATH first, and during
-# install /bin comes before /opt/homebrew/bin, so it picked the system /bin/zsh. Linux: the apt zsh.
+# install /bin comes before /opt/homebrew/bin, so it picked the system /bin/zsh. Linux: the system package manager's zsh.
 login_shell = '{% if os() == "macos" %}/opt/homebrew/bin/zsh{% else %}zsh{% endif %}'
 
 # macOS: gopass checks this GPG Suite preference now and then and warns "Domain 'org.gpgtools.common' not found"
 # while it is unset. "NO" (a string, as gopass reads it) also keeps pinentry-mac from saving passphrases in Keychain.
 [bootstrap.settings.macos.defaults]
 "org.gpgtools.common" = { UseKeychain = "NO" }
-
-# Linux: apt runs unattended, so dpkg must never ask about a changed config file (it fails without a terminal,
-# e.g. on /etc/zsh/zshenv left by the old install). Keep the existing file; take the package's when untouched.
-[bootstrap.files."/etc/apt/apt.conf.d/90dots-noninteractive"]
-os = "linux"
-phase = "pre-packages"
-owner = "root"
-group = "root"
-mode = "0644"
-content = '''
-Dpkg::Options { "--force-confdef"; "--force-confold"; };
-'''
 
 # Linux desktops: Flathub for the system-wide flatpak apps in config/homebrew/Brewfile. Flatpak reads remotes from this
 # folder; declared before packages so the remote exists when mise installs flatpak and then the apps.
@@ -92,22 +107,28 @@ owner = "root"
 group = "root"
 mode = "0644"
 
+# Pre-packages: apt noninteractive (Linux/apt), Omarchy refresh (when installed and a package is missing), then the
+# age key before long package installs, then the old ~/.ssh link migrated before the system files phase needs a real one.
+[bootstrap.hooks.pre-packages]
+description = "Configure apt, refresh Omarchy if needed, ensure the age key, and migrate an old ~/.ssh link"
+run = "{{ vars.dots_setup }} --no-remind apt omarchy age ssh-layout"
+
 # Homebrew and every user package, then yabai's scripting addition.
 [bootstrap.hooks.post-packages]
 description = "Install Homebrew and every user package, then yabai's scripting addition"
 run = "{{ vars.dots_setup }} --no-remind brew yabai"
 
-# A link never replaces a real file, and VS Code (or Settings Sync) and Karabiner-Elements write real ones on first
-# launch, so `app-files` moves them aside. It also makes ~/.agents/commands a real folder for the symlink-each entry.
-# It also runs before mise dot apply.
+# Pre-dotfiles: prepare ~/.agents/commands and move conflicting app-written files aside, then restore the encrypted
+# history (desktop, fetch-only first): its setup needs ~/.agents/commands, or mise marks every file a conflict.
 [bootstrap.hooks.pre-dotfiles]
-description = "Prepare ~/.agents/commands; move app-written copies (VS Code settings, keybindings, snippets; ~/.config/karabiner) aside for the dots links"
-run = "{{ vars.dots_setup }} --no-remind app-files"
+description = "Prepare ~/.agents/commands, move conflicting files aside, then restore private dotfile history"
+run = "{{ vars.dots_setup }} --no-remind app-files history"
 
-# Settings Sync would merge the cloud copy back into the linked files, so `vscode` turns it off for settings,
-# keybindings and snippets, then `bat` builds bat's theme cache and `lig` caches Lig's zsh integration.
+# `vscode` installs the native VS Code on Linux (moving off the Flathub app), then, since Settings Sync would merge the
+# cloud copy back into the linked files, turns it off for settings, keybindings and snippets; then `bat` builds bat's
+# theme cache and `lig` caches Lig's zsh integration.
 [bootstrap.hooks.post-dotfiles]
-description = "Turn off VS Code Settings Sync for settings, keybindings and snippets; set up bat's themes and Lig"
+description = "Install the native VS Code on Linux and turn off its Settings Sync for the linked files; set up bat's themes and Lig"
 run = "{{ vars.dots_setup }} --no-remind vscode bat lig"
 
 # mise cannot restart apps or write a preference whose value is an absolute path. `macos` points screenshots

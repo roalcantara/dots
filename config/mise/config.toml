@@ -1,8 +1,8 @@
 # MISE GLOBAL CONFIG FILE
 # https://mise.jdx.dev/configuration.html#global-config-config-mise-config-toml
 
-# First release with bootstrap.settings (where the macOS preferences live); an older mise misreads them.
-min_version = "2026.11.8"
+# Floor for bootstrap.repeat and config-root trust checks; an older mise stops here instead of ignoring fields.
+min_version = "2026.12.16"
 
 [settings]
 
@@ -96,12 +96,22 @@ idiomatic_version_file_enable_tools = [
 # Instead use https://usage.jdx.dev/spec
 task.disable_spec_from_run_scripts = true
 
+# Update mise itself once a day, before an interactive command, to the newest release older than 24 hours. Never during
+# install (stderr is a pipe there), in CI or in the history watcher. min_version stays the floor for older machines.
+# https://mise.jdx.dev/configuration/settings.html#self_update.auto
+self_update.auto = "1d"
+
 # Skills are managed in ~/.agents/skills/ per config/agents/skill-lock.json
 skills.fetch = false
 
 # Mirror of conf.d/vars.yaml's dots_dir for dotfiles groups (mise settings cannot read vars; guarded by vars.spec.ts).
 dotfiles.root = "{{ xdg_data_home }}/dots"
 dotfiles.relative_symlinks = true
+
+# Arch: `install` passes --update, which would run `pacman -Sy` and then install, a partial upgrade Arch does not
+# support. Run `pacman -Syu` instead. Omarchy never gets --update (bootstrap:omarchy:update refreshes it).
+# https://mise.jdx.dev/bootstrap/packages/pacman.html#full-upgrade
+system_packages.pacman_full_upgrade = true
 
 # Configure a custom command in your global settings to obtain a GitHub token
 # https://mise.jdx.dev/dev-tools/github-tokens.html#credential-command
@@ -119,15 +129,28 @@ identity_files = ["~/.config/age/keys.txt"]
 [settings.github]
 credential_command = "gh auth token"
 
+[settings.ruby]
+compile = false
+
 [history.encryption]
 recipients = ["age17q0hc40w3zukdw47zagn5f0rj72ggcu5ygxxpekpua6x3trp6q0syn9lt4"]
 
+# Saves tracked files as they change and syncs them per history.sync (sync: push after a save, fetch, apply).
+[bootstrap.services.mise-history]
+builtin = "history-watch"
+# A service gets no shell activation: git's credential helper (gh) must be on PATH. Both Homebrew prefixes.
+environment = { PATH = "/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" }
+
 # Secrets that are not in this repo, synced encrypted to the private origin.
 [dotfiles]
-"~/.config/ssh" = { mode = "track", encrypt = true, exclude = [
+# ~/.ssh in place, not a link: [bootstrap.ssh] needs a real ~/.ssh and a regular ~/.ssh/config.
+# bootstrap:dotfiles:move-aside migrates the old ~/.ssh -> ~/.config/ssh layout. "agent": bootstrap:ssh:agent's link.
+# "authorized_keys": who may log in is each machine's own choice; synced, a key let into one would open them all.
+"~/.ssh" = { mode = "track", encrypt = true, exclude = [
   "S.*",
   "s.*",
   "agent",
+  "authorized_keys",
 ] }
 "~/.config/gnupg" = { mode = "track", encrypt = true, exclude = [
   "S.*",

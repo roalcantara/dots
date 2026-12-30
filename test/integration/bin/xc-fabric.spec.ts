@@ -1,10 +1,12 @@
 #!/usr/bin/env bun
 
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fixturesDir, realUsageBin, realUsageDir, scriptPath } from "./support/paths";
+import { inPty } from "../support/pty";
+import { systemPathWithout } from "../support/system-path";
 
 const selected = (Bun.env.usage_scenario ?? "").trim();
 const skipWhenOtherScenario = (id: string) =>
@@ -13,7 +15,9 @@ const script = scriptPath("xc-fabric");
 
 const fabricPatternsDir = join(fixturesDir, "xc-fabric", "patterns");
 
-const basePath = "/usr/bin:/bin:/usr/sbin:/sbin";
+// The system's commands minus every tool xc-fabric probes for (Omarchy ships gum, fzf, bat, xclip and wl-paste in
+// /usr/bin): each case stubs the ones it means to be present.
+const basePath = systemPathWithout(/^(fabric|fabric-ai|gum|glow|bat|fzf|pbpaste|wl-paste|xclip|xsel)$/);
 
 function makeTmpStubs(stubs: Record<string, string>): string {
   const tmp = mkdtempSync(join(tmpdir(), "xc-fabric-spec-"));
@@ -63,7 +67,7 @@ function run(
   };
   try {
     const cmd = options.pty
-      ? ["script", "-q", "/dev/null", script, ...args]
+      ? inPty([script, ...args])
       : [script, ...args];
     const finalCmd =
       options.input === undefined
@@ -154,6 +158,29 @@ describe("xc-fabric", () => {
       } finally {
         r.cleanup();
         rmSync(gumLog, { force: true });
+      }
+    });
+  });
+
+  const realGum = Bun.which("gum");
+  describe.skipIf(skipWhenOtherScenario("ls_table_real_gum") || !realGum)("when the real gum draws the table", () => {
+    it("prints every pattern, a description with quotes included, when stdout is not a terminal", () => {
+      const patterns = mkdtempSync(join(tmpdir(), "xc-fabric-quoted-"));
+      mkdirSync(join(patterns, "golden_rules"));
+      writeFileSync(join(patterns, "golden_rules", "system.md"), 'You create clear "golden rules" for a team.\n');
+      mkdirSync(join(patterns, "summarize"));
+      writeFileSync(join(patterns, "summarize", "system.md"), "Summarize content into key points.\n");
+      const r = run(["ls"], {
+        stubs: { "fabric-ai": fabricEcho, gum: `#!/bin/sh\nexec ${realGum} "$@"\n` },
+        env: { FABRIC_PATTERNS_DIR: patterns },
+      });
+      try {
+        expect(r.exitCode, r.stderr).toBe(0);
+        expect(r.stdout).toContain("golden_rules");
+        expect(r.stdout).toContain("summarize");
+      } finally {
+        r.cleanup();
+        rmSync(patterns, { recursive: true, force: true });
       }
     });
   });

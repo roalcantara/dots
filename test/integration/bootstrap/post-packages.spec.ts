@@ -17,10 +17,10 @@ const STUB = `#!/bin/sh
 case "$1" in
   shellenv|cleanup) exit 0 ;;
   bundle)
-    echo "$HOMEBREW_DOTS_PROFILE $HOMEBREW_BUNDLE_FILE" >> "$STUB_LOG"
+    echo "\${HOMEBREW_DOTS_PROFILE:-all} $HOMEBREW_BUNDLE_FILE" >> "$STUB_LOG"
     echo "\${XDG_CONFIG_HOME:-unset}" > "$STUB_LOG.xdg"
     case ",$STUB_FAIL," in
-      *",$HOMEBREW_DOTS_PROFILE,"*)
+      *",\${HOMEBREW_DOTS_PROFILE:-all},"*)
         echo "Installing com.discordapp.Discord has failed!"
         echo "Tapping can1357/tap has failed!"
         echo "\\\`brew bundle\\\` failed! 2 Brewfile dependencies failed to install"
@@ -112,6 +112,31 @@ describe("brew/bundle.sh", () => {
   });
 });
 
+// The part of the Brewfile the first setup leaves out (`mise run dots finish`).
+describe("brew/rest.sh", () => {
+  const rest = (extra: Record<string, string> = {}) => runStep("brew/rest.sh", env({ usage_profile: "desktop", ...extra }));
+
+  it("installs the whole Brewfile, whatever profile the caller exports", () => {
+    const r = rest({ HOMEBREW_DOTS_PROFILE: "desktop" });
+    expect(r.code, r.err).toBe(0);
+    expect(calls()).toEqual([`all ${join(t, "Brewfile")}`]);
+  });
+
+  it("a failed entry fails the step and is recorded; a clean run clears it", () => {
+    const r = rest({ STUB_FAIL: "all" });
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("can1357/tap com.discordapp.Discord");
+    expect(readFileSync(join(state(), "brew-bundle.failed"), "utf8")).toBe("can1357/tap com.discordapp.Discord\n");
+    expect(rest().code).toBe(0);
+    expect(existsSync(join(state(), "brew-bundle.failed"))).toBe(false);
+  });
+
+  it("does nothing in a container", () => {
+    expect(rest({ usage_profile: "container" }).code).toBe(0);
+    expect(existsSync(join(t, "calls"))).toBe(false);
+  });
+});
+
 describe("brew/remind.sh", () => {
   it("repeats the recorded failure and always exits 0", () => {
     mkdirSync(state(), { recursive: true });
@@ -122,7 +147,16 @@ describe("brew/remind.sh", () => {
     expect(r.err).toContain(`retry: HOMEBREW_DOTS_PROFILE=desktop brew bundle install (log: ${join(state(), "brew-bundle.log")})`);
   });
 
-  it("stays quiet when nothing failed", () => {
+  it("names the command for what the first setup left out, until it has finished once", () => {
+    const r = runStep("brew/remind.sh", env({ usage_profile: "desktop" }));
+    expect(r.code).toBe(0);
+    expect(r.err).toContain("mise run dots finish");
+    expect(runStep("brew/remind.sh", env({ usage_profile: "container" })).err).toBe("");
+  });
+
+  it("stays quiet when nothing failed and nothing is left", () => {
+    mkdirSync(state(), { recursive: true });
+    writeFileSync(join(state(), "finished"), "");
     const r = runStep("brew/remind.sh", env({ usage_profile: "desktop" }));
     expect(r.code).toBe(0);
     expect(r.err).toBe("");

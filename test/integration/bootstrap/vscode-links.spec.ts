@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-// mise links VS Code's user settings.json, keybindings.json and snippets (Application Support, macOS) back
-// to the repo, so the live copy cannot drift from config/vscode. A link never replaces a real file, so the
+// mise links VS Code's user settings.json, keybindings.json and snippets (Application Support on macOS,
+// ~/.config/Code/User on Linux desktops) back to the repo, so the live copy cannot drift from config/vscode. A link never replaces a real file, so the
 // pre-dotfiles step moves what VS Code or Settings Sync wrote aside first, keeping it as a dated backup.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -34,9 +34,50 @@ function step(rel: string, env: Record<string, string> = {}) {
 const backups = () => readdirSync(user).filter((f) => f.includes(".pre-dots-")).sort();
 
 describe("VS Code links", () => {
-  it("step: does nothing off macOS", () => {
-    expect(step(MOVE, { DOTS_UNAME: "Linux" }).code).toBe(0);
+  it("step: does nothing in a container", () => {
+    expect(step(MOVE, { DOTS_UNAME: "Linux", usage_profile: "container" }).code).toBe(0);
     expect(existsSync(user)).toBe(false);
+  });
+
+  it("the steps and the links name the same folder on each platform", () => {
+    const conf = Bun.TOML.parse(readFileSync(join(REPO, "config/mise/conf.d/dotfiles.toml"), "utf8")) as {
+      dotfiles: Record<string, { variants: { os: string; profile?: string; target: string }[] }>;
+    };
+    for (const [entry, file] of [["vscode-settings", "settings.json"], ["vscode-keybindings", "keybindings.json"], ["vscode-snippets", "snippets"]]) {
+      const variants = conf.dotfiles[entry!]!.variants;
+      for (const [os, uname] of [["macos", "Darwin"], ["linux", "Linux"]]) {
+        const p = Bun.spawnSync(["bash", "-c", `. "${REPO}/.mise/tasks/bootstrap/_lib.sh"; vscode_user_dir`], {
+          env: { PATH: "/usr/bin:/bin", HOME: "~", DOTS_UNAME: uname! },
+        });
+        const variant = variants.find((v) => v.os === os)!;
+        expect(variant.target, `${entry} on ${os}`).toBe(`${p.stdout.toString().trim()}/${file}`);
+        if (os === "linux") expect(variant.profile, "the images have no VS Code").toBe("desktop");
+      }
+    }
+  });
+
+  it("step: moves a real settings.json aside on a Linux desktop too", () => {
+    mkdirSync(user, { recursive: true });
+    writeFileSync(join(user, "settings.json"), "{}\n");
+    expect(step(MOVE, { DOTS_UNAME: "Linux", usage_profile: "desktop" }).code).toBe(0);
+    expect(existsSync(join(user, "settings.json"))).toBe(false);
+    expect(backups()).toHaveLength(1);
+  });
+
+  it("step: turns off Omarchy's VS Code theme writes on Linux, before the links exist", () => {
+    const bin = join(t, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "omarchy-theme-set-vscode"), "#!/bin/sh\n", { mode: 0o755 });
+    expect(step(MOVE, { DOTS_UNAME: "Linux", usage_profile: "desktop", PATH: `${bin}:/usr/bin:/bin` }).code).toBe(0);
+    expect(existsSync(join(t, ".local/state/omarchy/toggles/skip-vscode-theme-changes"))).toBe(true);
+  });
+
+  it("step: leaves Omarchy's toggles alone on macOS", () => {
+    const bin = join(t, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "omarchy-theme-set-vscode"), "#!/bin/sh\n", { mode: 0o755 });
+    expect(step(MOVE, { PATH: `${bin}:/usr/bin:/bin` }).code).toBe(0);
+    expect(existsSync(join(t, ".local/state/omarchy"))).toBe(false);
   });
 
   it("step: creates the User folder on a fresh machine", () => {
@@ -103,9 +144,14 @@ describe("VS Code links", () => {
     };
     const OFF = { "sync.enable.keybindings": "false", "sync.enable.settings": "false", "sync.enable.snippets": "false" };
 
-    it("does nothing off macOS", () => {
-      expect(step(SYNC, { DOTS_UNAME: "Linux" }).code).toBe(0);
+    it("does nothing in a container", () => {
+      expect(step(SYNC, { DOTS_UNAME: "Linux", usage_profile: "container" }).code).toBe(0);
       expect(existsSync(db())).toBe(false);
+    });
+
+    it("turns them off on a Linux desktop too", () => {
+      expect(step(SYNC, { DOTS_UNAME: "Linux", usage_profile: "desktop" }).code).toBe(0);
+      expect(rows()).toEqual(OFF);
     });
 
     it("turns settings, keybindings and snippets off in a fresh state database", () => {

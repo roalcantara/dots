@@ -204,6 +204,28 @@ describe("treeHash", () => {
   });
 });
 
+describe("treeHash, whatever git is told to ignore", () => {
+  it("counts files a .gitignore matches, and leaves out Python's caches", () => {
+    const dir = tempDir();
+    try {
+      writeFileSync(join(dir, "SKILL.md"), "x\n");
+      writeFileSync(join(dir, "notes.log"), "x\n");
+      const all = treeHash(dir);
+      mkdirSync(join(dir, "__pycache__"));
+      writeFileSync(join(dir, "__pycache__", "a.pyc"), "x\n");
+      expect(treeHash(dir)).toBe(all);
+      rmSync(join(dir, "notes.log"));
+      expect(treeHash(dir)).not.toBe(all);
+      writeFileSync(join(dir, ".gitignore"), "*.log\n");
+      const without = treeHash(dir);
+      writeFileSync(join(dir, "notes.log"), "x\n");
+      expect(treeHash(dir)).not.toBe(without);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("restore command", () => {
   const script = join(import.meta.dir, "../../../script/agent-skills.ts");
 
@@ -351,6 +373,91 @@ process.exit(source === "o/bad" ? 1 : 0);
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  // gh answers for o/bad: a tree without the skill, a missing repository, or an error.
+  function gh(dir: string, body: string) {
+    writeFileSync(join(dir, "bin", "gh"), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(dir, "bin", "gh"), 0o755);
+    const lock = JSON.parse(readFileSync(join(dir, "lock.json"), "utf8")) as Lock;
+    lock.skills.x1!.skillPath = "skills/x1/SKILL.md";
+    writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+  }
+  const tree = (path: string, truncated = false) =>
+    `echo '${JSON.stringify({ tree: [{ path, type: "blob", sha: "1" }], truncated })}'`;
+
+  for (const [what, body, code] of [
+    ["a skill its source no longer has is reported, not a failure", tree("skills/other/SKILL.md"), 0],
+    ["a skill whose repository is gone is reported, not a failure", "echo 'gh: Not Found (HTTP 404)' >&2; exit 1", 0],
+    ["a skill its source still has is a failure", tree("skills/x1/SKILL.md"), 1],
+    ["a skill that moved within its source is a failure", tree("plugin/skills/x1/SKILL.md"), 1],
+    ["a source that cannot be read is a failure", "echo 'connection refused' >&2; exit 1", 1],
+    ["a truncated listing proves nothing", tree("skills/other/SKILL.md", true), 1],
+  ] as const) {
+    it(what, () => {
+      const dir = setup();
+      try {
+        gh(dir, body);
+        const r = Bun.spawnSync([process.execPath, script, "restore"], { env: env(dir), stdout: "pipe", stderr: "pipe" });
+        expect(r.exitCode, r.stderr.toString()).toBe(code);
+        expect(r.stderr.toString()).toContain(code === 0 ? "gone upstream: x1" : "not installed: x1");
+        // A retry cannot bring a gone skill back, and an ✗ would read as a failure.
+        expect(calls(dir).filter((c) => c.source === "o/bad").length).toBe(code === 0 ? 1 : 2);
+        expect(r.stdout.toString().includes("✗")).toBe(code === 1);
+        expect(r.stdout.toString().includes("1 gone upstream")).toBe(code === 0);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
+
+  it("audit names an installed skill its source no longer has, and the sources it cannot read", () => {
+    const dir = setup();
+    try {
+      gh(dir, `case "$2" in *o/bad*) ${tree("skills/other/SKILL.md")} ;; *) echo 'connection refused' >&2; exit 1 ;; esac`);
+      mkdirSync(join(dir, "skills", "x1"));
+      writeFileSync(join(dir, "skills", "x1", "SKILL.md"), "x\n");
+      const lock = JSON.parse(readFileSync(join(dir, "lock.json"), "utf8")) as Lock;
+      lock.skills.x1!.skillFolderHash = treeHash(join(dir, "skills", "x1"));
+      lock.skills.b1!.skillPath = "skills/b1/SKILL.md";
+      writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+      const r = Bun.spawnSync([process.execPath, script, "audit"], {
+        env: env(dir, { SKILLS_REVIEW: join(dir, "review.csv") }), stdout: "pipe", stderr: "pipe",
+      });
+      expect(r.exitCode, r.stderr.toString()).toBe(0);
+      expect(r.stdout.toString()).toContain("gone upstream: x1");
+      expect(r.stderr.toString()).toContain("not checked upstream: o/two");
+      expect(existsSync(join(dir, "review.csv"))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  for (const [what, good, code] of [
+    ["goes on when some skills are newer than the lock", true, 0],
+    ["stops when no hash matches the lock", false, 1],
+  ] as const) {
+    it(`audit ${what}`, () => {
+      const dir = setup();
+      try {
+        gh(dir, tree("skills/x1/SKILL.md"));
+        const lock = JSON.parse(readFileSync(join(dir, "lock.json"), "utf8")) as Lock;
+        for (const n of ["a1", "a2", "b1"]) {
+          mkdirSync(join(dir, "skills", n));
+          writeFileSync(join(dir, "skills", n, "SKILL.md"), `${n}\n`);
+          lock.skills[n]!.skillFolderHash = "0".repeat(40);
+        }
+        if (good) lock.skills.a1!.skillFolderHash = treeHash(join(dir, "skills", "a1"));
+        writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+        const r = Bun.spawnSync([process.execPath, script, "audit"], {
+          env: env(dir, { SKILLS_REVIEW: join(dir, "review.csv") }), stdout: "pipe", stderr: "pipe",
+        });
+        expect(r.exitCode, r.stderr.toString()).toBe(code);
+        expect(existsSync(join(dir, "review.csv"))).toBe(code === 0);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   it("--background records the result, the failure marker and notifies", () => {
     const dir = setup();

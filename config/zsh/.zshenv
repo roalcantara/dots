@@ -178,7 +178,8 @@ fi
   # gopass's config and the password store it reads (pass-compatible)
   export GOPASS_CONFIG_HOME=${GOPASS_CONFIG_HOME:-$XDG_CONFIG_HOME/gopass}
   export GOPASS_CONFIG=${GOPASS_CONFIG:-$GOPASS_CONFIG_HOME/config}
-  export GOPASS_HOMEDIR=${GOPASS_HOMEDIR:-$HOME}
+  # No GOPASS_HOMEDIR: it makes gopass ignore XDG_RUNTIME_DIR and keep its age agent's socket in ~/.run, which survives
+  # a reboot. The agent will not start over a stale socket, so every gopass call (fnox's prompt hook) then waits 2 s.
   export PASSWORD_STORE_DIR=${PASSWORD_STORE_DIR:-$XDG_DATA_HOME/gopass/password-store}
   export PASSWORD_STORE_CLIP_TIME=${PASSWORD_STORE_CLIP_TIME:-45} # seconds before a copied password is cleared
   export PASSWORD_STORE_ENABLE_EXTENSIONS=${PASSWORD_STORE_ENABLE_EXTENSIONS:-true} # pass runs extensions from the store

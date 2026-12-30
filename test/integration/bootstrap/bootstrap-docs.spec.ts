@@ -39,11 +39,11 @@ maybe("bootstrap docs", () => {
   it("BOOTSTRAP.md documents mise run dots and each subcommand and part", () => {
     const doc = read("docs/BOOTSTRAP.md");
     expect(doc).toContain("mise run dots");
-    for (const sub of ["setup", "backup"]) {
+    for (const sub of ["setup", "finish", "backup"]) {
       expect(doc, `subcommand ${sub}`).toContain(`dots ${sub}`);
     }
     const parts = setupPartNames();
-    expect(parts.length).toBe(15);
+    expect(parts.length).toBe(22);
     for (const part of parts) {
       expect(doc, `part ${part}`).toContain(`\`${part}\``);
     }
@@ -51,7 +51,7 @@ maybe("bootstrap docs", () => {
 
   it("the README names only the dots subcommands that exist", () => {
     const readme = read("README.md");
-    expect(readme).toContain("(`setup`, `backup`)");
+    expect(readme).toContain("(`setup`, `finish`, `backup`)");
     expect(readme).not.toMatch(/dots profile|`profile`\)/);
   });
 

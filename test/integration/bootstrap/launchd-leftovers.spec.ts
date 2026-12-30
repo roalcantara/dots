@@ -24,7 +24,15 @@ beforeEach(() => {
     join(t, "cfg", "config.toml"),
     `[task_templates.bootstrap_step]\nenv = { DOTS_ENV_PROFILES = '${env.DOTS_ENV_PROFILES}' }\nusage = '''\n${usage}'''\n`,
   );
-  stub("mise", 'printf "%s" "${STATUS_OUT:-}"\nexit "${STATUS_RC:-0}"');
+  stub(
+    "mise",
+    [
+      // `mise bootstrap services status`: the history watcher is a service, not a launchd-agents entry.
+      'if [[ " $* " == *" services "* ]]; then printf "%s" "${SERVICES_OUT:-}"; exit "${SERVICES_RC:-0}"; fi',
+      'printf "%s" "${STATUS_OUT:-}"',
+      'exit "${STATUS_RC:-0}"',
+    ].join("\n"),
+  );
   stub("launchctl", 'echo "launchctl $*" >> "$CALLS"\nexit "${BOOTOUT_RC:-0}"');
   stub("gomi", 'echo "gomi $*" >> "$CALLS"');
 });
@@ -41,6 +49,11 @@ function stub(name: string, body: string) {
 function plists(...names: string[]) {
   mkdirSync(agents, { recursive: true });
   for (const n of names) writeFileSync(join(agents, n), "");
+}
+
+// What `mise bootstrap services status` prints for these configured user services (launchd label dev.mise.<name>).
+function services(...names: string[]) {
+  return names.map((n) => `unchanged  user-service:${n}  running  running\n`).join("");
 }
 
 // What `mise bootstrap macos launchd-agents status` prints for these configured agent names.
@@ -89,6 +102,19 @@ describe.skipIf(!MISE)("doctor:launchd-leftovers", () => {
     expect(r.out).not.toContain("dev.mise.ghostty");
   });
 
+  it("passes for the plist of a configured user service (the history watcher)", () => {
+    plists("dev.mise.ghostty.plist", "dev.mise.mise-history.plist");
+    const r = check({ STATUS_OUT: status("ghostty"), SERVICES_OUT: services("mise-history") });
+    expect(r.code, r.out).toBe(0);
+  });
+
+  it("fails without listing when the services status fails", () => {
+    plists("dev.mise.ghostty.plist", "dev.mise.mise-history.plist");
+    const r = check({ STATUS_OUT: status("ghostty"), SERVICES_RC: "1" });
+    expect(r.code).not.toBe(0);
+    expect(r.out).not.toContain("leftover LaunchAgent: dev.mise.mise-history");
+  });
+
   it("ignores plists that are not dev.mise", () => {
     plists("com.google.keystone.agent.plist");
     expect(check({ STATUS_OUT: status("ghostty") }).code).toBe(0);
@@ -125,6 +151,13 @@ describe.skipIf(!MISE)("launchd:prune", () => {
     expect(r.code).toBe(0);
     expect(calls()).toEqual([`launchctl bootout gui/${uid}/dev.mise.rex`, `gomi ${join(agents, "dev.mise.rex.plist")}`]);
     expect(r.out).toContain("removed dev.mise.rex");
+  });
+
+  it("never removes a configured service's plist", () => {
+    plists("dev.mise.mise-history.plist");
+    const r = prune([], { SERVICES_OUT: services("mise-history") });
+    expect(r.code).toBe(0);
+    expect(calls().some((c) => c.includes("mise-history"))).toBe(false);
   });
 
   it("trashes an agent launchd no longer has loaded", () => {

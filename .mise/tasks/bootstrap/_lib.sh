@@ -47,6 +47,17 @@ is_macos()
   [ "${DOTS_UNAME:-$(uname -s)}" = Darwin ]
 }
 
+# VS Code's user folder, where config/mise/conf.d/dotfiles.toml links its settings: Application Support on macOS, the
+# native app's ~/.config/Code/User on Linux (bootstrap:vscode:install installs it).
+vscode_user_dir()
+                  {
+  if is_macos; then
+    printf '%s\n' "$HOME/Library/Application Support/Code/User"
+  else
+    printf '%s\n' "$HOME/.config/Code/User"
+  fi
+}
+
 # Soft failure: say what failed and carry on. Under DOTS_STRICT or CI, fail the phase instead, as today.
 warn()
        {

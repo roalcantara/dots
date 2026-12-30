@@ -179,3 +179,64 @@ describe.skipIf(!MISE)("mise run dots setup", () => {
     expect(r.out).toContain("--profile");
   });
 });
+
+// `install` is also the way to resume (a failed run, the Omarchy reboot, a mise move): one command from any folder.
+describe.skipIf(!MISE)("mise run dots install", () => {
+  const fakeInstall = (rc: number) =>
+    writeFileSync(join(t, "dots", "install"), `echo "install ran in $PWD" >> "${join(t, "ran")}"\nexit ${rc}\n`);
+
+  it("runs the install script of the repo vars.dots names, from any folder", () => {
+    fakeInstall(0);
+    const r = runDots(["install"]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.ran).toHaveLength(1);
+    expect(r.ran[0]).toStartWith("install ran in "); // from HOME, as mise runs global tasks
+  });
+
+  it("exits with install's status", () => {
+    fakeInstall(3);
+    expect(runDots(["install"]).code).toBe(3);
+  });
+});
+
+// What the first setup leaves out: the rest of the Brewfile, the steps that wait for it, and the agent skills.
+describe.skipIf(!MISE)("mise run dots finish", () => {
+  const done = () => existsSync(join(t, ".local", "state", "dots", "finished"));
+  const steps = () => readFileSync(join(t, "steps"), "utf8").trim().split("\n");
+  function stub(fail = "") {
+    const extra = ["bootstrap:brew:rest", "skills:restore"]
+      .map((name) => `[tasks."${name}"]\nrun = 'echo ${name} >> "${join(t, "steps")}"; ${name === fail ? "exit 1" : "true"}'\n`)
+      .join("\n");
+    const file = join(t, "dots", "mise.toml");
+    writeFileSync(file, `${readFileSync(file, "utf8")}\n${extra}`);
+  }
+
+  it("installs the rest of the Brewfile first, then reruns the late steps, then restores the skills", () => {
+    stub();
+    const r = runDots(["finish"]);
+    expect(r.code, r.err).toBe(0);
+    expect(steps()[0]).toBe("bootstrap:brew:rest");
+    expect(steps()).toContain("bootstrap:nvim:providers");
+    expect(steps()).toContain("bootstrap:omlx:models");
+    expect(steps().at(-1)).toBe("skills:restore");
+    expect(steps()).not.toContain("bootstrap:omarchy:update");
+    expect(done()).toBe(true);
+  });
+
+  it("goes on after a failure, names it, and stays unfinished", () => {
+    stub("bootstrap:brew:rest");
+    const r = runDots(["finish"]);
+    expect(r.code).toBe(1);
+    expect(steps().at(-1)).toBe("skills:restore");
+    expect(r.err).toContain("brew");
+    expect(r.err).toContain("mise run dots finish");
+    expect(done()).toBe(false);
+  });
+
+  it("--dry-run runs nothing", () => {
+    stub();
+    expect(runDots(["finish", "--dry-run"]).code).toBe(0);
+    expect(existsSync(join(t, "steps"))).toBe(false);
+    expect(done()).toBe(false);
+  });
+});

@@ -12,13 +12,12 @@ git worktree add ../dots-myfeature -b feat/myfeature
 cd ../dots-myfeature
 ```
 
-### SOPS filter wrapper
+### SOPS files
 
-Git filters are configured to encrypt secrets upon commit. In automated environments or when inspecting diffs directly, use the SOPS filter bypass wrapper:
-
-```sh
-g() { git -c filter.sops.clean=cat -c filter.sops.smudge=cat "$@"; }
-```
+Use plain `git`. The `sops` filters (`.gitattributes`) encrypt secrets on commit and decrypt them on checkout; both
+need the age key (`~/.config/sops/age/keys.txt`), so without it, leave those files alone. The hk pre-commit step
+`sops-guard` (`script/sops-guard.sh`) rejects any staged `filter=sops` file that is not SOPS-encrypted, so a command
+that bypasses the filter (`git -c filter.sops.clean=cat add …`) cannot commit a plaintext secret.
 
 ### Staging rules
 

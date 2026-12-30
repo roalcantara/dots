@@ -7,8 +7,6 @@ import { dirname, join, relative, resolve } from "node:path";
 
 /** The lock format this script understands; the skills CLI empties a lock with an older version on its next write. */
 export const LOCK_VERSION = 3;
-/** Below this share of locked skills matching their skillFolderHash, the hashing is wrong and the audit stops. */
-export const MIN_MATCH_RATIO = 0.9;
 
 export type LockEntry = {
   source: string;
@@ -42,15 +40,19 @@ function runLoud(cmd: string[], env: Record<string, string | undefined> = proces
   }
 }
 
-/** Git tree id of a folder's contents without .git and node_modules: what the lock's skillFolderHash records. */
+/** Never part of a skill: git's data, installed packages, and what running its scripts leaves behind. */
+const NOT_SKILL = new Set([".git", "node_modules", "__pycache__"]);
+
+/** Git tree id of a folder's contents without NOT_SKILL: what the lock's skillFolderHash records. */
 export function treeHash(dir: string): string {
   const tmp = mkdtempSync(join(tmpdir(), "skill-hash-"));
   try {
     cpSync(dir, tmp, {
       recursive: true,
-      filter: (src) => !relative(dir, src).split("/").some((part) => part === ".git" || part === "node_modules"),
+      filter: (src) => !relative(dir, src).split("/").some((part) => NOT_SKILL.has(part)),
     });
-    for (const args of [["init", "-q"], ["add", "-A"], ["write-tree"]]) {
+    // -f: the owner's global ignore list must not drop a skill's files.
+    for (const args of [["init", "-q"], ["add", "-A", "-f"], ["write-tree"]]) {
       const r = run(["git", ...args], tmp);
       if (r.code !== 0) throw new Error(`git ${args.join(" ")} failed in ${dir}: ${r.err}`);
       if (args[0] === "write-tree") return r.out.trim();
@@ -177,7 +179,7 @@ const repoRoot = resolve(import.meta.dir, "..");
 const repoLock = join(repoRoot, "config/agents/skill-lock.json");
 const stateLock = join(process.env.XDG_STATE_HOME ?? join(homedir(), ".local/state"), "skills/.skill-lock.json");
 const csvPath = join(repoRoot, "script/skills.csv");
-const reviewPath = join(repoRoot, "config/agents/review.csv");
+const reviewPath = process.env.SKILLS_REVIEW ?? join(repoRoot, "config/agents/review.csv");
 
 /** SKILL_LOCK, else the repo's lock once it exists, else the CLI's own (before the migration). */
 function lockPath(): string {
@@ -213,14 +215,54 @@ function fetchTree(source: string): TreeEntry[] {
   return tree;
 }
 
-function audit(apply: boolean): void {
+type Upstream = { gone: string[]; unread: string[] };
+
+/**
+ * The skills their source no longer has, in the lock's folder or in another of that name (or the repository itself is
+ * gone), and the GitHub sources that could not be read, which prove nothing.
+ */
+async function checkUpstream(lock: Lock, names: string[]): Promise<Upstream> {
+  const bySource = new Map<string, string[]>();
+  for (const name of names) {
+    const entry = lock.skills[name];
+    if (entry?.skillPath && isGithubRepo(entry.source)) {
+      bySource.set(entry.source, [...(bySource.get(entry.source) ?? []), name]);
+    }
+  }
+  const found = await runPool([...bySource], jobsFromEnv(process.env), async ([source, list]): Promise<Upstream> => {
+    const unread = { gone: [], unread: [source] };
+    try {
+      const p = Bun.spawn(["gh", "api", `repos/${source}/git/trees/HEAD?recursive=1`], { stdout: "pipe", stderr: "pipe" });
+      const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
+      if ((await p.exited) !== 0) return err.includes("HTTP 404") ? { gone: list, unread: [] } : unread;
+      const { tree, truncated } = JSON.parse(out) as { tree: TreeEntry[]; truncated?: boolean };
+      const has = (name: string) =>
+        tree.some((e) => e.path === lock.skills[name]?.skillPath || `/${e.path}`.endsWith(`/${name}/SKILL.md`));
+      const absent = list.filter((name) => !has(name));
+      return truncated && absent.length ? unread : { gone: absent, unread: [] };
+    } catch {
+      return unread; // no gh, or an answer that is not JSON
+    }
+  });
+  return { gone: found.flatMap((f) => f.gone).sort(), unread: found.flatMap((f) => f.unread).sort() };
+}
+
+const DROP_HINT = "to drop one from the lock: skills remove <name> -g";
+
+async function audit(apply: boolean): Promise<void> {
   const dir = skillsDir();
   const lock = readLock(lockPath());
   const csv = existsSync(csvPath) ? parseSkillsCsv(readFileSync(csvPath, "utf8")) : new Map<string, string>();
   const names = readdirSync(dir).filter((n) => !n.startsWith(".")).sort();
   const rows: Row[] = [];
 
-  // 1. Self-check: the hashing must reproduce the lock's skillFolderHash for nearly every locked skill.
+  // 0. The whole lock against its sources: an installed skill hides that a new machine can no longer get it.
+  const { gone, unread } = await checkUpstream(lock, Object.keys(lock.skills));
+  if (gone.length) console.log(`gone upstream: ${gone.join(", ")} (${DROP_HINT})`);
+  if (unread.length) console.warn(`not checked upstream: ${unread.join(", ")}`);
+
+  // 1. Self-check: one match proves the hashing. Many may differ: `skills add` installs what the source has today, so
+  // on a machine set up by skills:restore a skill is as new as that day, while the lock keeps its older hash.
   let checked = 0;
   let matched = 0;
   for (const name of names) {
@@ -242,8 +284,8 @@ function audit(apply: boolean): void {
       upstreamHash: entry.skillFolderHash ?? "",
     });
   }
-  console.log(`self-check: ${matched}/${checked} locked skills match their skillFolderHash`);
-  if (checked > 0 && matched / checked < MIN_MATCH_RATIO) {
+  console.log(`${matched}/${checked} installed skills are the version in the lock; the others were installed or edited later`);
+  if (checked > 0 && matched === 0) {
     console.error("self-check failed: the hashing does not reproduce the lock; stopping");
     process.exit(1);
   }
@@ -345,15 +387,15 @@ function report(code: number, result: string): void {
   if (cmd) Bun.spawnSync(cmd, { stdout: "ignore", stderr: "ignore" });
 }
 
-type SourceRun = { source: string; names: string[]; code: number; log: string };
+type SourceRun = { source: string; names: string[]; code: number; log: string; gone: string[] };
 
 /** One `skills add`, with its own state folder (the CLI writes its lock there) and its own log. */
-async function addSource(source: string, names: string[], agents: string[], runDir: string, attempt = ""): Promise<SourceRun> {
+async function addSource(lock: Lock, source: string, names: string[], runDir: string, attempt = ""): Promise<SourceRun> {
   const slug = source.replace(/[^\w.-]+/g, "_");
   const state = join(runDir, "state", slug);
   mkdirSync(state, { recursive: true });
   const log = join(runDir, `${slug}${attempt}.log`);
-  const cmd = addCommand(source, names, agents);
+  const cmd = addCommand(source, names, lock.lastSelectedAgents ?? []);
   let code = 127, out = "", err = "";
   try {
     const p = Bun.spawn(cmd, { env: { ...process.env, XDG_STATE_HOME: state }, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
@@ -364,8 +406,14 @@ async function addSource(source: string, names: string[], agents: string[], runD
     err = `cannot run ${cmd[0]}: ${(error as Error).message}\n`;
   }
   writeFileSync(log, `$ ${cmd.join(" ")}\n${out}${err}`);
-  console.log(code === 0 ? `✓ ${source} (${names.length})` : `✗ ${source} (exit ${code}), log: ${log}`);
-  return { source, names, code, log };
+  // `skills add` may exit 0 or 1 when a requested skill is gone upstream, so look at what is still missing.
+  const missed = missingSkills(lock, skillsDir()).filter((name) => names.includes(name));
+  const gone = missed.length && code !== 127 ? (await checkUpstream(lock, missed)).gone : [];
+  if (gone.length && gone.length === missed.length) {
+    code = 0; // the rest is installed, and no retry can bring these back
+    console.log(`- ${source} (${names.length - gone.length} of ${names.length}), gone upstream: ${gone.join(", ")}`);
+  } else console.log(code === 0 ? `✓ ${source} (${names.length})` : `✗ ${source} (exit ${code}), log: ${log}`);
+  return { source, names, code, log, gone };
 }
 
 /** Installs the missing locked skills; returns the exit code and the one-line result. */
@@ -388,30 +436,38 @@ async function restore(): Promise<{ code: number; result: string }> {
   const runDir = join(dotsState(), "skills-restore");
   rmSync(runDir, { recursive: true, force: true });
   mkdirSync(runDir, { recursive: true });
-  const agents = lock.lastSelectedAgents ?? [];
   const jobs = jobsFromEnv(process.env);
-  const runs = await runPool([...groupBySource(lock, missing)], jobs, ([source, names]) => addSource(source, names, agents, runDir));
-  // `skills add` exits 0 when a requested skill is gone upstream, so check what is still missing.
-  let still = missingSkills(lock, skillsDir()).filter((name) => missing.includes(name));
+  const runs = await runPool([...groupBySource(lock, missing)], jobs, ([source, names]) => addSource(lock, source, names, runDir));
+  const stillMissing = () => {
+    const gone = runs.flatMap((r) => r.gone);
+    return missingSkills(lock, skillsDir()).filter((name) => missing.includes(name) && !gone.includes(name));
+  };
+  let still = stillMissing();
   // A parallel run can lose a race the CLI does not guard against (a crash or a silent miss): retry those
   // sources once, one at a time, keeping the first attempt's log.
   if (jobs > 1) {
     for (const r of runs.filter((r) => r.names.some((n) => still.includes(n)))) {
-      Object.assign(r, await addSource(r.source, r.names.filter((n) => still.includes(n)), agents, runDir, ".retry"));
+      const retry = await addSource(lock, r.source, r.names.filter((n) => still.includes(n)), runDir, ".retry");
+      Object.assign(r, retry, { gone: [...r.gone, ...retry.gone] });
     }
-    still = missingSkills(lock, skillsDir()).filter((name) => missing.includes(name));
+    still = stillMissing();
   }
+  // Reported, but not a failure: the lock still names them, and only its owner can drop them.
+  const gone = runs.flatMap((r) => r.gone).sort();
   const failed = runs.filter((r) => r.code !== 0).map((r) => r.source);
-  const result = `${missing.length - still.length} of ${missing.length} installed, ${failed.length} source(s) failed`;
+  const result =
+    `${missing.length - still.length - gone.length} of ${missing.length} installed, ${failed.length} source(s) failed` +
+    (gone.length ? `, ${gone.length} gone upstream` : "");
   console.log(`skills:restore: ${result}`);
   if (failed.length) console.error(`failed sources: ${failed.join(", ")} (logs: ${runDir})`);
-  if (still.length) console.error(`not installed (gone upstream or failed): ${still.join(", ")}`);
+  if (gone.length) console.error(`gone upstream: ${gone.join(", ")} (${DROP_HINT})`);
+  if (still.length) console.error(`not installed: ${still.join(", ")}`);
   return { code: failed.length || still.length ? 1 : 0, result: still.length ? `${result}: ${still.join(", ")}` : result };
 }
 
 if (import.meta.main) {
   const [command, ...args] = process.argv.slice(2);
-  if (command === "audit") audit(args.includes("--apply"));
+  if (command === "audit") await audit(args.includes("--apply"));
   else if (command === "restore") {
     // Both modes take the lock: restore() resets the shared run folder, so two runs must never overlap.
     const background = args.includes("--background");

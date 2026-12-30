@@ -25,6 +25,14 @@ if has_profile container; then
   exit 0
 fi
 
+# Linux: flatpak imports /etc/flatpak/remotes.d only when it creates its system repository, so on plain Arch the
+# Brewfile's flatpaks found no Flathub (desktop test, 2026-12-24). Add it from that file; a no-op once it exists.
+flathub_repo="${DOTS_FLATHUB_REPO:-/etc/flatpak/remotes.d/flathub.flatpakrepo}"
+if command -v flatpak > /dev/null && [ -f "$flathub_repo" ]; then
+  sudo flatpak remote-add --system --if-not-exists flathub "$flathub_repo" \
+                                                                           || echo "brew:bundle: could not add the Flathub remote; the Brewfile's flatpaks will fail" >&2
+fi
+
 # 2. Everything else: warn and carry on. The bootstrap task repeats the warning at its end.
 state="${XDG_STATE_HOME:-$HOME/.local/state}/dots"
 mkdir -p "$state"

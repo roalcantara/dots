@@ -13,7 +13,9 @@ is_macos || exit 0
 
 kb="$HOME/Work/kb"
 if [ ! -d "$kb" ]; then
-  git clone git@github.com:roalcantara/kb-raycast.git "$kb" || warn "clone kb-raycast"
+  # HTTPS through the gh login, as gopass/store.sh: on a fresh machine the SSH keys arrive only after mise bootstrap.
+  git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
+    clone https://github.com/roalcantara/kb-raycast.git "$kb" || warn "clone kb-raycast"
 fi
 
 # kb-raycast owns the /kb:* agent commands; add them to the ~/.agents/commands folder (docs/BOOTSTRAP.md). Link only

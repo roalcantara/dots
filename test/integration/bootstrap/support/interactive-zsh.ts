@@ -7,6 +7,7 @@ import { expect } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { inPty } from "../../support/pty";
 
 const HOME = process.env.HOME as string;
 
@@ -40,10 +41,7 @@ export const interactiveZsh = (
   const cmd = `HISTFILE=/dev/null; SAVEHIST=0; print -r -- ${BEGIN}; ${script}; print -r -- ${END}`;
   const flags = login ? "-lic" : "-ic";
   const shell = `exec zsh ${flags} "$DOTS_CMD"${stdinNull ? " </dev/null" : ""}`;
-  const argv =
-    process.platform === "linux"
-      ? ["script", "-q", "-c", `sh -c ${JSON.stringify(shell)}`, "/dev/null"]
-      : ["script", "-q", "/dev/null", "sh", "-c", shell];
+  const argv = inPty(["sh", "-c", shell]);
   const p = Bun.spawnSync(
     ["env", "-i", `HOME=${HOME}`, "TERM=xterm-256color", ...zshEnv, "LIG_DISABLE=1", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), `DOTS_CMD=${cmd}`, ...argv],
     {

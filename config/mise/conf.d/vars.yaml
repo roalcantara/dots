@@ -1,2 +1,3 @@
 # Hard-coded values bootstrap needs, in one place. Read into {{ vars.* }} (not exported) by bootstrap.toml.
 dots_dir: .local/share/dots # the checkout, relative to $HOME
+dots_history: https://github.com/roalcantara/dots-history.git # the private dotfile history origin

@@ -79,4 +79,38 @@ describe("brew:bundle", () => {
     expect(r.code).toBe(0);
     expect(readFileSync(join(t, "calls"), "utf8").trim().split("\n")).toEqual(["container", "desktop"]);
   });
+
+  describe("Flathub remote", () => {
+    const stubs = () => {
+      writeFileSync(join(t, "bin", "sudo"), '#!/bin/sh\nexec "$@"\n', { mode: 0o755 });
+      writeFileSync(join(t, "bin", "flatpak"), `#!/bin/sh\necho "flatpak $*" >> "${join(t, "calls")}"\n`, { mode: 0o755 });
+      writeFileSync(join(t, "flathub.flatpakrepo"), "[Flatpak Repo]\n");
+    };
+    const flatpakCalls = () => readFileSync(join(t, "calls"), "utf8").split("\n").filter((l) => l.startsWith("flatpak"));
+
+    it("adds Flathub from the remotes.d file before the desktop bundle", () => {
+      stubs();
+      const r = runStep(BUNDLE, base({ usage_profile: "desktop", DOTS_FLATHUB_REPO: join(t, "flathub.flatpakrepo") }));
+      expect(r.code, r.err).toBe(0);
+      expect(flatpakCalls()).toEqual([
+        `flatpak remote-add --system --if-not-exists flathub ${join(t, "flathub.flatpakrepo")}`,
+      ]);
+      const calls = readFileSync(join(t, "calls"), "utf8").trim().split("\n");
+      expect(calls.indexOf("desktop")).toBeGreaterThan(calls.findIndex((l) => l.startsWith("flatpak")));
+    });
+
+    it("skips Flathub for the container profile", () => {
+      stubs();
+      const r = runStep(BUNDLE, base({ usage_profile: "container", DOTS_FLATHUB_REPO: join(t, "flathub.flatpakrepo") }));
+      expect(r.code, r.err).toBe(0);
+      expect(flatpakCalls()).toEqual([]);
+    });
+
+    it("skips Flathub when the remotes.d file is absent", () => {
+      stubs();
+      const r = runStep(BUNDLE, base({ usage_profile: "desktop", DOTS_FLATHUB_REPO: join(t, "none.flatpakrepo") }));
+      expect(r.code, r.err).toBe(0);
+      expect(flatpakCalls()).toEqual([]);
+    });
+  });
 });

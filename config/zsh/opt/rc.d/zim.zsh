@@ -35,31 +35,39 @@ zim::foreign() {
 #ORDER Before zim::load: zim-mise then finds both files fresh and skips its own write.
 zim::mise_cache() {
   # zim-mise regenerates these whenever the mise binary is newer than them,
-  # by truncating and rewriting in place (`>|`). Shells that start together
-  # right after `brew upgrade mise` (Ghostty restoring its tabs) write over
-  # each other and leave a spliced, unparseable script behind. Writing to a
-  # per-shell temp file and renaming it makes every update all-or-nothing.
-  # It also keeps zim-mise's "Regenerated completions" notice off the
-  # console, which would otherwise trip p10k's instant-prompt warning.
-  # Steady-state cost: two stat comparisons and one line read, no fork.
+  # by truncating and rewriting in place (`>|`), then zcompiles the script.
+  # Shells that start together right after `mise self-update` (Ghostty
+  # restoring its tabs) write over each other and leave a spliced,
+  # unparseable script behind. Writing to a per-shell temp file and renaming
+  # it makes every update all-or-nothing; this function writes first, so
+  # zim-mise finds both files fresh. It also rewrites a script that froze a
+  # PATH or calls a mise other than this one (install's download keeps its
+  # older release date), and drops zim-mise's .zwc on every rewrite. It keeps
+  # zim-mise's "Regenerated completions" notice off the console, which would
+  # otherwise trip p10k's instant-prompt warning.
+  # Steady-state cost: two stat comparisons and one small file read, no fork.
   [[ -z "$MSYSTEM" ]] || return 0  # zim-mise patches the script itself there
   zim::foreign && return 0
   local mise=${commands[mise]} dir=$ZIM_HOME/modules/zim-mise
   [[ -n $mise && -d $dir ]] || return 0
 
-  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first=
+  local act=$dir/mise-activate.zsh comp=$dir/functions/_mise first= script=
   # zim-mise writes the file itself when zimfw installs it, frozen line included: rewrite one that starts with it.
-  [[ -r $act ]] && read -r first < $act
-  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ]]; then
+  [[ -r $act ]] && { read -r first < $act; script=$(<$act); }
+  # The script calls mise by path. install swaps Homebrew's mise for a downloaded one that keeps its release date,
+  # older than the cache, so the mtime alone kept hooks calling the deleted one: rewrite a cache naming another mise.
+  if [[ ! -e $act || $act -ot $mise || $first == export\ (PATH|__MISE_ORIG_PATH)=* ||
+    ( $script != *"$mise"* && $script != *"${mise:A}"* ) ]]; then
     # `mise activate zsh` begins with the PATH it ran with, frozen: `export __MISE_ORIG_PATH='…'` (no mise state
     # inherited, as here) or `export PATH='…'`. Dropped: cached, it would give every later shell this one's PATH (a thin
     # one, a temp HOME's, a container build's) instead of the PATH .zprofile built or the shell inherited. The script's
     # own fallback then sets __MISE_ORIG_PATH from each shell's PATH, and mise's hook adds its tools to it. mise's
     # inherited state is unset so the hooks it writes do not depend on this shell's parent.
-    # No zcompile: a stale .zwc is ignored once the script is newer than it.
+    # No zcompile, and drop zim-mise's: it compiles the frozen script it regenerates, and zsh compares the .zwc's
+    # mtime in whole seconds, so a rewrite in the same second (terminals starting together) kept loading it.
     # pipefail: a failing `mise activate` keeps the old cache instead of a half-written one.
     (setopt pipefail; unset -m '__MISE_*'; $mise activate zsh 2>/dev/null | command grep -Ev "^export (PATH|__MISE_ORIG_PATH)=") >|$act.$$ \
-      && command mv -f $act.$$ $act
+      && command mv -f $act.$$ $act && command rm -f $act.zwc
     command rm -f $act.$$
   fi
   if [[ ! -e $comp || $comp -ot $mise ]]; then
